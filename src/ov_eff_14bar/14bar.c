@@ -56,18 +56,18 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 
 /* Draw g with its vertices swaying. */
 void modelDrawSwaying(Model *model, u32 *ot) {
-    SVECTOR *d = gVertBuffer;
+    SVECTOR *dst = gVertBuffer;
     SVECTOR *v = model->verts;
-    SVECTOR *s = v;
+    SVECTOR *src = v;
     s32 n = model->nverts;
     s32 unused[2];
 
     while (n != 0) {
-        d->vx = s->vx;
-        d->vy = s->vy + (rcos(s->vz + (gWaveTime << 4)) * 100 >> 12);
-        d->vz = s->vz + (rcos(s->vy + (gWaveTime << 6)) * 200 >> 12);
-        s++;
-        d++;
+        dst->vx = src->vx;
+        dst->vy = src->vy + (rcos(src->vz + (gWaveTime << 4)) * 100 >> 12);
+        dst->vz = src->vz + (rcos(src->vy + (gWaveTime << 6)) * 200 >> 12);
+        src++;
+        dst++;
         n--;
     }
     model->verts = gVertBuffer;

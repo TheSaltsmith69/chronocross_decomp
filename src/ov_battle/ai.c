@@ -52,12 +52,12 @@ void aiUpdateTime(void) {
 u16 aiChoosePart(BattleScript *script) {
     s32 i;
     s32 j;
-    u32 m;
+    u32 best;
 
     i = 0;
-    m = 0xFF;
+    best = 0xFF;
     for (; i < 0x20; i++) {
-        if (script->priority[i] < m) {
+        if (script->priority[i] < best) {
             j = i;
         }
     }
@@ -557,14 +557,14 @@ u8 aiResumeTurns(s32 me, u8 *op) {
 u8 aiOrder(s32 me, u8 *op) {
     u8 n;
     s16 k;
-    u16 m;
+    u16 fighters;
     s32 i;
 
     gAiCommandsLeft = 0x20;
     n = gBattleScripts->scripts[me]->fighter;
     k = gBattleScripts->norders[n] + 1;
     aiGetArgs(op, 3, op[7], 0);
-    m = gBattleScripts->args[2] & gTakingPart;
+    fighters = gBattleScripts->args[2] & gTakingPart;
     switch (gBattleScripts->args[0]) {
     case 0:
     case 5:
@@ -578,10 +578,10 @@ u8 aiOrder(s32 me, u8 *op) {
             gBattleScripts->args[1] = 0;
         }
         gBattleScripts->orders[n][k].which = gBattleScripts->args[1];
-        if (m == 0) {
-            m = fighterBit(0);
+        if (fighters == 0) {
+            fighters = fighterBit(0);
         }
-        gBattleScripts->orders[n][k].targets = m;
+        gBattleScripts->orders[n][k].targets = fighters;
         gBattleScripts->orders[n][k].given = 1;
         if (gBattleScripts->args[1] < 3) {
             gBattleScripts->orders[n][k].motion = 0x80;
@@ -597,10 +597,10 @@ u8 aiOrder(s32 me, u8 *op) {
         gBattleScripts->orders[n][0].stage = 0;
         gBattleScripts->orders[n][k].kind = gBattleScripts->args[0];
         gBattleScripts->orders[n][k].which = gBattleScripts->args[1];
-        if (m == 0) {
-            m = fighterBit(n);
+        if (fighters == 0) {
+            fighters = fighterBit(n);
         }
-        gBattleScripts->orders[n][k].targets = m;
+        gBattleScripts->orders[n][k].targets = fighters;
         gBattleScripts->orders[n][k].given = 1;
         gBattleScripts->norders[n]++;
         if (gBattleScripts->args[0] == 2) {
@@ -627,20 +627,20 @@ u8 aiOrder(s32 me, u8 *op) {
 /* Read a value of a fighter: where & 0x1FF: which, 0x1000: in FighterState, 0x2000: in FighterStats, 0x4000: a
  * halfword. */
 u16 readFighterValue(u8 fighter, s32 where) {
-    u8 *p = (u8 *)&gFighters[fighter];
-    u8 *q;
+    u8 *base = (u8 *)&gFighters[fighter];
+    u8 *place;
     s16 v;
 
     if (where & 0x2000) {
-        p = (u8 *)&gFighters[fighter].stats;
+        base = (u8 *)&gFighters[fighter].stats;
     }
     if (where & 0x1000) {
-        p = (u8 *)&gFighters[fighter].s;
+        base = (u8 *)&gFighters[fighter].s;
     }
-    q = p + (where & 0x1FF);
-    v = q[0];
+    place = base + (where & 0x1FF);
+    v = place[0];
     if (where & 0x4000) {
-        v |= q[1] << 8;
+        v |= place[1] << 8;
     }
     return v;
 }
@@ -667,18 +667,18 @@ u8 aiReadFighter(s32 me, u8 *op) {
 
 /* The same to write it. */
 void writeFighterValue(u8 fighter, s32 where, s32 value) {
-    u8 *p = (u8 *)&gFighters[fighter];
+    u8 *base = (u8 *)&gFighters[fighter];
     s16 low = value;
 
     if (where & 0x2000) {
-        p = (u8 *)&gFighters[fighter].stats;
+        base = (u8 *)&gFighters[fighter].stats;
     }
     if (where & 0x1000) {
-        p = (u8 *)&gFighters[fighter].s;
+        base = (u8 *)&gFighters[fighter].s;
     }
-    p[where & 0x1FF] = low;
+    base[where & 0x1FF] = low;
     if (where & 0x4000) {
-        p[(where & 0x1FF) + 1] = (u32)value >> 8;
+        base[(where & 0x1FF) + 1] = (u32)value >> 8;
     }
 }
 
@@ -695,45 +695,45 @@ u8 aiWriteFighter(s32 me, u8 *op) {
 /* Somebody at random who can be a target: of the party (monsters 0) or of the monsters; except: not the
  * fighter except - 1; onlyMonsters: no one of the party. */
 u8 randomTarget(u8 monsters, u8 except, u8 onlyMonsters) {
-    u8 m[9];
-    u8 i, n, t, ex;
+    u8 tried[9];
+    u8 i, n, t, excluded;
     u16 lo, hi;
 
     for (i = 0; i < 9; i++) {
-        m[i] = 0;
+        tried[i] = 0;
     }
     if (except) {
-        ex = except - 1;
+        excluded = except - 1;
         lo = 3;
         if (!onlyMonsters) {
             lo = 0;
         }
         hi = 8;
-        m[ex] = 1;
+        tried[excluded] = 1;
     } else {
-        ex = 0xFF;
+        excluded = 0xFF;
         if (monsters) {
             lo = 3;
             hi = 8;
             for (i = 0; i < 3; i++) {
-                m[i] = 1;
+                tried[i] = 1;
             }
         } else {
             lo = 0;
             hi = 2;
             for (i = 3; i < 9; i++) {
-                m[i] = 1;
+                tried[i] = 1;
             }
         }
     }
     do {
         n = randomRange(lo, hi);
-        if (fighterIsAlive(n) && gFighters[n].s.noTarget == 0 && n != ex) {
+        if (fighterIsAlive(n) && gFighters[n].s.noTarget == 0 && n != excluded) {
             goto end;
         }
-        t = m[n] = 1;
+        t = tried[n] = 1;
         for (i = 0; i < 9; i++) {
-            t &= m[i];
+            t &= tried[i];
         }
     } while (!t);
     n = 0;
@@ -744,16 +744,16 @@ end:
 /* All of the party or of the monsters, as bits. */
 u16 allOfSide(u8 enemies) {
     u16 r = 0;
-    s32 i, n, s;
+    s32 i, n, start;
 
     if (enemies) {
-        s = 3;
+        start = 3;
         n = 9;
     } else {
-        s = 0;
+        start = 0;
         n = 3;
     }
-    for (i = s; i < n; i++) {
+    for (i = start; i < n; i++) {
         if (fighterIsAlive((u8)i)) {
             r |= fighterBit((u8)i);
         }
@@ -764,16 +764,16 @@ u16 allOfSide(u8 enemies) {
 /* The first one that is down. */
 u16 firstDown(u8 enemies) {
     u16 r = 0;
-    s32 i, s, n;
+    s32 i, start, n;
 
     if (enemies == 0) {
-        s = 0;
+        start = 0;
         n = 3;
     } else {
-        s = 3;
+        start = 3;
         n = 9;
     }
-    for (i = s; i < n; i++) {
+    for (i = start; i < n; i++) {
         if (hasFighterBit(gStartFighters, i) && (gFighters[i].s.status & 0x80)) {
             r = fighterBit(i);
             break;
@@ -799,16 +799,16 @@ u16 targetCharacter(s32 character) {
 u16 randomOfOtherTeam(u8 me) {
     u16 r = 0;
     u8 go = 1;
-    u8 a = gBattleScripts->scripts[me + 1]->team;
+    u8 team = gBattleScripts->scripts[me + 1]->team;
 
     while (go) {
         s32 n = (u16)randomRange(0, 9);
-        u8 m = n;
+        u8 number = n;
 
-        if (hasFighterBit(gStartFighters, m) && fighterIsAlive(m)) {
+        if (hasFighterBit(gStartFighters, number) && fighterIsAlive(number)) {
             BattleScript *script = gBattleScripts->scripts[n + 1];
 
-            if (a != script->team) {
+            if (team != script->team) {
                 n = script->fighter;
                 r = fighterBit(n);
                 break;
@@ -825,9 +825,9 @@ u16 randomOfTeam(u8 team) {
 
     while (go) {
         s32 n = (u16)randomRange(0, 9);
-        s32 m = n & 0xFF;
+        s32 number = n & 0xFF;
 
-        if (hasFighterBit(gStartFighters, m) && fighterIsAlive(m)) {
+        if (hasFighterBit(gStartFighters, number) && fighterIsAlive(number)) {
             BattleScript *script = gBattleScripts->scripts[n + 1];
 
             if (team == script->team) {
@@ -969,7 +969,7 @@ s32 noMonsterReady(void) {
 
 /* The end of being down: the fighter leaves the battle. */
 u8 aiLeaveBattle(s32 me, u8 *op) {
-    u16 m = 0;
+    u16 beaten = 0;
     s32 i;
     BattleScripts *scripts;
     BattleScript *script;
@@ -987,9 +987,9 @@ u8 aiLeaveBattle(s32 me, u8 *op) {
         gMonstersBeaten |= fighterBit(gBattleScripts->scripts[me]->fighter);
         if (gBattleScripts->vars[0x2F] != 0) {
             for (i = 0; i < 6; i++) {
-                m |= gBeatenByColor[i];
+                beaten |= gBeatenByColor[i];
             }
-            if (!(u16)(m & fighterBit(gBattleScripts->scripts[me]->fighter))) {
+            if (!(u16)(beaten & fighterBit(gBattleScripts->scripts[me]->fighter))) {
                 gBeatenByColor[gColorNumber[gBattleScripts->vars[0x2F]] - 1] |= fighterBit(gBattleScripts->scripts[me]->fighter);
             }
         }
@@ -1043,18 +1043,18 @@ u8 aiHide(s32 me, u8 *op) {
 
 /* The same for the fighter of another script. */
 s32 aiHideOther(s32 me, u8 *op) {
-    s32 f = 0;
+    s32 hide = 0;
 
     if (gBattleScripts->scripts[op[2]]->fighter != 0xFF) {
         gFighters[gBattleScripts->scripts[op[2]]->fighter].s.actor->flags &= 0xFFFE;
         if (op[1] != 0) {
-            f = 1;
+            hide = 1;
         } else {
             gCanBeChosen |= fighterBit(gBattleScripts->scripts[me]->fighter);
         }
-        gFighters[gBattleScripts->scripts[op[2]]->fighter].s.noTarget = f;
-        gFighters[gBattleScripts->scripts[op[2]]->fighter].s.hidden = f;
-        gFighters[gBattleScripts->scripts[op[2]]->fighter].s.actor->flags |= f;
+        gFighters[gBattleScripts->scripts[op[2]]->fighter].s.noTarget = hide;
+        gFighters[gBattleScripts->scripts[op[2]]->fighter].s.hidden = hide;
+        gFighters[gBattleScripts->scripts[op[2]]->fighter].s.actor->flags |= hide;
     }
     return gCommandLengths[op[0]];
 }
@@ -1209,63 +1209,63 @@ u8 aiShowText(s32 me, u8 *op) {
     s32 id = op[1] + (op[2] << 8);
     TextWindow *w = &gTextWindow2;
     u16 n;
-    s32 o;
-    s16 m, k;
-    u8 *s;
-    u8 go, in;
+    s32 start;
+    s16 widest, k;
+    u8 *letter;
+    u8 go, goesOn;
 
     if (gWindowStates[4] != 0) {
         return 0;
     }
     {
-        TextEntry *q = gScriptTexts;
-        TextEntry *t = (TextEntry *)((u32)q + (s16)id * 8);
-        s32 e;
+        TextEntry *entry = gScriptTexts;
+        TextEntry *t = (TextEntry *)((u32)entry + (s16)id * 8);
+        s32 end;
 
         n = t->lines;
-        o = t->offset;
+        start = t->offset;
         if ((s16)n > 4) {
             n = 4;
         }
-        e = t[1].offset;
-        w->text = (u8 *)((u32)q + o);
-        textStart(1, w, (u16)o, (u16)e);
+        end = t[1].offset;
+        w->text = (u8 *)((u32)entry + start);
+        textStart(1, w, (u16)start, (u16)end);
     }
-    m = 0;
+    widest = 0;
     go = 1;
-    s = w->text;
+    letter = w->text;
     w->vramX = 0x1C0;
     w->vramY = 0x100;
     while (go) {
         k = 0;
-        in = 1;
-        while (in) {
-            switch (*s) {
+        goesOn = 1;
+        while (goesOn) {
+            switch (*letter) {
             case 0:
             case 6:
                 go = 0;
             case 1:
             case 2:
-                in = 0;
+                goesOn = 0;
                 break;
             default:
-                k += gLetterWidths[*s - 0x20];
+                k += gLetterWidths[*letter - 0x20];
                 break;
             }
-            s++;
+            letter++;
         }
-        if (m <= k) {
-            m = k;
+        if (widest <= k) {
+            widest = k;
         }
     }
     if (w->ownPlace == 0) {
-        w->x = w->windowX = (0x108 - m) / 2 + 0x20;
+        w->x = w->windowX = (0x108 - widest) / 2 + 0x20;
         w->windowY = 0x2C;
         w->y = 0x2E;
     } else {
         w->ownPlace = 0;
     }
-    ((void (*)(s32, u16, u16, u16, s32, s32, s32, s32, s32))windowOpen)(4, w->windowX, w->windowY, m, (n << 4) & 0xFFF0, 0, 0, 3, 8); /* FAKE: declared with u16 */
+    ((void (*)(s32, u16, u16, u16, s32, s32, s32, s32, s32))windowOpen)(4, w->windowX, w->windowY, widest, (n << 4) & 0xFFF0, 0, 0, 3, 8); /* FAKE: declared with u16 */
     r.x = 0x1C0;
     r.y = 0x100;
     r.w = 0x40;
@@ -1276,37 +1276,37 @@ u8 aiShowText(s32 me, u8 *op) {
 
 /* Wait until the text has been read. */
 s32 aiWaitText(s32 me, u8 *op) {
-    TextWindow *e = &gTextWindow2;
+    TextWindow *window = &gTextWindow2;
     s32 t;
 
-    if (e->endState == 0) {
+    if (window->endState == 0) {
         return 0;
     }
     gButtonsWork = 0;
     if (gWindowStates[4] != 2) {
         return 0;
     }
-    t = e->endState;
+    t = window->endState;
     switch (t) {
     case 1:
-        if (e->noButton == 0) {
+        if (window->noButton == 0) {
             if (gBattleButtons[2] != 5 && gBattleButtons[2] != 6) {
                 return 0;
             }
-            e->loading = 0;
+            window->loading = 0;
             gButtonsWork = t;
             windowClose(4, 0);
             return gCommandLengths[op[0]];
         }
-        e->noButton = 0;
-        e->loading = 0;
+        window->noButton = 0;
+        window->loading = 0;
         gButtonsWork = t;
         windowClose(4, 0);
         return gCommandLengths[op[0]];
     case 2:
         if (gBattleButtons[2] == 5 || gBattleButtons[2] == 6) {
             gButtonsWork = 1;
-            e->endState = 3;
+            window->endState = 3;
         }
         return 0;
     case 3:
@@ -1375,19 +1375,19 @@ u8 aiLockPlayer(s32 me, u8 *op) {
 
 /* Targets for an element that is chosen at random; party: only of the party, me: who acts. */
 u16 randomElementTargets(u8 targets, u8 party, u8 me) {
-    u8 m[9];
+    u8 tried[9];
     s32 i;
     s32 lo, hi;
     u16 r;
     u8 n, t;
-    u8 *p;
+    u8 *entry;
 
     i = 8;
-    p = m + 8;
+    entry = tried + 8;
     do {
-        *p = 0;
+        *entry = 0;
         i--;
-        p--;
+        entry--;
     } while (i >= 0);
     if (party) {
         lo = 0;
@@ -1404,9 +1404,9 @@ u16 randomElementTargets(u8 targets, u8 party, u8 me) {
                 r = fighterBit(n);
                 goto end;
             }
-            m[n] = 1;
+            tried[n] = 1;
             for (i = 0, t = 1; i < 9; i++) {
-                t &= m[i];
+                t &= tried[i];
             }
         } while (!t);
         r = 0xFFFF;
@@ -1430,7 +1430,7 @@ end:
 
 /* Choose an element of a fighter's grid at random that is not used up, and targets for it. */
 u8 chooseRandomElement(s32 me, u8 *op, u8 fighterNumber, u8 d, s32 f) {
-    u16 m[8];
+    u16 freeBits[8];
     u8 t = fighterNumber;
     Fighter *fighter;
     s32 i, k, r;
@@ -1447,17 +1447,17 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 fighterNumber, u8 d, s32 f) {
     else
         n = fighter->s.gridRow + 1;
     for (i = 7; i >= 0; i--)
-        m[i] = 0;
+        freeBits[i] = 0;
     for (i = 0; i < n * 0xA; i++) {
         if (!(fighter->gridState[i] & 0x81) && !(fighter->gridState[i] & 0x10))
-            m[i / 10] |= fighterBit(i % 10);
+            freeBits[i / 10] |= fighterBit(i % 10);
     }
     if (n != 0) {
         while (1) {
             k = randomRange(0, (u16)(n * 0xA - 1)) & 0xFFFF;
             i = k;
             r = i / 10;
-            if (hasFighterBit(m[r], i % 10)) {
+            if (hasFighterBit(freeBits[r], i % 10)) {
                 h = gStartGrids[fighterNumber][k];
                 id = gStartGrids[fighterNumber][k];
                 element = &gBattleElements[h];
@@ -1469,9 +1469,9 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 fighterNumber, u8 d, s32 f) {
                         break;
                     }
                 }
-                m[i / 10] &= fighterBitsWithout(i % 10);
+                freeBits[i / 10] &= fighterBitsWithout(i % 10);
             }
-            if (!(m[0] | m[1] | m[2] | m[3] | m[4] | m[5] | m[6] | m[7])) {
+            if (!(freeBits[0] | freeBits[1] | freeBits[2] | freeBits[3] | freeBits[4] | freeBits[5] | freeBits[6] | freeBits[7])) {
                 id = 0;
                 break;
             }
@@ -1570,17 +1570,17 @@ u8 aiStartScriptOther(s32 me, u8 *op) {
 /* Nobody can choose it as a target, or (0) again. */
 u8 aiBlockTarget(s32 me, u8 *op) {
     u8 i;
-    s16 f = 0;
+    s16 block = 0;
 
     aiGetArgs(op, 2, 0, 2);
     i = aiArgFighter(me);
     if (op[1]) {
         gCanBeChosen &= fighterBitsWithout(i);
-        f = 1;
+        block = 1;
     } else {
         gCanBeChosen |= fighterBit(i);
     }
-    gFighters[i].s.noTarget = f;
+    gFighters[i].s.noTarget = block;
     return gCommandLengths[op[0]];
 }
 
@@ -1605,10 +1605,10 @@ void aiNop74(void) {
 u8 aiOnlyCaster(s32 me, u8 *op) {
     s32 v = 0xFF;
     s32 i = 6;
-    u8 *p = gCasters + i;
+    u8 *casterEntry = gCasters + i;
 
     do {
-        *p-- = v;
+        *casterEntry-- = v;
     } while (--i >= 0);
     gCasters[0] = gBattleScripts->scripts[me]->fighter;
     return gCommandLengths[op[0]];
@@ -1668,14 +1668,14 @@ u8 aiHoldWeak(s32 me, u8 *op) {
 
 /* Turn it round. */
 u8 aiSetAngle(s32 me, u8 *op) {
-    FighterStates *s;
+    FighterStates *states;
     s32 v;
 
     aiGetArgs(op, 2, 0, 1);
-    s = &gFighterStates[aiArgFighter(me)];
-    s->s.angle = s->s.homeAngle = gBattleScripts->args[0];
+    states = &gFighterStates[aiArgFighter(me)];
+    states->s.angle = states->s.homeAngle = gBattleScripts->args[0];
     v = gBattleScripts->args[0];
-    s->s.actor->rot.vy = v * 64;
+    states->s.actor->rot.vy = v * 64;
     return gCommandLengths[op[0]];
 }
 
@@ -1685,7 +1685,7 @@ u8 aiOnlyCasterOther(s32 me, u8 *op) {
     u8 k;
     u8 fill;
     s32 i;
-    u8 *p;
+    u8 *casterEntry;
 
     aiGetArgs(op, 1, 0, 1);
     scripts = gBattleScripts;
@@ -1696,9 +1696,9 @@ u8 aiOnlyCasterOther(s32 me, u8 *op) {
     }
     fill = 0xFF;
     i = 6;
-    p = gCasters + i;
+    casterEntry = gCasters + i;
     for (; i >= 0; i--) {
-        *p-- = fill;
+        *casterEntry-- = fill;
     }
     gCasters[0] = gBattleScripts->scripts[k]->fighter;
     return gCommandLengths[op[0]];
@@ -1708,11 +1708,11 @@ u8 aiOnlyCasterOther(s32 me, u8 *op) {
 u8 aiHasLasted(s32 me, u8 *op) {
     BattleScripts *scripts;
     s16 r;
-    s32 m = ((gBattleScripts->vars[0x2B] << 16) + gBattleScripts->vars[0x2A]) / 60;
+    s32 seconds = ((gBattleScripts->vars[0x2B] << 16) + gBattleScripts->vars[0x2A]) / 60;
 
     aiGetArgs(op, 3, 0, 1);
     scripts = gBattleScripts;
-    r = m >= scripts->args[2] * 3600 + scripts->args[1];
+    r = seconds >= scripts->args[2] * 3600 + scripts->args[1];
     scripts->vars[varOf(op)] = r;
     return gCommandLengths[op[0]];
 }
@@ -1752,23 +1752,23 @@ u8 aiSetTeam(s32 me, u8 *op) {
 void placeFighter(s32 me, u8 *op, s32 beside) {
     BattleScripts *scripts = gBattleScripts;
     u8 k;
-    FighterStates *s;
+    FighterStates *states;
 
     if (isMe(scripts->args[0]))
         k = scripts->scripts[me]->fighter;
     else
         k = (u8)scripts->args[0] + 0x20;
-    s = &gFighterStates[k];
+    states = &gFighterStates[k];
     if (beside & 0xFF) {
         FighterStates *t = &gFighterStates[(u8)(gColorNumber[gBattleScripts->args[1]] - 1)];
 
-        s->s.actor->pos.vx = t->s.actor->pos.vx - 0x200000;
-        s->s.actor->pos.vy = t->s.actor->pos.vy;
-        s->s.actor->pos.vz = t->s.actor->pos.vz;
+        states->s.actor->pos.vx = t->s.actor->pos.vx - 0x200000;
+        states->s.actor->pos.vy = t->s.actor->pos.vy;
+        states->s.actor->pos.vz = t->s.actor->pos.vz;
     }
-    gBattleChars[k].pos.vx = s->s.actor->pos.vx >> 12;
-    gBattleChars[k].pos.vy = s->s.actor->pos.vy >> 12;
-    gBattleChars[k].pos.vz = s->s.actor->pos.vz >> 12;
+    gBattleChars[k].pos.vx = states->s.actor->pos.vx >> 12;
+    gBattleChars[k].pos.vy = states->s.actor->pos.vy >> 12;
+    gBattleChars[k].pos.vz = states->s.actor->pos.vz >> 12;
 }
 
 /* Put a fighter beside another one. */
@@ -1884,23 +1884,23 @@ s32 aiNextChronoColor(s32 me, u8 *op) {
     s32 k;
     s32 n;
     s16 r;
-    u8 f = 1;
+    u8 isFirst = 1;
 
     aiGetArgs(op, 2, 0, 1);
     for (i = 6; i >= 0; i--) {
         if (gElementField.colors[i] == 5) {
             i++;
-            f = 0;
+            isFirst = 0;
             break;
         }
     }
     eight = 8;
     if (i == 7) {
         r = 3;
-    } else if (f) {
+    } else if (isFirst) {
         r = 4;
     } else {
-        f = 1;
+        isFirst = 1;
         k = 1;
         for (n = 0; i < 7; n++, i++, k++) {
             if (gElementField.colors[i] != gChronoCrossOrder[k]) {
@@ -1908,11 +1908,11 @@ s32 aiNextChronoColor(s32 me, u8 *op) {
                 if (gElementField.colors[i] == 0) {
                     r = gChronoCrossOrder[k] - 1;
                 }
-                f = 0;
+                isFirst = 0;
                 break;
             }
         }
-        if (f) {
+        if (isFirst) {
             if (n != 6) {
                 r = gChronoCrossOrder[k] - 1;
             } else {
@@ -2105,19 +2105,19 @@ void moveStepStart(u8 me) {
 
 /* A step up or down. */
 void moveYStep(s32 me) {
-    BattleScript **q = &gBattleScripts->scripts[me & 0xFF];
-    BattleScript *script = *q;
+    BattleScript **scriptEntry = &gBattleScripts->scripts[me & 0xFF];
+    BattleScript *script = *scriptEntry;
     BattleScripts *scripts;
     s32 i;
-    FighterStates *s = &gFighterStates[script->fighter];
-    s32 d = (0xB - script->stepsLeft) * script->moveStep;
+    FighterStates *states = &gFighterStates[script->fighter];
+    s32 distance = (0xB - script->stepsLeft) * script->moveStep;
 
     if (script->moveDown) {
-        s->s.actor->pos.vy += d;
+        states->s.actor->pos.vy += distance;
     } else {
-        s->s.actor->pos.vy -= d;
+        states->s.actor->pos.vy -= distance;
     }
-    gBattleChars[(*q)->fighter].pos.vy = s->s.actor->pos.vy >> 12;
+    gBattleChars[(*scriptEntry)->fighter].pos.vy = states->s.actor->pos.vy >> 12;
     do { /* FAKE: else gcc loads the address later */
         scripts = gBattleScripts;
         i = me & 0xFF;
@@ -2151,38 +2151,38 @@ void moveYAll(void) {
 
 /* Start part 2 for the next one that has its turn; one of the party only if it cannot be controlled, or for Pip. */
 void aiStartTurns(void) {
-    s32 c, i, j;
-    u8 f, r;
+    s32 who, i, j;
+    u8 goesOn, r;
 
     if (gBattle.turnsHeld == 0) {
-        f = 1;
+        goesOn = 1;
         j = 0;
-        c = gBattleScripts->nextTurn;
+        who = gBattleScripts->nextTurn;
         do {
             if (gBattle.scriptTurn != 0xFF) {
                 return;
             }
-            if ((u8)fighterIsAlive((u8)c) != 0) {
+            if ((u8)fighterIsAlive((u8)who) != 0) {
                 r = 1;
                 for (i = 0; i < 0x20; i++) {
-                    if (gBattleScripts->scripts[i]->fighter == c) {
+                    if (gBattleScripts->scripts[i]->fighter == who) {
                         break;
                     }
                 }
-                if (gFighters[c].s.wait == 0) {
-                    if (c < 3) {
-                        if (!(gFighters[c].s.status & (STATUS_FROZEN | STATUS_CONFUSED)) && gBattleScripts->pipForm == 0) {
+                if (gFighters[who].s.wait == 0) {
+                    if (who < 3) {
+                        if (!(gFighters[who].s.status & (STATUS_FROZEN | STATUS_CONFUSED)) && gBattleScripts->pipForm == 0) {
                             r = 0;
-                            gFighters[c].s.wait = gFighters[c].c.turnTime;
+                            gFighters[who].s.wait = gFighters[who].c.turnTime;
                         }
                     }
                     if (r) {
-                        gFighters[c].s.wait = -1;
+                        gFighters[who].s.wait = -1;
                         if (gBattleScripts->scripts[i]->inTurn == 0) {
                             u8 k;
                             BattleScript *script;
 
-                            f = 0;
+                            goesOn = 0;
                             k = aiFindFreePart(gBattleScripts->scripts[i]);
                             script = gBattleScripts->scripts[i];
                             script->started = 2;
@@ -2195,16 +2195,16 @@ void aiStartTurns(void) {
                     }
                 }
             }
-            c++;
-            if (c >= 9) {
-                c = 0;
+            who++;
+            if (who >= 9) {
+                who = 0;
             }
-            gBattleScripts->nextTurn = c;
+            gBattleScripts->nextTurn = who;
             j++;
             if (j >= 9) {
-                f = 0;
+                goesOn = 0;
             }
-        } while (f);
+        } while (goesOn);
     }
 }
 

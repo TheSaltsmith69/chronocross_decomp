@@ -12,42 +12,42 @@ typedef struct { BattleChar *c; s32 angle; } CharAngle;
  * party, 0x80: enemies. */
 s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
     u8 ok[48];
-    SVECTOR o;
+    SVECTOR ownPos;
     SVECTOR v[9];
     s32 i;
     s32 k;
     s32 lo, hi;
     s16 best;
-    u8 a = from;
+    u8 chosen = from;
     FighterStates *w;
     s32 dead;
 
-    w = &gFighterStates[a];
-    ApplyMatrixSV(gCameraMatrix, &w->s.middle, &o);
-    o.vx += gCameraMatrix->t[0];
+    w = &gFighterStates[chosen];
+    ApplyMatrixSV(gCameraMatrix, &w->s.middle, &ownPos);
+    ownPos.vx += gCameraMatrix->t[0];
     i = 0;
     dead = kind & 1;
     k = 0;
     for (; i < 9; k += 8, i++) {
-        u8 *f = &ok[i];
+        u8 *okEntry = &ok[i];
 
-        *f = 0;
+        *okEntry = 0;
         if (dead) {
             if (hasFighterBit(gTakingPart, i) != 0 && ((FIGHTERS[i].s.status & 0x80) || FIGHTERS[i].c.hp == 0)) {
-                SVECTOR *q = (SVECTOR *)((u8 *)v + k);
+                SVECTOR *screenPos = (SVECTOR *)((u8 *)v + k);
 
                 w = &gFighterStates[i];
-                ApplyMatrixSV(gCameraMatrix, &w->s.middle, q);
-                q->vx += gCameraMatrix->t[0];
-                *f = 1;
+                ApplyMatrixSV(gCameraMatrix, &w->s.middle, screenPos);
+                screenPos->vx += gCameraMatrix->t[0];
+                *okEntry = 1;
             }
         } else if (fighterIsAlive(i) != 0 && FIGHTERS[i].s.noTarget == 0 && hasFighterBit(gCommands[18].kind /* FAKE: is gTakingPart; one struct once? */, i) != 0) {
-            SVECTOR *q = (SVECTOR *)((u8 *)v + k);
+            SVECTOR *screenPos = (SVECTOR *)((u8 *)v + k);
 
             w = &gFighterStates[i];
-            ApplyMatrixSV(gCameraMatrix, &w->s.middle, q);
-            q->vx += gCameraMatrix->t[0];
-            *f = 1;
+            ApplyMatrixSV(gCameraMatrix, &w->s.middle, screenPos);
+            screenPos->vx += gCameraMatrix->t[0];
+            *okEntry = 1;
         }
     }
     if ((kind & 0xC0) == 0xC0) {
@@ -62,18 +62,18 @@ s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
         lo = 3;
         hi = 9;
     }
-    ok[a] = 0;
+    ok[chosen] = 0;
     for (i = lo; i < hi; i++) {
         if (ok[i] != 0) {
             ok[i] = 0;
             switch (dir) {
             case 0:
-                if (v[i].vx > o.vx) {
+                if (v[i].vx > ownPos.vx) {
                     ok[i] = 1;
                 }
                 break;
             case 1:
-                if (v[i].vx < o.vx) {
+                if (v[i].vx < ownPos.vx) {
                     ok[i] = 1;
                 }
                 break;
@@ -89,20 +89,20 @@ s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
             switch (dir) {
             case 0:
                 if (v[i].vx <= best) {
-                    a = i;
+                    chosen = i;
                     best = v[i].vx;
                 }
                 break;
             case 1:
                 if (v[i].vx >= best) {
-                    a = i;
+                    chosen = i;
                     best = v[i].vx;
                 }
                 break;
             }
         }
     }
-    return a;
+    return chosen;
 }
 
 /* The character in place i; 0xFF: none. */
@@ -118,7 +118,7 @@ u8 targetNextAround(u8 from, u8 dir, u8 kind) {
     s32 ids[12];
     CharAngle arr[32];
     CharAngle cur;
-    BattleChar *self, *res, *prev, *c;
+    BattleChar *self, *res, *prev, *who;
     s32 lo, i, j, k, n, hi;
 
     res = 0;
@@ -159,9 +159,9 @@ u8 targetNextAround(u8 from, u8 dir, u8 kind) {
         /* sort them */
         i = 0;
         n = i;
-        while ((c = battleCharAt(ids[i])) != 0) {
-            cur.c = c;
-            cur.angle = -ratan2(c->pos.vz, c->pos.vx);
+        while ((who = battleCharAt(ids[i])) != 0) {
+            cur.c = who;
+            cur.angle = -ratan2(who->pos.vz, who->pos.vx);
             for (j = 0; j != n; j++) {
                 if (arr[j].angle < cur.angle) {
                     for (k = n; k >= j; k--) {
@@ -220,32 +220,32 @@ u8 targetNextAround(u8 from, u8 dir, u8 kind) {
 /* Choose the next target to the left (dir 0) or right; kind: 1: dead ones, 0x10: all of them, 0x40:
  * party, 0x80: enemies. */
 void targetMove(u8 from, s32 kind, u8 dir) {
-    u16 m;
+    u16 allowed;
     s32 k = from;
-    u8 f = kind;
+    u8 flags = kind;
     s32 i;
 
     if ((kind & 0xC0) == 0xC0) {
-        m = gTakingPart & 0x1FF & gCanBeChosen;
+        allowed = gTakingPart & 0x1FF & gCanBeChosen;
     } else if (kind & 0x40) {
-        m = gTakingPart & 7;
+        allowed = gTakingPart & 7;
     } else {
-        m = gTakingPart & 0x1F8 & gCanBeChosen;
+        allowed = gTakingPart & 0x1F8 & gCanBeChosen;
     }
-    if (!(f & 0x10)) {
+    if (!(flags & 0x10)) {
         switch (dir) {
         case 0:
             while (1) {
-                k = targetNextAround(k, 0, f);
-                if (f & 1) {
-                    m = 0;
+                k = targetNextAround(k, 0, flags);
+                if (flags & 1) {
+                    allowed = 0;
                     if (hasFighterBit(gTakingPart, k) != 0 && ((gFighters[k].s.status & 0x80) || gFighters[k].c.hp == 0)) {
-                        m = fighterBit(k);
+                        allowed = fighterBit(k);
                         break;
                     }
                 } else if (fighterIsAlive(k) != 0 && gFighters[k].s.noTarget == 0) {
                     if (hasFighterBit(gTakingPart, k) != 0) {
-                        m = fighterBit(k);
+                        allowed = fighterBit(k);
                     }
                     break;
                 }
@@ -253,16 +253,16 @@ void targetMove(u8 from, s32 kind, u8 dir) {
             break;
         case 1:
             while (1) {
-                k = targetNextAround(k, 1, f);
-                if (f & 1) {
-                    m = 0;
+                k = targetNextAround(k, 1, flags);
+                if (flags & 1) {
+                    allowed = 0;
                     if (hasFighterBit(gTakingPart, k) != 0 && ((gFighters[k].s.status & 0x80) || gFighters[k].c.hp == 0)) {
-                        m = fighterBit(k);
+                        allowed = fighterBit(k);
                         break;
                     }
                 } else if (fighterIsAlive(k) != 0 && gFighters[k].s.noTarget == 0) {
                     if (hasFighterBit(gTakingPart, k) != 0) {
-                        m = fighterBit(k);
+                        allowed = fighterBit(k);
                     }
                     break;
                 }
@@ -272,14 +272,14 @@ void targetMove(u8 from, s32 kind, u8 dir) {
     }
     fighterTurnTo(gBattle.fighter, k);
     gBattle.target = k;
-    gBattle.targetBits = m;
-    gBattle.targetKind = f & 0xF0;
+    gBattle.targetBits = allowed;
+    gBattle.targetKind = flags & 0xF0;
     for (i = 0; i < 9; i++) {
-        if (hasFighterBit(m, i) != 0) {
+        if (hasFighterBit(allowed, i) != 0) {
             gBattle.targetKind++;
         }
     }
-    if (!(f & 0x10)) {
+    if (!(flags & 0x10)) {
         targetFadeOthers();
     }
 }
@@ -289,14 +289,14 @@ void targetMove(u8 from, s32 kind, u8 dir) {
 u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
     s32 i, k, lo, hi;
     s32 cnt = 0;
-    u16 m, m2;
+    u16 allowed, alive;
     u8 none = 0;
 
     gBattle.noTarget = 0;
     if ((kind & 0xC0) == 0xC0) {
         lo = 0;
         k = 2;
-        m = gTakingPart & 0x1FF & gCanBeChosen;
+        allowed = gTakingPart & 0x1FF & gCanBeChosen;
         hi = 9;
         if (kind & 2) {
             k = -1;
@@ -304,50 +304,50 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
     } else if (kind & 4) {
         lo = 0;
         hi = 0;
-        m = fighterBit(gBattle.fighter);
+        allowed = fighterBit(gBattle.fighter);
         k = gBattle.fighter;
     } else if (kind & 0x40) {
         lo = 0;
         hi = 3;
-        m = 0;
+        allowed = 0;
         for (i = 0; i < 3; i++) {
             if (hasFighterBit(gTakingPart, i) != 0 && fighterIsAlive(i) != 0) {
-                m |= fighterBit(i);
+                allowed |= fighterBit(i);
             }
         }
         k = -1;
     } else {
         lo = 3;
         hi = 9;
-        m = gTakingPart & 0x1F8 & gCanBeChosen;
+        allowed = gTakingPart & 0x1F8 & gCanBeChosen;
         k = 2;
         if (last != 0xFF) {
             k = last - 1;
         }
     }
     if (kind & 1) {
-        m = 0;
-        m2 = 0;
+        allowed = 0;
+        alive = 0;
         for (i = 0; i < 3; i++) {
             if (hasFighterBit(gTakingPart, i) != 0 && ((gFighters[i].s.status & 0x80) || gFighters[i].c.hp == 0)) {
-                m |= fighterBit(i);
+                allowed |= fighterBit(i);
             }
         }
-        if (m == 0) {
+        if (allowed == 0) {
             k = gBattle.fighter;
             none = 1;
-            m = fighterBit(k);
+            allowed = fighterBit(k);
         } else {
             for (i = 0; i < 3; i++) {
-                if (hasFighterBit(m, i) != 0) {
+                if (hasFighterBit(allowed, i) != 0) {
                     k = i;
-                    m2 |= fighterBit(i);
+                    alive |= fighterBit(i);
                     break;
                 }
             }
         }
         if (!(kind & 0x10)) {
-            m = m2;
+            allowed = alive;
         }
     } else if (!(kind & 4)) {
         while (1) {
@@ -357,7 +357,7 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
             }
             if (fighterIsAlive(k) != 0 && gFighters[k].s.noTarget == 0) {
                 if (hasFighterBit(gTakingPart, k) != 0 && !(kind & 0x10)) {
-                    m = fighterBit(k);
+                    allowed = fighterBit(k);
                 }
                 break;
             }
@@ -365,17 +365,17 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
             if (cnt >= 10) {
                 gBattle.noTarget = 1;
                 k = 0;
-                m = 1;
+                allowed = 1;
                 break;
             }
         }
     }
     fighterTurnTo(gBattle.fighter, k);
     gBattle.target = k;
-    gBattle.targetBits = m;
+    gBattle.targetBits = allowed;
     gBattle.targetKind = kind & 0xF0;
     for (i = 0; i < 9; i++) {
-        if (hasFighterBit(m, i) != 0) {
+        if (hasFighterBit(allowed, i) != 0) {
             gBattle.targetKind++;
         }
     }
@@ -387,44 +387,44 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
 
 /* Draw the marker above a target. */
 void targetDrawMarker(MATRIX *matrix) {
-    s32 dp, z, flag;
+    s32 depthPart, z, flag;
     s32 k, j;
     s32 col, i;
-    s16 ox, oy;
+    s16 offsetX, offsetY;
     s32 abr;
-    FontSprite *f;
-    POLY_FT4 *p;
+    FontSprite *sprite;
+    POLY_FT4 *poly;
     SVECTOR **v;
 
     col = 0x80808080;
-    ox = oy = 0;
+    offsetX = offsetY = 0;
     abr = 3;
-    f = (FontSprite *)(gMarkerSprites[(gBattleFrame >> 2) & 3] + 4);
+    sprite = (FontSprite *)(gMarkerSprites[(gBattleFrame >> 2) & 3] + 4);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     v = gMarkerCorners;
     for (i = 0; i <= 0; i++) {
-        p = (POLY_FT4 *)gPacket;
-        gPacket = (u8 *)(p + 1);
-        *(s32 *)&p->r0 = col;
-        *(u32 *)&p->u0 = *(u32 *)&f->u;
-        j = *(u16 *)&f->u;
-        k = (*(u32 *)&f->w & 0xFFFF00FF) | (abr << 21);
+        poly = (POLY_FT4 *)gPacket;
+        gPacket = (u8 *)(poly + 1);
+        *(s32 *)&poly->r0 = col;
+        *(u32 *)&poly->u0 = *(u32 *)&sprite->u;
+        j = *(u16 *)&sprite->u;
+        k = (*(u32 *)&sprite->w & 0xFFFF00FF) | (abr << 21);
         j += k;
-        *(u32 *)&p->u1 = j;
-        p->u2 = f->u;
-        p->v2 = f->v + f->h;
-        p->u3 = f->u + f->w;
-        p->v3 = f->v + f->h;
-        setPolyFT4(p);
-        p->x0 = p->x2 = ox + f->x;
-        p->x1 = p->x3 = ox + f->x + f->w;
-        p->y0 = p->y1 = oy + f->y;
-        p->y2 = p->y3 = oy + f->y + f->h;
-        if (RotAverageNclip4(v[0], v[1], v[2], v[3], (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x3, (s32 *)&p->x2, &dp, &z, &flag) > 0) {
+        *(u32 *)&poly->u1 = j;
+        poly->u2 = sprite->u;
+        poly->v2 = sprite->v + sprite->h;
+        poly->u3 = sprite->u + sprite->w;
+        poly->v3 = sprite->v + sprite->h;
+        setPolyFT4(poly);
+        poly->x0 = poly->x2 = offsetX + sprite->x;
+        poly->x1 = poly->x3 = offsetX + sprite->x + sprite->w;
+        poly->y0 = poly->y1 = offsetY + sprite->y;
+        poly->y2 = poly->y3 = offsetY + sprite->y + sprite->h;
+        if (RotAverageNclip4(v[0], v[1], v[2], v[3], (s32 *)&poly->x0, (s32 *)&poly->x1, (s32 *)&poly->x3, (s32 *)&poly->x2, &depthPart, &z, &flag) > 0) {
             z >>= 2;
             if (z > 0 && z < 0x1000) {
-                AddPrim(&gDrawBuffer->ot[z], p);
+                AddPrim(&gDrawBuffer->ot[z], poly);
             }
         }
     }
@@ -434,13 +434,13 @@ void targetDrawMarker(MATRIX *matrix) {
  * of the party). */
 void targetDrawName(void) {
     u16 name[16];
-    u16 *p;
+    u16 *letter;
     u8 *w;
-    s32 ox;
-    u16 *s;
+    s32 offsetX;
+    u16 *str;
     s32 n;
     s32 j;
-    s32 i, x, off, c, f, x2;
+    s32 i, x, off, color, shown, x2;
     u8 one;
     Battle *battle;
 
@@ -462,7 +462,7 @@ void targetDrawName(void) {
             }
         }
         one = 1;
-        s = name;
+        str = name;
         n = 0;
     } else {
         if ((battle->targetKind & 0xC0) == 0xC0) {
@@ -475,22 +475,22 @@ void targetDrawName(void) {
         for (i = 0; i < 15; i++) {
             name[i] = gTargetAllNames[off + i];
         }
-        s = name;
+        str = name;
         n = 0;
     }
     do {
-    } while (s[n++]);
+    } while (str[n++]);
     fontSelect(4);
     do { /* FAKE: only steers register allocation */
         x = 0;
         i = 0;
-        ox = 10;
+        offsetX = 10;
         w = gGlyphWidths;
     again:
-        p = &name[i];
-        fontDrawPlain(x + ox, 0xA9, *p);
-        if (*p) {
-            x += w[*p - 0x5A];
+        letter = &name[i];
+        fontDrawPlain(x + offsetX, 0xA9, *letter);
+        if (*letter) {
+            x += w[*letter - 0x5A];
         } else {
             x += 4;
         }
@@ -514,27 +514,27 @@ void targetDrawName(void) {
             }
         }
         if (gFighters[gBattle.target].s.status & 0x400000) {
-            c = 0x808080;
+            color = 0x808080;
             if (gFighters[gBattle.target].c.maxHp / 4 >= gFighters[gBattle.target].c.hp) {
-                c = 0x4080;
+                color = 0x4080;
             }
             if (gFighters[gBattle.target].c.maxHp / 8 >= gFighters[gBattle.target].c.hp) {
-                c = 0x3080;
+                color = 0x3080;
             }
             fontSelect(0x10);
-            fontDrawColored(0x37, 0xBB, 0xB, c);
+            fontDrawColored(0x37, 0xBB, 0xB, color);
             splitDigits(gFighters[gBattle.target].c.hp);
-            for (j = 0, f = 0; j < 6; j++) {
-                if (gDigits[j + 3] != 0 || f != 0 || j == 5) {
-                    fontDrawColored(j * 8 + 5, 0xBB, gDigits[j + 3] + 1, c);
+            for (j = 0, shown = 0; j < 6; j++) {
+                if (gDigits[j + 3] != 0 || shown != 0 || j == 5) {
+                    fontDrawColored(j * 8 + 5, 0xBB, gDigits[j + 3] + 1, color);
                 }
-                f++;
+                shown++;
             }
             splitDigits(gFighters[gBattle.target].c.maxHp);
-            for (j = 0, f = 0, x2 = 0x3F0000; j < 6; j++) {
-                if (gDigits[j + 3] != 0xFF || f != 0) {
-                    fontDrawColored(x2 >> 16, 0xBB, gDigits[j + 3] + 1, c);
-                    f++;
+            for (j = 0, shown = 0, x2 = 0x3F0000; j < 6; j++) {
+                if (gDigits[j + 3] != 0xFF || shown != 0) {
+                    fontDrawColored(x2 >> 16, 0xBB, gDigits[j + 3] + 1, color);
+                    shown++;
                     x2 += 0x80000;
                 }
             }
@@ -564,7 +564,7 @@ typedef struct {
 #define RESULT (*(RotResult *)((u8 *)&gTargetPlace - 8))
 /* Show the targets that are chosen; gives their number less 1. */
 s16 targetsShow(void) {
-    MATRIX m, m2;
+    MATRIX matrix, whole;
     SVECTOR r;
     SVECTOR *mark;
     MATRIX *bone;
@@ -578,21 +578,21 @@ s16 targetsShow(void) {
         PushMatrix();
         for (i = 0; i < 9; i++) {
             if (hasFighterBit(gBattle.targetBits, i)) {
-                RotMatrixZYX_gte(&r, &m);
+                RotMatrixZYX_gte(&r, &matrix);
                 getMark(gFighters[i].s.actor, 0xE, &mark, &bone);
-                m.t[0] = gFighters[i].s.actor->pos.vx >> 12;
-                m.t[1] = gFighters[i].s.actor->pos.vy >> 12;
-                m.t[2] = gFighters[i].s.actor->pos.vz >> 12;
+                matrix.t[0] = gFighters[i].s.actor->pos.vx >> 12;
+                matrix.t[1] = gFighters[i].s.actor->pos.vy >> 12;
+                matrix.t[2] = gFighters[i].s.actor->pos.vz >> 12;
                 SetRotMatrix(bone);
                 SetTransMatrix(bone);
                 n++;
                 RotTrans(mark, &gTargetPlace, &flag);
-                m.t[0] = RESULT.v.vx;
-                m.t[1] = RESULT.v.vy;
-                m.t[2] = RESULT.v.vz;
-                CompMatrix(gActorCamera, &m, &m2);
-                RotMatrixZYX_gte(&r, &m2);
-                targetDrawMarker(&m2);
+                matrix.t[0] = RESULT.v.vx;
+                matrix.t[1] = RESULT.v.vy;
+                matrix.t[2] = RESULT.v.vz;
+                CompMatrix(gActorCamera, &matrix, &whole);
+                RotMatrixZYX_gte(&r, &whole);
+                targetDrawMarker(&whole);
             }
         }
         PopMatrix();

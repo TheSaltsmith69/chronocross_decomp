@@ -33,16 +33,16 @@ void colorDarken(s32 step, u8 *r, u8 *g, u8 *b) {
 /* Give the pieces of a file that have been loaded to the sound processor; 0: that was all. */
 s32 songSoundsGive(void) {
     s32 busy;
-    u8 *p;
+    u8 *sector;
 
     while (1) {
         busy = filesLoading();
-        p = sectorNext();
-        if (p == NULL) {
+        sector = sectorNext();
+        if (sector == NULL) {
             break;
         }
-        instrumentsPartsNext(p, 0x800, 1);
-        sectorFree(p);
+        instrumentsPartsNext(sector, 0x800, 1);
+        sectorFree(sector);
     }
     if (busy != 0) {
         return -1;

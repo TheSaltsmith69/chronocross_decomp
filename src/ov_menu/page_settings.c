@@ -49,23 +49,23 @@ void settingsToggle(s32 setting) {
 
 /* Put a button on a place of one of the tables of buttons. */
 void buttonsSet(s32 table, s32 place, s32 button) {
-    u32 *p;
+    u32 *buttons;
 
     switch (table) {
     case 0:
-        p = &gButtonsField;
+        buttons = &gButtonsField;
         break;
     case 1:
-        p = &gButtonsBattle;
+        buttons = &gButtonsBattle;
         break;
     case 2:
-        p = &gButtonsFieldMore;
+        buttons = &gButtonsFieldMore;
         break;
     case 3:
-        p = &gButtonsBattleMore;
+        buttons = &gButtonsBattleMore;
         break;
     }
-    *p = (*p & ~(0xF << (place * 4))) | ((button & 0xF) << (place * 4));
+    *buttons = (*buttons & ~(0xF << (place * 4))) | ((button & 0xF) << (place * 4));
 }
 
 /* Swap two buttons. */
@@ -110,19 +110,19 @@ void settingsPageInit(void) {
 
 /* Draw a window: four corners, the edges, then the see-through middle. */
 void settingsDrawWindow(s32 x, s32 y, s32 w, s32 h) {
-    CVECTOR c, d;
-    POLY_FT4 *p;
-    POLY_F4 *q;
-    s32 k, m;
+    CVECTOR frameColor, bright;
+    POLY_FT4 *poly;
+    POLY_F4 *middle;
+    s32 k, count;
     DR_TPAGE *t;
-    s32 tp = 0xAE;
-    s32 cl = 0x7F50;
+    s32 tpage = 0xAE;
+    s32 clut = 0x7F50;
     s32 i, dx, dy, u, v;
 
     for (i = 0; i < 4; i++) {
         v = u = dy = dx = 0;
-        p = (POLY_FT4 *)gPacket;
-        gPacket = (u8 *)(p + 1);
+        poly = (POLY_FT4 *)gPacket;
+        gPacket = (u8 *)(poly + 1);
         switch (i) {
         case 0:
             dx = -0x28;
@@ -149,91 +149,91 @@ void settingsDrawWindow(s32 x, s32 y, s32 w, s32 h) {
             v = 0x28;
             break;
         }
-        setPolyFT4(p);
-        setXY4(p, x + dx, y + dy, x + dx + 0x50, y + dy, x + dx, y + dy + 0x50, x + dx + 0x50, y + dy + 0x50);
-        setUV4(p, u + 0x28, v, u + 0x4F, v, u + 0x28, v + 0x27, u + 0x4F, v + 0x27);
-        setRGB0(p, 0x80, 0x80, 0x80);
-        p->tpage = tp;
-        p->clut = cl;
-        AddPrim(gOt + 7, p);
+        setPolyFT4(poly);
+        setXY4(poly, x + dx, y + dy, x + dx + 0x50, y + dy, x + dx, y + dy + 0x50, x + dx + 0x50, y + dy + 0x50);
+        setUV4(poly, u + 0x28, v, u + 0x4F, v, u + 0x28, v + 0x27, u + 0x4F, v + 0x27);
+        setRGB0(poly, 0x80, 0x80, 0x80);
+        poly->tpage = tpage;
+        poly->clut = clut;
+        AddPrim(gOt + 7, poly);
     }
     for (i = 0; i < (w - 0x40) / 32; i++) {
-        p = (POLY_FT4 *)gPacket;
-        gPacket = (u8 *)(p + 1);
-        setPolyFT4(p);
-        setXY4(p, x + i * 0x20 + 0x28, y - 0x18, x + i * 0x20 + 0x48, y - 0x18, x + i * 0x20 + 0x28, y + 8, x + i * 0x20 + 0x48, y + 8);
-        setUV4(p, 0, 0, 0xF, 0, 0, 0xF, 0xF, 0xF);
-        setRGB0(p, 0x80, 0x80, 0x80);
-        p->tpage = tp;
-        p->clut = cl;
-        AddPrim(gOt + 7, p);
-        p = (POLY_FT4 *)gPacket;
-        gPacket = (u8 *)(p + 1);
-        setPolyFT4(p);
-        setXY4(p, x + i * 0x20 + 0x28, y + h - 8, x + i * 0x20 + 0x48, y + h - 8, x + i * 0x20 + 0x28, y + h + 0x18, x + i * 0x20 + 0x48, y + h + 0x18);
-        setUV4(p, 0, 0x10, 0xF, 0x10, 0, 0x1F, 0xF, 0x1F);
-        setRGB0(p, 0x80, 0x80, 0x80);
-        p->tpage = tp;
-        p->clut = cl;
-        AddPrim(gOt + 7, p);
+        poly = (POLY_FT4 *)gPacket;
+        gPacket = (u8 *)(poly + 1);
+        setPolyFT4(poly);
+        setXY4(poly, x + i * 0x20 + 0x28, y - 0x18, x + i * 0x20 + 0x48, y - 0x18, x + i * 0x20 + 0x28, y + 8, x + i * 0x20 + 0x48, y + 8);
+        setUV4(poly, 0, 0, 0xF, 0, 0, 0xF, 0xF, 0xF);
+        setRGB0(poly, 0x80, 0x80, 0x80);
+        poly->tpage = tpage;
+        poly->clut = clut;
+        AddPrim(gOt + 7, poly);
+        poly = (POLY_FT4 *)gPacket;
+        gPacket = (u8 *)(poly + 1);
+        setPolyFT4(poly);
+        setXY4(poly, x + i * 0x20 + 0x28, y + h - 8, x + i * 0x20 + 0x48, y + h - 8, x + i * 0x20 + 0x28, y + h + 0x18, x + i * 0x20 + 0x48, y + h + 0x18);
+        setUV4(poly, 0, 0x10, 0xF, 0x10, 0, 0x1F, 0xF, 0x1F);
+        setRGB0(poly, 0x80, 0x80, 0x80);
+        poly->tpage = tpage;
+        poly->clut = clut;
+        AddPrim(gOt + 7, poly);
     }
     for (i = 0; i < (h - 0x40) / 32; i++) {
-        p = (POLY_FT4 *)gPacket;
-        gPacket = (u8 *)(p + 1);
-        setPolyFT4(p);
-        setXY4(p, x - 0x18, y + i * 0x20 + 0x20, x + 8, y + i * 0x20 + 0x20, x - 0x18, y + i * 0x20 + 0x40, x + 8, y + i * 0x20 + 0x40);
-        setUV4(p, 0x10, 0, 0x1F, 0, 0x10, 0xF, 0x1F, 0xF);
-        setRGB0(p, 0x80, 0x80, 0x80);
-        p->tpage = tp;
-        p->clut = cl;
-        AddPrim(gOt + 7, p);
-        p = (POLY_FT4 *)gPacket;
-        gPacket = (u8 *)(p + 1);
-        setPolyFT4(p);
-        setXY4(p, x + w - 8, y + i * 0x20 + 0x20, x + w + 0x18, y + i * 0x20 + 0x20, x + w - 8, y + i * 0x20 + 0x40, x + w + 0x18, y + i * 0x20 + 0x40);
-        setUV4(p, 0x10, 0x10, 0x1F, 0x10, 0x10, 0x1F, 0x1F, 0x1F);
-        setRGB0(p, 0x80, 0x80, 0x80);
-        p->tpage = tp;
-        p->clut = cl;
-        AddPrim(gOt + 7, p);
+        poly = (POLY_FT4 *)gPacket;
+        gPacket = (u8 *)(poly + 1);
+        setPolyFT4(poly);
+        setXY4(poly, x - 0x18, y + i * 0x20 + 0x20, x + 8, y + i * 0x20 + 0x20, x - 0x18, y + i * 0x20 + 0x40, x + 8, y + i * 0x20 + 0x40);
+        setUV4(poly, 0x10, 0, 0x1F, 0, 0x10, 0xF, 0x1F, 0xF);
+        setRGB0(poly, 0x80, 0x80, 0x80);
+        poly->tpage = tpage;
+        poly->clut = clut;
+        AddPrim(gOt + 7, poly);
+        poly = (POLY_FT4 *)gPacket;
+        gPacket = (u8 *)(poly + 1);
+        setPolyFT4(poly);
+        setXY4(poly, x + w - 8, y + i * 0x20 + 0x20, x + w + 0x18, y + i * 0x20 + 0x20, x + w - 8, y + i * 0x20 + 0x40, x + w + 0x18, y + i * 0x20 + 0x40);
+        setUV4(poly, 0x10, 0x10, 0x1F, 0x10, 0x10, 0x1F, 0x1F, 0x1F);
+        setRGB0(poly, 0x80, 0x80, 0x80);
+        poly->tpage = tpage;
+        poly->clut = clut;
+        AddPrim(gOt + 7, poly);
     }
-    c.r = 0x80;
-    c.g = 0x80;
-    c.b = 0x80;
-    colorDarken(gWindowFrame, &c.r, &c.g, &c.b);
-    d.r = (c.r * 255) / 128;
-    d.g = (c.g * 255) / 128;
-    d.b = (c.b * 255) / 128;
+    frameColor.r = 0x80;
+    frameColor.g = 0x80;
+    frameColor.b = 0x80;
+    colorDarken(gWindowFrame, &frameColor.r, &frameColor.g, &frameColor.b);
+    bright.r = (frameColor.r * 255) / 128;
+    bright.g = (frameColor.g * 255) / 128;
+    bright.b = (frameColor.b * 255) / 128;
     for (k = 0; k < h / 64; k++) {
-        for (m = 0; m < w / 64;) {
-            p = (POLY_FT4 *)gPacket;
-            gPacket = (u8 *)(p + 1);
-            setXY4(p, x + m * 0x40, y + k * 0x40, x + m * 0x40 + 0x40, y + k * 0x40, x + m * 0x40, y + k * 0x40 + 0x40, x + m * 0x40 + 0x40, y + k * 0x40 + 0x40);
-            setUV4(p, 0, 0x20, 0x1F, 0x20, 0, 0x3F, 0x1F, 0x3F);
-            p->tpage = tp;
-            p->clut = cl;
-            *(u32 *)&p->r0 = *(u32 *)&c;
-            setPolyFT4(p);
-            SetSemiTrans(p, 1);
-            AddPrim(gOt + 7, p);
-            q = (POLY_F4 *)gPacket;
+        for (count = 0; count < w / 64;) {
+            poly = (POLY_FT4 *)gPacket;
+            gPacket = (u8 *)(poly + 1);
+            setXY4(poly, x + count * 0x40, y + k * 0x40, x + count * 0x40 + 0x40, y + k * 0x40, x + count * 0x40, y + k * 0x40 + 0x40, x + count * 0x40 + 0x40, y + k * 0x40 + 0x40);
+            setUV4(poly, 0, 0x20, 0x1F, 0x20, 0, 0x3F, 0x1F, 0x3F);
+            poly->tpage = tpage;
+            poly->clut = clut;
+            *(u32 *)&poly->r0 = *(u32 *)&frameColor;
+            setPolyFT4(poly);
+            SetSemiTrans(poly, 1);
+            AddPrim(gOt + 7, poly);
+            middle = (POLY_F4 *)gPacket;
             {
-                register POLY_F4 *r __asm__("$4") = q; /* FAKE: the original copies the pointer to a0 before the corners */
-                q->x0 = x + m * 0x40;
-                q->x2 = x + m * 0x40;
-                m++;
-                q->y0 = y + k * 0x40;
-                q->x1 = x + m * 0x40;
-                q->y1 = y + k * 0x40;
-                q->y2 = y + k * 0x40 + 0x40;
-                q->x3 = x + m * 0x40;
-                q->y3 = y + k * 0x40 + 0x40;
-                gPacket = (u8 *)(q + 1);
-                *(u32 *)&q->r0 = *(u32 *)&d;
-                setPolyF4(q);
+                register POLY_F4 *r __asm__("$4") = middle; /* FAKE: the original copies the pointer to a0 before the corners */
+                middle->x0 = x + count * 0x40;
+                middle->x2 = x + count * 0x40;
+                count++;
+                middle->y0 = y + k * 0x40;
+                middle->x1 = x + count * 0x40;
+                middle->y1 = y + k * 0x40;
+                middle->y2 = y + k * 0x40 + 0x40;
+                middle->x3 = x + count * 0x40;
+                middle->y3 = y + k * 0x40 + 0x40;
+                gPacket = (u8 *)(middle + 1);
+                *(u32 *)&middle->r0 = *(u32 *)&bright;
+                setPolyF4(middle);
                 SetSemiTrans(r, 1);
             }
-            AddPrim(gOt + 8, q);
+            AddPrim(gOt + 8, middle);
         }
     }
     t = (DR_TPAGE *)gPacket;
@@ -245,16 +245,16 @@ void settingsDrawWindow(s32 x, s32 y, s32 w, s32 h) {
 
 /* The turning icon that shows loading. */
 void settingsDrawLoading(s32 x, s32 y) {
-    POLY_FT4 *p = (POLY_FT4 *)gPacket;
+    POLY_FT4 *poly = (POLY_FT4 *)gPacket;
 
-    gPacket = (u8 *)(p + 1);
-    setPolyFT4(p);
-    setXY4(p, x, y, x + 0x20, y, x, y + 0x20, x + 0x20, y + 0x20);
-    setUV4(p, (gLoadingPicture + 4) * 16, 0x50, (gLoadingPicture + 4) * 16 + 0xF, 0x50, (gLoadingPicture + 4) * 16, 0x5F, (gLoadingPicture + 4) * 16 + 0xF, 0x5F);
-    p->tpage = 0x8E;
-    p->clut = 0x7F50;
-    setRGB0(p, 0x80, 0x80, 0x80);
-    AddPrim(gOt, p);
+    gPacket = (u8 *)(poly + 1);
+    setPolyFT4(poly);
+    setXY4(poly, x, y, x + 0x20, y, x, y + 0x20, x + 0x20, y + 0x20);
+    setUV4(poly, (gLoadingPicture + 4) * 16, 0x50, (gLoadingPicture + 4) * 16 + 0xF, 0x50, (gLoadingPicture + 4) * 16, 0x5F, (gLoadingPicture + 4) * 16 + 0xF, 0x5F);
+    poly->tpage = 0x8E;
+    poly->clut = 0x7F50;
+    setRGB0(poly, 0x80, 0x80, 0x80);
+    AddPrim(gOt, poly);
     gLoadingFrames++;
     if (gLoadingFrames >= 9) {
         gLoadingFrames = 0;
@@ -271,13 +271,13 @@ static __inline__ s32 ctr(s32 w) {
 void settingsDrawPreview(s32 x) {
     s32 w;
     s32 unused[2]; /* FAKE: unused stack slot */
-    s32 q = x + 0x82;
+    s32 previewX = x + 0x82;
 
     if (gFrameChanging == 0) {
         w = menuTextWidth(menuMessage(gMenuTexts, 0x5B));
-        menuDrawText(menuMessage(gMenuTexts, 0x5B), q + ctr(w), 0x14A, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, 0x5B), previewX + ctr(w), 0x14A, 0x808080);
         w = menuTextWidth(menuMessage(gMenuTexts, gWindowFrame + 0x5C));
-        menuDrawText(menuMessage(gMenuTexts, gWindowFrame + 0x5C), q + ctr(w), 0x162, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, gWindowFrame + 0x5C), previewX + ctr(w), 0x162, 0x808080);
     }
     settingsDrawLoading(x + 0x14A, 0x172);
     settingsDrawWindow(x + 0xB2, 0x11A, 0xC0, 0x80);
@@ -285,13 +285,13 @@ void settingsDrawPreview(s32 x) {
 
 /* The bar behind a choice. */
 void settingsDrawBar(s32 x, s32 y, void *ot) {
-    POLY_F4 *p = (POLY_F4 *)gPacket;
+    POLY_F4 *poly = (POLY_F4 *)gPacket;
 
-    gPacket = (u8 *)(p + 1);
-    setPolyF4(p);
-    setXY4(p, x, y, x + 0x52, y, x, y + 0x14, x + 0x52, y + 0x14);
-    setRGB0(p, 0xA0, 0x60, 0);
-    AddPrim(ot, p);
+    gPacket = (u8 *)(poly + 1);
+    setPolyF4(poly);
+    setXY4(poly, x, y, x + 0x52, y, x, y + 0x14, x + 0x52, y + 0x14);
+    setRGB0(poly, 0xA0, 0x60, 0);
+    AddPrim(ot, poly);
 }
 
 INCLUDE_RODATA("asm/ov_menu/nonmatchings/page_settings", gSettingBits);
@@ -301,27 +301,27 @@ void settingsDrawLine(s32 message, s32 x, s32 y, s32 w, s32 c0, s32 c1, s32 c2) 
     u8 buf[0x68];
     u8 sep[] = "\t\n";
     s32 i = 0;
-    u8 *p;
+    u8 *word;
 
     strcpy(buf, menuMessage(gMenuTexts, message));
-    p = strtok(buf, sep);
-    while (p != 0) {
-        s32 c = 0x808080;
+    word = strtok(buf, sep);
+    while (word != 0) {
+        s32 color = 0x808080;
 
         if (i == 0) {
-            c = c0;
+            color = c0;
         }
         if (i == 1) {
-            c = c1;
+            color = c1;
             x = w + 0xCE;
         }
         if (i == 2) {
-            c = c2;
+            color = c2;
             x += 0x62;
         }
-        menuDrawText(p, x, y, c);
+        menuDrawText(word, x, y, color);
         i++;
-        p = strtok(0, sep);
+        word = strtok(0, sep);
         if (i >= 3) {
             break;
         }
@@ -330,121 +330,121 @@ void settingsDrawLine(s32 message, s32 x, s32 y, s32 w, s32 c0, s32 c1, s32 c2) 
 
 /* The list of settings. The choices for vibration and the stick are dark if the controller has none. */
 void settingsDrawList(s32 x, s32 y) {
-    s32 i, d, c0, c1, c2, yy, oy;
+    s32 i, shift, colorSticks, colorSecond, colorFirst, lineY, lineOffset;
     u8 buf[0x14];
 
     menuDrawPart(x, y, gMenuWindowParts[0], 0x40, gOt + 0xC, 0, 0x808080);
-    for (i = 0, oy = 0x10; i < 5; i++) {
-        d = 0;
-        c1 = 0x808080;
-        c2 = 0x808080;
+    for (i = 0, lineOffset = 0x10; i < 5; i++) {
+        shift = 0;
+        colorSecond = 0x808080;
+        colorFirst = 0x808080;
         if (settingsGet(i) != 0) {
-            c1 = 0x707070;
-            d = 0x62;
+            colorSecond = 0x707070;
+            shift = 0x62;
         } else {
-            c2 = 0x707070;
+            colorFirst = 0x707070;
         }
         {
-            s32 e1 = d + 0xE5;
-            s32 X1 = x + e1;
+            s32 barOffset = shift + 0xE5;
+            s32 barX = x + barOffset;
 
-            yy = y + oy;
-            settingsDrawBar(X1, yy - 2, gOt + 0xB);
+            lineY = y + lineOffset;
+            settingsDrawBar(barX, lineY - 2, gOt + 0xB);
         }
-        settingsDrawLine(i + 0x53, x + 0x18, yy, x + 0x18, 0x808080, c2, c1);
-        oy += 24;
+        settingsDrawLine(i + 0x53, x + 0x18, lineY, x + 0x18, 0x808080, colorFirst, colorSecond);
+        lineOffset += 24;
     }
-    d = 0;
-    c1 = 0x808080;
-    c2 = 0x808080;
+    shift = 0;
+    colorSecond = 0x808080;
+    colorFirst = 0x808080;
     if (settingsGet(5) != 0) {
-        c1 = 0x707070;
-        d = 0x62;
+        colorSecond = 0x707070;
+        shift = 0x62;
     } else {
-        c2 = 0x707070;
+        colorFirst = 0x707070;
     }
     {
-        s32 e2 = d + 0xE5;
-        s32 X2 = x + e2;
+        s32 barOffset = shift + 0xE5;
+        s32 barX = x + barOffset;
 
-        settingsDrawBar(X2, y + 0x86, gOt + 0xB);
+        settingsDrawBar(barX, y + 0x86, gOt + 0xB);
     }
     menuDrawPart(x + 0x18, y + 0x84, gMenuWindowParts[0], buttonForAction(0, 1) + 0x7C, gOt + 4, 0, 0x808080);
-    settingsDrawLine(0x58, x + 0x30, y + 0x88, x + 0x18, 0x808080, c2, c1);
-    d = 0;
-    c0 = 0x808080;
-    c1 = 0x808080;
-    c2 = 0x808080;
+    settingsDrawLine(0x58, x + 0x30, y + 0x88, x + 0x18, 0x808080, colorFirst, colorSecond);
+    shift = 0;
+    colorSticks = 0x808080;
+    colorSecond = 0x808080;
+    colorFirst = 0x808080;
     if (settingsGet(6) != 0) {
-        c1 = 0x707070;
-        d = 0x62;
+        colorSecond = 0x707070;
+        shift = 0x62;
     } else {
-        c2 = 0x707070;
+        colorFirst = 0x707070;
     }
     if (settingsHasMotors() == 0) {
-        c1 = 0x404040;
-        c2 = 0x404040;
-        c0 = 0x404040;
+        colorSecond = 0x404040;
+        colorFirst = 0x404040;
+        colorSticks = 0x404040;
     }
-    if (c0 != 0x404040) {
+    if (colorSticks != 0x404040) {
         {
-            s32 e3 = d + 0xE5;
-            s32 X3 = x + e3;
+            s32 barOffset = shift + 0xE5;
+            s32 barX = x + barOffset;
 
-            settingsDrawBar(X3, y + 0x9E, gOt + 0xB);
+            settingsDrawBar(barX, y + 0x9E, gOt + 0xB);
         }
     }
-    settingsDrawLine(0x59, x + 0x18, y + 0xA0, x + 0x18, c0, c2, c1);
-    d = 0;
-    c0 = 0x808080;
-    c1 = 0x808080;
-    c2 = 0x808080;
+    settingsDrawLine(0x59, x + 0x18, y + 0xA0, x + 0x18, colorSticks, colorFirst, colorSecond);
+    shift = 0;
+    colorSticks = 0x808080;
+    colorSecond = 0x808080;
+    colorFirst = 0x808080;
     if (settingsGet(7) != 0) {
-        c1 = 0x707070;
-        d = 0x62;
+        colorSecond = 0x707070;
+        shift = 0x62;
     } else {
-        c2 = 0x707070;
+        colorFirst = 0x707070;
     }
     if (settingsHasSticks() == 0) {
-        c1 = 0x404040;
-        c2 = 0x404040;
-        c0 = 0x404040;
+        colorSecond = 0x404040;
+        colorFirst = 0x404040;
+        colorSticks = 0x404040;
     }
     if (buttonForAction(1, 0) == 0) {
         __builtin_strcpy(buf, "Left ");
     } else {
         __builtin_strcpy(buf, "Right ");
     }
-    if (c0 != 0x404040) {
+    if (colorSticks != 0x404040) {
         {
-            s32 e4 = d + 0xE5;
-            s32 X4 = x + e4;
+            s32 barOffset = shift + 0xE5;
+            s32 barX = x + barOffset;
 
-            settingsDrawBar(X4, y + 0xB6, gOt + 0xB);
+            settingsDrawBar(barX, y + 0xB6, gOt + 0xB);
         }
     }
-    menuDrawText(buf, x + 0x18, y + 0xB8, c0);
+    menuDrawText(buf, x + 0x18, y + 0xB8, colorSticks);
     {
-        s32 e5 = menuTextWidth(buf) + 0x18;
+        s32 choiceOffset = menuTextWidth(buf) + 0x18;
 
-        settingsDrawLine(0x5A, x + e5, y + 0xB8, x + 0x18, c0, c2, c1);
+        settingsDrawLine(0x5A, x + choiceOffset, y + 0xB8, x + 0x18, colorSticks, colorFirst, colorSecond);
     }
 }
 
 /* Head of the pages for the buttons, with arrows on both sides. */
 void buttonsDrawHead(s32 n, s32 x, s32 y) {
     s32 t[2] = { 0x6B, 0x76 };
-    s32 k, k2;
-    s32 c = 0x808080;
+    s32 k, arrowX;
+    s32 color = 0x808080;
 
-    menuDrawPart(x, y, gMenuWindowParts[0], 0x43, gOt + 4, 0, c);
+    menuDrawPart(x, y, gMenuWindowParts[0], 0x43, gOt + 4, 0, color);
     menuDrawText(menuMessage(gMenuTexts, t[n]), x + 0x20, y + 0x12, 0x808080);
     y += 0x16;
     k = gButtonsArrow >> 16;
-    k2 = k - 0x10;
-    menuDrawPart(x - k2, y, gMenuWindowParts[7], 3, gOt + 4, 0, c);
+    arrowX = k - 0x10;
+    menuDrawPart(x - arrowX, y, gMenuWindowParts[7], 3, gOt + 4, 0, color);
     k += 0x130;
-    menuDrawPart(x + k, y, gMenuWindowParts[7], 1, gOt + 4, 0, c);
+    menuDrawPart(x + k, y, gMenuWindowParts[7], 1, gOt + 4, 0, color);
     if (gButtonsArrow > 0x40000) {
         gButtonsArrow = 0;
     } else {
@@ -461,11 +461,11 @@ static __inline__ u8 *msg(s32 n) {
 
 /* Buttons in the field. The last two say "Slow Motion" and "Fast Forward" with the Time Shifter, else "Not used". */
 void buttonsDrawField(s32 x, s32 y) {
-    Table8 a = gButtonTextIds;
+    Table8 buttonTextIds = gButtonTextIds;
     s32 b[8] = { 0x6C, 0x6D, 0x6E, 0x6F, 0x70, 0x71, 0x7E, 0x7E };
-    s32 p0 = 0x10;
-    s32 q0 = 0x14;
-    s32 i, p, q;
+    s32 partStart = 0x10;
+    s32 textStart = 0x14;
+    s32 i, partOffset, textOffset;
 
     menuDrawPart(x, y, gMenuWindowParts[0], 0x41, gOt + 4, 0, 0x808080);
     if (gSave.keyItems[1] & 0x20000000) {
@@ -476,17 +476,17 @@ void buttonsDrawField(s32 x, s32 y) {
         b[1] = 0xB1;
     }
     for (i = 0; i < 8; i++) {
-        q = i * 0x18 + 0x14;
-        p = i * 0x18 + 0x10;
-        menuDrawText(msg(b[i]), x + 0x54, y + q, 0x808080);
-        menuDrawPart(x + 0x10, y + p, gMenuWindowParts[0], a.w[buttonForAction(0, i)], gOt + 4, 0, 0x808080);
+        textOffset = i * 0x18 + 0x14;
+        partOffset = i * 0x18 + 0x10;
+        menuDrawText(msg(b[i]), x + 0x54, y + textOffset, 0x808080);
+        menuDrawPart(x + 0x10, y + partOffset, gMenuWindowParts[0], buttonTextIds.w[buttonForAction(0, i)], gOt + 4, 0, 0x808080);
     }
 }
 
 /* Sticks and more buttons in the field. */
 void buttonsDrawFieldMore(s32 x, s32 y, s32 color) {
     s32 t[4] = { 0x74, 0x75, 0x6C, 0x6D };
-    s32 i, h, h2, k, id;
+    s32 i, h, textY, k, id;
 
     menuDrawPart(x, y, gMenuWindowParts[0], 0x42, gOt + 4, 0, color);
     for (i = 0; i < 4; i++) {
@@ -499,12 +499,12 @@ void buttonsDrawFieldMore(s32 x, s32 y, s32 color) {
             menuDrawPart(x + 0x10, y + k, gMenuWindowParts[0], buttonForAction(1, i) + 0x4C, gOt + 4, 0, color);
         } else {
             id = t[i];
-            h2 = i * 0x18 + 0x14;
-            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + h2, color);
+            textY = i * 0x18 + 0x14;
+            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + textY, color);
             if (buttonForAction(1, i)) {
-                menuDrawText(gRightStickText, x + 0x10, y + h2, color);
+                menuDrawText(gRightStickText, x + 0x10, y + textY, color);
             } else {
-                menuDrawText(gLeftStickText, x + 0x10, y + h2, color);
+                menuDrawText(gLeftStickText, x + 0x10, y + textY, color);
             }
         }
     }
@@ -516,11 +516,11 @@ INCLUDE_RODATA("asm/ov_menu/nonmatchings/page_settings", gLeftStickText);
 
 /* Buttons in battle. */
 void buttonsDrawBattle(s32 x, s32 y) {
-    Table8 a = gButtonTextIds;
+    Table8 buttonTextIds = gButtonTextIds;
     s32 b[8] = { 0x77, 0x78, 0x79, 0x7A, 0x7B, 0x7C, 0x7E, 0x7E };
-    s32 p0 = 0x10;
-    s32 q0 = 0x14;
-    s32 i, id, p, q;
+    s32 partStart = 0x10;
+    s32 textStart = 0x14;
+    s32 i, id, partOffset, textOffset;
 
     menuDrawPart(x, y, gMenuWindowParts[0], 0x41, gOt + 4, 0, 0x808080);
     if (gSave.keyItems[1] & 0x20000000) {
@@ -528,18 +528,18 @@ void buttonsDrawBattle(s32 x, s32 y) {
         b[7] = 0x73;
     }
     for (i = 0; i < 8; i++) {
-        q = i * 0x18 + 0x14;
-        p = i * 0x18 + 0x10;
+        textOffset = i * 0x18 + 0x14;
+        partOffset = i * 0x18 + 0x10;
         id = b[i];
-        menuDrawText(menuMessage(gMenuTexts, id), x + 0x54, y + q, 0x808080);
-        menuDrawPart(x + 0x10, y + p, gMenuWindowParts[0], a.w[buttonForAction(2, i)], gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, id), x + 0x54, y + textOffset, 0x808080);
+        menuDrawPart(x + 0x10, y + partOffset, gMenuWindowParts[0], buttonTextIds.w[buttonForAction(2, i)], gOt + 4, 0, 0x808080);
     }
 }
 
 /* Sticks and more buttons in battle. */
 void buttonsDrawBattleMore(s32 x, s32 y, s32 color) {
     s32 t[4] = { 0x7D, 0x7E, 0x77, 0x78 };
-    s32 i, h, h2, k, id;
+    s32 i, h, textY, k, id;
 
     menuDrawPart(x, y, gMenuWindowParts[0], 0x42, gOt + 4, 0, color);
     for (i = 0; i < 4; i++) {
@@ -552,12 +552,12 @@ void buttonsDrawBattleMore(s32 x, s32 y, s32 color) {
             menuDrawPart(x + 0x10, y + k, gMenuWindowParts[0], buttonForAction(3, i) + 0x4C, gOt + 4, 0, color);
         } else {
             id = t[i];
-            h2 = i * 0x18 + 0x14;
-            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + h2, color);
+            textY = i * 0x18 + 0x14;
+            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + textY, color);
             if (buttonForAction(3, i)) {
-                menuDrawText(gRightStickText, x + 0x10, y + h2, color);
+                menuDrawText(gRightStickText, x + 0x10, y + textY, color);
             } else {
-                menuDrawText(gLeftStickText, x + 0x10, y + h2, color);
+                menuDrawText(gLeftStickText, x + 0x10, y + textY, color);
             }
         }
     }
@@ -577,7 +577,7 @@ void buttonsDrawHelp(s32 x, s32 y) {
 
 /* Draw a page of the buttons, with the cursor. */
 void buttonsDrawPage(s32 page) {
-    s32 col, x, y, n, m;
+    s32 col, x, y, n, cursorY;
 
     col = (((s32 (*)(s32))settingsHasSticks)(page) == 0) ? (0x404040) : (0x808080);
     buttonsDrawHead(page, 0x20, 0x18);
@@ -598,8 +598,8 @@ void buttonsDrawPage(s32 page) {
         y = 0x50;
         n = gMenu.line[1];
     }
-    m = n * 24 + 0x14;
-    y += m;
+    cursorY = n * 24 + 0x14;
+    y += cursorY;
     menuDrawCursor(x - 0x10, y, 1, gOt + 1);
 }
 

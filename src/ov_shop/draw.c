@@ -10,81 +10,81 @@ extern const NumText gShopBlankNumber;
 
 /* Copy one of the four extra letters into the picture of a text. */
 void shopExtraLetter(s32 col, u8 *dst, s32 blk) {
-    s32 i, *d, *s;
+    s32 i, *dstWord, *srcWord;
 
-    s = gShopExtraLetters;
-    d = (s32 *)(dst + col * 8);
+    srcWord = gShopExtraLetters;
+    dstWord = (s32 *)(dst + col * 8);
     i = 0;
-    s += 0x10;
-    s = (s32 *)((u8 *)s + (blk << 7));
+    srcWord += 0x10;
+    srcWord = (s32 *)((u8 *)srcWord + (blk << 7));
     do {
-        *d++ = *s++;
+        *dstWord++ = *srcWord++;
         i++;
-        *d = *s++;
-        d += 15;
+        *dstWord = *srcWord++;
+        dstWord += 15;
     } while (i < 15);
 }
 
 /* Draw a letter of the BIOS font (16 x 15) into the picture of a text, with a shadow. */
 void shopMakeGlyph(s32 col, u16 *buf, u16 *src) {
-    u16 *d, *s;
+    u16 *out, *line;
     s32 i, j, k;
 
-    s = src;
-    d = buf + col * 4;
+    line = src;
+    out = buf + col * 4;
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 4; j++) {
-            *d++ = 0;
+            *out++ = 0;
         }
-        d += 28;
+        out += 28;
     }
-    d = buf + col * 4;
-    d += 32;
+    out = buf + col * 4;
+    out += 32;
     for (i = 0; i < 15; i++) {
         for (j = 7; j >= 4; j--) {
             k = j + 1;
-            *d |= (((*src >> k) & 1) * 2) << ((3 - (j & 3)) * 4);
+            *out |= (((*src >> k) & 1) * 2) << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 3; j >= 0; j--) {
             k = j + 1;
-            *d |= (((*src >> k) & 1) * 2) << ((3 - (j & 3)) * 4);
+            *out |= (((*src >> k) & 1) * 2) << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 15; j >= 12; j--) {
             k = j + 1;
             if (j == 15) {
                 k = 0;
             }
-            *d |= (((*src >> k) & 1) * 2) << ((3 - (j & 3)) * 4);
+            *out |= (((*src >> k) & 1) * 2) << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 11; j >= 8; j--) {
             k = j + 1;
-            *d |= (((*src >> k) & 1) * 2) << ((3 - (j & 3)) * 4);
+            *out |= (((*src >> k) & 1) * 2) << ((3 - (j & 3)) * 4);
         }
-        d += 29;
+        out += 29;
         src++;
     }
-    src = s;
-    d = buf + col * 4;
+    src = line;
+    out = buf + col * 4;
     for (i = 0; i < 15; i++) {
         for (j = 7; j >= 4; j--) {
-            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 3; j >= 0; j--) {
-            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 15; j >= 12; j--) {
-            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 11; j >= 8; j--) {
-            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
         }
-        d += 29;
+        out += 29;
         src++;
     }
 }
@@ -107,15 +107,15 @@ void shopLoadPalette(void) {
 /* Width of a name. */
 s32 shopNameWidth(u8 *s) {
     s32 w;
-    u8 c;
+    u8 code;
     FontLetter *letter;
 
     w = 0;
-    c = *s;
-    if (c != 0) {
+    code = *s;
+    if (code != 0) {
         do {
-            if ((u8)(c - 0x21) < 0x9D || c == 0xDB) {
-                if (c == 0xDB) {
+            if ((u8)(code - 0x21) < 0x9D || code == 0xDB) {
+                if (code == 0xDB) {
                     letter = (FontLetter *)(gMenuFont->letters[3] + (s32)gMenuFont);
                 } else {
                     letter = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (s32)gMenuFont);
@@ -129,8 +129,8 @@ s32 shopNameWidth(u8 *s) {
                 w += 4;
             }
             s++;
-            c = *s;
-        } while (c != 0);
+            code = *s;
+        } while (code != 0);
     }
     return w;
 }
@@ -138,7 +138,7 @@ s32 shopNameWidth(u8 *s) {
 /* Copy the font's colors one line down, all grey but the first two. */
 void shopGreyPalette(void) {
     RECT rect;
-    u16 clut, *src, *dst, *s, *d;
+    u16 clut, *src, *dst, *from, *to;
     s32 i, r, g, b;
 
     clut = ((FontLetter *)(gMenuFont->letters[0] + (u32)gMenuFont))->clut;
@@ -151,20 +151,20 @@ void shopGreyPalette(void) {
     StoreImage(&rect, src);
     DrawSync(0);
     i = 0;
-    d = dst;
-    s = src;
+    to = dst;
+    from = src;
     for (; i < 16; i++) {
-        b = (*s >> 10) & 0x1F;
-        g = (*s >> 5) & 0x1F;
-        r = *s & 0x1F;
+        b = (*from >> 10) & 0x1F;
+        g = (*from >> 5) & 0x1F;
+        r = *from & 0x1F;
         if (i >= 2) {
             b = 10;
             g = 10;
             r = 10;
         }
-        *d = (b << 10) | (g << 5) | r;
-        d++;
-        s++;
+        *to = (b << 10) | (g << 5) | r;
+        to++;
+        from++;
     }
     rect.y++;
     LoadImage(&rect, dst);
@@ -175,22 +175,22 @@ void shopGreyPalette(void) {
 
 /* Draw a letter. */
 void shopDrawLetter(s32 x, s32 y, FontLetter *letter, void *ot, s32 cy, s32 col) {
-    u32 cl = letter->clut;
-    POLY_FT4 *p = (POLY_FT4 *)gPacket;
+    u32 clut = letter->clut;
+    POLY_FT4 *poly = (POLY_FT4 *)gPacket;
 
-    gPacket = (u8 *)(p + 1);
-    setXY4(p, letter->x + x, letter->y + y, letter->w + (letter->x + x), letter->y + y, letter->x + x, letter->h + (letter->y + y), letter->w + (letter->x + x), letter->h + (letter->y + y));
-    setUV4(p, letter->u, letter->v, letter->u + letter->w, letter->v, letter->u, letter->v + letter->h, letter->u + letter->w, letter->v + letter->h);
-    *(s32 *)&p->r0 = col;
-    p->clut = (((cl >> 6) + cy) << 6) | (cl & 0x3F);
-    p->tpage = letter->tpage;
-    setPolyFT4(p);
-    AddPrim(ot, p);
+    gPacket = (u8 *)(poly + 1);
+    setXY4(poly, letter->x + x, letter->y + y, letter->w + (letter->x + x), letter->y + y, letter->x + x, letter->h + (letter->y + y), letter->w + (letter->x + x), letter->h + (letter->y + y));
+    setUV4(poly, letter->u, letter->v, letter->u + letter->w, letter->v, letter->u, letter->v + letter->h, letter->u + letter->w, letter->v + letter->h);
+    *(s32 *)&poly->r0 = col;
+    poly->clut = (((clut >> 6) + cy) << 6) | (clut & 0x3F);
+    poly->tpage = letter->tpage;
+    setPolyFT4(poly);
+    AddPrim(ot, poly);
 }
 
 /* Draw a name (in the game's own letters); returns its width. */
 s32 shopDrawName(u8 *s, s32 x, s32 y, u32 col) {
-    u8 *c;
+    u8 *rgb;
     FontLetter *letter;
     s32 w = 0;
     s32 flag = 0;
@@ -201,9 +201,9 @@ s32 shopDrawName(u8 *s, s32 x, s32 y, u32 col) {
         flag = 1;
     }
     *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
-    c = (u8 *)&col;
-    c[1] = (c[1] * gShopBrightness) / 128;
-    c[2] = (c[2] * gShopBrightness) / 128;
+    rgb = (u8 *)&col;
+    rgb[1] = (rgb[1] * gShopBrightness) / 128;
+    rgb[2] = (rgb[2] * gShopBrightness) / 128;
     while (*s != 0) {
         if ((u8)(*s - 0x21) < 0x9D || *s == 0xDB) {
             if (*s == 0xDB) {
@@ -231,38 +231,38 @@ s32 shopDrawName(u8 *s, s32 x, s32 y, u32 col) {
 
 /* Width of a text. */
 s32 shopTextWidth(const u8 *str) {
-    const u8 *s = str;
+    const u8 *next = str;
     FontLetter *letter;
     s32 w = 0;
     s32 g, t;
 
-    while (*s != 0) {
-        if (*s == 9) {
-            s++;
+    while (*next != 0) {
+        if (*next == 9) {
+            next++;
             w = 0x80;
         } else {
-            if (*s != 0xD && *s != 0xA) {
+            if (*next != 0xD && *next != 0xA) {
                 g = -1;
-                if (*s == 0x81 && s[1] == 0x67) {
+                if (*next == 0x81 && next[1] == 0x67) {
                     g = 0x5E;
-                    s++;
-                } else if (*s == 0x81 && s[1] == 0x68) {
+                    next++;
+                } else if (*next == 0x81 && next[1] == 0x68) {
                     g = 0x5F;
-                    s++;
-                } else if (*s == 0x81 && s[1] == 0x9B) {
+                    next++;
+                } else if (*next == 0x81 && next[1] == 0x9B) {
                     g = 0xA0;
-                    s++;
-                } else if ((*s == 0x81 && s[1] == 0x7E) || (*s == 0x82 && s[1] == 0x77)) {
+                    next++;
+                } else if ((*next == 0x81 && next[1] == 0x7E) || (*next == 0x82 && next[1] == 0x77)) {
                     g = 0x96;
-                    s++;
-                } else if ((u8)(*s - 0x30) < 10) {
-                    g = *s - 0x28;
-                } else if ((u8)(*s - 0x41) < 26) {
-                    g = *s - 0x2F;
-                } else if ((u8)(*s - 0x61) < 26) {
-                    g = *s - 0x35;
+                    next++;
+                } else if ((u8)(*next - 0x30) < 10) {
+                    g = *next - 0x28;
+                } else if ((u8)(*next - 0x41) < 26) {
+                    g = *next - 0x2F;
+                } else if ((u8)(*next - 0x61) < 26) {
+                    g = *next - 0x35;
                 } else {
-                    switch (*s) {
+                    switch (*next) {
                     case 0x3D:
                         g = 0x46;
                         break;
@@ -340,7 +340,7 @@ s32 shopTextWidth(const u8 *str) {
                     w += 4;
                 }
             }
-            s++;
+            next++;
         }
     }
     return w;
@@ -348,16 +348,16 @@ s32 shopTextWidth(const u8 *str) {
 
 /* Draw a text (ASCII with tabs, line breaks and some signs); returns its width. */
 s32 shopDrawText(const u8 *s, s32 x, s32 y, u32 col) {
-    u8 *c;
+    u8 *rgb;
     FontLetter *letter;
     s32 w = 0;
     s32 h = 0;
     s32 g, t;
 
     *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
-    c = (u8 *)&col;
-    c[1] = (c[1] * gShopBrightness) / 128;
-    c[2] = (c[2] * gShopBrightness) / 128;
+    rgb = (u8 *)&col;
+    rgb[1] = (rgb[1] * gShopBrightness) / 128;
+    rgb[2] = (rgb[2] * gShopBrightness) / 128;
     while (*s != 0) {
         if (*s == 0x20) {
             s++;
@@ -536,55 +536,55 @@ s32 shopUploadText(u8 *s, s32 pos) {
 
 /* Draw n letters of such a picture; not used. */
 void shopDrawTiles(s32 x, s32 y, s32 n, s32 tile, u32 col) {
-    u8 *c;
-    SPRT_16 *p;
-    DR_TPAGE *m;
-    s32 tu, i;
+    u8 *rgb;
+    SPRT_16 *sprite;
+    DR_TPAGE *tpage;
+    s32 tileU, i;
     u32 page;
     s32 w = 16;
     s32 h = 16;
 
     *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
-    c = (u8 *)&col;
-    c[1] = (c[1] * gShopBrightness) / 128;
-    c[2] = (c[2] * gShopBrightness) / 128;
-    tu = (tile >> 4) << 7;
+    rgb = (u8 *)&col;
+    rgb[1] = (rgb[1] * gShopBrightness) / 128;
+    rgb[2] = (rgb[2] * gShopBrightness) / 128;
+    tileU = (tile >> 4) << 7;
     tile &= 0xF;
-    page = (tu >> 8) << 6;
-    tu &= 0xFF;
+    page = (tileU >> 8) << 6;
+    tileU &= 0xFF;
     for (i = 0; i < n; i++) {
-        p = (SPRT_16 *)gPacket;
-        gPacket = (u8 *)(p + 1);
-        setlen(p, 3);
-        p->code = 0x7C;
-        p->x0 = x + i * 16;
-        p->y0 = y;
-        p->u0 = tu + i * w;
-        p->v0 = tile * h;
-        p->clut = 0x3231;
-        setRGB0(p, col, col >> 8, col >> 16);
-        AddPrim(gOt + 5, p);
+        sprite = (SPRT_16 *)gPacket;
+        gPacket = (u8 *)(sprite + 1);
+        setlen(sprite, 3);
+        sprite->code = 0x7C;
+        sprite->x0 = x + i * 16;
+        sprite->y0 = y;
+        sprite->u0 = tileU + i * w;
+        sprite->v0 = tile * h;
+        sprite->clut = 0x3231;
+        setRGB0(sprite, col, col >> 8, col >> 16);
+        AddPrim(gOt + 5, sprite);
     }
-    m = (DR_TPAGE *)gPacket;
-    gPacket = (u8 *)(m + 1);
-    setlen(m, 1);
-    m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(gOt + 5, m);
+    tpage = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(tpage + 1);
+    setlen(tpage, 1);
+    tpage->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
+    AddPrim(gOt + 5, tpage);
 }
 
 /* Draw n letters of the first one, number sel in another color; not used. */
 void shopDrawTilesSel(s32 x, s32 y, s32 n, s32 sel) {
-    SPRT_16 *p;
-    DR_TPAGE *m;
-    s32 i, tu, tile;
+    SPRT_16 *sprite;
+    DR_TPAGE *tpage;
+    s32 i, tileU, tile;
     u32 page, col;
     s32 w = 16;
     s32 h = 16;
 
     i = 0;
-    tu = (i >> 4) << 7;
-    page = (tu >> 8) << 6;
-    tu &= 0xFF;
+    tileU = (i >> 4) << 7;
+    page = (tileU >> 8) << 6;
+    tileU &= 0xFF;
     tile = 0;
     for (; i < n; i++) {
         col = 0x808080;
@@ -594,72 +594,72 @@ void shopDrawTilesSel(s32 x, s32 y, s32 n, s32 sel) {
         *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
         ((u8 *)&col)[1] = (((u8 *)&col)[1] * gShopBrightness) / 128;
         ((u8 *)&col)[2] = (((u8 *)&col)[2] * gShopBrightness) / 128;
-        p = (SPRT_16 *)gPacket;
-        gPacket = (u8 *)(p + 1);
-        setlen(p, 3);
-        p->code = 0x7C;
-        p->x0 = x + i * 16;
-        p->y0 = y;
-        p->u0 = tu + i * w;
-        p->v0 = tu * h;
-        p->clut = 0x3231;
-        setRGB0(p, col, col >> 8, col >> 16);
-        AddPrim(gOt + 5, p);
+        sprite = (SPRT_16 *)gPacket;
+        gPacket = (u8 *)(sprite + 1);
+        setlen(sprite, 3);
+        sprite->code = 0x7C;
+        sprite->x0 = x + i * 16;
+        sprite->y0 = y;
+        sprite->u0 = tileU + i * w;
+        sprite->v0 = tileU * h;
+        sprite->clut = 0x3231;
+        setRGB0(sprite, col, col >> 8, col >> 16);
+        AddPrim(gOt + 5, sprite);
     }
-    m = (DR_TPAGE *)gPacket;
-    gPacket = (u8 *)(m + 1);
-    setlen(m, 1);
-    m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(gOt + 5, m);
+    tpage = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(tpage + 1);
+    setlen(tpage, 1);
+    tpage->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
+    AddPrim(gOt + 5, tpage);
 }
 
 /* Draw one letter of it; not used. */
 void shopDrawTile(s32 x, s32 y, s32 n, s32 tile, u32 col) {
-    u8 *c;
-    SPRT_16 *p;
-    DR_TPAGE *m;
-    s32 tu;
+    u8 *rgb;
+    SPRT_16 *sprite;
+    DR_TPAGE *tpage;
+    s32 tileU;
     u32 page;
 
     *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
-    c = (u8 *)&col;
-    c[1] = (c[1] * gShopBrightness) / 128;
-    c[2] = (c[2] * gShopBrightness) / 128;
-    tu = (tile >> 4) << 7;
+    rgb = (u8 *)&col;
+    rgb[1] = (rgb[1] * gShopBrightness) / 128;
+    rgb[2] = (rgb[2] * gShopBrightness) / 128;
+    tileU = (tile >> 4) << 7;
     tile &= 0xF;
-    page = (tu >> 8) << 6;
-    tu &= 0xFF;
-    p = (SPRT_16 *)gPacket;
-    gPacket = (u8 *)(p + 1);
-    setlen(p, 3);
-    p->code = 0x7C;
-    p->x0 = x;
-    p->y0 = y;
-    p->u0 = n * 16 + tu;
-    p->v0 = tile * 16;
-    p->clut = 0x3231;
-    setRGB0(p, col, col >> 8, col >> 16);
-    AddPrim(gOt + 5, p);
-    m = (DR_TPAGE *)gPacket;
-    gPacket = (u8 *)(m + 1);
-    setlen(m, 1);
-    m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(gOt + 5, m);
+    page = (tileU >> 8) << 6;
+    tileU &= 0xFF;
+    sprite = (SPRT_16 *)gPacket;
+    gPacket = (u8 *)(sprite + 1);
+    setlen(sprite, 3);
+    sprite->code = 0x7C;
+    sprite->x0 = x;
+    sprite->y0 = y;
+    sprite->u0 = n * 16 + tileU;
+    sprite->v0 = tile * 16;
+    sprite->clut = 0x3231;
+    setRGB0(sprite, col, col >> 8, col >> 16);
+    AddPrim(gOt + 5, sprite);
+    tpage = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(tpage + 1);
+    setlen(tpage, 1);
+    tpage->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
+    AddPrim(gOt + 5, tpage);
 }
 
 /* From the game's own letters to Shift-JIS; not used. */
 void shopTextToSjis(u8 *dst, u8 *src) {
-    s32 c;
+    s32 letter;
 
     while (*src != 0) {
-        c = *src++;
-        if (c >= 0x20) {
-            if (c >= 0xF8) {
-                c = *src++ + ((c - 0xF7) << 8);
+        letter = *src++;
+        if (letter >= 0x20) {
+            if (letter >= 0xF8) {
+                letter = *src++ + ((letter - 0xF7) << 8);
             }
-            c -= 0x20;
-            *dst++ = gShopSjisCodes[c * 2];
-            *dst = gShopSjisCodes[c * 2 + 1];
+            letter -= 0x20;
+            *dst++ = gShopSjisCodes[letter * 2];
+            *dst = gShopSjisCodes[letter * 2 + 1];
         } else {
             *dst++ = 0x81;
             *dst = 0x40;
@@ -671,20 +671,20 @@ void shopTextToSjis(u8 *dst, u8 *src) {
 
 /* Draw digits, 12 pixels each. */
 void shopDrawDigits(s32 x, s32 y, u8 *s, void *ot, s32 col) {
-    u8 *c;
-    s32 d;
+    u8 *rgb;
+    s32 digit;
 
     *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
-    c = (u8 *)&col;
-    c[1] = (c[1] * gShopBrightness) / 128;
-    c[2] = (c[2] * gShopBrightness) / 128;
+    rgb = (u8 *)&col;
+    rgb[1] = (rgb[1] * gShopBrightness) / 128;
+    rgb[2] = (rgb[2] * gShopBrightness) / 128;
     for (; *s != 0; s++, x += 12) {
         if (*s >= '0' && *s <= '9') {
-            d = 0;
+            digit = 0;
             if (*s != '0') {
-                d = *s - '0';
+                digit = *s - '0';
             }
-            shapeDraw(x, y, gShopWindowParts[0], d + 9, ot, 0, col);
+            shapeDraw(x, y, gShopWindowParts[0], digit + 9, ot, 0, col);
         }
     }
 }
@@ -696,22 +696,22 @@ void shopDrawDigitsWhite(s32 x, s32 y, u8 *s, void *ot) {
 
 /* Draw small digits, commas and colons, 8 pixels each. */
 void shopDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot) {
-    u8 *p;
-    s32 c, glyph;
+    u8 *rgb;
+    s32 letter, glyph;
 
     *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
-    p = (u8 *)&col;
-    p[1] = (p[1] * gShopBrightness) / 128;
-    p[2] = (p[2] * gShopBrightness) / 128;
-    c = *s;
-    if (c != 0) {
+    rgb = (u8 *)&col;
+    rgb[1] = (rgb[1] * gShopBrightness) / 128;
+    rgb[2] = (rgb[2] * gShopBrightness) / 128;
+    letter = *s;
+    if (letter != 0) {
         do {
-            if ((u32)(c - '0') < 11 || c == ',') {
-                if ((u8)c == '0') {
+            if ((u32)(letter - '0') < 11 || letter == ',') {
+                if ((u8)letter == '0') {
                     glyph = 0;
-                } else if ((u8)c == ':') {
+                } else if ((u8)letter == ':') {
                     glyph = 14;
-                } else if ((u8)c == ',') {
+                } else if ((u8)letter == ',') {
                     glyph = 11;
                 } else {
                     glyph = *s - '0';
@@ -719,9 +719,9 @@ void shopDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot) {
                 shapeDraw(x, y, gShopWindowParts[0], glyph + 0x15, ot, 0, col);
             }
             s++;
-            c = *s;
+            letter = *s;
             x += 8;
-        } while (c != 0);
+        } while (letter != 0);
     }
 }
 
@@ -734,13 +734,13 @@ void shopDrawSmallDigitsWhite(s32 x, s32 y, u8 *s, void *ot) {
 void shopDrawFontDigits(s32 x, s32 y, u8 *text, void *w, s32 color) {
     s32 n = 0;
     FontLetter *letter;
-    CVECTOR *p;
+    CVECTOR *rgb;
     s32 t;
 
     *(u8 *)&color = (*(u8 *)&color * gShopBrightness) / 128;
-    p = (CVECTOR *)&color;
-    p->g = (p->g * gShopBrightness) / 128;
-    p->b = (p->b * gShopBrightness) / 128;
+    rgb = (CVECTOR *)&color;
+    rgb->g = (rgb->g * gShopBrightness) / 128;
+    rgb->b = (rgb->b * gShopBrightness) / 128;
     while (*text != 0) {
         if (*text >= '0' && *text <= '9') {
             letter = (FontLetter *)(gMenuFont->letters[*text - 0x29] + (s32)gMenuFont);
@@ -773,29 +773,29 @@ u8 *shopMessage(void *messages, s32 n) {
 
 /* Draw a window part. */
 void shopDrawPart(s32 x, s32 y, void *parts, s32 n, void *ot, s32 blend, s32 col) {
-    u8 *c;
+    u8 *rgb;
 
     *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
-    c = (u8 *)&col;
-    c[1] = (c[1] * gShopBrightness) / 128;
-    c[2] = (c[2] * gShopBrightness) / 128;
+    rgb = (u8 *)&col;
+    rgb[1] = (rgb[1] * gShopBrightness) / 128;
+    rgb[2] = (rgb[2] * gShopBrightness) / 128;
     shapeDraw(x, y, parts, n, ot, blend, col);
 }
 
 /* Draw the cursor; lit: it glows. */
 void shopDrawCursor(s32 x, s32 y, s32 flag, void *ot) {
-    POLY_F3 *p = (POLY_F3 *)gPacket;
+    POLY_F3 *poly = (POLY_F3 *)gPacket;
 
-    gPacket = (u8 *)(p + 1);
-    setPolyF3(p);
-    p->x0 = x;
-    p->y0 = y;
-    p->x1 = x;
-    p->y1 = y + 0xC;
-    p->x2 = x + 0x17;
-    p->y2 = y + 6;
+    gPacket = (u8 *)(poly + 1);
+    setPolyF3(poly);
+    poly->x0 = x;
+    poly->y0 = y;
+    poly->x1 = x;
+    poly->y1 = y + 0xC;
+    poly->x2 = x + 0x17;
+    poly->y2 = y + 6;
     if (flag != 0) {
-        setRGB0(p, gShopCursorRed, gShopCursorRed - 0x80, gShopCursorRed - 0x80);
+        setRGB0(poly, gShopCursorRed, gShopCursorRed - 0x80, gShopCursorRed - 0x80);
         if (gShopCursorRed > 0xF0) {
             gShopCursorRedStep = -1;
         } else if (gShopCursorRed < 0x90) {
@@ -803,9 +803,9 @@ void shopDrawCursor(s32 x, s32 y, s32 flag, void *ot) {
         }
         gShopCursorRed += gShopCursorRedStep * 2;
     } else {
-        setRGB0(p, 0x80, 0, 0);
+        setRGB0(poly, 0x80, 0, 0);
     }
-    AddPrim(ot, p);
+    AddPrim(ot, poly);
 }
 
 /* The second byte of a color. */
@@ -820,53 +820,53 @@ static __inline__ u8 ColB(u32 c) {
 
 /* Draw a large portrait (0x80 x 0xE0 pixels), in the order b, g, r; not used. */
 void shopDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 color) {
-    CVECTOR *q;
-    SPRT *p, *o;
-    DR_TPAGE *m;
+    CVECTOR *rgb;
+    SPRT *left, *right;
+    DR_TPAGE *tpage;
     s32 k = i;
     u8 r, g, b;
 
     ((CVECTOR *)&color)->r = (((CVECTOR *)&color)->r * gShopBrightness) / 128;
-    q = (CVECTOR *)&color;
-    q->g = (q->g * gShopBrightness) / 128;
-    q->b = (q->b * gShopBrightness) / 128;
+    rgb = (CVECTOR *)&color;
+    rgb->g = (rgb->g * gShopBrightness) / 128;
+    rgb->b = (rgb->b * gShopBrightness) / 128;
     if (i >= 3) {
         k = i - 3;
         i = 1;
     }
     x += gShopPortraitX[i];
     y += gShopPortraitY[i];
-    p = (SPRT *)gPacket;
-    o = p + 1;
-    gPacket = (u8 *)(p + 2);
-    setSprt(p);
-    setSprt(o);
-    p->x0 = x;
-    p->y0 = y;
-    o->x0 = x;
-    o->y0 = y + 0xE0;
-    p->u0 = 0;
-    p->v0 = 0;
-    o->u0 = 0x40;
-    o->v0 = 0;
-    p->w = 0x40;
+    left = (SPRT *)gPacket;
+    right = left + 1;
+    gPacket = (u8 *)(left + 2);
+    setSprt(left);
+    setSprt(right);
+    left->x0 = x;
+    left->y0 = y;
+    right->x0 = x;
+    right->y0 = y + 0xE0;
+    left->u0 = 0;
+    left->v0 = 0;
+    right->u0 = 0x40;
+    right->v0 = 0;
+    left->w = 0x40;
     r = ColB(color);
     g = ColG(color);
     b = color;
-    p->h = 0xE0;
-    o->w = 0x40;
-    o->h = 0xE0;
-    setRGB0(p, r, g, b);
-    setRGB0(o, r, g, b);
-    p->clut = (k + 0x1C0) << 6;
-    o->clut = (k + 0x1C0) << 6;
-    AddPrim(ot, p);
-    AddPrim(ot, o);
-    m = (DR_TPAGE *)gPacket;
-    gPacket = (u8 *)(m + 1);
-    setlen(m, 1);
-    m->code[0] = (((i * 64 + 0x240) & 0x3FF) >> 6) | 0xE1000280;
-    AddPrim(ot, m);
+    left->h = 0xE0;
+    right->w = 0x40;
+    right->h = 0xE0;
+    setRGB0(left, r, g, b);
+    setRGB0(right, r, g, b);
+    left->clut = (k + 0x1C0) << 6;
+    right->clut = (k + 0x1C0) << 6;
+    AddPrim(ot, left);
+    AddPrim(ot, right);
+    tpage = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(tpage + 1);
+    setlen(tpage, 1);
+    tpage->code[0] = (((i * 64 + 0x240) & 0x3FF) >> 6) | 0xE1000280;
+    AddPrim(ot, tpage);
 }
 
 /* Draw the needle. */
@@ -876,17 +876,17 @@ void shopDrawNeedle(s32 x, s32 y, s16 angle, void *ot) {
 
 /* The column on the right: fl & 1: buy or sell with the needle on a line, fl & 4: two numbers, time and money. */
 void shopDrawColumn(s32 line, void *pri, s32 fl) {
-    Angles tb = gShopNeedleAngles;
+    Angles angles = gShopNeedleAngles;
     u8 buf[0x10];
     u8 b1[8];
     u8 b2[8];
     u8 b3[8];
-    s32 sv = gShopBrightness;
-    s32 i, y, base, cnt, col, sec, min, hr, lo, mid, hi;
+    s32 shopBrightness = gShopBrightness;
+    s32 i, y, base, cnt, col, sec, min, hours, lo, mid, hi;
 
     if (fl & 1) {
         if (line != gShopNeedleLine) {
-            y = ((tb.w[line] - gShopNeedleAngle) / 10) * gShopNeedleSteps + gShopNeedleAngle;
+            y = ((angles.w[line] - gShopNeedleAngle) / 10) * gShopNeedleSteps + gShopNeedleAngle;
             gShopNeedleAngle = y;
             if (gShopNeedleSteps < 10) {
                 gShopNeedleSteps++;
@@ -895,7 +895,7 @@ void shopDrawColumn(s32 line, void *pri, s32 fl) {
                 gShopNeedleLine = line;
             }
         } else {
-            y = tb.w[line];
+            y = angles.w[line];
         }
         shopDrawOrnament(0x1BE, 0x16F, 0x800, pri);
         if (gColumnIsActive == 0) {
@@ -912,7 +912,7 @@ void shopDrawColumn(s32 line, void *pri, s32 fl) {
             }
             shopDrawPart(0x1BE, 0x16F, gShopWindowParts[0], base + i, pri, 0, col);
         }
-        gShopBrightness = sv;
+        gShopBrightness = shopBrightness;
     }
     if (fl & 4) {
         shopDrawPart(0x1E, 0x186, gShopWindowParts[0], 6, pri, 0, 0x808080);
@@ -924,10 +924,10 @@ void shopDrawColumn(s32 line, void *pri, s32 fl) {
         sec = (u32)gPlayTime / 60;
         min = sec / 60;
         sec = sec % 60;
-        hr = min / 60;
+        hours = min / 60;
         min = min % 60;
         shopDrawPart(0x74, 0x17E, gShopWindowParts[0], 0x24, pri, 0, 0x808080);
-        formatText(buf, gFormatPlayTime, hr, min, sec);
+        formatText(buf, gFormatPlayTime, hours, min, sec);
         shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
         formatText(buf, gFormatMoney, gSave.money);
         lo = gSave.money % 1000;
@@ -967,17 +967,17 @@ void shopDrawColumn(s32 line, void *pri, s32 fl) {
 
 /* The same with the three lines of the smith; page 0: what to do, 1: the kinds of item. */
 void smithDrawColumn(s32 line, s32 page, void *pri, s32 fl) {
-    Angles tb = gShopNeedleAngles;
+    Angles angles = gShopNeedleAngles;
     u8 buf[0x10];
     u8 b1[8];
     u8 b2[8];
     u8 b3[8];
-    s32 sv = gShopBrightness;
-    s32 i, y, col, base, cnt, hr, min, sec, lo, mid, hi, n;
+    s32 shopBrightness = gShopBrightness;
+    s32 i, y, col, base, cnt, hours, min, sec, lo, mid, hi, n;
 
     if (fl & 1) {
         if (line != gSmithNeedleLine) {
-            n = (tb.w[line] - gSmithNeedleAngle) / 10;
+            n = (angles.w[line] - gSmithNeedleAngle) / 10;
             y = n * gSmithNeedleSteps + gSmithNeedleAngle;
             gSmithNeedleAngle = y;
             if (gSmithNeedleSteps < 10) {
@@ -987,7 +987,7 @@ void smithDrawColumn(s32 line, s32 page, void *pri, s32 fl) {
                 gSmithNeedleLine = line;
             }
         } else {
-            y = tb.w[line];
+            y = angles.w[line];
         }
         shopDrawOrnament(0x1BE, 0x16F, 0x800, pri);
         if (gColumnIsActive == 0) {
@@ -1007,7 +1007,7 @@ void smithDrawColumn(s32 line, s32 page, void *pri, s32 fl) {
             }
             shopDrawPart(0x1BE, 0x16F, gShopWindowParts[0], base + i, pri, 0, col);
         }
-        gShopBrightness = sv;
+        gShopBrightness = shopBrightness;
     }
     if (fl & 4) {
         shopDrawPart(0x1E, 0x186, gShopWindowParts[0], 6, pri, 0, 0x808080);
@@ -1019,10 +1019,10 @@ void smithDrawColumn(s32 line, s32 page, void *pri, s32 fl) {
         sec = (u32)gPlayTime / 60;
         min = sec / 60;
         sec = sec % 60;
-        hr = min / 60;
+        hours = min / 60;
         min = min % 60;
         shopDrawPart(0x74, 0x17E, gShopWindowParts[0], 0x24, pri, 0, 0x808080);
-        formatText(buf, gFormatPlayTime, hr, min, sec);
+        formatText(buf, gFormatPlayTime, hours, min, sec);
         shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
         formatText(buf, gFormatMoney, gSave.money);
         lo = gSave.money % 1000;
@@ -1064,7 +1064,7 @@ void smithDrawColumn(s32 line, s32 page, void *pri, s32 fl) {
 void shopDrawBackground(void *ot) {
     u32 col;
     s32 i, j;
-    SPRT *p;
+    SPRT *sprite;
     DR_TPAGE *t;
 
     col = 0x808080;
@@ -1073,18 +1073,18 @@ void shopDrawBackground(void *ot) {
     ((u8 *)&col)[2] = (((u8 *)&col)[2] * gShopBrightness) / 128;
     for (j = 0; j < 7; j++) {
         for (i = 0; i < 8; i++) {
-            p = (SPRT *)gPacket;
-            gPacket = (u8 *)(p + 1);
-            p->y0 = j << 6;
-            p->x0 = i << 6;
-            p->u0 = 0;
-            p->v0 = 0x80;
-            p->w = 0x40;
-            p->h = 0x40;
-            p->clut = GetClut(0x380, 0xC0);
-            *(u32 *)&p->r0 = col;
-            setSprt(p);
-            AddPrim(ot, p);
+            sprite = (SPRT *)gPacket;
+            gPacket = (u8 *)(sprite + 1);
+            sprite->y0 = j << 6;
+            sprite->x0 = i << 6;
+            sprite->u0 = 0;
+            sprite->v0 = 0x80;
+            sprite->w = 0x40;
+            sprite->h = 0x40;
+            sprite->clut = GetClut(0x380, 0xC0);
+            *(u32 *)&sprite->r0 = col;
+            setSprt(sprite);
+            AddPrim(ot, sprite);
         }
     }
     t = (DR_TPAGE *)gPacket;
@@ -1112,21 +1112,21 @@ const u8 gShopFormat3Zeros[] = "%03d";
 void shopDrawOrnament(s32 x, s32 y, s32 size, void *ot) {
     VECTOR t;
     SVECTOR rot = { 0 };
-    VECTOR sc = { 0xD99, 0x1000, 0x1000 };
+    VECTOR scale = { 0xD99, 0x1000, 0x1000 };
     CVECTOR col = { 0x80, 0x80, 0x80 };
-    MATRIX m;
+    MATRIX matrix;
 
     t.vx = x - 0x140;
     t.vy = y - 0xF0;
     t.vz = 0x200;
-    sc.vx = (sc.vx * size) >> 12;
-    sc.vy = (sc.vy * size) >> 12;
-    sc.vz = (sc.vz * size) >> 12;
-    RotMatrix(&rot, &m);
-    ScaleMatrix(&m, &sc);
-    TransMatrix(&m, &t);
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    scale.vx = (scale.vx * size) >> 12;
+    scale.vy = (scale.vy * size) >> 12;
+    scale.vz = (scale.vz * size) >> 12;
+    RotMatrix(&rot, &matrix);
+    ScaleMatrix(&matrix, &scale);
+    TransMatrix(&matrix, &t);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     modelSetFlags(gShopOrnament, 2);
     modelSetBlend(gShopOrnament, 3);
     modelSetDepth(gShopOrnament, 0xFE00);
@@ -1141,25 +1141,25 @@ void shopDrawOrnament(s32 x, s32 y, s32 size, void *ot) {
 void shopDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, void *unused, u32 rgb) {
     VECTOR t;
     SVECTOR rot = { 0 };
-    VECTOR sc = { 0x1000, 0x1000, 0x1000 };
+    VECTOR scale = { 0x1000, 0x1000, 0x1000 };
     CVECTOR col = *(CVECTOR *)&rgb;
-    MATRIX m;
+    MATRIX matrix;
 
     t.vx = x - 0x140;
     t.vy = y - 0xF0;
     t.vz = 0x200;
     if (narrow) {
-        sc.vx = 0xCCC;
+        scale.vx = 0xCCC;
     }
     rot.vz = rz;
-    sc.vx = (sc.vx * size) >> 12;
-    sc.vy = (sc.vy * size) >> 12;
-    sc.vz = (sc.vz * size) >> 12;
-    RotMatrix(&rot, &m);
-    ScaleMatrix(&m, &sc);
-    TransMatrix(&m, &t);
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    scale.vx = (scale.vx * size) >> 12;
+    scale.vy = (scale.vy * size) >> 12;
+    scale.vz = (scale.vz * size) >> 12;
+    RotMatrix(&rot, &matrix);
+    ScaleMatrix(&matrix, &scale);
+    TransMatrix(&matrix, &t);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     if (anim) {
         modelSetFlags(model, 2);
     }

@@ -10,11 +10,11 @@ BattleChar *statusCharacter(void) {
 
 /* Status page: start to load the equipment table and the character's model. */
 void statusBeginLoad(void) {
-    s32 a, b;
+    s32 portrait, b;
 
     menuLoadFirstPortrait(0);
     fileSetDirectory(9);
-    a = menuPortraitOf(gSave.party[gMenu.member]);
+    portrait = menuPortraitOf(gSave.party[gMenu.member]);
     b = fileSize(8);
     memNameNext("WAA DATA");
     gMenu.equipment = memAlloc(b, 1, 6);
@@ -23,7 +23,7 @@ void statusBeginLoad(void) {
     gStatusTables = memAlloc(gStatusTablesSize, 0, 6);
     gStatusLoads[0].file = 8;
     gStatusLoads[0].dst = gMenu.equipment;
-    gStatusLoads[1].file = a + 0x40;
+    gStatusLoads[1].file = portrait + 0x40;
     gStatusLoads[1].dst = gStatusTables;
     gStatusLoads[2].dst = 0;
     fileListLoad(gStatusLoads, 0);
@@ -40,17 +40,17 @@ void statusRemoveEffects(void) {
 /* Status page: set up the model with its weapons, the light, and the text about the character. */
 void statusPageInit(void) {
     s32 unused[2]; /* FAKE: unused stack slot */
-    s32 sa, sb, sc, txt;
+    s32 facesActor, facesHeld0, facesHeld1, txt;
     u8 *clut, *end;
-    s32 mdl, tim, sx, kind, nn, n, m, size, i;
+    s32 mdl, tim, sx, kind, character, n, motionFile, size, i;
     u8 *anim;
-    void *p;
-    u8 *s;
+    void *anims;
+    u8 *word;
 
     filesWait(0);
     ResetGraph(1);
     packetBuffersFree();
-    nn = menuCharacterOf(gSave.party[gMenu.member]);
+    character = menuCharacterOf(gSave.party[gMenu.member]);
     fileSetDirectory(9);
     kind = gMenu.equipment[gSave.chars[gSave.party[gMenu.member]].weapon].kind & 0xF;
     memFree(gMenu.equipment);
@@ -87,11 +87,11 @@ void statusPageInit(void) {
     fileUseAll(gStatusElementFile);
     fileDropAfterDraw(gStatusElementFile);
     fileSetDirectory(0xE);
-    m = nn * 3 + 4;
-    size = fileSize(m);
+    motionFile = character * 3 + 4;
+    size = fileSize(motionFile);
     memNameNext("WEP PACK");
     gStatusWeaponFile = memAlloc(size, 1, 6);
-    fileLoad(m, gStatusWeaponFile, 0);
+    fileLoad(motionFile, gStatusWeaponFile, 0);
     filesWait(0);
     sx = gStatusWeaponFile[kind * 2 + 1];
     anim = (u8 *)gStatusWeaponFile[kind * 2 + 2];
@@ -104,11 +104,11 @@ void statusPageInit(void) {
         n = gStatusWeaponFile[kind * 2 + 3] - gStatusWeaponFile[kind * 2 + 2];
     }
     memNameNext("WEP KMD DATA");
-    p = memAlloc(0x1400, 0, 6);
-    memcpy(p, anim, n);
+    anims = memAlloc(0x1400, 0, 6);
+    memcpy(anims, anim, n);
     memFree(gStatusWeaponFile);
-    gStatusWeaponFile = p;
-    anim = p;
+    gStatusWeaponFile = anims;
+    anim = anims;
     actorFileToPointers((void *)mdl);
     gMenuActor = actorCreate((void *)mdl, 0);
     actorSetTexture(gMenuActor, 1, 0, 0x240, 0);
@@ -142,13 +142,13 @@ void statusPageInit(void) {
     gLightDirection.vy = -700;
     gLightDirection.vz = 300;
     VectorNormalSS(&gLightDirection, &gLightDirection);
-    s = strtok((u8 *)txt, "\n");
+    word = strtok((u8 *)txt, "\n");
     gStatusTextLines = 0;
-    for (; s != 0; s = strtok(0, "\n")) {
-        if (end < s) {
+    for (; word != 0; word = strtok(0, "\n")) {
+        if (end < word) {
             break;
         }
-        gStatusTexts[gStatusTextLines] = s;
+        gStatusTexts[gStatusTextLines] = word;
         gStatusTextLines++;
         if (gStatusTextLines >= 7) {
             break;
@@ -186,9 +186,9 @@ void statusPageInit(void) {
     if (!(gSave.chars[gSave.party[gMenu.member]].status & 8)) {
         genStop(resourceFind(0xA, 0x656B6179)); /* "yake" */
     }
-    actorCountFaces(gMenuActor, &sa);
-    modelCountFaces(gMenuActor->held[0].model, &sb);
-    modelCountFaces(gMenuActor->held[0].model, &sc);
+    actorCountFaces(gMenuActor, &facesActor);
+    modelCountFaces(gMenuActor->held[0].model, &facesHeld0);
+    modelCountFaces(gMenuActor->held[0].model, &facesHeld1);
     packetBuffersMake(0x9C40, 1);
     ClearOTagR(gDrawBuffers[0].ot, 0x1008);
     ClearOTagR(gDrawBuffers[1].ot, 0x1008);
@@ -214,11 +214,11 @@ void statusPageInit(void) {
 /* Draw the status page of one character. */
 void statusDraw(void) {
     s32 x = 0x2A;
-    s32 xs[2] = { x, 0xFD };
-    s32 ys[6] = { 0x2A, 0xB4, 0xE4, 0x114, 0x12C, 0x144 };
+    s32 partX[2] = { x, 0xFD };
+    s32 partY[6] = { 0x2A, 0xB4, 0xE4, 0x114, 0x12C, 0x144 };
     SVECTOR r;
-    MATRIX m1, m2;
-    s32 i, y, dy, *p;
+    MATRIX viewMatrix, turnMatrix;
+    s32 i, y, dy, *label;
 
     menuDrawMember(0x2A, 0x2A, gMenu.member, 1, gOt + 5);
     if (menuFirstMember() == -1) {
@@ -227,18 +227,18 @@ void statusDraw(void) {
     }
     if (gStatusShowsText) {
         menuDrawPart(0x2A, 0xB4, gMenuWindowParts[0], 0x3F, gOt + 5, 0, 0x808080);
-        for (i = 0, y = 0xB4, p = (s32 *)gStatusTexts; i < 7; p++, y += 0x18, i++) {
-            menuDrawText((u8 *)*p, x + 0xC, y + 0x10, 0x808080);
+        for (i = 0, y = 0xB4, label = (s32 *)gStatusTexts; i < 7; label++, y += 0x18, i++) {
+            menuDrawText((u8 *)*label, x + 0xC, y + 0x10, 0x808080);
         }
     } else {
-        menuDrawPart(xs[0], ys[1], gMenuWindowParts[0], 0x31, gOt + 5, 0, 0x808080);
-        menuDrawPart(xs[0], ys[2], gMenuWindowParts[0], 0x32, gOt + 5, 0, 0x808080);
-        menuDrawPart(xs[0], ys[3], gMenuWindowParts[0], 0x6F, gOt + 5, 0, 0x808080);
-        menuDrawName(menuArchiveText(0, gSave.chars[gSave.party[gMenu.member]].weapon), xs[0] + 0x28, ys[1] + 0x10, 0x808080);
-        menuDrawName(menuArchiveText(0, gSave.chars[gSave.party[gMenu.member]].armor), xs[0] + 0x28, ys[2] + 0x10, 0x808080);
+        menuDrawPart(partX[0], partY[1], gMenuWindowParts[0], 0x31, gOt + 5, 0, 0x808080);
+        menuDrawPart(partX[0], partY[2], gMenuWindowParts[0], 0x32, gOt + 5, 0, 0x808080);
+        menuDrawPart(partX[0], partY[3], gMenuWindowParts[0], 0x6F, gOt + 5, 0, 0x808080);
+        menuDrawName(menuArchiveText(0, gSave.chars[gSave.party[gMenu.member]].weapon), partX[0] + 0x28, partY[1] + 0x10, 0x808080);
+        menuDrawName(menuArchiveText(0, gSave.chars[gSave.party[gMenu.member]].armor), partX[0] + 0x28, partY[2] + 0x10, 0x808080);
         for (i = 0; i < 3; i++) {
             dy = i * 24 + 0x10;
-            menuDrawName(menuArchiveText(0, gSave.chars[gSave.party[gMenu.member]].accessories[i]), xs[0] + 0x28, ys[3] + dy, 0x808080);
+            menuDrawName(menuArchiveText(0, gSave.chars[gSave.party[gMenu.member]].accessories[i]), partX[0] + 0x28, partY[3] + dy, 0x808080);
         }
     }
     if (gStatusTurns == 0) {
@@ -249,12 +249,12 @@ void statusDraw(void) {
     r.vx = 0;
     r.vy = -(gStatusAngleY & 0xFFF);
     r.vz = 0;
-    RotMatrix(&r, &m1);
+    RotMatrix(&r, &viewMatrix);
     r.vx = -(gStatusAngleX & 0xFFF);
     r.vy = 0;
     r.vz = 0;
-    RotMatrix(&r, &m2);
-    CompMatrix(&m2, &m1, gCameraMatrix);
+    RotMatrix(&r, &turnMatrix);
+    CompMatrix(&turnMatrix, &viewMatrix, gCameraMatrix);
     gCameraMatrix->t[0] = gStatusCamera.vx + 0x64;
     gCameraMatrix->t[1] = gStatusCamera.vy + 0x1F4;
     gCameraMatrix->t[2] = gStatusDistance;
@@ -279,7 +279,7 @@ void statusDraw(void) {
     menuDrawColumn(0, gOt + 5, 6, 0);
     {
         static const CVECTOR c0 = { 0x80, 0x80, 0x80 }; /* gcc must not share it: probably another source file in the original */
-        CVECTOR c = c0;
+        CVECTOR white = c0;
         VECTOR v = { -1000, -500, 600 };
         u8 unused[8]; /* FAKE: unused stack slot */
 

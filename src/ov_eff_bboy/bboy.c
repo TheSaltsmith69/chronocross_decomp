@@ -16,14 +16,14 @@ void programEnd(void);
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    MATRIX t, m;
+    MATRIX t, matrix;
     SVECTOR rot, pos;
     BattleChar *who;
     s32 i;
 
     switch (mode) {
     case EFC_RESET_TARGET_POS:
-        charPlace(&m, 3, 0);
+        charPlace(&matrix, 3, 0);
         charPlace(&t, 4, 0);
         rot.vx = 0;
         rot.vy = 0;
@@ -60,12 +60,12 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 
 /* The particle carries a character with it. */
 void particleCarryActor(Particle *particle) {
-    MATRIX m;
+    MATRIX matrix;
     Actor *actor;
-    u8 *p = particleFindCommand(particle->gen->script, 0x39);
+    u8 *command = particleFindCommand(particle->gen->script, 0x39);
 
-    if (p != 0) {
-        actor = charPlace(&m, p[2], p[3]);
+    if (command != 0) {
+        actor = charPlace(&matrix, command[2], command[3]);
         if (actor != 0) {
             actorClearFlags(actor, ACTOR_HIDDEN);
             actor->pos.vx = particle->x >> 4;
@@ -77,16 +77,16 @@ void particleCarryActor(Particle *particle) {
 
 /* Start: add the commands, start the script and let the particles "bway" carry an actor. */
 void programStart(void) {
-    u32 f;
-    u16 *p;
+    u32 actor;
+    u16 *command;
 
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    f = (u32)particleCarryActor;
-    p = particleFindCommand(((ParticleGen *)resourceData(resourceFind(10, 0x79617762)))->script, 0x48);
-    if (p != 0) {
-        p[2] = f;
-        p[3] = f >> 16;
+    actor = (u32)particleCarryActor;
+    command = particleFindCommand(((ParticleGen *)resourceData(resourceFind(10, 0x79617762)))->script, 0x48);
+    if (command != 0) {
+        command[2] = actor;
+        command[3] = actor >> 16;
     }
 }
 

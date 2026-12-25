@@ -260,13 +260,13 @@ s32 fileSector(s32 file) {
 /* Size of a file of the directory; on a developer's machine that of the file on the PC, if there is one. */
 s32 fileSize(s32 file) {
     s32 size;
-    s32 fd;
+    s32 pcFile;
     size = 0;
     if (gDiscPcNames != 0) {
-        fd = PCopen(fileNameOnPc(file), 0, 0);
-        if (fd != -1) {
-            size = PClseek(fd, 0, 2);
-            PCclose(fd);
+        pcFile = PCopen(fileNameOnPc(file), 0, 0);
+        if (pcFile != -1) {
+            size = PClseek(pcFile, 0, 2);
+            PCclose(pcFile);
         }
     }
     if (size == 0) {
@@ -394,16 +394,16 @@ void cdListBegin(CdCmdList *list, u8 onError) {
 
 /* ... add one, ... */
 s32 cdListAdd(CdCmdList *list, u8 cmd, u8 *param, u8 flags) {
-    CdCmd *e;
+    CdCmd *entry;
     if (list->count < list->max) {
-        e = &list->cmds[list->count];
-        e->cmd = cmd;
-        e->flags = flags;
+        entry = &list->cmds[list->count];
+        entry->cmd = cmd;
+        entry->flags = flags;
         if (param != 0) {
-            e->hasParam = 1;
-            e->param = *(s32 *)param;
+            entry->hasParam = 1;
+            entry->param = *(s32 *)param;
         } else {
-            e->hasParam = 0;
+            entry->hasParam = 0;
         }
         list->count++;
         return 0;
@@ -572,18 +572,18 @@ void pcErrorBar(s32 n, s32 r, s32 g, s32 b) {
 void pcFileLoad(s32 file) {
     s32 i;
     s32 ret;
-    s32 fd;
+    s32 pcFile;
     if (gDiscPcNames != 0) {
         for (i = 0; i < 4; i++) {
-            fd = PCopen(fileNameOnPc(file), 0, 0);
-            if (fd != -1) {
+            pcFile = PCopen(fileNameOnPc(file), 0, 0);
+            if (pcFile != -1) {
                 break;
             }
             pcErrorBar(i, 0xFF, 0, 0);
         }
         if (gLoadDst != 0) {
             for (i = 0; i < 4; i++) {
-                ret = PCread(fd, gLoadDst, gCdBytesLeft);
+                ret = PCread(pcFile, gLoadDst, gCdBytesLeft);
                 if (ret != 0) {
                     break;
                 }
@@ -592,7 +592,7 @@ void pcFileLoad(s32 file) {
         }
         i = 0;
         while (i < 4) {
-            ret = PCclose(fd);
+            ret = PCclose(pcFile);
             if (ret == 0) {
                 break;
             }
@@ -984,20 +984,20 @@ void cdSectorToList(u8 status, u8 *result) {
 /* The data of a sector is in its SectorBuffer (callback of the DMA). */
 void cdSectorArrived(u8 status, s32 result) {
     s16 i;
-    u16 *p;
+    u16 *entry;
     s32 unused;
-    p = gSectorEntries[0];
+    entry = gSectorEntries[0];
     for (i = 0; i < (u32)gSectorCount; i++) {
-        if (p[SECTOR_STATE] == 1 && p[SECTOR_NUMBER] == gSectorArrived) {
+        if (entry[SECTOR_STATE] == 1 && entry[SECTOR_NUMBER] == gSectorArrived) {
             break;
         }
-        p += 4;
+        entry += 4;
     }
     if (i == gSectorCount) {
         return;
     }
     gSectorArrived++;
-    p[SECTOR_STATE] = 3;
+    entry[SECTOR_STATE] = 3;
     if (gCdBytesLeft <= 0 && gFilesLeft < 2) {
         CdDataCallback(0);
         gFilesLeft = 0;
@@ -1200,7 +1200,7 @@ s32 movieNextPicture(u8 **dataOut, SectorHeader **headerOut) {
     u16 *ent;
     SectorHeader *hdr;
     s32 rem;
-    u16 *e;
+    u16 *sectorEntry;
     if (gSectorBuffer == 0) {
         return 1;
     }
@@ -1212,11 +1212,11 @@ s32 movieNextPicture(u8 **dataOut, SectorHeader **headerOut) {
         if (gMovieSector == 0) {
             i = 0;
             while (i < (u32)gSectorCount) {
-                e = gSectorEntries[i];
-                if (e[SECTOR_STATE] == 0) {
+                sectorEntry = gSectorEntries[i];
+                if (sectorEntry[SECTOR_STATE] == 0) {
                     break;
                 }
-                i += e[SECTOR_LENGTH];
+                i += sectorEntry[SECTOR_LENGTH];
             }
             if (i < (u32)gSectorCount) {
                 if (gLoadHow & 8) {
@@ -1231,7 +1231,7 @@ s32 movieNextPicture(u8 **dataOut, SectorHeader **headerOut) {
                 PCread(gPcFile, (u8 *)hdr, 0x20);
                 gMovieSectors = hdr->nsectors;
                 gMoviePicture = hdr->frame;
-                if (e[SECTOR_LENGTH] < gMovieSectors) {
+                if (sectorEntry[SECTOR_LENGTH] < gMovieSectors) {
                     if (gLoadHow & 8) {
                         PClseek(gPcFile, -0x28, 1);
                     } else {
@@ -1239,13 +1239,13 @@ s32 movieNextPicture(u8 **dataOut, SectorHeader **headerOut) {
                     }
                     goto end;
                 }
-                e[SECTOR_NUMBER] = gSectorNumber;
-                e[SECTOR_STATE] = 3;
-                rem = e[SECTOR_LENGTH] - gMovieSectors;
+                sectorEntry[SECTOR_NUMBER] = gSectorNumber;
+                sectorEntry[SECTOR_STATE] = 3;
+                rem = sectorEntry[SECTOR_LENGTH] - gMovieSectors;
                 if (rem >= 3) {
-                    e[SECTOR_LENGTH] = gMovieSectors + 1;
-                    e[(gMovieSectors + 1) * 4 + SECTOR_LENGTH] = rem - 1;
-                    e[(gMovieSectors + 1) * 4 + SECTOR_STATE] = 0;
+                    sectorEntry[SECTOR_LENGTH] = gMovieSectors + 1;
+                    sectorEntry[(gMovieSectors + 1) * 4 + SECTOR_LENGTH] = rem - 1;
+                    sectorEntry[(gMovieSectors + 1) * 4 + SECTOR_STATE] = 0;
                     sectorsJoinFree(gMovieSectors + 1);
                 }
                 gSectorNumber++;
@@ -1267,9 +1267,9 @@ s32 movieNextPicture(u8 **dataOut, SectorHeader **headerOut) {
                 }
             }
             gLoadIndex++;
-            e = gSectorEntries[gLoadIndex];
-            e[SECTOR_NUMBER] = gSectorNumber;
-            e[SECTOR_STATE] = 3;
+            sectorEntry = gSectorEntries[gLoadIndex];
+            sectorEntry[SECTOR_NUMBER] = gSectorNumber;
+            sectorEntry[SECTOR_STATE] = 3;
             gSectorNumber++;
             hdr = &gMovieHeaders[gMovieSector];
             PCread(gPcFile, (u8 *)hdr, 0x20);
@@ -1353,29 +1353,29 @@ SectorBuffer *sectorBufferAlloc(s32 sectors, s32 unused) {
 /* Read a whole file from the PC; 0: it did not work. */
 void *pcFileRead(char *name, s32 *sizeOut) {
     void *buf;
-    s32 fd;
+    s32 pcFile;
     s32 size;
     s32 i;
     s32 ret;
     for (i = 0; i < 4; i++) {
-        fd = PCopen(name, 0, 0);
-        if (fd != -1) {
+        pcFile = PCopen(name, 0, 0);
+        if (pcFile != -1) {
             break;
         }
     }
-    if (fd == -1) {
+    if (pcFile == -1) {
         buf = 0;
     } else {
-        size = PClseek(fd, 0, 2);
+        size = PClseek(pcFile, 0, 2);
         if (sizeOut != 0) {
             *sizeOut = size;
         }
-        PClseek(fd, 0, 0);
+        PClseek(pcFile, 0, 0);
         buf = memAllocTop(size, 0);
         ret = 0;
         if (buf != 0) {
             for (i = 0; i < 4; i++) {
-                ret = PCread(fd, buf, size);
+                ret = PCread(pcFile, buf, size);
                 if (ret != 0) {
                     break;
                 }
@@ -1389,7 +1389,7 @@ void *pcFileRead(char *name, s32 *sizeOut) {
         }
         ret = 1;
         for (i = 0; i < 4; i++) {
-            ret = PCclose(fd);
+            ret = PCclose(pcFile);
             if (ret == 0) {
                 break;
             }
@@ -1487,23 +1487,23 @@ s32 imagesLoadFile(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s
 /* A sector has arrived (callback): 0x1200: start of a picture, 0x1201: of colors; the ones after it are its pieces. */
 void imagesSectorArrived(u8 status, u8 *result) {
     s32 i;
-    u16 *e;
+    u16 *entry;
     s32 tag;
     u8 *ptr;
     u16 *hdr;
     RECT rect;
-    e = gSectorEntries[0];
+    entry = gSectorEntries[0];
     for (i = 0; i < (u32)gSectorCount; i++) {
-        if (e[SECTOR_STATE] == 1 && e[SECTOR_NUMBER] == gSectorArrived) {
+        if (entry[SECTOR_STATE] == 1 && entry[SECTOR_NUMBER] == gSectorArrived) {
             break;
         }
-        e += 4;
+        entry += 4;
     }
     if (i == gSectorCount) {
         return;
     }
     gSectorArrived++;
-    e[SECTOR_STATE] = 2;
+    entry[SECTOR_STATE] = 2;
     ptr = &gLoadDst[i * SECTOR];
     if (gPiecesLeft == 0) {
         tag = *((s32 *)ptr)++;
@@ -1576,7 +1576,7 @@ void imagesSectorArrived(u8 status, u8 *result) {
             return;
         }
     }
-    e[SECTOR_STATE] = 0;
+    entry[SECTOR_STATE] = 0;
 }
 
 /* The next sector, from the PC. */

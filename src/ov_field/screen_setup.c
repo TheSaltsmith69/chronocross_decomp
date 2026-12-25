@@ -21,11 +21,11 @@ void discSetFieldMode(void) {
 
 /* Read a file from the PC of the developers. */
 void pcFileReadTo(char *name, void *dst, s32 size) {
-    s32 fd;
+    s32 pcFile;
 
-    fd = PCopen(name, 0, 0);
-    PCread(fd, dst, size);
-    PCclose(fd);
+    pcFile = PCopen(name, 0, 0);
+    PCread(pcFile, dst, size);
+    PCclose(pcFile);
 }
 
 /* Load the file tables of disc n; returns 0 if fine, 2 for a wrong disc type, 3 for the other disc. */
@@ -145,24 +145,24 @@ void ailmentsPrepare(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        POLY_FT4 *p = &gAilmentPolys[i][0];
-        POLY_FT4 *q = &gAilmentPolys[i][1];
+        POLY_FT4 *poly = &gAilmentPolys[i][0];
+        POLY_FT4 *polyCopy = &gAilmentPolys[i][1];
 
-        SetPolyFT4(p);
-        p->u0 = gAilmentIcons[i * 4];
-        p->v0 = gAilmentIcons[i * 4 + 1] + 0x70;
-        p->u1 = gAilmentIcons[i * 4] + gAilmentIcons[i * 4 + 2];
-        p->v1 = gAilmentIcons[i * 4 + 1] + 0x70;
-        p->u2 = gAilmentIcons[i * 4];
-        p->v2 = gAilmentIcons[i * 4 + 1] + 0x70 + gAilmentIcons[i * 4 + 3];
-        p->u3 = gAilmentIcons[i * 4] + gAilmentIcons[i * 4 + 2];
-        p->v3 = gAilmentIcons[i * 4 + 1] + 0x70 + gAilmentIcons[i * 4 + 3];
-        p->r0 = 0x80;
-        p->g0 = 0x80;
-        p->b0 = 0x80;
-        p->clut = GetClut(0x30, 0xFB);
-        p->tpage = GetTPage(0, 0, 0x380, 0x70);
-        *q = *p;
+        SetPolyFT4(poly);
+        poly->u0 = gAilmentIcons[i * 4];
+        poly->v0 = gAilmentIcons[i * 4 + 1] + 0x70;
+        poly->u1 = gAilmentIcons[i * 4] + gAilmentIcons[i * 4 + 2];
+        poly->v1 = gAilmentIcons[i * 4 + 1] + 0x70;
+        poly->u2 = gAilmentIcons[i * 4];
+        poly->v2 = gAilmentIcons[i * 4 + 1] + 0x70 + gAilmentIcons[i * 4 + 3];
+        poly->u3 = gAilmentIcons[i * 4] + gAilmentIcons[i * 4 + 2];
+        poly->v3 = gAilmentIcons[i * 4 + 1] + 0x70 + gAilmentIcons[i * 4 + 3];
+        poly->r0 = 0x80;
+        poly->g0 = 0x80;
+        poly->b0 = 0x80;
+        poly->clut = GetClut(0x30, 0xFB);
+        poly->tpage = GetTPage(0, 0, 0x380, 0x70);
+        *polyCopy = *poly;
     }
 }
 
@@ -172,29 +172,29 @@ void ailmentsSpeedPrepare(void) {
 
     ailmentsPrepare();
     for (i = 0; i < 3; i++) {
-        POLY_FT4 *p = &gSpeedMarks[i][0];
-        POLY_FT4 *q = &gSpeedMarks[i][1];
+        POLY_FT4 *poly = &gSpeedMarks[i][0];
+        POLY_FT4 *polyCopy = &gSpeedMarks[i][1];
 
-        SetPolyFT4(p);
-        p->u0 = 0xA0;
-        p->v0 = i * 15 + 0x80;
-        p->u1 = 0xDC;
-        p->v1 = i * 15 + 0x80;
-        p->u2 = 0xA0;
-        p->v2 = i * 15 + 0x8F;
-        p->u3 = 0xDC;
-        p->v3 = i * 15 + 0x8F;
-        p->r0 = 0x80;
-        p->g0 = 0x80;
-        p->b0 = 0x80;
-        p->clut = GetClut(0x40, 0xFB);
+        SetPolyFT4(poly);
+        poly->u0 = 0xA0;
+        poly->v0 = i * 15 + 0x80;
+        poly->u1 = 0xDC;
+        poly->v1 = i * 15 + 0x80;
+        poly->u2 = 0xA0;
+        poly->v2 = i * 15 + 0x8F;
+        poly->u3 = 0xDC;
+        poly->v3 = i * 15 + 0x8F;
+        poly->r0 = 0x80;
+        poly->g0 = 0x80;
+        poly->b0 = 0x80;
+        poly->clut = GetClut(0x40, 0xFB);
         if (i == 0) {
-            p->tpage = GetTPage(0, 2, 0x3A8, 0x80);
-            p->code |= 2;
+            poly->tpage = GetTPage(0, 2, 0x3A8, 0x80);
+            poly->code |= 2;
         } else {
-            p->tpage = GetTPage(0, 0, 0x3A8, 0x80);
+            poly->tpage = GetTPage(0, 0, 0x3A8, 0x80);
         }
-        *q = p[0];
+        *polyCopy = poly[0];
     }
 }
 
@@ -212,9 +212,9 @@ void fadeCopyFree(void) {
 
 /* Start a fade to black: keep a copy of the picture on the screen and prepare the darkening tiles. */
 void fadeCopyBegin(void) {
-    void *p; /* FAKE: not used again */
+    void *place; /* FAKE: not used again */
 
-    gFadeCopy = p = memAlloc(0x28000, 1, 2);
+    gFadeCopy = place = memAlloc(0x28000, 1, 2);
     vramStore(gBufferIndex * 320, 0, 320, 0xE0, gFadeCopy);
     SetTile(&gFadeCopyTiles[0]);
     gFadeCopyTiles[0].r0 = 0;
@@ -335,11 +335,11 @@ void clutSetStp(u32 *clut, s32 n) {
 
 /* Clear the semi-transparency bit in the colors of a palette. */
 void clutClearStp(u16 *clut, s32 n) {
-    u32 *p = (u32 *)clut;
+    u32 *dotPair = (u32 *)clut;
 
     n = n / 2;
     while (--n != -1) {
-        *p++ &= 0x7FFF7FFF;
+        *dotPair++ &= 0x7FFF7FFF;
     }
 }
 

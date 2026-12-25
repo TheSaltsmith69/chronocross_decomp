@@ -40,7 +40,7 @@ void partyModelLoad(s32 character, s32 slot) {
 /* Command D9: Give a character another model (clothes, for example). The second part waits for it. */
 void evCharModel(void) {
     s32 portrait, character, slot;
-    Character *p;
+    Character *entry;
 
     if (busyAny() == -1) {
         gScriptWaits = 1;
@@ -50,15 +50,15 @@ void evCharModel(void) {
     character = scriptCharNumber(scriptArg(1));
     if (character != 0xFF) {
         {
-            Character *base = gSave.chars; /* FAKE: `p = &gSave.chars[character]` */
+            Character *base = gSave.chars; /* FAKE: `entry = &gSave.chars[character]` */
 
-            p = base + character;
+            entry = base + character;
         }
-        if (p->portrait != portrait) {
+        if (entry->portrait != portrait) {
             slot = charPartyPlace(character);
             if (slot != -1) {
                 if (gPartyModelLoading == 0) {
-                    p->portrait = portrait;
+                    entry->portrait = portrait;
                     DrawSync(0);
                     gPartyModelLoading = 1;
                     partyModelLoad(character, slot);
@@ -69,7 +69,7 @@ void evCharModel(void) {
                 }
                 return;
             }
-            p->portrait = portrait;
+            entry->portrait = portrait;
         }
     }
     gScriptObject->pc += 6;
@@ -89,17 +89,17 @@ void evVarCharModel(void) {
 
 /* Command 7B: Put a character into the party. */
 void evPartyAdd(void) {
-    s32 a, slot;
+    s32 newMember, slot;
 
     if (busyAny() != -1 && gPartyModelLoading == 0) {
         filesWait(0);
-        a = scriptArg(1);
-        if (a < 0x2C) {
-            charJoin(a);
-            if (partyFindFree(a, &slot) == 0) {
+        newMember = scriptArg(1);
+        if (newMember < 0x2C) {
+            charJoin(newMember);
+            if (partyFindFree(newMember, &slot) == 0) {
                 gPartyModelLoading = 1;
-                gParty[slot] = a;
-                partyModelLoad(a, slot);
+                gParty[slot] = newMember;
+                partyModelLoad(newMember, slot);
                 gScriptObject->pc += 3;
                 return;
             }
@@ -232,7 +232,7 @@ void objectSetPartyModel(FieldObject *object, s32 slot) {
 
 /* Command DA: The second part of D9: wait until the model is there, then use it. */
 void evCharModelWait(void) {
-    s32 n, m;
+    s32 n, place;
 
     if (filesWait(1) == 0) {
         filesWait(0);
@@ -245,9 +245,9 @@ void evCharModelWait(void) {
         gScriptObject->pc -= 5;
         n = scriptCharNumber(scriptArg(1));
         if (n != 0xFF) {
-            m = charPartyPlace(n);
-            if (m != -1 && gPartyObjects[m] != 0xFF) {
-                objectSetPartyModel(&gMapObjects[gPartyObjects[m]], m);
+            place = charPartyPlace(n);
+            if (place != -1 && gPartyObjects[place] != 0xFF) {
+                objectSetPartyModel(&gMapObjects[gPartyObjects[place]], place);
             }
         }
         gPartyModelLoading = 0;
@@ -408,7 +408,7 @@ void partyObjectPlaceAt(s32 who, s32 at) {
 
 /* Command 7D: Take a character out of the party; those behind move up. */
 void evPartyRemove(void) {
-    s32 n, *q;
+    s32 n, *partyObjects;
 
     if (gPartyModelLoading == 0) {
         n = charPartyPlace(scriptCharNumber(gScriptCode[gScriptObject->pc + 1]));
@@ -434,7 +434,7 @@ void evPartyRemove(void) {
             }
         } else if (n != -1) {
             DrawSync(0);
-            q = gPartyObjects;
+            partyObjects = gPartyObjects;
             switch (n) {
             case 0:
                 partyActorsFree(0);
@@ -446,14 +446,14 @@ void evPartyRemove(void) {
                 partyModelMove(1, 2);
                 gParty[1] = gParty[2];
                 gParty[2] = 0xFF;
-                if (q[1] == 0xFF) {
+                if (partyObjects[1] == 0xFF) {
                     partyObjectRemove(0);
                 } else {
-                    objectSetPartyModel(&gFieldMap.objects[q[0]], 0);
-                    if (q[2] == 0xFF) {
+                    objectSetPartyModel(&gFieldMap.objects[partyObjects[0]], 0);
+                    if (partyObjects[2] == 0xFF) {
                         partyObjectRemove(1);
                     } else {
-                        objectSetPartyModel(&gFieldMap.objects[q[1]], 1);
+                        objectSetPartyModel(&gFieldMap.objects[partyObjects[1]], 1);
                         partyObjectPlaceAt(1, 2);
                         partyObjectRemove(2);
                     }
@@ -465,10 +465,10 @@ void evPartyRemove(void) {
                 partyModelMove(1, 2);
                 gParty[1] = gParty[2];
                 gParty[2] = 0xFF;
-                if (q[2] == 0xFF) {
+                if (partyObjects[2] == 0xFF) {
                     partyObjectRemove(1);
                 } else {
-                    objectSetPartyModel(&gFieldMap.objects[q[1]], 1);
+                    objectSetPartyModel(&gFieldMap.objects[partyObjects[1]], 1);
                     partyObjectPlaceAt(1, 2);
                     partyObjectRemove(2);
                 }
@@ -503,11 +503,11 @@ void evIfNear(void) {
     s32 i = scriptArgObject(1);
 
     if (i != 0xFF) {
-        FieldObject *a = &gMapObjects[i];
-        FieldObject *c = gScriptObject;
-        s32 d = length3(c->x.h.hi - a->x.h.hi, c->y.h.hi - a->y.h.hi, c->z.h.hi - a->z.h.hi);
+        FieldObject *other = &gMapObjects[i];
+        FieldObject *self = gScriptObject;
+        s32 distance = length3(self->x.h.hi - other->x.h.hi, self->y.h.hi - other->y.h.hi, self->z.h.hi - other->z.h.hi);
 
-        if (d < scriptArg(2)) {
+        if (distance < scriptArg(2)) {
             gScriptObject->pc += 6;
             return;
         }
@@ -521,9 +521,9 @@ void evIfNearInFront(void) {
 
     if (n != 0xFF) {
         FieldObject *object = &gMapObjects[n];
-        s32 d = length3(gScriptObject->x.h.hi - object->x.h.hi, gScriptObject->y.h.hi - object->y.h.hi, gScriptObject->z.h.hi - object->z.h.hi);
+        s32 distance = length3(gScriptObject->x.h.hi - object->x.h.hi, gScriptObject->y.h.hi - object->y.h.hi, gScriptObject->z.h.hi - object->z.h.hi);
 
-        if (d < scriptArg(2)) {
+        if (distance < scriptArg(2)) {
             s32 ang, lim;
             s32 dx = object->x.h.hi - gScriptObject->x.h.hi;
 

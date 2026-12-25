@@ -120,7 +120,7 @@ void itemDrawCharacters(s32 left, s32 top) {
 s32 itemPage(void) {
     u8 buf[8];
     u8 num[8];
-    s32 i, j, n, m, d, idx, item, who, x0, y0, x1, y1, px, py, fl, f3, v1, v2, a;
+    s32 i, j, n, barCount, arrow, idx, item, who, x0, y0, x1, y1, px, py, color, target, v1, v2, nextPage;
 
     x0 = 0xFD;
     y0 = 0x1B;
@@ -131,11 +131,11 @@ s32 itemPage(void) {
         gMenu.delay--;
     }
     if ((gMenu.page == 0) & (gMenu.frames >= 3)) {
-        DrawBuffer *q;
+        DrawBuffer *buffer;
 
         setRECT(&gDrawBuffers[0].draw.clip, 0xFA, 0, 0x106, 0x1C0);
-        q = &gDrawBuffers[1];
-        setRECT(&q->draw.clip, 0xFA, 0, 0x106, 0x1C0);
+        buffer = &gDrawBuffers[1];
+        setRECT(&buffer->draw.clip, 0xFA, 0, 0x106, 0x1C0);
     }
     switch (gMenu.page) {
     case 0:
@@ -234,15 +234,15 @@ s32 itemPage(void) {
     }
     if (gMenu.pageChanges != 0) {
         if (gMenu.pageWait == 0) {
-            DrawBuffer *q;
+            DrawBuffer *buffer;
 
             setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0xFA, 0x1C0);
-            q = &gDrawBuffers[1];
-            setRECT(&q->draw.clip, 0, 0, 0xFA, 0x1C0);
-            a = gMenu.nextPage;
+            buffer = &gDrawBuffers[1];
+            setRECT(&buffer->draw.clip, 0, 0, 0xFA, 0x1C0);
+            nextPage = gMenu.nextPage;
             gMenu.pageChanges = 0;
             gMenu.nextPage = 0;
-            gMenu.page = a;
+            gMenu.page = nextPage;
         } else {
             gMenu.pageWait--;
         }
@@ -356,7 +356,7 @@ s32 itemPage(void) {
             s32 col = 0x909090;
             s32 x = x0 + 0x30;
             s32 y = y0 + i * 24 + 0x14;
-            s32 yo = i * 24 + 0xF;
+            s32 lineY = i * 24 + 0xF;
 
             if (gMenu.top + i >= gMenu.count) {
                 break;
@@ -371,19 +371,19 @@ s32 itemPage(void) {
             if (v1 != -1) {
                 s32 id = v1 & 0x3FFF;
                 s32 cnt = gSave.elementCounts[id];
-                s32 it = gSave.elements[id];
+                s32 element = gSave.elements[id];
 
-                if (it != 0) {
-                    menuDrawName(menuArchiveText(4, it), x + (0x80 - menuNameWidth(menuArchiveText(4, it))) / 2, y, col);
+                if (element != 0) {
+                    menuDrawName(menuArchiveText(4, element), x + (0x80 - menuNameWidth(menuArchiveText(4, element))) / 2, y, col);
                     formatText(buf, gFormat2, cnt);
                     menuDrawFontDigits(x + 0x98, y, buf, (s32)(gOt + 5), col);
-                    fl = gElements[it].color;
+                    color = gElements[element].color;
                     for (j = 2; j < 8; j++) {
-                        if ((fl >> j) & 1) {
+                        if ((color >> j) & 1) {
                             kind = j - 2;
                         }
                     }
-                    menuDrawPart(x0 + 0x16, y0 + yo, gMenuWindowParts[kind + 1], 3, gOt + 5, 0, 0x707070);
+                    menuDrawPart(x0 + 0x16, y0 + lineY, gMenuWindowParts[kind + 1], 3, gOt + 5, 0, 0x707070);
                 }
             }
         }
@@ -393,36 +393,36 @@ s32 itemPage(void) {
             if (gMenu.top + gMenu.line[gMenu.page] < gMenu.count) {
                 v2 = gMenuElementList[gMenu.top + gMenu.line[gMenu.page]];
                 if (v2 != -1) {
-                    s32 it = gSave.elements[v2 & 0x3FFF];
+                    s32 element = gSave.elements[v2 & 0x3FFF];
 
-                    menuDrawName(menuArchiveText(2, it * 3 + 1), px, py + 0x24, 0x808080);
-                    menuDrawName(menuArchiveText(2, it * 3 + 2), px, py + 0x36, 0x808080);
-                    if (gElements[it].flags & 0x10) {
+                    menuDrawName(menuArchiveText(2, element * 3 + 1), px, py + 0x24, 0x808080);
+                    menuDrawName(menuArchiveText(2, element * 3 + 2), px, py + 0x36, 0x808080);
+                    if (gElements[element].flags & 0x10) {
                         menuDrawText(menuMessage(gMenuTexts, 0xA3), px, py + 0x12, 0x808080);
                     }
                     menuDrawText(gLevelText, px, py, 0x808080);
-                    formatText(num, gFormat1, gElements[it].level);
+                    formatText(num, gFormat1, gElements[element].level);
                     menuDrawFontDigits(px + 0x20, py, num, (s32)(gOt + 5), 0x808080);
                     menuDrawPart(px + 0x34, py - 2, gMenuDigits, 1, gOt + 5, 0, 0x808080);
                     menuDrawPart(px + 0x34, py + 4, gMenuDigits, 2, gOt + 5, 0, 0x808080);
-                    formatText(num, gFormat1, gElements[it].range & 0xF);
+                    formatText(num, gFormat1, gElements[element].range & 0xF);
                     menuDrawFontDigits(px + 0x3C, py, num, (s32)(gOt + 5), 0x808080);
                     px = x1 + 0x5C;
-                    f3 = gElements[it].target;
-                    if ((f3 & 0xC0) == 0xC0) {
-                        if (f3 & 0x10) {
+                    target = gElements[element].target;
+                    if ((target & 0xC0) == 0xC0) {
+                        if (target & 0x10) {
                             menuDrawText(menuMessage(gMenuTexts, 0x9F), px, py, 0x808080);
                         } else {
                             menuDrawText(menuMessage(gMenuTexts, 0xA0), px, py, 0x808080);
                         }
-                    } else if (f3 & 0x80) {
-                        if (f3 & 0x10) {
+                    } else if (target & 0x80) {
+                        if (target & 0x10) {
                             menuDrawText(menuMessage(gMenuTexts, 0x9B), px, py, 0x808080);
                         } else {
                             menuDrawText(menuMessage(gMenuTexts, 0x9D), px, py, 0x808080);
                         }
                     } else {
-                        if (f3 & 0x10) {
+                        if (target & 0x10) {
                             menuDrawText(menuMessage(gMenuTexts, 0x9C), px, py, 0x808080);
                         } else {
                             menuDrawText(menuMessage(gMenuTexts, 0x9E), px, py, 0x808080);
@@ -430,20 +430,20 @@ s32 itemPage(void) {
                     }
                 }
             }
-            m = gMenu.count;
-            if (m < 11) {
-                m = 11;
+            barCount = gMenu.count;
+            if (barCount < 11) {
+                barCount = 11;
             }
-            d = gItemScrollArrow >> 16;
+            arrow = gItemScrollArrow >> 16;
             if (gMenu.top > 0) {
-                s32 o = d - 8;
+                s32 offset = arrow - 8;
 
-                menuDrawPart(x0 + 0xE8, y0 - o, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
+                menuDrawPart(x0 + 0xE8, y0 - offset, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
             }
-            if (gMenu.top < m - 11) {
-                s32 o = d + 0x11C;
+            if (gMenu.top < barCount - 11) {
+                s32 offset = arrow + 0x11C;
 
-                menuDrawPart(x0 + 0xE8, y0 + o, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
+                menuDrawPart(x0 + 0xE8, y0 + offset, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
             }
             if (gItemScrollArrow > 0x40000) {
                 gItemScrollArrow = 0;

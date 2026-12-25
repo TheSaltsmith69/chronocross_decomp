@@ -46,22 +46,22 @@ s32 trailAddPoints(TrailTask *task, s16 time, s16 frames);
 
 /* Swap two pictures in video memory in turn. */
 void swapPicturesTask(SwapTask *t) {
-    SwapTask *q = t;
-    DR_MOVE *p;
+    SwapTask *task = t;
+    DR_MOVE *move;
 
     t->left -= gFrames;
     if (t->left <= 0) {
-        p = (DR_MOVE *)gPacket;
+        move = (DR_MOVE *)gPacket;
         t->which ^= 1;
         t->left = t->time[t->which];
-        if ((u8 *)(p + 1) < gPacketEnd) {
-            gPacket = (u8 *)(p + 1);
-            SetDrawMove(p, &t->r[t->which], t->to.vx, t->to.vy);
-            addPrim(&gOt[10], p);
+        if ((u8 *)(move + 1) < gPacketEnd) {
+            gPacket = (u8 *)(move + 1);
+            SetDrawMove(move, &t->r[t->which], t->to.vx, t->to.vy);
+            addPrim(&gOt[10], move);
         }
     }
-    q->total -= gFrames;
-    if (q->total <= 0) {
+    task->total -= gFrames;
+    if (task->total <= 0) {
         actorTaskEnd(t);
     }
 }
@@ -86,11 +86,11 @@ s32 scriptSwapPictures(Actor *actor) {
 
 /* Memory for the trails. */
 void trailsAlloc(s32 top) {
-    TrailNode *p;
+    TrailNode *node;
 
     memNameNext("AFIMG BUF");
-    p = memAlloc(400 * sizeof(TrailNode), top, 4);
-    gTrailNodes = p;
+    node = memAlloc(400 * sizeof(TrailNode), top, 4);
+    gTrailNodes = node;
 }
 
 /* Give back the nodes of all casters, then the memory. */
@@ -126,15 +126,15 @@ void trailsFree(void) {
 void trailsClear(void) {
     s32 unused[12]; /* only the size of the stack frame shows it */
     s32 i = 0;
-    TrailNode *p = gTrailNodes;
+    TrailNode *node = gTrailNodes;
 
     gFreeTrailNodes.next = (TrailNode *)&gFreeTrailNodes;
     gFreeTrailNodes.prev = (TrailNode *)&gFreeTrailNodes;
     gFreeTrailNodes.draw = 0;
     for (; i < 400; i++) {
-        listInsert(gFreeTrailNodes.prev, p);
-        p->draw = 0;
-        p++;
+        listInsert(gFreeTrailNodes.prev, node);
+        node->draw = 0;
+        node++;
     }
 }
 
@@ -169,16 +169,16 @@ void trailNodeFree(TrailNode *p) {
 /* Draw the trails of a character. */
 void trailsDraw(Actor *actor) {
     s32 i;
-    TrailNode *p, *n;
+    TrailNode *node, *n;
 
     for (i = 0; i < 8; i++) {
-        p = actor->trails[i].next;
-        while (p != (TrailNode *)&actor->trails[i]) {
-            n = p->next;
-            if (p->draw != 0) {
-                p->draw(p);
+        node = actor->trails[i].next;
+        while (node != (TrailNode *)&actor->trails[i]) {
+            n = node->next;
+            if (node->draw != 0) {
+                node->draw(node);
             }
-            p = n;
+            node = n;
         }
     }
 }
@@ -278,7 +278,7 @@ s32 trailAddPoints(TrailTask *task, s16 time, s16 frames) {
     SVECTOR v0;
     SVECTOR v1;
     s16 count;
-    SVECTOR *m;
+    SVECTOR *mark;
     s32 k;
     s32 flag;
     Actor *actor = task->actor;
@@ -286,7 +286,7 @@ s32 trailAddPoints(TrailTask *task, s16 time, s16 frames) {
     s16 mark1 = task->mark1;
     s16 *bones;
     s16 n = frames;
-    TrailPoint *e;
+    TrailPoint *point;
 
     if ((actor->model->places->points + task->mark0)->pad != (actor->model->places->points + task->mark1)->pad || (bones = boneListParents(actor, (actor->model->places->points + task->mark0)->pad, &count)) == 0) {
         return 0;
@@ -297,17 +297,17 @@ s32 trailAddPoints(TrailTask *task, s16 time, s16 frames) {
         boneListWorldMatrices(actor, count, bones, (s16)-n);
         SetRotMatrix(&actor->bones[*bones].world);
         SetTransMatrix(&actor->bones[*bones].world);
-        getMark(actor, mark0, &m, &k);
-        RotTransSV(m, &v0, &flag);
-        getMark(actor, mark1, &m, &k);
-        RotTransSV(m, &v1, &flag);
-        e = actorTaskStart(actor, trailPointTask);
-        e->actor = actor;
-        e->a = v0;
-        e->b = v1;
-        e->before = task->last;
-        e->list = task->list;
-        task->last = e;
+        getMark(actor, mark0, &mark, &k);
+        RotTransSV(mark, &v0, &flag);
+        getMark(actor, mark1, &mark, &k);
+        RotTransSV(mark, &v1, &flag);
+        point = actorTaskStart(actor, trailPointTask);
+        point->actor = actor;
+        point->a = v0;
+        point->b = v1;
+        point->before = task->last;
+        point->list = task->list;
+        task->last = point;
         time += 0x40;
         if (actor->loop != 0) {
             if (time < 0) {
@@ -345,42 +345,42 @@ void trailTask(TrailTask *task) {
 void trailPointTask(TrailPoint *o) {
     SVECTOR u[3], v[3];
     Actor *actor = o->actor;
-    TrailPoint *s, *t;
-    TrailNode *p;
+    TrailPoint *point, *t;
+    TrailNode *node;
 
     if (actor->trail[o->list / 4] != o->list) {
         actorTaskEnd(o);
         return;
     }
-    s = o->before;
-    if (s != 0) {
-        t = s->before;
+    point = o->before;
+    if (point != 0) {
+        t = point->before;
         if (t != 0) {
             u[0] = t->a;
-            u[1] = s->a;
+            u[1] = point->a;
             u[2] = o->a;
             v[0] = t->b;
-            v[1] = s->b;
+            v[1] = point->b;
             v[2] = o->b;
-            p = Kz_afImgProcCreate(actor, o->list, trailDrawPiece);
-            if (p != 0) {
-                p->actor = actor;
-                p->colorA = actor->trailColorA;
-                p->colorB = actor->trailColorB;
-                curveMiddlePoint(0, u, &p->a);
-                curveMiddlePoint(0, v, &p->b);
-                p->a.pad = o->list;
+            node = Kz_afImgProcCreate(actor, o->list, trailDrawPiece);
+            if (node != 0) {
+                node->actor = actor;
+                node->colorA = actor->trailColorA;
+                node->colorB = actor->trailColorB;
+                curveMiddlePoint(0, u, &node->a);
+                curveMiddlePoint(0, v, &node->b);
+                node->a.pad = o->list;
             }
-            p = Kz_afImgProcCreate(actor, o->list, trailDrawPiece);
-            if (p != 0) {
-                p->actor = actor;
-                p->colorA = actor->trailColorA;
-                p->colorB = actor->trailColorB;
-                curveMiddlePoint(0x800, u, &p->a);
-                curveMiddlePoint(0x800, v, &p->b);
-                p->a.pad = o->list;
+            node = Kz_afImgProcCreate(actor, o->list, trailDrawPiece);
+            if (node != 0) {
+                node->actor = actor;
+                node->colorA = actor->trailColorA;
+                node->colorB = actor->trailColorB;
+                curveMiddlePoint(0x800, u, &node->a);
+                curveMiddlePoint(0x800, v, &node->b);
+                node->a.pad = o->list;
             }
-            s->before = 0;
+            point->before = 0;
             actorTaskEnd(t);
         }
     }
@@ -389,38 +389,38 @@ void trailPointTask(TrailPoint *o) {
 /* Change a color by a signed byte each per frame; 1: all three have reached an end. */
 s32 trailFadeColor(CVECTOR *c, s32 *fade) {
     s16 r, g, b;
-    s32 f;
+    s32 fadeWord;
 
     r = c->r + (s8)*fade * (u16)gFrames;
-    f = *fade;
-    g = c->g + (s8)(f >> 8) * (u16)gFrames;
-    b = c->b + (s8)(f >> 16) * (u16)gFrames;
-    f = 0;
+    fadeWord = *fade;
+    g = c->g + (s8)(fadeWord >> 8) * (u16)gFrames;
+    b = c->b + (s8)(fadeWord >> 16) * (u16)gFrames;
+    fadeWord = 0;
     if (r < 0) {
         r = 0;
-        f |= 1;
+        fadeWord |= 1;
     } else if (r >= 0x100) {
         r = 0xFF;
-        f |= 1;
+        fadeWord |= 1;
     }
     if (g < 0) {
         g = 0;
-        f |= 2;
+        fadeWord |= 2;
     } else if (g >= 0x100) {
         g = 0xFF;
-        f |= 2;
+        fadeWord |= 2;
     }
     if (b < 0) {
         b = 0;
-        f |= 4;
+        fadeWord |= 4;
     } else if (b >= 0x100) {
         b = 0xFF;
-        f |= 4;
+        fadeWord |= 4;
     }
     c->r = r;
     c->g = g;
     c->b = b;
-    return f == 7;
+    return fadeWord == 7;
 }
 
 /* Draw one piece of a trail, two triangles from the piece before to this one. */
@@ -429,31 +429,31 @@ void trailDrawPiece(TrailNode *e) {
     Actor *actor = e->actor;
     s32 list = e->a.pad;
     s32 done;
-    TrailNode *q;
-    s32 shift, max, c0, c1, c2, c3;
+    TrailNode *node;
+    s32 shift, max, colorA0, colorB0, colorA1, colorB1;
     u16 blend;
-    SVECTOR *va, *vm, *vb;
+    SVECTOR *vertB0, *vertA1, *vertB1;
     POLY_G3 *p;
     DR_TPAGE *d;
 
     done = trailFadeColor(&e->colorA, &actor->trailFade);
     done &= trailFadeColor(&e->colorB, &actor->trailFade);
     if (gPacket + 4 * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < gPacketEnd) {
-        q = e->prev;
-        if (q != (TrailNode *)&actor->trails[list]) {
-            vb = &e->b;
+        node = e->prev;
+        if (node != (TrailNode *)&actor->trails[list]) {
+            vertB1 = &e->b;
             SetRotMatrix(gActorCamera);
-            va = &q->b;
+            vertB0 = &node->b;
             SetTransMatrix(gActorCamera);
             shift = gDepthShift;
-            c1 = *(s32 *)&q->colorB;
-            c3 = *(s32 *)&e->colorB;
-            c2 = *(s32 *)&e->colorA;
-            c0 = *(s32 *)&q->colorA;
+            colorB0 = *(s32 *)&node->colorB;
+            colorB1 = *(s32 *)&e->colorB;
+            colorA1 = *(s32 *)&e->colorA;
+            colorA0 = *(s32 *)&node->colorA;
             blend = actor->trailBlend;
             max = 1 << (0xE - shift);
-            vm = &e->a;
-            gte_ldv3(va, vm, &q->a);
+            vertA1 = &e->a;
+            gte_ldv3(vertB0, vertA1, &node->a);
             gte_rtpt();
             gte_stflg(&flag);
             if (flag >= 0) {
@@ -461,12 +461,12 @@ void trailDrawPiece(TrailNode *e) {
                 otz >>= shift;
                 if (otz >= max)
                     otz = max - 1;
-                trailTriangle(c1, c2, c0, blend - 1);
+                trailTriangle(colorB0, colorA1, colorA0, blend - 1);
                 if (blend != 3) {
-                    trailTriangle(c1, c2, c0, 2);
+                    trailTriangle(colorB0, colorA1, colorA0, 2);
                 }
             }
-            gte_ldv3(vb, vm, va);
+            gte_ldv3(vertB1, vertA1, vertB0);
             __asm__(""); /* FAKE: only lengthens the life of max */
             gte_rtpt();
             gte_stflg(&flag);
@@ -475,9 +475,9 @@ void trailDrawPiece(TrailNode *e) {
                 otz >>= shift;
                 if (otz >= max)
                     otz = max - 1;
-                trailTriangle(c3, c2, c1, blend - 1);
+                trailTriangle(colorB1, colorA1, colorB0, blend - 1);
                 if (blend != 3) {
-                    trailTriangle(c3, c2, c1, 2);
+                    trailTriangle(colorB1, colorA1, colorB0, 2);
                 }
             }
         }

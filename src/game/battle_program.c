@@ -13,9 +13,9 @@ s32 charHasJoined(s32 character) {
     if (character < 44) {
         SaveData *save = &gSave;
         s32 *w = &save->recruited[character >> 5];
-        s32 m = 1 << (character & 0x1F);
+        s32 bit = 1 << (character & 0x1F);
 
-        if (*w & m) {
+        if (*w & bit) {
             return 0;
         }
     }

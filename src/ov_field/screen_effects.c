@@ -53,7 +53,7 @@ void screenFadesDraw(void) {
 
 /* Start to fade the screen to a color. */
 void screenFadeStart(s32 i, s32 n, s32 r, s32 g, s32 b, s32 abr) {
-    s32 dr, dg, db;
+    s32 stepR, stepG, stepB;
 
     if (gDevMachine) {
         func_80317904(r, g, b, abr, n);
@@ -61,15 +61,15 @@ void screenFadeStart(s32 i, s32 n, s32 r, s32 g, s32 b, s32 abr) {
     if (n == 0) {
         n = 1;
     }
-    dr = ((r << 16) - gField.fades[i].color[0].w) / n;
-    dg = ((g << 16) - gField.fades[i].color[1].w) / n;
-    db = ((b << 16) - gField.fades[i].color[2].w) / n;
+    stepR = ((r << 16) - gField.fades[i].color[0].w) / n;
+    stepG = ((g << 16) - gField.fades[i].color[1].w) / n;
+    stepB = ((b << 16) - gField.fades[i].color[2].w) / n;
     gField.fades[i].abr = abr;
     gField.fades[i].left = n;
     gField.fades[i].on = 1;
-    gField.fades[i].step[0] = dr;
-    gField.fades[i].step[1] = dg;
-    gField.fades[i].step[2] = db;
+    gField.fades[i].step[0] = stepR;
+    gField.fades[i].step[1] = stepG;
+    gField.fades[i].step[2] = stepB;
 }
 
 /* Fade in from black. */
@@ -110,10 +110,10 @@ void fadeOutToWhite(s32 frames) {
 
 /* Prepare a round shadow. */
 void shadowMake(Shadow *s) {
-    POLY_FT4 *p = &s->poly[0];
-    POLY_FT4 *q = &s->poly[1];
+    POLY_FT4 *poly = &s->poly[0];
+    POLY_FT4 *polyCopy = &s->poly[1];
 
-    SetPolyFT4(p);
+    SetPolyFT4(poly);
     s->v[3].vx = -0x200;
     s->v[3].vy = 0;
     s->v[3].vz = -0x200;
@@ -126,29 +126,29 @@ void shadowMake(Shadow *s) {
     s->v[0].vx = 0x200;
     s->v[0].vy = 0;
     s->v[0].vz = 0x200;
-    p->r0 = 0x40;
-    p->g0 = 0x40;
-    p->b0 = 0x40;
-    p->tpage = GetTPage(0, 2, 0x200, 0xE0);
-    p->clut = GetClut(0, 0xFB);
-    SetSemiTrans(p, 1);
-    p->u0 = 0;
-    p->v0 = 0xE0;
-    p->u1 = 0x1E;
-    p->v1 = 0xE0;
-    p->u2 = 0;
-    p->v2 = 0xFE;
-    p->u3 = 0x1E;
-    p->v3 = 0xFE;
-    *q = *p;
+    poly->r0 = 0x40;
+    poly->g0 = 0x40;
+    poly->b0 = 0x40;
+    poly->tpage = GetTPage(0, 2, 0x200, 0xE0);
+    poly->clut = GetClut(0, 0xFB);
+    SetSemiTrans(poly, 1);
+    poly->u0 = 0;
+    poly->v0 = 0xE0;
+    poly->u1 = 0x1E;
+    poly->v1 = 0xE0;
+    poly->u2 = 0;
+    poly->v2 = 0xFE;
+    poly->u3 = 0x1E;
+    poly->v3 = 0xFE;
+    *polyCopy = *poly;
 }
 
 /* Let the picture move in waves: it becomes a net of 20 * 17 squares. 0: values from the script, 0xFF: usual ones. */
 void wavesStart(s32 preset) {
     RECT r;
     s32 i, j;
-    POLY_FT4 *p, *q;
-    s32 t0, t1, t2, t3, t4, t5, u, v, w, yb, ya;
+    POLY_FT4 *poly, *poly2;
+    s32 wave0, wave1, wave2, wave3, wave4, wave5, u, v, w, bottomOffset, topOffset;
 
     gField.waves = 1;
     if (gWavesOn == 0) {
@@ -158,53 +158,53 @@ void wavesStart(s32 preset) {
         gField.wavePolys[1] = memAlloc(0x3840, 0, 2);
         gField.waveDepth = 7;
         gWavesOn = 1;
-        for (j = 0, yb = -0x450, ya = -0x460; j < 17; j++) {
+        for (j = 0, bottomOffset = -0x450, topOffset = -0x460; j < 17; j++) {
             for (i = 0; i < 20; i++) {
-                p = &gField.wavePolys[0][i + j * 20];
-                q = &gField.wavePolys[1][i + j * 20];
-                SetPolyFT4(p);
-                SetSemiTrans(p, 0);
-                p->r0 = 0x80;
-                p->g0 = 0x80;
-                p->b0 = 0x80;
-                p->x0 = i * 16;
-                p->y0 = j * 16;
-                p->x1 = i * 16 + 16;
-                p->y1 = j * 16;
-                p->x2 = i * 16;
-                p->y2 = j * 16 + 16;
-                p->x3 = i * 16 + 16;
-                p->y3 = j * 16 + 16;
+                poly = &gField.wavePolys[0][i + j * 20];
+                poly2 = &gField.wavePolys[1][i + j * 20];
+                SetPolyFT4(poly);
+                SetSemiTrans(poly, 0);
+                poly->r0 = 0x80;
+                poly->g0 = 0x80;
+                poly->b0 = 0x80;
+                poly->x0 = i * 16;
+                poly->y0 = j * 16;
+                poly->x1 = i * 16 + 16;
+                poly->y1 = j * 16;
+                poly->x2 = i * 16;
+                poly->y2 = j * 16 + 16;
+                poly->x3 = i * 16 + 16;
+                poly->y3 = j * 16 + 16;
                 if (j >= 14) {
                     u = (i * 16) & 0x3F;
-                    v = (i >> 2) * 16 + ya;
-                    w = (i >> 2) * 16 + yb;
-                    p->u0 = u;
-                    p->v0 = v;
-                    p->u1 = u + 16;
-                    p->v1 = v;
-                    p->u2 = u;
-                    p->v2 = w;
-                    p->u3 = u + 16;
-                    p->v3 = w;
-                    p->tpage = GetTPage(2, 0, 0x340, 0);
-                    *q = *p;
+                    v = (i >> 2) * 16 + topOffset;
+                    w = (i >> 2) * 16 + bottomOffset;
+                    poly->u0 = u;
+                    poly->v0 = v;
+                    poly->u1 = u + 16;
+                    poly->v1 = v;
+                    poly->u2 = u;
+                    poly->v2 = w;
+                    poly->u3 = u + 16;
+                    poly->v3 = w;
+                    poly->tpage = GetTPage(2, 0, 0x340, 0);
+                    *poly2 = *poly;
                 } else {
-                    p->u0 = (i * 16) & 0x3F;
-                    p->v0 = j * 16;
-                    p->u1 = ((i * 16) & 0x3F) + 16;
-                    p->v1 = j * 16;
-                    p->u2 = (i * 16) & 0x3F;
-                    p->v2 = j * 16 + 16;
-                    p->u3 = ((i * 16) & 0x3F) + 16;
-                    p->v3 = j * 16 + 16;
-                    p->tpage = GetTPage(2, 0, (i * 16) & 0xFFC0, 0);
-                    *q = *p;
-                    q->tpage = GetTPage(2, 0, ((i * 16) & 0xFFC0) + 0x140, 0);
+                    poly->u0 = (i * 16) & 0x3F;
+                    poly->v0 = j * 16;
+                    poly->u1 = ((i * 16) & 0x3F) + 16;
+                    poly->v1 = j * 16;
+                    poly->u2 = (i * 16) & 0x3F;
+                    poly->v2 = j * 16 + 16;
+                    poly->u3 = ((i * 16) & 0x3F) + 16;
+                    poly->v3 = j * 16 + 16;
+                    poly->tpage = GetTPage(2, 0, (i * 16) & 0xFFC0, 0);
+                    *poly2 = *poly;
+                    poly2->tpage = GetTPage(2, 0, ((i * 16) & 0xFFC0) + 0x140, 0);
                 }
             }
-            yb += 80;
-            ya += 80;
+            bottomOffset += 80;
+            topOffset += 80;
         }
         r.x = 0;
         r.y = 0x20;
@@ -227,13 +227,13 @@ void wavesStart(s32 preset) {
         }
     }
     if (preset == 0) {
-        t0 = scriptArg(1);
-        t1 = scriptArg(3);
-        t2 = scriptArg(5);
-        t3 = scriptArg(7);
-        t4 = scriptArg(9);
-        t5 = scriptArg(11);
-        wavesChange(t0, t1, t2, t3, t4, t5, scriptArg(13));
+        wave0 = scriptArg(1);
+        wave1 = scriptArg(3);
+        wave2 = scriptArg(5);
+        wave3 = scriptArg(7);
+        wave4 = scriptArg(9);
+        wave5 = scriptArg(11);
+        wavesChange(wave0, wave1, wave2, wave3, wave4, wave5, scriptArg(13));
         gFieldWaveDepth = scriptArg(15);
     } else if (preset == 0xFF) {
         wavesChange(4, 4, 0x139, 0x100, 0x70, 0x82, 0x10);
@@ -290,30 +290,30 @@ void bgStpOff(void) {
 
 /* Change the waves over n frames: height across and down, how close, how fast. */
 void wavesChange(s32 w0, s32 w1, s32 w2, s32 w3, s32 w4, s32 w5, s32 n) {
-    s32 t0, t1, t2, t3, t4, t5;
+    s32 step0, step1, step2, step3, step4, step5;
 
     if (n == 0) {
         n = 1;
     }
-    t0 = ((w0 << 16) - gField.wave[0]) / n;
-    t1 = ((w1 << 16) - gField.wave[1]) / n;
-    t2 = ((w2 << 16) - gField.wave[2]) / n;
-    t3 = ((w3 << 16) - gField.wave[3]) / n;
-    t4 = ((w4 << 16) - gField.wave[4]) / n;
-    t5 = ((w5 << 16) - gField.wave[5]) / n;
+    step0 = ((w0 << 16) - gField.wave[0]) / n;
+    step1 = ((w1 << 16) - gField.wave[1]) / n;
+    step2 = ((w2 << 16) - gField.wave[2]) / n;
+    step3 = ((w3 << 16) - gField.wave[3]) / n;
+    step4 = ((w4 << 16) - gField.wave[4]) / n;
+    step5 = ((w5 << 16) - gField.wave[5]) / n;
     gField.waveFrames = n;
-    gField.waveStep[0] = t0;
-    gField.waveStep[1] = t1;
-    gField.waveStep[2] = t2;
-    gField.waveStep[3] = t3;
-    gField.waveStep[4] = t4;
-    gField.waveStep[5] = t5;
+    gField.waveStep[0] = step0;
+    gField.waveStep[1] = step1;
+    gField.waveStep[2] = step2;
+    gField.waveStep[3] = step3;
+    gField.waveStep[4] = step4;
+    gField.waveStep[5] = step5;
 }
 
 /* Draw the waves. */
 void wavesDraw(u32 *ot) {
-    s32 ax, ay, dx, dy, pri, i, j, a, b, x, y;
-    POLY_FT4 *p;
+    s32 sizeX, sizeY, dx, dy, pri, i, j, phaseX, phaseY, x, y;
+    POLY_FT4 *poly;
 
     if (gField.waves == 0) {
         return;
@@ -353,21 +353,21 @@ void wavesDraw(u32 *ot) {
         gField.phaseX += gField.wave[4] >> 16;
         gField.phaseY += gField.wave[5] >> 16;
     }
-    ax = gField.wave[0] >> 16;
-    ay = gField.wave[1] >> 16;
+    sizeX = gField.wave[0] >> 16;
+    sizeY = gField.wave[1] >> 16;
     dy = gField.wave[3] >> 16;
     dx = gField.wave[2] >> 16;
-    b = (s16)gField.phaseY + dy * 11;
+    phaseY = (s16)gField.phaseY + dy * 11;
     for (i = 14; i < 17; i++) {
-        y = (rcos(b) * ay) >> 12;
-        b += dy;
-        a = (s16)gField.phaseX;
+        y = (rcos(phaseY) * sizeY) >> 12;
+        phaseY += dy;
+        phaseX = (s16)gField.phaseX;
         for (j = 0; j < 20; j++) {
-            x = (rcos(a) * ax) >> 12;
-            a += dx;
-            p = &gField.wavePolys[gBufferIndex][i * 20 + j];
+            x = (rcos(phaseX) * sizeX) >> 12;
+            phaseX += dx;
+            poly = &gField.wavePolys[gBufferIndex][i * 20 + j];
             if (j != 0) {
-                p->x0 = p->x2 = (p - 1)->x1 = (p - 1)->x3 = j * 16 + x;
+                poly->x0 = poly->x2 = (poly - 1)->x1 = (poly - 1)->x3 = j * 16 + x;
                 if (j == 19) {
                     gField.wavePolys[gBufferIndex][i * 20 + j].x1 = gField.wavePolys[gBufferIndex][i * 20 + j].x3 = 0x141;
                 }
@@ -378,26 +378,26 @@ void wavesDraw(u32 *ot) {
             if (i == 16) {
                 gField.wavePolys[gBufferIndex][i * 20 + j].y2 = gField.wavePolys[gBufferIndex][i * 20 + j].y3 = 0xE0;
             }
-            addPrim(&ot[pri], p);
+            addPrim(&ot[pri], poly);
         }
     }
     addPrim(&ot[pri], gField.waveCopy[gBufferIndex]);
-    b = (s16)gField.phaseY;
+    phaseY = (s16)gField.phaseY;
     for (i = 0; i < 14; i++) {
-        y = (rcos(b) * ay) >> 12;
-        b += dy;
-        a = (s16)gField.phaseX;
+        y = (rcos(phaseY) * sizeY) >> 12;
+        phaseY += dy;
+        phaseX = (s16)gField.phaseX;
         for (j = 0; j < 20; j++) {
-            x = (rcos(a) * ax) >> 12;
-            a += dx;
-            p = &gField.wavePolys[gBufferIndex][i * 20 + j];
+            x = (rcos(phaseX) * sizeX) >> 12;
+            phaseX += dx;
+            poly = &gField.wavePolys[gBufferIndex][i * 20 + j];
             if (i != 0) {
                 if (i == 13) {
                     gField.wavePolys[gBufferIndex][i * 20 + j - 20].y2 = gField.wavePolys[gBufferIndex][i * 20 + j - 20].y3 = gField.wavePolys[gBufferIndex][i * 20 + j].y0 = gField.wavePolys[gBufferIndex][i * 20 + j].y1 = y + 0xF0;
-                    y = (rcos(b) * ay) >> 12;
+                    y = (rcos(phaseY) * sizeY) >> 12;
                     gField.wavePolys[gBufferIndex][i * 20 + j].y2 = gField.wavePolys[gBufferIndex][i * 20 + j].y3 = y + 0xF0;
                 } else {
-                    p->y0 = p->y1 = (p - 20)->y2 = (p - 20)->y3 = i * 16 + 0x20 + y;
+                    poly->y0 = poly->y1 = (poly - 20)->y2 = (poly - 20)->y3 = i * 16 + 0x20 + y;
                 }
             } else {
                 gField.wavePolys[gBufferIndex][j].y0 = gField.wavePolys[gBufferIndex][j].y1 = 0x20;
@@ -410,7 +410,7 @@ void wavesDraw(u32 *ot) {
             } else {
                 gField.wavePolys[gBufferIndex][i * 20 + j].x0 = gField.wavePolys[gBufferIndex][i * 20 + j].x2 = 0;
             }
-            addPrim(&ot[pri], p);
+            addPrim(&ot[pri], poly);
         }
     }
     for (i = 0; i < 15; i++) {

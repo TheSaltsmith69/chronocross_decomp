@@ -35,7 +35,7 @@ void programEnd(void);
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    EffectMsg *e = msg;
+    EffectMsg *placeMatrix = msg;
     BattleChar *who;
     SuckInStart *t;
     s32 i;
@@ -46,9 +46,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         while ((who = lookupTarget(i++)) != 0) {
             t = taskAllocMust(0x14, suckInTask);
             t->time = 0;
-            t->duration = e->u[2];
+            t->duration = placeMatrix->u[2];
             t->actor = who->actor;
-            t->amp = e->h[4];
+            t->amp = placeMatrix->h[4];
         }
         break;
     case 0:
@@ -93,26 +93,26 @@ void vertsRipple(Actor *actor) {
 /* Draw a character with rippling vertices. Never used. */
 void actorDrawRippling(Actor *actor, u32 *ot) {
     VECTOR v;
-    SVECTOR s;
+    SVECTOR rot;
     s32 i, n;
-    u8 f;
+    u8 codes;
 
     gVertsOut = gVertsDrawn = gVertBuffer;
     gDepthsOut = gDepthsDrawn = gDepthBuffer;
     if (!(actor->flags & 1)) {
         actorGetPointPos(actor, 9, &v);
-        s.vx = v.vx;
-        s.vy = v.vy;
-        s.vz = v.vz;
-        lightsApply(&s, 0);
+        rot.vx = v.vx;
+        rot.vy = v.vy;
+        rot.vz = v.vz;
+        lightsApply(&rot, 0);
         if (actor->flags & 0x160) {
             actorSkin(actor, gVertsOut, gDepthsOut);
         } else {
             n = actorFileCountMeshes(actor->model);
-            for (i = 0, f = 0; i < n; i++) {
-                f |= ((u8 *)actor)[i * 4 + 0x37];
+            for (i = 0, codes = 0; i < n; i++) {
+                codes |= ((u8 *)actor)[i * 4 + 0x37];
             }
-            if (f & 0x60) {
+            if (codes & 0x60) {
                 actorSkin(actor, gVertsOut, gDepthsOut);
             } else {
                 actorTransformVerts(actor, &gVertsOut);
@@ -131,13 +131,13 @@ void actorDrawRippling(Actor *actor, u32 *ot) {
 
 /* Suck a character into the point gSuckInPoint, the nearest vertices first. */
 void suckInTask(SuckIn *suck) {
-    VECTOR b, a, v;
-    SVECTOR s;
-    VECTOR b2, a2;
-    s32 n, n2;
-    s32 i, j, m, thr, d, e, lo, hi, cnt, ang;
-    u8 f;
-    SVECTOR *p, *p2;
+    VECTOR squares, delta, moved;
+    SVECTOR place;
+    VECTOR squares2, delta2;
+    s32 nverts, nverts2;
+    s32 i, j, count, thr, distance, distance2, lo, hi, cnt, ang;
+    u8 codes;
+    SVECTOR *vert, *vert2;
     Actor *actor = suck->actor;
 
     if (suck->time == 0) {
@@ -147,19 +147,19 @@ void suckInTask(SuckIn *suck) {
         actorWorldMatrices(actor);
         gVertsOut = gVertsDrawn = gVertBuffer;
         gDepthsOut = gDepthsDrawn = gDepthBuffer;
-        actorCountVerts(actor, &n);
-        p = gVertBuffer;
-        for (i = 0; i != n; i++, p++) {
-            a.vx = p->vx - gSuckInPoint.x;
-            a.vy = p->vy - gSuckInPoint.y;
-            a.vz = p->vz - gSuckInPoint.z;
-            Square0(&a, &b);
-            d = SquareRoot0(b.vx + b.vy + b.vz);
-            if (d < lo) {
-                lo = d;
+        actorCountVerts(actor, &nverts);
+        vert = gVertBuffer;
+        for (i = 0; i != nverts; i++, vert++) {
+            delta.vx = vert->vx - gSuckInPoint.x;
+            delta.vy = vert->vy - gSuckInPoint.y;
+            delta.vz = vert->vz - gSuckInPoint.z;
+            Square0(&delta, &squares);
+            distance = SquareRoot0(squares.vx + squares.vy + squares.vz);
+            if (distance < lo) {
+                lo = distance;
             }
-            if (hi < d) {
-                hi = d;
+            if (hi < distance) {
+                hi = distance;
             }
         }
         suck->near = lo;
@@ -175,19 +175,19 @@ void suckInTask(SuckIn *suck) {
     actorWorldMatrices(actor);
     gVertsOut = gVertsDrawn = gVertBuffer;
     gDepthsOut = gDepthsDrawn = gDepthBuffer;
-    actorGetPointPos(actor, 9, &v);
-    s.vx = v.vx;
-    s.vy = v.vy;
-    s.vz = v.vz;
-    lightsApply(&s, 0);
+    actorGetPointPos(actor, 9, &moved);
+    place.vx = moved.vx;
+    place.vy = moved.vy;
+    place.vz = moved.vz;
+    lightsApply(&place, 0);
     if (actor->flags & 0x160) {
         actorSkin(actor, gVertsOut, gDepthsOut);
     } else {
         cnt = actorFileCountMeshes(actor->model);
-        for (f = 0, m = 0; m < cnt; m++) {
-            f |= ((u8 *)actor)[m * 4 + 0x37];
+        for (codes = 0, count = 0; count < cnt; count++) {
+            codes |= ((u8 *)actor)[count * 4 + 0x37];
         }
-        if (f & 0x60) {
+        if (codes & 0x60) {
             actorSkin(actor, gVertsOut, gDepthsOut);
         } else {
             actorTransformVerts(actor, &gVertsOut);
@@ -195,27 +195,27 @@ void suckInTask(SuckIn *suck) {
     }
     actorGetBox(actor, &actor->min, &actor->max);
     thr = suck->near + (suck->far - suck->near) * suck->time / suck->duration;
-    actorCountVerts(actor, &n2);
-    p2 = gVertBuffer;
-    for (j = 0; j != n2; j++, p2++) {
-        a2.vx = p2->vx - gSuckInPoint.x;
-        a2.vy = p2->vy - gSuckInPoint.y;
-        a2.vz = p2->vz - gSuckInPoint.z;
-        Square0(&a2, &b2);
-        e = SquareRoot0(b2.vx + b2.vy + b2.vz);
-        if (e < thr) {
+    actorCountVerts(actor, &nverts2);
+    vert2 = gVertBuffer;
+    for (j = 0; j != nverts2; j++, vert2++) {
+        delta2.vx = vert2->vx - gSuckInPoint.x;
+        delta2.vy = vert2->vy - gSuckInPoint.y;
+        delta2.vz = vert2->vz - gSuckInPoint.z;
+        Square0(&delta2, &squares2);
+        distance2 = SquareRoot0(squares2.vx + squares2.vy + squares2.vz);
+        if (distance2 < thr) {
             s32 w = suck->near, h = suck->duration, u, x0;
 
-            u = e - w;
+            u = distance2 - w;
             u *= h;
             u /= suck->far - w;
             x0 = suck->time - u;
             h -= u;
             x0 <<= 10;
             ang = x0 / h + 0x400;
-            p2->vx += a2.vx * rcos(ang) / 4096;
-            p2->vy += a2.vy * rcos(ang) / 4096;
-            p2->vz += a2.vz * rcos(ang) / 4096;
+            vert2->vx += delta2.vx * rcos(ang) / 4096;
+            vert2->vy += delta2.vy * rcos(ang) / 4096;
+            vert2->vz += delta2.vz * rcos(ang) / 4096;
         }
     }
     SetRotMatrix(gActorCamera);

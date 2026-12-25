@@ -23,15 +23,15 @@ s32 soundExit(void) {
 s32 soundSetFile(u8 *file) {
     s32 r = soundFileCheck(file);
     if (r == 0) {
-        u8 *p;
-        p = file + 0x10;
-        gSoundOffsets = (u16 *)p;
-        p = file + 0x410;
-        gUnusedSoundTable = p;
-        p = file + 0x610;
-        gSoundFollows = (u16 *)p;
-        p = file + 0x810;
-        gSoundData = p;
+        u8 *offsets;
+        offsets = file + 0x10;
+        gSoundOffsets = (u16 *)offsets;
+        offsets = file + 0x410;
+        gUnusedSoundTable = offsets;
+        offsets = file + 0x610;
+        gSoundFollows = (u16 *)offsets;
+        offsets = file + 0x810;
+        gSoundData = offsets;
     }
     return r;
 }
@@ -128,19 +128,19 @@ s32 soundPlaySystem(s32 sound) {
 
 /* The voices that play. */
 u32 soundGetVoices(void) {
-    u32 m;
+    u32 playing;
     u32 r;
     u32 bit;
     SoundTrack *track;
-    m = gSound.playing;
-    if (!m) {
+    playing = gSound.playing;
+    if (!playing) {
         return 0;
     }
     track = gSoundTracks;
     r = 0;
     bit = 0x1000;
     do {
-        if (m & bit) {
+        if (playing & bit) {
             r |= track->voices;
         }
         bit <<= 1;
@@ -152,16 +152,16 @@ u32 soundGetVoices(void) {
 
 /* 1: a sound with exactly these voices plays. */
 s32 soundIsPlaying(u32 voices) {
-    u32 m;
+    u32 playing;
     u32 bit;
     SoundTrack *track;
-    if (voices == 0 || (m = gSound.playing) == 0) {
+    if (voices == 0 || (playing = gSound.playing) == 0) {
         return 0;
     }
     track = gSoundTracks;
     bit = 0x1000;
     do {
-        if ((m & bit) && voices == track->voices) {
+        if ((playing & bit) && voices == track->voices) {
             return 1;
         }
         bit <<= 1;
@@ -515,7 +515,7 @@ s32 instrumentsPartsBegin(void) {
 /* Take the next piece; returns how much is missing. */
 s32 instrumentsPartsNext(s32 *src, u32 size, s32 wait) {
     u32 n;
-    u32 m;
+    u32 left;
     if (gSoundState.flags & 1) {
         if (gInstrumentPart.spuAddr == 0) {
             if (soundFileCheck(src) == 0) {
@@ -558,11 +558,11 @@ s32 instrumentsPartsNext(s32 *src, u32 size, s32 wait) {
         if (gInstrumentPart.size == 0) {
             goto done;
         }
-        m = gInstrumentPart.size;
-        if (m >= size) {
-            m = size;
+        left = gInstrumentPart.size;
+        if (left >= size) {
+            left = size;
         }
-        size = m;
+        size = left;
         SpuSetTransferStartAddr(gInstrumentPart.spuAddr);
         soundSpuWrite(src, size);
         gInstrumentPart.spuAddr += size;
@@ -590,18 +590,18 @@ extern u8 gCdVolumes[4];         /* CdlATV: left to left, left to right, right t
 /* Volume of the sound of the drive; in mono both sides get both channels, with 0.71 of it. */
 s32 cdSetVolume(u32 volume) {
     if (gSoundState.mode & 2) {
-        u8 *p = gCdVolumes;
+        u8 *cdVolumes = gCdVolumes;
         u8 v = (volume * 0xB570) >> 17;
-        p[3] = v;
-        p[1] = v;
-        p[2] = v;
-        p[0] = v;
+        cdVolumes[3] = v;
+        cdVolumes[1] = v;
+        cdVolumes[2] = v;
+        cdVolumes[0] = v;
     } else {
-        u8 *p = gCdVolumes;
-        p[2] = volume;
-        p[0] = volume;
-        p[3] = 0;
-        p[1] = 0;
+        u8 *cdVolumes = gCdVolumes;
+        cdVolumes[2] = volume;
+        cdVolumes[0] = volume;
+        cdVolumes[3] = 0;
+        cdVolumes[1] = 0;
     }
     CdMix(gCdVolumes);
     return 0;

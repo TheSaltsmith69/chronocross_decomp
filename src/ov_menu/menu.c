@@ -130,7 +130,7 @@ void menuMain(s32 mode) {
 
 /* Show the picture that is ready; run at each VSync. */
 void menuShowPicture(void) {
-    s32 o;
+    s32 oldField;
 
     if (gMenuUploading != 0) {
         gMenuPictureReady = 0;
@@ -140,9 +140,9 @@ void menuShowPicture(void) {
         return;
     }
     do {
-        o = GetODE();
-    } while (gMenuPictureField == o);
-    gMenuPictureField = o;
+        oldField = GetODE();
+    } while (gMenuPictureField == oldField);
+    gMenuPictureField = oldField;
     PutDispEnv(&gMenuBuffer->disp);
     PutDrawEnv(&gMenuBuffer->draw);
     if (gMenuPictureReady != 0) {
@@ -178,7 +178,7 @@ void menuDrawDone(void) {
 void menuLoop(void) {
     s32 n = 0;
     s32 unused[2]; /* FAKE: unused stack slot */
-    MATRIX m = gMenuNoTurn;
+    MATRIX matrix = gMenuNoTurn;
     RECT r;
     s32 i;
     s32 mode = 0;
@@ -205,7 +205,7 @@ void menuLoop(void) {
         gOt = gMenuBuffer->ot;
         gOtFront = gMenuBuffer->ot;
         dbgSetOt(gMenuBuffer->ot + 2);
-        cameraUse(&m);
+        cameraUse(&matrix);
         frameUpdate();
         if (gMenuButtonsOn == 0) {
             PAD.held = 0;
@@ -240,17 +240,17 @@ void menuLoop(void) {
                 SetDispMask(0);
                 cardPageRestoreVram();
                 {
-                    DrawBuffer *q;
+                    DrawBuffer *buffer;
 
                     gDrawBuffers[0].draw.clip.x = 0;
                     gDrawBuffers[0].draw.clip.y = 0;
                     gDrawBuffers[0].draw.clip.w = 0x200;
                     gDrawBuffers[0].draw.clip.h = 0x1C0;
-                    q = &gDrawBuffers[1];
-                    q->draw.clip.x = 0;
-                    q->draw.clip.y = 0;
-                    q->draw.clip.w = 0x200;
-                    q->draw.clip.h = 0x1C0;
+                    buffer = &gDrawBuffers[1];
+                    buffer->draw.clip.x = 0;
+                    buffer->draw.clip.y = 0;
+                    buffer->draw.clip.w = 0x200;
+                    buffer->draw.clip.h = 0x1C0;
                 }
                 r.x = 0x280;
                 r.y = 0;
@@ -273,17 +273,17 @@ void menuLoop(void) {
         } else if (gMenuLeavesPage < 0x1C) {
             if (mode != 6) {
                 {
-                    DrawBuffer *q;
+                    DrawBuffer *buffer;
 
                     gDrawBuffers[0].draw.clip.x = 0;
                     gDrawBuffers[0].draw.clip.y = 0;
                     gDrawBuffers[0].draw.clip.w = 0x200;
                     gDrawBuffers[0].draw.clip.h = 0x1C0;
-                    q = &gDrawBuffers[1];
-                    q->draw.clip.x = 0;
-                    q->draw.clip.y = 0;
-                    q->draw.clip.w = 0x200;
-                    q->draw.clip.h = 0x1C0;
+                    buffer = &gDrawBuffers[1];
+                    buffer->draw.clip.x = 0;
+                    buffer->draw.clip.y = 0;
+                    buffer->draw.clip.w = 0x200;
+                    buffer->draw.clip.h = 0x1C0;
                 }
             }
             menuDarken(0x10, gOt);
@@ -324,32 +324,32 @@ void menuEmpty(void) {
 /* Draw the picture of the start screen, 640 x 448 in ten pieces. */
 void startDrawPicture(void) {
     s32 i, j;
-    SPRT *p;
+    SPRT *sprite;
     DR_TPAGE *t;
 
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 5; i++) {
-            p = (SPRT *)gPacket;
-            gPacket = (u8 *)(p + 1);
+            sprite = (SPRT *)gPacket;
+            gPacket = (u8 *)(sprite + 1);
             if (j <= 0) {
-                p->x0 = i << 7;
-                p->y0 = 0;
-                p->w = 0x80;
-                p->h = 0x100;
-                p->clut = GetClut(0x280, 0x1FE);
+                sprite->x0 = i << 7;
+                sprite->y0 = 0;
+                sprite->w = 0x80;
+                sprite->h = 0x100;
+                sprite->clut = GetClut(0x280, 0x1FE);
             } else {
-                p->x0 = i << 7;
-                p->y0 = 0x100;
-                p->w = 0x80;
-                p->h = 0xC0;
-                p->clut = GetClut(0x280, 0x1FF);
+                sprite->x0 = i << 7;
+                sprite->y0 = 0x100;
+                sprite->w = 0x80;
+                sprite->h = 0xC0;
+                sprite->clut = GetClut(0x280, 0x1FF);
             }
-            setlen(p, 4);
-            p->u0 = 0;
-            p->v0 = 0;
-            setRGB0(p, 0x80, 0x80, 0x80);
-            p->code = 0x64;
-            AddPrim(gOt + 10, p);
+            setlen(sprite, 4);
+            sprite->u0 = 0;
+            sprite->v0 = 0;
+            setRGB0(sprite, 0x80, 0x80, 0x80);
+            sprite->code = 0x64;
+            AddPrim(gOt + 10, sprite);
             t = (DR_TPAGE *)gPacket;
             gPacket = (u8 *)(t + 1);
             setlen(t, 1);
@@ -361,7 +361,7 @@ void startDrawPicture(void) {
 
 /* Draw line n of the start screen's texts. */
 void startDrawText(s32 x, s32 y, s32 n) {
-    SPRT *p;
+    SPRT *sprite;
     DR_TPAGE *t;
     s32 hi = 0;
 
@@ -369,19 +369,19 @@ void startDrawText(s32 x, s32 y, s32 n) {
         hi = 1;
         n -= 8;
     }
-    p = (SPRT *)gPacket;
-    gPacket = (u8 *)(p + 1);
-    p->w = 0x100;
-    p->h = 0x20;
-    p->x0 = x;
-    p->y0 = y;
-    p->u0 = 0;
-    p->v0 = n << 5;
-    p->clut = GetClut(0, 0x1F8);
-    setRGB0(p, 0x80, 0x80, 0x80);
-    setlen(p, 4);
-    p->code = 0x64;
-    AddPrim(gOt + 9, p);
+    sprite = (SPRT *)gPacket;
+    gPacket = (u8 *)(sprite + 1);
+    sprite->w = 0x100;
+    sprite->h = 0x20;
+    sprite->x0 = x;
+    sprite->y0 = y;
+    sprite->u0 = 0;
+    sprite->v0 = n << 5;
+    sprite->clut = GetClut(0, 0x1F8);
+    setRGB0(sprite, 0x80, 0x80, 0x80);
+    setlen(sprite, 4);
+    sprite->code = 0x64;
+    AddPrim(gOt + 9, sprite);
     t = (DR_TPAGE *)gPacket;
     gPacket = (u8 *)(t + 1);
     setlen(t, 1);
@@ -414,43 +414,43 @@ void startDrawVibration(s32 sel, s32 unused) {
 /* Upload a TIM. */
 void startLoadTim(s32 *tim) {
     u8 unused[8]; /* FAKE: unused stack slot */
-    u8 *p = (u8 *)(tim + 2);
+    u8 *block = (u8 *)(tim + 2);
 
     if (tim[1] & 8) {
-        p += tim[2];
+        block += tim[2];
         LoadImage((RECT *)(tim + 3), tim + 5);
         DrawSync(0);
     }
-    tim = (s32 *)p;
+    tim = (s32 *)block;
     LoadImage((RECT *)(tim + 1), tim + 3);
     DrawSync(0);
 }
 
 /* Load the pictures of the start screen; New Game+ and Continue+ have their own texts. */
 void startLoadPictures(void) {
-    void *p;
+    void *pictures;
 
     fileSetDirectory(9);
-    p = memAlloc(fileSize(0xB9), 0, 6);
-    fileLoad(0xB9, p, 0);
+    pictures = memAlloc(fileSize(0xB9), 0, 6);
+    fileLoad(0xB9, pictures, 0);
     filesWait(0);
-    startLoadTim(p);
-    memFree(p);
-    p = memAlloc(fileSize(0xBA), 0, 6);
-    fileLoad(0xBA, p, 0);
+    startLoadTim(pictures);
+    memFree(pictures);
+    pictures = memAlloc(fileSize(0xBA), 0, 6);
+    fileLoad(0xBA, pictures, 0);
     filesWait(0);
-    startLoadTim(p);
-    memFree(p);
+    startLoadTim(pictures);
+    memFree(pictures);
     if (gMenuKind == 2) {
-        p = memAlloc(fileSize(0xC4), 0, 6);
-        fileLoad(0xC4, p, 0);
+        pictures = memAlloc(fileSize(0xC4), 0, 6);
+        fileLoad(0xC4, pictures, 0);
     } else {
-        p = memAlloc(fileSize(0xBB), 0, 6);
-        fileLoad(0xBB, p, 0);
+        pictures = memAlloc(fileSize(0xBB), 0, 6);
+        fileLoad(0xBB, pictures, 0);
     }
     filesWait(0);
-    startLoadTim(p);
-    memFree(p);
+    startLoadTim(pictures);
+    memFree(pictures);
     DrawSync(0);
 }
 
@@ -460,15 +460,15 @@ void startScreen(void) {
     s32 n = 0;
     s32 mode = 0;
     s32 sel = 0;
-    s32 wt = 0;
+    s32 framesLeft = 0;
     s32 lock = 0;
     s32 unused[2]; /* FAKE: unused stack slot */
-    void *cb[2]; /* set but not used */
-    MATRIX m = gMenuNoTurn;
+    void *call[2]; /* set but not used */
+    MATRIX matrix = gMenuNoTurn;
     s32 del = 0;
     s32 go = 0;
-    void *f;
-    void *p;
+    void *oldFile;
+    void *pictures;
     s32 i, k;
     DrawBuffer *b;
 
@@ -483,7 +483,7 @@ void startScreen(void) {
     SetDefDispEnv(&b[1].disp, 0, 0, 0x280, 0x1C0);
     b[1].disp.screen.h = b[0].disp.screen.h = 0xD8;
     b[1].disp.screen.y = b[0].disp.screen.y = 0xA;
-    cb[0] = menuShowPicture;
+    call[0] = menuShowPicture;
     gMenuUnused317C = 0;
     menuLoadPalette();
     ClearOTagR(b[0].ot, 0x1008);
@@ -504,7 +504,7 @@ void startScreen(void) {
         gOt = gMenuBuffer->ot;
         gOtFront = gMenuBuffer->ot;
         dbgSetOt(gMenuBuffer->ot + 2);
-        cameraUse(&m);
+        cameraUse(&matrix);
         frameUpdate();
         if (gMenuButtonsOn == 0) {
             PAD.held = 0;
@@ -518,33 +518,33 @@ void startScreen(void) {
             k = cardPage(i);
             if (k != 0) {
                 if (k == -1) {
-                    fileClose(f);
-                    memFree(f);
+                    fileClose(oldFile);
+                    memFree(oldFile);
                     break;
                 }
                 if (k == mode) {
-                    fileClose(f);
-                    memFree(f);
+                    fileClose(oldFile);
+                    memFree(oldFile);
                     mode = 2;
-                    wt = 4;
+                    framesLeft = 4;
                     {
-                        DrawBuffer *q;
+                        DrawBuffer *buffer;
 
                         gDrawBuffers[0].draw.clip.x = 0;
                         gDrawBuffers[0].draw.clip.y = 0;
                         gDrawBuffers[0].draw.clip.w = 0;
                         gDrawBuffers[0].draw.clip.h = 0;
-                        q = &gDrawBuffers[1];
-                        q->draw.clip.x = 0;
-                        q->draw.clip.y = 0;
-                        q->draw.clip.w = 0;
-                        q->draw.clip.h = 0;
+                        buffer = &gDrawBuffers[1];
+                        buffer->draw.clip.x = 0;
+                        buffer->draw.clip.y = 0;
+                        buffer->draw.clip.w = 0;
+                        buffer->draw.clip.h = 0;
                     }
                 }
             }
         } else if (mode == 0) {
-            if (wt != 0) {
-                wt--;
+            if (framesLeft != 0) {
+                framesLeft--;
             }
             if (go == 0) {
                 startDrawPicture();
@@ -566,7 +566,7 @@ void startScreen(void) {
                         menuPlaySound(1);
                         lock = 4;
                     }
-                    if ((PAD.pressed & PAD_OK) && wt == 0 && n >= 3 && lock == 0) {
+                    if ((PAD.pressed & PAD_OK) && framesLeft == 0 && n >= 3 && lock == 0) {
                         lock = 4;
                         menuPlaySound(8);
                         if (sel == 1) {
@@ -623,43 +623,43 @@ void startScreen(void) {
                 }
             }
         } else if (mode == 2) {
-            if (wt == 0) {
+            if (framesLeft == 0) {
                 startLoadPictures();
                 mode = 0;
-                wt = 2;
+                framesLeft = 2;
                 gMenu.page = 0;
                 {
-                    DrawBuffer *q;
+                    DrawBuffer *buffer;
 
                     gDrawBuffers[0].draw.clip.x = 0;
                     gDrawBuffers[0].draw.clip.y = 0;
                     gDrawBuffers[0].draw.clip.w = 0x280;
                     gDrawBuffers[0].draw.clip.h = 0x1C0;
-                    q = &gDrawBuffers[1];
-                    q->draw.clip.x = 0;
-                    q->draw.clip.y = 0;
-                    q->draw.clip.w = 0x280;
-                    q->draw.clip.h = 0x1C0;
+                    buffer = &gDrawBuffers[1];
+                    buffer->draw.clip.x = 0;
+                    buffer->draw.clip.y = 0;
+                    buffer->draw.clip.w = 0x280;
+                    buffer->draw.clip.h = 0x1C0;
                 }
             } else {
-                wt--;
+                framesLeft--;
             }
         }
         if (go != 0) {
             if (del == 0) {
                 fileSetDirectory(9);
-                p = memAlloc(fileSize(0xC5), 0, 6);
-                fileLoad(0xC5, p, 0);
+                pictures = memAlloc(fileSize(0xC5), 0, 6);
+                fileLoad(0xC5, pictures, 0);
                 filesWait(0);
-                fileOpen(p);
-                fileUseAll(p);
-                fileClose(p);
-                memFree(p);
-                f = memAlloc(fileSize(0xBC), 0, 6);
-                fileLoad(0xBC, f, 0);
+                fileOpen(pictures);
+                fileUseAll(pictures);
+                fileClose(pictures);
+                memFree(pictures);
+                oldFile = memAlloc(fileSize(0xBC), 0, 6);
+                fileLoad(0xBC, oldFile, 0);
                 filesWait(0);
-                fileOpen(f);
-                fileUseAll(f);
+                fileOpen(oldFile);
+                fileUseAll(oldFile);
                 menuLoadPalette();
                 cardPageInit();
                 mode = 1;
@@ -690,11 +690,11 @@ void startScreen(void) {
 void menuSavePoint(void) {
     s32 n = 0;
     s32 unused[2]; /* FAKE: unused stack slot */
-    MATRIX m = gMenuNoTurn;
-    void *cb[2]; /* set but not used */
+    MATRIX matrix = gMenuNoTurn;
+    void *call[2]; /* set but not used */
     s32 i;
 
-    cb[0] = menuShowPicture;
+    call[0] = menuShowPicture;
     if (gSaveSettings & 1) {
         gMenu.item = gMenuItemLast;
     } else {
@@ -724,7 +724,7 @@ void menuSavePoint(void) {
         gOt = gMenuBuffer->ot;
         gOtFront = gMenuBuffer->ot;
         dbgSetOt(gMenuBuffer->ot + 2);
-        cameraUse(&m);
+        cameraUse(&matrix);
         frameUpdate();
         if (gMenuButtonsOn == 0) {
             PAD.held = 0;

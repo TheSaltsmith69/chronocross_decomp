@@ -6,14 +6,14 @@
 extern s32 gButtonBits[8];        /* the buttons that can be changed */
 extern DR_TWIN gWindowReset;
 
-/* Drawing was stopped at p and goes on in ot. If p is a polygon with a texture window (DRAW_SCROLL),
+/* Drawing was stopped at rest and goes on in ot. If rest is a polygon with a texture window (DRAW_SCROLL),
  * the window has to be set again: its packet is the second one behind the polygon. */
 void drawContinueWindow(u32 *ot, s32 rest) {
-    u32 *p = (u32 *)rest;
+    u32 *prim = (u32 *)rest;
 
-    if ((p[0] & 0xFFFFFF) != 0xFFFFFF && p != 0) {
+    if ((prim[0] & 0xFFFFFF) != 0xFFFFFF && prim != 0) {
         DR_TWIN *window;
-        u8 *q;
+        u8 *following;
         RECT r;
         u32 *poly;
 
@@ -21,9 +21,9 @@ void drawContinueWindow(u32 *ot, s32 rest) {
         r.y = 0;
         r.w = 256;
         r.h = 256;
-        poly = (u32 *)((u32)p | 0x80000000);
-        q = (u8 *)poly + (((P_TAG *)poly)->len * 4 + 4);
-        window = (DR_TWIN *)(q + sizeof(DR_TWIN));
+        poly = (u32 *)((u32)prim | 0x80000000);
+        following = (u8 *)poly + (((P_TAG *)poly)->len * 4 + 4);
+        window = (DR_TWIN *)(following + sizeof(DR_TWIN));
         if ((window->code[0] & 0xFF000000) == 0xE2000000 && (u32 *)((*(u32 *)window & 0xFFFFFF) | 0x80000000) == poly) {
             setlen(&gWindowReset, 2);
             gWindowReset.code[0] = 0xE2000000;
@@ -176,29 +176,29 @@ INCLUDE_ASM("asm/nonmatchings/game/buttons", biosFontGet);
 
 /* The inverse of a matrix, without its translation. */
 void matrixInverse(MATRIX *matrix, MATRIX *out) {
-    s32 a[3][3];
-    s32 b[3][3];
-    s32 i, j, d;
+    s32 src[3][3];
+    s32 cofactors[3][3];
+    s32 i, j, det;
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            a[i][j] = matrix->m[i][j];
+            src[i][j] = matrix->m[i][j];
         }
     }
-    d = ((a[0][0] * a[1][1] >> 12) * a[2][2] >> 12) + ((a[1][0] * a[2][1] >> 12) * a[0][2] >> 12) + ((a[2][0] * a[0][1] >> 12) * a[1][2] >> 12) - ((a[0][0] * a[2][1] >> 12) * a[1][2] >> 12) - ((a[1][0] * a[0][1] >> 12) * a[2][2] >> 12) - ((a[2][0] * a[1][1] >> 12) * a[0][2] >> 12);
-    if (d != 0) {
-        b[0][0] = a[1][1] * a[2][2] - a[1][2] * a[2][1];
-        b[0][1] = a[0][2] * a[2][1] - a[0][1] * a[2][2];
-        b[0][2] = a[0][1] * a[1][2] - a[0][2] * a[1][1];
-        b[1][0] = a[1][2] * a[2][0] - a[1][0] * a[2][2];
-        b[1][1] = a[0][0] * a[2][2] - a[0][2] * a[2][0];
-        b[1][2] = a[0][2] * a[1][0] - a[0][0] * a[1][2];
-        b[2][0] = a[1][0] * a[2][1] - a[2][0] * a[1][1];
-        b[2][1] = a[2][0] * a[0][1] - a[0][0] * a[2][1];
-        b[2][2] = a[0][0] * a[1][1] - a[1][0] * a[0][1];
+    det = ((src[0][0] * src[1][1] >> 12) * src[2][2] >> 12) + ((src[1][0] * src[2][1] >> 12) * src[0][2] >> 12) + ((src[2][0] * src[0][1] >> 12) * src[1][2] >> 12) - ((src[0][0] * src[2][1] >> 12) * src[1][2] >> 12) - ((src[1][0] * src[0][1] >> 12) * src[2][2] >> 12) - ((src[2][0] * src[1][1] >> 12) * src[0][2] >> 12);
+    if (det != 0) {
+        cofactors[0][0] = src[1][1] * src[2][2] - src[1][2] * src[2][1];
+        cofactors[0][1] = src[0][2] * src[2][1] - src[0][1] * src[2][2];
+        cofactors[0][2] = src[0][1] * src[1][2] - src[0][2] * src[1][1];
+        cofactors[1][0] = src[1][2] * src[2][0] - src[1][0] * src[2][2];
+        cofactors[1][1] = src[0][0] * src[2][2] - src[0][2] * src[2][0];
+        cofactors[1][2] = src[0][2] * src[1][0] - src[0][0] * src[1][2];
+        cofactors[2][0] = src[1][0] * src[2][1] - src[2][0] * src[1][1];
+        cofactors[2][1] = src[2][0] * src[0][1] - src[0][0] * src[2][1];
+        cofactors[2][2] = src[0][0] * src[1][1] - src[1][0] * src[0][1];
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 3; j++) {
-                out->m[i][j] = b[i][j] / d;
+                out->m[i][j] = cofactors[i][j] / det;
             }
         }
         out->t[0] = 0;

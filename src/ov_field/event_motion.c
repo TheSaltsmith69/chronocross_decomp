@@ -81,13 +81,13 @@ void evHeight(void) {
 
 /* Command AF: How a layer of the background moves by itself. */
 void evLayerSpeed(void) {
-    s32 a = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80);
-    s32 b = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 5], 0x40);
+    s32 speedX = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80);
+    s32 speedY = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 5], 0x40);
     s32 i = scriptArg(6);
 
     if (i < gFieldLayerCount) {
-        gLayerSpeeds[i].vx = a;
-        gLayerSpeeds[i].vy = b;
+        gLayerSpeeds[i].vx = speedX;
+        gLayerSpeeds[i].vy = speedY;
     }
     gScriptObject->pc += 8;
 }
@@ -482,8 +482,8 @@ void evFlyToTime(void) {
 
 /* Fly to an object, until the two circles touch. `length`: of the whole command. Its last two bytes (01 and the kind) are run again in each frame. */
 void objectFlyToObject(s32 length) {
-    VECTOR v, o;
-    s32 speed, n, d, dx, dy, dz;
+    VECTOR v, unit;
+    s32 speed, n, distance, dx, dy, dz;
 
     speed = objectGetSpeed(gScriptObject);
     gScriptObject->flags |= 0x40;
@@ -507,8 +507,8 @@ void objectFlyToObject(s32 length) {
         }
         gScriptObject->motion = gScriptObject->walkMotion;
         gScriptObject->state2.w |= 0x100;
-        d = length3(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
-        if (!(speed * 2 + (gMapObjects[n].radius + gScriptObject->radius * 16) < d)) {
+        distance = length3(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
+        if (!(speed * 2 + (gMapObjects[n].radius + gScriptObject->radius * 16) < distance)) {
             gScriptObject->motion = gScriptObject->standMotion;
             gScriptObject->state2.w |= 0x100;
             if (gScriptObject->state.bit.groundInAir) {
@@ -519,10 +519,10 @@ void objectFlyToObject(s32 length) {
             v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
             v.vy = gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi;
             v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
-            VectorNormal(&v, &o);
-            gScriptObject->x.w += o.vx * speed;
-            gScriptObject->y.w += o.vy * speed;
-            gScriptObject->z.w += o.vz * speed;
+            VectorNormal(&v, &unit);
+            gScriptObject->x.w += unit.vx * speed;
+            gScriptObject->y.w += unit.vy * speed;
+            gScriptObject->z.w += unit.vz * speed;
             if (gScriptObject->state.bit.groundInAir) {
                 objectFindFloor(gScriptObjectIndex, 0);
             }
@@ -549,8 +549,8 @@ void objectFlyToObject(s32 length) {
 
 /* Fly to x, z, y (kind 2: that far from here). */
 void objectFlyTo(s32 length) {
-    VECTOR v, o;
-    s32 speed, x, y, z, d;
+    VECTOR v, unit;
+    s32 speed, x, y, z, distance;
 
     speed = objectGetSpeed(gScriptObject);
     gScriptObject->flags |= 0x40;
@@ -577,8 +577,8 @@ void objectFlyTo(s32 length) {
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
     gScriptObject->state2.w |= 0x100;
-    d = length3(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
-    if (!(speed < d)) {
+    distance = length3(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
+    if (!(speed < distance)) {
         gScriptObject->x.w = gScriptObject->goals[gScriptObject->slot].vx << 16;
         gScriptObject->y.w = gScriptObject->goals[gScriptObject->slot].vy << 16;
         gScriptObject->z.w = gScriptObject->goals[gScriptObject->slot].vz << 16;
@@ -592,10 +592,10 @@ void objectFlyTo(s32 length) {
         v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
         v.vy = gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi;
         v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
-        VectorNormal(&v, &o);
-        gScriptObject->x.w += o.vx * speed;
-        gScriptObject->y.w += o.vy * speed;
-        gScriptObject->z.w += o.vz * speed;
+        VectorNormal(&v, &unit);
+        gScriptObject->x.w += unit.vx * speed;
+        gScriptObject->y.w += unit.vy * speed;
+        gScriptObject->z.w += unit.vz * speed;
         if (gScriptObject->state.bit.groundInAir) {
             objectFindFloor(gScriptObjectIndex, 0);
         }

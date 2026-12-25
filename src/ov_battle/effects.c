@@ -25,11 +25,11 @@ void hitStatusEnd(void) {
 /* Level of the grid that a fighter has after so many more. */
 s16 gridLevelAfter(s16 more, u8 who) {
     Fighter *t = gFighters;
-    Fighter *e = &t[who];
-    s16 v = e->s.gridRow + more;
+    Fighter *fighter = &t[who];
+    s16 v = fighter->s.gridRow + more;
 
-    if (v >= e->s.topRow) {
-        v = e->s.topRow;
+    if (v >= fighter->s.topRow) {
+        v = fighter->s.topRow;
     }
     if (v < -1) {
         v = -1;
@@ -178,15 +178,15 @@ void effectField(void) {
     }
     v = gHit.element->extra & 0xFC;
     if (v != 0) {
-        u8 *p;
+        u8 *fieldColor;
 
         v >>= 2;
         i = 0xB;
-        p = &gFieldColorsNext[i];
+        fieldColor = &gFieldColorsNext[i];
         gBattle.fieldReplaced = 1;
         gBattle.fieldSteps = 0xD;
         for (; i >= 0; i--) {
-            *p-- = v;
+            *fieldColor-- = v;
         }
     } else if (!(gElementField.sealed & 3)) {
         gElementField.sealed = gHit.element->extra;
@@ -198,23 +198,23 @@ void effectField(void) {
 
 /* 7: change the percents of attack, defense and so on: Strengthen, Nimble, ... extra: only with the Hero's Medal (Medalsome). */
 void effectStats(void) {
-    u8 f = 1;
-    u32 m;
+    u8 mayWork = 1;
+    u32 statBits;
     s32 i;
-    u16 *q;
+    u16 *percent;
     BattleHit *hit = &gHit;
     BattleChar *who = gBattleChars;
 
-    m = (gHit.element->cures2 & 0xFC0) >> 6;
+    statBits = (gHit.element->cures2 & 0xFC0) >> 6;
     who[hit->target].hitKind = 0;
     if (gHit.element->extra != 0)
-        f = ((BattleCharBits *)&who[hit->target])->fullSet;
-    if (f) {
+        mayWork = ((BattleCharBits *)&who[hit->target])->fullSet;
+    if (mayWork) {
         if ((hit->works = statusTryElement())) {
-            q = (u16 *)(hit->toStats->percent);
-            for (i = 0; i < 6; i++, q++) {
-                if (hasStatusBit(m, i))
-                    *q = (u16)gHit.element->power;
+            percent = (u16 *)(hit->toStats->percent);
+            for (i = 0; i < 6; i++, percent++) {
+                if (hasStatusBit(statBits, i))
+                    *percent = (u16)gHit.element->power;
             }
         } else {
             hitMissesBoth();
@@ -240,9 +240,9 @@ void effectLessMaxHp(void) {
 /* 9: StepDown, another level of the grid. BUG?: for the target, but worked out from the level of who acts. */
 void effectStepDown(void) {
     if (((s32 (*)(void))hitRollElement)()) {
-        FighterStates *s = &gFighterStates[gHit.target];
+        FighterStates *states = &gFighterStates[gHit.target];
 
-        s->s.gridRow = gridLevelAfter(gHit.element->power, gBattle.fighter);
+        states->s.gridRow = gridLevelAfter(gHit.element->power, gBattle.fighter);
     }
     hitMissesBothIfFailed();
 }
@@ -264,10 +264,10 @@ void effectRandomStatus(void) {
 /* 0xB: no stamina; no element does it. */
 void effectNoStamina(void) {
     if (((s32 (*)(void))hitRollElement)()) {
-        FighterStates *s = &gFighterStates[gHit.target];
+        FighterStates *states = &gFighterStates[gHit.target];
 
-        if (s->s.stamina >= 0) {
-            s->s.stamina = 0;
+        if (states->s.stamina >= 0) {
+            states->s.stamina = 0;
         }
     }
     hitMissesBothIfFailed();
@@ -292,19 +292,19 @@ void effectRecharge(void) {
 /* 0xD: Revenge: gives its own status to the target. */
 void effectRevenge(void) {
     if (((s32 (*)(void))hitRollElement)()) {
-        u32 s = gHit.byChar->status & 0xAA9EED39;
+        u32 statusBits = gHit.byChar->status & 0xAA9EED39;
 
-        ((u8 (*)(u32, s32))statusTryThrough)(s, 0);
-        statusRemoveAll(s, 0, 1);
+        ((u8 (*)(u32, s32))statusTryThrough)(statusBits, 0);
+        statusRemoveAll(statusBits, 0, 1);
     }
     hitMissesBothIfFailed();
 }
 
 /* 0xE: Saints: damage for the monsters, healing for the party. */
 void effectSaints(void) {
-    s32 c = gHit.target >= 3;
+    s32 isMonster = gHit.target >= 3;
 
-    if (c) {
+    if (isMonster) {
         effectDamage();
     } else {
         effectHeal();
@@ -341,18 +341,18 @@ void effectAttack(void) {
 void effectTech(void) {
     s32 i;
     u8 n;
-    u8 f;
+    u8 hasPartners;
 
     gTechDamage = 0;
     gTechWho = gHit.who;
     gTechEffect = gBattle.effect;
-    f = 1;
+    hasPartners = 1;
     if (gHit.partners[0] == 0xFF) {
-        f = 0;
+        hasPartners = 0;
         n = gHit.who;
     }
     for (i = 0; i < gHit.element->extra; i++) {
-        if (f) {
+        if (hasPartners) {
             n = gHit.partners[i];
         }
         gHit.who = n;
@@ -380,17 +380,17 @@ void effectTech(void) {
 /* One more of an item in a list, at most 99. */
 void itemListAdd(u16 *items, u8 *counts, u8 item, s16 length) {
     s32 i;
-    u8 f = 1;
+    u8 isNew = 1;
 
     for (i = 0; i < length; i++) {
         if (items[i] == item) {
-            f = 0;
+            isNew = 0;
             if (++counts[i] >= 100)
                 counts[i] = 99;
             break;
         }
     }
-    if (f) {
+    if (isNew) {
         for (i = 0; i < length; i++) {
             if (items[i] == 0) {
                 items[i] = item;
@@ -422,11 +422,11 @@ void keepStolen(void) {
 void effectSteal(void) {
     u8 r1 = 0;
     u8 r2 = 0;
-    s16 th = 0xA;
+    s16 chance = 0xA;
     u16 v;
-    u16 *m, *p;
+    u16 *stealTable, *loot;
     u16 k;
-    s32 k2;
+    s32 item;
 
     gMessage = &gMessages[gMessageNext & 0xF];
     if (gFighters[gHit.target].s.robbed != 0) {
@@ -448,26 +448,26 @@ void effectSteal(void) {
             gBattle.stealChance *= 2;
             if (gHit.element->extra != 0) {
                 gBattle.stealChance += gFighters[gBattle.caster2].c.accuracy3;
-                th *= 2;
+                chance *= 2;
             }
         }
-        m = (u16 *)unpackNew((void *)gStealFile, 1);
-        p = (u16 *)((u16)(gFighters[gHit.target].c.loot * 4) * 2 + (s32)m);
-        if ((p[2] | p[3]) == 0) {
+        stealTable = (u16 *)unpackNew((void *)gStealFile, 1);
+        loot = (u16 *)((u16)(gFighters[gHit.target].c.loot * 4) * 2 + (s32)stealTable);
+        if ((loot[2] | loot[3]) == 0) {
             r2 = 1;
             gMessage->text = 3;
         } else if ((u16)randomRange(0, 0x64) < gBattle.stealChance) {
-            if ((u8)(u16)randomRange(0, 0x63) < th) {
-                v = p[3];
+            if ((u8)(u16)randomRange(0, 0x63) < chance) {
+                v = loot[3];
             } else {
-                v = p[2];
+                v = loot[2];
             }
             gFighters[gHit.target].s.robbed = 1;
         } else {
             r2 = 1;
             gMessage->text = 2;
         }
-        memFree(m);
+        memFree(stealTable);
     }
     if (r2) {
         gBattleChars[1].hitKind = 2;
@@ -480,10 +480,10 @@ void effectSteal(void) {
         gBattleChars[2].hitKind = 0;
         gBattleChars[gHit.target].hitKind = 0;
         gStolen[gElementField.nstolen] = v;
-        gMessage->what = k2 = v & 0x7FFF;
+        gMessage->what = item = v & 0x7FFF;
         gElementField.nstolen++;
         if (v & 0x8000) {
-            gMessage->what = k2 + 0x200;
+            gMessage->what = item + 0x200;
             gMessage->text = 1;
         } else {
             gMessage->text = 0;
@@ -570,7 +570,7 @@ void effectSlots(void) {
 
 /* 0x27: BigCatch: the attack of any monster that has been beaten. */
 void effectBigCatch(void) {
-    u8 f = 0;
+    u8 caught = 0;
     s16 v;
     s32 n;
 
@@ -586,16 +586,16 @@ void effectBigCatch(void) {
                 }
             }
             gBigCatchStep = 2;
-            f = 1;
+            caught = 1;
         } else {
             gBigCatchStep = 1;
         }
         break;
     case 2:
-        f = 1;
+        caught = 1;
         break;
     }
-    if (f) {
+    if (caught) {
         v = (0x2710 - gMonsterForms[gCatchRandom].file) / 200;
         if (v < 10) {
             v = 10;
@@ -606,9 +606,9 @@ void effectBigCatch(void) {
         hitElementStrength();
         hitElementDamageFinish();
         {
-            s32 a = gHit.target, b = gHit.who;
+            s32 target = gHit.target, b = gHit.who;
 
-            gBattleChars[a].hitKind = 0;
+            gBattleChars[target].hitKind = 0;
             gBattleChars[b].hitKind = 0;
         }
     } else {
@@ -626,10 +626,10 @@ void effectSuicideBomb(void) {
     if (!(hit->toStatus[1] & 0x10000)) {
         BattleChar *who = gBattleChars;
         Fighter *fighter = gFighters;
-        s32 a = hit->who;
-        s32 b = hit->target;
+        s32 caster = hit->who;
+        s32 target = hit->target;
 
-        who[b].damage = who[a].damage = fighter[b].c.hp / 2;
+        who[target].damage = who[caster].damage = fighter[target].c.hp / 2;
     }
 }
 
@@ -640,29 +640,29 @@ void effect29(void) {
 
 /* 0x2A: VaryInnate: a fighter takes the color of the field. */
 void effectVaryInnate(void) {
-    u8 a[6];
+    u8 counts[6];
     u8 r = 0xFF;
     s32 i;
     u8 n;
     s32 t;
 
     for (i = 0; i < 6; i++) {
-        a[i] = ((u8 (*)(s32))countFieldColor)(1 << i);
+        counts[i] = ((u8 (*)(s32))countFieldColor)(1 << i);
     }
     for (i = 0; i < 6; i++) {
-        if (a[i] == 3) {
+        if (counts[i] == 3) {
             r = i;
         }
     }
     if (r == 0xFF) {
         for (i = 0; i < 6; i++) {
-            if (a[i] == 2) {
+            if (counts[i] == 2) {
                 r = i;
             }
         }
         while (r == 0xFF) {
             i = (u16)randomRange(0, 5);
-            if (a[i] != 0) {
+            if (counts[i] != 0) {
                 r = i;
             }
         }
@@ -697,16 +697,16 @@ void pipSetTechColors(u8 color) {
 
 /* Pip takes the color that has been used most. */
 void pipTakeMostUsedColor(void) {
-    s32 m = 0;
+    s32 var = 0;
     s32 i;
     s32 k;
     BattleScripts *scripts;
 
-    i = m;
+    i = var;
     scripts = gBattleScripts;
     for (; i < 6; i++) {
-        if (scripts->vars[i + 2] >= m) {
-            m = scripts->vars[i + 2];
+        if (scripts->vars[i + 2] >= var) {
+            var = scripts->vars[i + 2];
             k = i;
         }
     }
@@ -724,7 +724,7 @@ void pipSetTech(s16 level) {
 void effectPipForm(void) {
     s32 i;
     u8 b;
-    s16 *q;
+    s16 *gridEntry;
 
     pipTakeMostUsedColor();
     for (i = 0; i < 6; i++) {
@@ -742,25 +742,25 @@ void effectPipForm(void) {
     if (gStartGrids[gHit.who][2 * 10 + 7] != 0) {
         pipSetTech(2);
     }
-    q = (s16 *)&gSave.chars[gBattleParty[gHit.who]].grid[gGridSource[gHit.who][2 * 10 + 7]];
-    *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3];
-    q = (s16 *)&gFighters[gHit.who].c.grid[gGridSource[gHit.who][2 * 10 + 7]];
-    *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3];
+    gridEntry = (s16 *)&gSave.chars[gBattleParty[gHit.who]].grid[gGridSource[gHit.who][2 * 10 + 7]];
+    *gridEntry = (*gridEntry & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3];
+    gridEntry = (s16 *)&gFighters[gHit.who].c.grid[gGridSource[gHit.who][2 * 10 + 7]];
+    *gridEntry = (*gridEntry & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3];
     if (gStartGrids[gHit.who][4 * 10 + 7] != 0) {
         pipSetTech(4);
     }
-    q = (s16 *)&gSave.chars[gBattleParty[gHit.who]].grid[gGridSource[gHit.who][4 * 10 + 7]];
-    *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 1];
-    q = (s16 *)&gFighters[gHit.who].c.grid[gGridSource[gHit.who][4 * 10 + 7]];
-    *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 1];
+    gridEntry = (s16 *)&gSave.chars[gBattleParty[gHit.who]].grid[gGridSource[gHit.who][4 * 10 + 7]];
+    *gridEntry = (*gridEntry & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 1];
+    gridEntry = (s16 *)&gFighters[gHit.who].c.grid[gGridSource[gHit.who][4 * 10 + 7]];
+    *gridEntry = (*gridEntry & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 1];
     if (gHit.element->power >= 0x2E) {
         if (gStartGrids[gHit.who][6 * 10 + 7] != 0) {
             pipSetTech(6);
         }
-        q = (s16 *)&gSave.chars[gBattleParty[gHit.who]].grid[gGridSource[gHit.who][6 * 10 + 7]];
-        *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 2];
-        q = (s16 *)&gFighters[gHit.who].c.grid[gGridSource[gHit.who][6 * 10 + 7]];
-        *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 2];
+        gridEntry = (s16 *)&gSave.chars[gBattleParty[gHit.who]].grid[gGridSource[gHit.who][6 * 10 + 7]];
+        *gridEntry = (*gridEntry & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 2];
+        gridEntry = (s16 *)&gFighters[gHit.who].c.grid[gGridSource[gHit.who][6 * 10 + 7]];
+        *gridEntry = (*gridEntry & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 2];
     }
     if (gBattle.fighter == gHit.who) {
         gLeaveMenu = 1;
@@ -789,47 +789,47 @@ void effectPiggyBoink(void) {
 /* 0x2F: WetPaint: the whole field in any color. */
 void effectWetPaint(void) {
     u8 ok = 1;
-    s32 m;
+    s32 colorBit;
     s32 i;
-    u8 *p;
+    u8 *fieldColor;
 
     do {
-        m = ((s32 (*)(u8))fighterBit)((u16)randomRange(0, 5));
+        colorBit = ((s32 (*)(u8))fighterBit)((u16)randomRange(0, 5));
         for (i = 0; i < 3; i++) {
-            if (!((gFighters[i].c.element >> 2) & (s16)m)) {
+            if (!((gFighters[i].c.element >> 2) & (s16)colorBit)) {
                 ok = 0;
                 break;
             }
         }
     } while (ok);
     i = 11;
-    p = gFieldColorsNext + i;
+    fieldColor = gFieldColorsNext + i;
     gBattle.fieldReplaced = 1;
     gBattle.fieldSteps = 0xD;
     for (; i >= 0; i--)
-        *p-- = m;
+        *fieldColor-- = colorBit;
     gWetPaint = 1;
-    gBattleChars[gHit.who].damage = m * 4;
+    gBattleChars[gHit.who].damage = colorBit * 4;
 }
 
 /* Damage: the digits of the HP of the target in another order. */
 void effectHpShuffle(void) {
-    s16 a[3];
+    s16 digits[3];
     s32 i;
     s16 v;
 
-    a[2] = (s16)gFighters[gHit.target].c.hp / 100;
-    a[1] = (s16)((s16)gFighters[gHit.target].c.hp % 100) / 10;
-    a[0] = (s16)gFighters[gHit.target].c.hp % 10;
+    digits[2] = (s16)gFighters[gHit.target].c.hp / 100;
+    digits[1] = (s16)((s16)gFighters[gHit.target].c.hp % 100) / 10;
+    digits[0] = (s16)gFighters[gHit.target].c.hp % 10;
     for (i = 0; i < 3; i++) {
         s16 x = (s16)randomRange(0, 2);
-        s16 t = a[x];
+        s16 t = digits[x];
         s16 y = (s16)randomRange(0, 2);
 
-        a[x] = a[y];
-        a[y] = t;
+        digits[x] = digits[y];
+        digits[y] = t;
     }
-    v = a[0] + (a[2] * 100 + a[1] * 10);
+    v = digits[0] + (digits[2] * 100 + digits[1] * 10);
     gBattleChars[gHit.who].damage = v;
     gFighters[gHit.who].c.hp = v * 2;
 }

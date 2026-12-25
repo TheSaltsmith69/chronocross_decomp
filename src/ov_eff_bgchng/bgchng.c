@@ -19,10 +19,10 @@ void programEnd(void);
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 res;
-    Resource *q;
-    s32 *p;
+    Resource *targetActor;
+    s32 *groundFile;
     u32 n;
-    Resource *c;
+    Resource *copy;
 
     switch (mode) {
     case EFC_BG_CTD_READ:
@@ -33,9 +33,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     case EFC_BG_PRD_READ:
         fileClose(gGroundFile);
         memFree(gGroundFile);
-        p = (s32 *)gGroundFile;
-        gGroundBlock = p - 2;
-        gGroundBlock = (s32 *)p[-2];
+        groundFile = (s32 *)gGroundFile;
+        gGroundBlock = groundFile - 2;
+        gGroundBlock = (s32 *)groundFile[-2];
         fileSetDirectory(0xB);
         memAllocAt(fileSize(msg->h[4] * 3 + 3), gGroundFile);
         fileLoad(msg->h[4] * 3 + 3, gGroundFile, 0);
@@ -45,16 +45,16 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         fileUseAll(gGroundFile);
         fileDropAfterDraw(gGroundFile);
         fileMakeAll(gGroundFile);
-        q = (Resource *)((((gGroundBlock[1] & 0x1FFFFF) << 2) | 0x80000000) + 8);
-        n = memSize(q);
+        targetActor = (Resource *)((((gGroundBlock[1] & 0x1FFFFF) << 2) | 0x80000000) + 8);
+        n = memSize(targetActor);
         if (n > 0x10) {
-            c = memAllocAt(n, q);
-            memClear(c, 0xC);
-            resourceInit(c);
-            c->name = 0x6C6C6966; /* "fill" */
-            c->flags = (c->flags & ~0x3F) | 7 | 0x80;
-            resourceAdd(c, 0);
-            c->flags = (c->flags & ~0x3F00) | ((gGroundFile->flags & 0x3F) << 8);
+            copy = memAllocAt(n, targetActor);
+            memClear(copy, 0xC);
+            resourceInit(copy);
+            copy->name = 0x6C6C6966; /* "fill" */
+            copy->flags = (copy->flags & ~0x3F) | 7 | 0x80;
+            resourceAdd(copy, 0);
+            copy->flags = (copy->flags & ~0x3F00) | ((gGroundFile->flags & 0x3F) << 8);
         }
         if (gPictureBuffer != 0) {
             memFree(gPictureBuffer);

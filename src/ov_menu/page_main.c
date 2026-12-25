@@ -138,23 +138,23 @@ void mainPageDrawCharacters(s32 left, s32 top) {
 /* Main menu page: slide animations, drawing, pad input and picking a sub page.
  * -1: leave, 0: stay, otherwise the page to go to. */
 s32 mainPage(void) {
-    s32 xa = -0xF6;
-    s32 xb = 4;
+    s32 leftX = -0xF6;
+    s32 rightX = 4;
     s32 dir[2] = { 1, -1 };
-    s32 i, k, x, xm, ym, c, t, o;
+    s32 i, k, x, menuX, menuY, chosen, t, answerX;
 
     x = 0xFA;
-    xm = 8;
-    ym = 0x20;
+    menuX = 8;
+    menuY = 0x20;
     if (gMenu.frames == 1 && gMainPageChosen == 4) {
         gMenu.page = 4;
         mainPageOpenCharacters();
         {
-            DrawBuffer *q;
+            DrawBuffer *buffer;
 
             setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0xFA, 0x1C0);
-            q = &gDrawBuffers[1];
-            setRECT(&q->draw.clip, 0, 0, 0xFA, 0x1C0);
+            buffer = &gDrawBuffers[1];
+            setRECT(&buffer->draw.clip, 0, 0, 0xFA, 0x1C0);
         }
     }
     if (gMenu.frames == 0) {
@@ -171,11 +171,11 @@ s32 mainPage(void) {
                 gMemberX[i] = ((30 - gMenu.slide) * 256) / 30;
                 if (i != gMenu.mainMember) {
                     {
-                        s32 *p = &dir[k];
-                        s32 a = (30 - gMenu.slide) * 480;
-                        s32 b = *p;
+                        s32 *direction = &dir[k];
+                        s32 slidePart = (30 - gMenu.slide) * 480;
+                        s32 way = *direction;
 
-                        gPortraitY[i] = (b * a) / 30;
+                        gPortraitY[i] = (way * slidePart) / 30;
                     }
                     k++;
                 }
@@ -214,7 +214,7 @@ s32 mainPage(void) {
         break;
     case 0x20:
         if (gMenu.slide != 0) {
-            xa = ((20 - gMenu.slide) * 250) / 20 - 0xFA;
+            leftX = ((20 - gMenu.slide) * 250) / 20 - 0xFA;
             gMenu.slide--;
             gMenuButtonsOn = 0;
         } else {
@@ -225,7 +225,7 @@ s32 mainPage(void) {
         break;
     case 0x21:
         if (gMenu.slide != 0) {
-            xb = -((20 - gMenu.slide) * 250) / 20;
+            rightX = -((20 - gMenu.slide) * 250) / 20;
             gMenu.slide--;
             gMenuButtonsOn = 0;
         } else {
@@ -233,11 +233,11 @@ s32 mainPage(void) {
             gMenu.page = gMainPageBefore;
             menuClearOffsets();
             {
-                DrawBuffer *q;
+                DrawBuffer *buffer;
 
                 setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0x200, 0x1C0);
-                q = &gDrawBuffers[1];
-                setRECT(&q->draw.clip, 0, 0, 0x200, 0x1C0);
+                buffer = &gDrawBuffers[1];
+                setRECT(&buffer->draw.clip, 0, 0, 0x200, 0x1C0);
             }
         }
         break;
@@ -322,7 +322,7 @@ s32 mainPage(void) {
                 menuDrawPortrait(i, i * 72 + 16, 0, gOt + 0xA, 0x404040);
             }
         }
-        menuDrawPart(xa, ym, gMenuWindowParts[0], 0x8D, gOt + 5, 0, 0x808080);
+        menuDrawPart(leftX, menuY, gMenuWindowParts[0], 0x8D, gOt + 5, 0, 0x808080);
         break;
     case 0x21:
         for (i = 0; i < gPartyCount; i++) {
@@ -330,7 +330,7 @@ s32 mainPage(void) {
                 menuDrawPortrait(i, i * 72 + 16, 0, gOt + 0xA, 0x404040);
             }
         }
-        menuDrawPart(xb, ym, gMenuWindowParts[0], 0x8D, gOt + 5, 0, 0x808080);
+        menuDrawPart(rightX, menuY, gMenuWindowParts[0], 0x8D, gOt + 5, 0, 0x808080);
         break;
     case 4:
         for (i = 0; i < gPartyCount; i++) {
@@ -338,30 +338,30 @@ s32 mainPage(void) {
                 menuDrawPortrait(i, i * 72 + 16, 0, gOt + 0xA, 0x404040);
             }
         }
-        mainPageDrawCharacters(xm, ym);
+        mainPageDrawCharacters(menuX, menuY);
         if (gMenu.item != 0) {
             if (gMainAsksTakeOff == 0) {
-                menuDrawPart(xm + 8, ym + 0x162, gMenuWindowParts[0], buttonForAction(0, 0) + 0x7C, gOt + 5, 0, 0x808080);
-                menuDrawText(menuMessage(gMenuTexts, 0x81), xm + 0x20, ym + 0x164, 0x808080);
-                menuDrawCursor(xm - 8, ym + gMainListLine * 20 + 0xA, 1, gOt + 4);
-                menuDrawPart(xm + 8, ym + 0x17A, gMenuWindowParts[0], buttonForAction(0, 3) + 0x7C, gOt + 5, 0, 0x808080);
+                menuDrawPart(menuX + 8, menuY + 0x162, gMenuWindowParts[0], buttonForAction(0, 0) + 0x7C, gOt + 5, 0, 0x808080);
+                menuDrawText(menuMessage(gMenuTexts, 0x81), menuX + 0x20, menuY + 0x164, 0x808080);
+                menuDrawCursor(menuX - 8, menuY + gMainListLine * 20 + 0xA, 1, gOt + 4);
+                menuDrawPart(menuX + 8, menuY + 0x17A, gMenuWindowParts[0], buttonForAction(0, 3) + 0x7C, gOt + 5, 0, 0x808080);
                 if (gMenu.item == 2) {
-                    menuDrawText(menuMessage(gMenuTexts, 0x83), xm + 0x20, ym + 0x17C, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x83), menuX + 0x20, menuY + 0x17C, 0x808080);
                 } else {
-                    menuDrawText(menuMessage(gMenuTexts, 0x82), xm + 0x20, ym + 0x17C, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x82), menuX + 0x20, menuY + 0x17C, 0x808080);
                 }
             } else {
-                menuDrawCursor(xm - 8, ym + gMainListLine * 20 + 0xA, 0, gOt + 4);
-                o = gMainAnswerNo * 80 + 0x30;
-                menuDrawCursor(xm + o, ym + 0x17C, 1, gOt + 4);
-                menuDrawText("Alright to proceed?", xm + 0x10, ym + 0x164, 0x808080);
-                menuDrawText("Yes", xm + 0x50, ym + 0x17C, 0x808080);
-                menuDrawText("No", xm + 0xA0, ym + 0x17C, 0x808080);
+                menuDrawCursor(menuX - 8, menuY + gMainListLine * 20 + 0xA, 0, gOt + 4);
+                answerX = gMainAnswerNo * 80 + 0x30;
+                menuDrawCursor(menuX + answerX, menuY + 0x17C, 1, gOt + 4);
+                menuDrawText("Alright to proceed?", menuX + 0x10, menuY + 0x164, 0x808080);
+                menuDrawText("Yes", menuX + 0x50, menuY + 0x17C, 0x808080);
+                menuDrawText("No", menuX + 0xA0, menuY + 0x17C, 0x808080);
             }
         } else {
-            menuDrawCursor(xm - 8, ym + gMainListLine * 20 + 0xA, 1, gOt + 4);
-            menuDrawPart(xm + 8, ym + 0x162, gMenuWindowParts[0], buttonForAction(0, 0) + 0x7C, gOt + 5, 0, 0x808080);
-            menuDrawText(menuMessage(gMenuTexts, 0x81), xm + 0x20, ym + 0x164, 0x808080);
+            menuDrawCursor(menuX - 8, menuY + gMainListLine * 20 + 0xA, 1, gOt + 4);
+            menuDrawPart(menuX + 8, menuY + 0x162, gMenuWindowParts[0], buttonForAction(0, 0) + 0x7C, gOt + 5, 0, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, 0x81), menuX + 0x20, menuY + 0x164, 0x808080);
         }
         break;
     }
@@ -420,11 +420,11 @@ s32 mainPage(void) {
                 gMenu.page = 0x20;
                 gMenu.slide = 0x14;
                 {
-                    DrawBuffer *q;
+                    DrawBuffer *buffer;
 
                     setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0xFA, 0x1C0);
-                    q = &gDrawBuffers[1];
-                    setRECT(&q->draw.clip, 0, 0, 0xFA, 0x1C0);
+                    buffer = &gDrawBuffers[1];
+                    setRECT(&buffer->draw.clip, 0, 0, 0xFA, 0x1C0);
                 }
             } else {
                 gMenu.mainMember = 0;
@@ -550,21 +550,21 @@ s32 mainPage(void) {
             break;
         case 4:
             if (charIsAvailable(gMainListTop + gMainListLine) != 0) {
-                c = gMainListTop + gMainListLine;
+                chosen = gMainListTop + gMainListLine;
                 if (gMainAsksTakeOff != 0) {
                     if (gMainAnswerNo != 0) {
                         menuPlaySound(1);
                     } else if (gMenu.item == 2) {
                         menuPlaySound(0x48);
-                        equipmentAddOne(gSave.chars[c].accessories[0]);
-                        equipmentAddOne(gSave.chars[c].accessories[1]);
-                        equipmentAddOne(gSave.chars[c].accessories[2]);
-                        gSave.chars[c].accessories[0] = 0;
-                        gSave.chars[c].accessories[1] = 0;
-                        gSave.chars[c].accessories[2] = 0;
+                        equipmentAddOne(gSave.chars[chosen].accessories[0]);
+                        equipmentAddOne(gSave.chars[chosen].accessories[1]);
+                        equipmentAddOne(gSave.chars[chosen].accessories[2]);
+                        gSave.chars[chosen].accessories[0] = 0;
+                        gSave.chars[chosen].accessories[1] = 0;
+                        gSave.chars[chosen].accessories[2] = 0;
                     } else {
                         menuPlaySound(0x17);
-                        elemTakeAll(c);
+                        elemTakeAll(chosen);
                     }
                     gMainAsksTakeOff = 0;
                 } else {

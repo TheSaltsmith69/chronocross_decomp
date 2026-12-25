@@ -212,9 +212,9 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
-    s32 cx, cz;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
+    s32 cellX, cellZ;
     GroundCell *cell;
     s32 n;
 
@@ -228,18 +228,18 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -251,15 +251,15 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
-    s32 ox;
-    s32 oz;
-    s32 cx;
-    s32 cz;
+    s32 paintX;
+    s32 paintZ;
+    s32 cellX;
+    s32 cellZ;
     GroundCell *cell;
     s32 n;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->i[0]];
         v[1] = verts[q->i[1]];
@@ -273,21 +273,21 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         v[2].vz -= 0x1400;
         v[3].vx += 0x1400;
         v[3].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        v[3].vx += ox;
-        v[3].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
-        cz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cx, cz, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cx, cz, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cx, cz, &v[3], cell, q->uv3, &q->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        v[3].vx += paintX;
+        v[3].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
         q->clut = cell->clut;
         q->tpage = cell->tpage;
     }
@@ -296,11 +296,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) {
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
-    s32 cx, cz;
+    s32 cellX, cellZ;
     s32 n;
     GroundCell *cell;
 
@@ -314,18 +314,18 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c[0]);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c[1]);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c[2]);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c[0]);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c[1]);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c[2]);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -337,13 +337,13 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid) {
     SVECTOR v0, v1, v2, v3;
     u8 unused[48];
-    s32 ox, oz;
+    s32 paintX, paintZ;
     s32 n;
-    s32 cx, cz;
+    s32 cellX, cellZ;
     GroundCell *cell;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[quad->i[0]];
@@ -358,21 +358,21 @@ void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid)
         v2.vz -= 0x1400;
         v3.vx += 0x1400;
         v3.vz -= 0x1400;
-        v0.vx += ox;
-        v0.vz += oz;
-        v1.vx += ox;
-        v1.vz += oz;
-        v2.vx += ox;
-        v2.vz += oz;
-        v3.vx += ox;
-        v3.vz += oz;
-        cx = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
-        cz = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v0, cell, quad->uv0, &quad->c[0]);
-        groundPaintVertex(cx, cz, &v1, cell, quad->uv1, &quad->c[1]);
-        groundPaintVertex(cx, cz, &v2, cell, quad->uv2, &quad->c[2]);
-        groundPaintVertex(cx, cz, &v3, cell, quad->uv3, &quad->c[3]);
+        v0.vx += paintX;
+        v0.vz += paintZ;
+        v1.vx += paintX;
+        v1.vz += paintZ;
+        v2.vx += paintX;
+        v2.vz += paintZ;
+        v3.vx += paintX;
+        v3.vz += paintZ;
+        cellX = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
+        cellZ = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v0, cell, quad->uv0, &quad->c[0]);
+        groundPaintVertex(cellX, cellZ, &v1, cell, quad->uv1, &quad->c[1]);
+        groundPaintVertex(cellX, cellZ, &v2, cell, quad->uv2, &quad->c[2]);
+        groundPaintVertex(cellX, cellZ, &v3, cell, quad->uv3, &quad->c[3]);
         n--;
         quad->clut = cell->clut;
         quad->tpage = cell->tpage;
@@ -502,36 +502,36 @@ void programEnd(void) {
 /* Run an object's command list (a count, then 8-byte commands): types 0x34 and 0x3C go to one
  * pair of handlers or the other depending on gFogOn. */
 void wavyGroundDraw(Model *model, u32 *ot) {
-    Primitives *c;
+    Primitives *primitives;
     SVECTOR *verts;
     s32 count;
     u8 unused[8];
 
-    c = (Primitives *)model->prims;
+    primitives = (Primitives *)model->prims;
     verts = model->verts;
     if (gFogOn != 0) {
-        count = *(s32 *)c;
-        c = (Primitives *)((s32 *)c + 1);
-        for (; count != 0; c++, count--) {
-            switch (c->type) {
+        count = *(s32 *)primitives;
+        primitives = (Primitives *)((s32 *)primitives + 1);
+        for (; count != 0; primitives++, count--) {
+            switch (primitives->type) {
             case 0x34:
-                wavyGroundDrawFogGT3(verts, c->arg, (FaceGT3 *)c->data, ot);
+                wavyGroundDrawFogGT3(verts, primitives->arg, (FaceGT3 *)primitives->data, ot);
                 break;
             case 0x3C:
-                wavyGroundDrawFogGT4(verts, c->arg, (FaceGT4 *)c->data, ot);
+                wavyGroundDrawFogGT4(verts, primitives->arg, (FaceGT4 *)primitives->data, ot);
                 break;
             }
         }
     } else {
-        count = *(s32 *)c;
-        c = (Primitives *)((s32 *)c + 1);
-        for (; count != 0; c++, count--) {
-            switch (c->type) {
+        count = *(s32 *)primitives;
+        primitives = (Primitives *)((s32 *)primitives + 1);
+        for (; count != 0; primitives++, count--) {
+            switch (primitives->type) {
             case 0x34:
-                wavyGroundDrawGT3(verts, c->arg, (FaceGT3 *)c->data, ot);
+                wavyGroundDrawGT3(verts, primitives->arg, (FaceGT3 *)primitives->data, ot);
                 break;
             case 0x3C:
-                wavyGroundDrawGT4(verts, c->arg, (FaceGT4 *)c->data, ot);
+                wavyGroundDrawGT4(verts, primitives->arg, (FaceGT4 *)primitives->data, ot);
                 break;
             }
         }
@@ -556,8 +556,8 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
     s32 unused[2];
     SVECTOR v0, v1, v2;
     s32 unused2[12];
-    s32 d[6];
-    PolyGT3 *p = (PolyGT3 *)gPacket;
+    s32 depths[6];
+    PolyGT3 *poly = (PolyGT3 *)gPacket;
     s32 n = count;
 
     while (n != 0) {
@@ -569,41 +569,41 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
         SET_GROUND_HEIGHT(v2);
         gte_ldv0(&v0);
         gte_rtps();
-        gte_stdp(&d[0]);
+        gte_stdp(&depths[0]);
         gte_ldv0(&v1);
         gte_rtps();
-        gte_stdp(&d[1]);
+        gte_stdp(&depths[1]);
         gte_ldv0(&v2);
         gte_rtps();
-        gte_stdp(&d[2]);
+        gte_stdp(&depths[2]);
         gte_nclip();
-        gte_stopz(&d[3]);
-        if (d[3] > 0) {
-            gte_stsxy3_gt3(p);
+        gte_stopz(&depths[3]);
+        if (depths[3] > 0) {
+            gte_stsxy3_gt3(poly);
             gte_avsz3();
-            ((u8 *)p)[3] = 7;
-            gte_stotz(&d[3]);
-            d[3] >>= gDepthShift;
-            if ((d[3] >> (14 - gDepthShift)) == 0) {
-                u32 *q;
+            ((u8 *)poly)[3] = 7;
+            gte_stotz(&depths[3]);
+            depths[3] >>= gDepthShift;
+            if ((depths[3] >> (14 - gDepthShift)) == 0) {
+                u32 *otEntry;
 
-                *&p->uv0 = *&f->uv0;
-                *&p->uv1 = *&f->uv1;
-                p->uv2 = f->uv2;
-                DpqColor(&f->c0, d[0], &p->c0);
-                DpqColor(&f->c1, d[1], &p->c1);
-                DpqColor(&f->c2, d[2], &p->c2);
-                ((u8 *)p)[3] = 9;
-                p->c0.cd = 0x34;
-                q = &ot[d[3]];
-                AddPrim(q + 200, p);
-                p++;
+                *&poly->uv0 = *&f->uv0;
+                *&poly->uv1 = *&f->uv1;
+                poly->uv2 = f->uv2;
+                DpqColor(&f->c0, depths[0], &poly->c0);
+                DpqColor(&f->c1, depths[1], &poly->c1);
+                DpqColor(&f->c2, depths[2], &poly->c2);
+                ((u8 *)poly)[3] = 9;
+                poly->c0.cd = 0x34;
+                otEntry = &ot[depths[3]];
+                AddPrim(otEntry + 200, poly);
+                poly++;
             }
         }
         n--;
         f++;
     }
-    gPacket = (u8 *)p;
+    gPacket = (u8 *)poly;
 }
 
 #define gte_stflg(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
@@ -612,10 +612,10 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
 void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
     SVECTOR v0, v1, v2, v3;
     s32 unused2[12];
-    s32 flag, d0, d1, d2, otz, d3, u1, u2;
-    s32 *a, *b;
-    PolyGT4 *p = (PolyGT4 *)gPacket;
-    u32 *q;
+    s32 flag, depth0, depth1, depth2, otz, depth3, u1, u2;
+    s32 *uvWords, *b;
+    PolyGT4 *poly = (PolyGT4 *)gPacket;
+    u32 *otEntry;
     s32 n = count;
 
     while (n != 0) {
@@ -631,49 +631,49 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
         gte_rtps();
         gte_stflg(&flag);
         if (!(flag & 0x80000000)) {
-            gte_stdp(&d0);
+            gte_stdp(&depth0);
             gte_ldv0(&v1);
             gte_rtps();
             gte_stflg(&flag);
             if (!(flag & 0x80000000)) {
-                gte_stdp(&d1);
+                gte_stdp(&depth1);
                 gte_ldv0(&v2);
                 gte_rtps();
                 gte_stflg(&flag);
                 if (!(flag & 0x80000000)) {
-                    gte_stdp(&d2);
-                    *&p->uv0 = *&f->uv0;
-                    *&p->uv1 = *&f->uv1;
-                    gte_stsxy3_gt3(p);
+                    gte_stdp(&depth2);
+                    *&poly->uv0 = *&f->uv0;
+                    *&poly->uv1 = *&f->uv1;
+                    gte_stsxy3_gt3(poly);
                     gte_avsz3();
-                    *&p->uv2 = *&f->uv2;
-                    *&p->uv3 = *&f->uv3;
-                    ((u8 *)p)[3] = 9;
+                    *&poly->uv2 = *&f->uv2;
+                    *&poly->uv3 = *&f->uv3;
+                    ((u8 *)poly)[3] = 9;
                     gte_stotz(&otz);
                     otz >>= gDepthShift;
                     if ((otz >> (14 - gDepthShift)) == 0) {
                         gte_ldv0(&v3);
                         gte_rtps();
-                        gte_stdp(&d3);
-                        gte_stsxy(&p->x3);
-                        *&p->uv0 = *&f->uv0;
-                        *&p->uv1 = *&f->uv1;
-                        *(u32 *)&p->uv2 = *(u32 *)&f->uv2;
-                        DpqColor(&f->c0, d0, &p->c0);
-                        DpqColor(&f->c1, d1, &p->c1);
-                        DpqColor(&f->c2, d2, &p->c2);
-                        DpqColor(&f->c3, d3, &p->c3);
-                        ((u8 *)p)[3] = 12;
-                        p->c0.cd = 0x3C;
-                        q = &ot[otz];
-                        AddPrim(q + 200, p);
-                        p++;
-                        a = &u1; /* two unused stack slots, as in the original */
-                        b = a;
-                        a = b;
-                        a = &u2;
-                        b = a;
-                        a = b;
+                        gte_stdp(&depth3);
+                        gte_stsxy(&poly->x3);
+                        *&poly->uv0 = *&f->uv0;
+                        *&poly->uv1 = *&f->uv1;
+                        *(u32 *)&poly->uv2 = *(u32 *)&f->uv2;
+                        DpqColor(&f->c0, depth0, &poly->c0);
+                        DpqColor(&f->c1, depth1, &poly->c1);
+                        DpqColor(&f->c2, depth2, &poly->c2);
+                        DpqColor(&f->c3, depth3, &poly->c3);
+                        ((u8 *)poly)[3] = 12;
+                        poly->c0.cd = 0x3C;
+                        otEntry = &ot[otz];
+                        AddPrim(otEntry + 200, poly);
+                        poly++;
+                        uvWords = &u1; /* two unused stack slots, as in the original */
+                        b = uvWords;
+                        uvWords = b;
+                        uvWords = &u2;
+                        b = uvWords;
+                        uvWords = b;
                     }
                 }
             }
@@ -681,7 +681,7 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
         n--;
         f++;
     }
-    gPacket = (u8 *)p;
+    gPacket = (u8 *)poly;
 }
 
 /* Draw gouraud textured triangles whose vertices follow the animated height field. */
@@ -689,8 +689,8 @@ void wavyGroundDrawGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
     s32 unused[2];
     SVECTOR v0, v1, v2;
     s32 unused2[12];
-    s32 d[6];
-    PolyGT3 *p = (PolyGT3 *)gPacket;
+    s32 depths[6];
+    PolyGT3 *poly = (PolyGT3 *)gPacket;
     s32 n = count;
 
     while (n != 0) {
@@ -702,50 +702,50 @@ void wavyGroundDrawGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
         SET_GROUND_HEIGHT(v2);
         gte_ldv0(&v0);
         gte_rtps();
-        gte_stdp(&d[0]);
+        gte_stdp(&depths[0]);
         gte_ldv0(&v1);
         gte_rtps();
-        gte_stdp(&d[1]);
+        gte_stdp(&depths[1]);
         gte_ldv0(&v2);
         gte_rtps();
-        gte_stdp(&d[2]);
+        gte_stdp(&depths[2]);
         gte_nclip();
-        gte_stopz(&d[3]);
-        if (d[3] > 0) {
-            gte_stsxy3_gt3(p);
+        gte_stopz(&depths[3]);
+        if (depths[3] > 0) {
+            gte_stsxy3_gt3(poly);
             gte_avsz3();
-            ((u8 *)p)[3] = 7;
-            gte_stotz(&d[3]);
-            d[3] >>= gDepthShift;
-            if ((d[3] >> (14 - gDepthShift)) == 0) {
-                u32 *q;
+            ((u8 *)poly)[3] = 7;
+            gte_stotz(&depths[3]);
+            depths[3] >>= gDepthShift;
+            if ((depths[3] >> (14 - gDepthShift)) == 0) {
+                u32 *otEntry;
 
-                *&p->uv0 = *&f->uv0;
-                *&p->uv1 = *&f->uv1;
-                p->uv2 = f->uv2;
-                *(u32 *)&p->c0 = *(u32 *)&f->c0;
-                *(u32 *)&p->c1 = *(u32 *)&f->c1;
-                *(u32 *)&p->c2 = *(u32 *)&f->c2;
-                ((u8 *)p)[3] = 9;
-                p->c0.cd = 0x34;
-                q = &ot[d[3]];
-                AddPrim(q + 200, p);
-                p++;
+                *&poly->uv0 = *&f->uv0;
+                *&poly->uv1 = *&f->uv1;
+                poly->uv2 = f->uv2;
+                *(u32 *)&poly->c0 = *(u32 *)&f->c0;
+                *(u32 *)&poly->c1 = *(u32 *)&f->c1;
+                *(u32 *)&poly->c2 = *(u32 *)&f->c2;
+                ((u8 *)poly)[3] = 9;
+                poly->c0.cd = 0x34;
+                otEntry = &ot[depths[3]];
+                AddPrim(otEntry + 200, poly);
+                poly++;
             }
         }
         n--;
         f++;
     }
-    gPacket = (u8 *)p;
+    gPacket = (u8 *)poly;
 }
 
 /* Draw gouraud textured quads whose vertices follow the animated height field. */
 void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
     SVECTOR v0, v1, v2, v3;
     s32 unused2[12];
-    s32 d[8];
-    PolyGT4 *p = (PolyGT4 *)gPacket;
-    u32 *q;
+    s32 depths[8];
+    PolyGT4 *poly = (PolyGT4 *)gPacket;
+    u32 *otEntry;
     s32 n = count;
 
     while (n != 0) {
@@ -759,45 +759,45 @@ void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
         SET_GROUND_HEIGHT(v3);
         gte_ldv0(&v0);
         gte_rtps();
-        gte_stflg(&d[0]);
-        if (!(d[0] & 0x80000000)) {
-            gte_stdp(&d[1]);
+        gte_stflg(&depths[0]);
+        if (!(depths[0] & 0x80000000)) {
+            gte_stdp(&depths[1]);
             gte_ldv0(&v1);
             gte_rtps();
-            gte_stflg(&d[0]);
-            if (!(d[0] & 0x80000000)) {
-                gte_stdp(&d[2]);
+            gte_stflg(&depths[0]);
+            if (!(depths[0] & 0x80000000)) {
+                gte_stdp(&depths[2]);
                 gte_ldv0(&v2);
                 gte_rtps();
-                gte_stflg(&d[0]);
-                if (!(d[0] & 0x80000000)) {
-                    gte_stdp(&d[3]);
-                    *&p->uv0 = *&f->uv0;
-                    *&p->uv1 = *&f->uv1;
-                    gte_stsxy3_gt3(p);
+                gte_stflg(&depths[0]);
+                if (!(depths[0] & 0x80000000)) {
+                    gte_stdp(&depths[3]);
+                    *&poly->uv0 = *&f->uv0;
+                    *&poly->uv1 = *&f->uv1;
+                    gte_stsxy3_gt3(poly);
                     gte_avsz3();
-                    *&p->uv2 = *&f->uv2;
-                    *&p->uv3 = *&f->uv3;
-                    ((u8 *)p)[3] = 9;
-                    gte_stotz(&d[4]);
-                    d[4] >>= gDepthShift;
-                    if ((d[4] >> (14 - gDepthShift)) == 0) {
+                    *&poly->uv2 = *&f->uv2;
+                    *&poly->uv3 = *&f->uv3;
+                    ((u8 *)poly)[3] = 9;
+                    gte_stotz(&depths[4]);
+                    depths[4] >>= gDepthShift;
+                    if ((depths[4] >> (14 - gDepthShift)) == 0) {
                             gte_ldv0(&v3);
                             gte_rtps();
-                            gte_stdp(&d[5]);
-                            gte_stsxy(&p->x3);
-                            *&p->uv0 = *&f->uv0;
-                            *&p->uv1 = *&f->uv1;
-                            *(u32 *)&p->uv2 = *(u32 *)&f->uv2;
-                            *(u32 *)&p->c0 = *(u32 *)&f->c0;
-                            *(u32 *)&p->c1 = *(u32 *)&f->c1;
-                            *(u32 *)&p->c2 = *(u32 *)&f->c2;
-                            *(u32 *)&p->c3 = *(u32 *)&f->c3;
-                            ((u8 *)p)[3] = 12;
-                            p->c0.cd = 0x3C;
-                            q = &ot[d[4]];
-                            AddPrim(q + 200, p);
-                            p++;
+                            gte_stdp(&depths[5]);
+                            gte_stsxy(&poly->x3);
+                            *&poly->uv0 = *&f->uv0;
+                            *&poly->uv1 = *&f->uv1;
+                            *(u32 *)&poly->uv2 = *(u32 *)&f->uv2;
+                            *(u32 *)&poly->c0 = *(u32 *)&f->c0;
+                            *(u32 *)&poly->c1 = *(u32 *)&f->c1;
+                            *(u32 *)&poly->c2 = *(u32 *)&f->c2;
+                            *(u32 *)&poly->c3 = *(u32 *)&f->c3;
+                            ((u8 *)poly)[3] = 12;
+                            poly->c0.cd = 0x3C;
+                            otEntry = &ot[depths[4]];
+                            AddPrim(otEntry + 200, poly);
+                            poly++;
                     }
                 }
             }
@@ -805,5 +805,5 @@ void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
         n--;
         f++;
     }
-    gPacket = (u8 *)p;
+    gPacket = (u8 *)poly;
 }

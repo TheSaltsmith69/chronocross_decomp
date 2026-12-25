@@ -50,12 +50,12 @@ void evVarMul(void) {
 /* Command 21: variable /= n; by 0 is by 1 */
 void evVarDiv(void) {
     s32 x = variableGet(scriptArgU16(1));
-    s32 d = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 5], 0x40);
+    s32 divisor = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 5], 0x40);
 
-    if (d == 0) {
-        d = 1;
+    if (divisor == 0) {
+        divisor = 1;
     }
-    x /= d;
+    x /= divisor;
     variableSet(scriptArgU16(1), x);
     gScriptObject->pc += 6;
 }
@@ -200,12 +200,12 @@ s32 scriptCharNumber(s32 n) {
 /* Command 2F: Look in one of eight directions. */
 void evLook8(void) {
     FieldObject *object = gScriptObject;
-    s32 f;
+    s32 areaIsSetUp;
     s32 v = gScriptCode[object->pc + 1];
 
-    f = gAreaIsSetUp;
+    areaIsSetUp = gAreaIsSetUp;
     object->angle = ((v << 9) & 0xFFF) | 0x8000;
-    if (f == 0) {
+    if (areaIsSetUp == 0) {
         object->state.w |= 0x4000;
     }
     gScriptObject->pc += 2;
@@ -213,32 +213,32 @@ void evLook8(void) {
 
 /* Command 30: Look in a direction. */
 void evLookAngle(void) {
-    FieldObject *p, *q;
+    FieldObject *self, *self2;
     s32 v;
 
     v = scriptArg(1);
-    p = gScriptObject;
-    p->angle = (s16)((v & 0xFFF) | 0x8000);
+    self = gScriptObject;
+    self->angle = (s16)((v & 0xFFF) | 0x8000);
     if (gAreaIsSetUp == 0) {
-        p->state.w = (s32)p->state.w | 0x4000;
+        self->state.w = (s32)self->state.w | 0x4000;
     }
-    q = gScriptObject;
-    q->pc = q->pc + 3;
+    self2 = gScriptObject;
+    self2->pc = self2->pc + 3;
 }
 
 /* Command 32: Turn right or left. */
 void evTurnBy(void) {
-    s32 a = scriptArg(2);
+    s32 turnBy = scriptArg(2);
     FieldObject *object;
 
-    if (a >= 0x800) {
-        a -= 2;
+    if (turnBy >= 0x800) {
+        turnBy -= 2;
     }
     object = gScriptObject;
     if (gScriptCode[object->pc + 1] == 0) {
-        object->angle = ((object->angle + a) & 0xFFF) | 0x8000;
+        object->angle = ((object->angle + turnBy) & 0xFFF) | 0x8000;
     } else {
-        object->angle = ((object->angle - a) & 0xFFF) | 0x8000;
+        object->angle = ((object->angle - turnBy) & 0xFFF) | 0x8000;
     }
     if (gAreaIsSetUp == 0) {
         gScriptObject->state.w |= 0x4000;

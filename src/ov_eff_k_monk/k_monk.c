@@ -21,37 +21,37 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 
     switch (mode) {
     case EFC_MIME: {
-        Actor *m = lookupTarget(0)->actor;
+        Actor *actor = lookupTarget(0)->actor;
 
-        actorSetMeshFlags(m, 2, 1);
-        actorSetMeshFlags(m, 3, 1);
-        actorSetMeshFlags(m, 4, 1);
-        actorSetMeshFlags(m, 5, 1);
-        actorClearMeshFlags(m, 0, 1);
-        actorClearMeshFlags(m, 1, 1);
-        actorClearMeshFlags(m, 6, 1);
-        actorClearMeshFlags(m, 7, 1);
-        actorSetFlags(m, ACTOR_SHADOW);
+        actorSetMeshFlags(actor, 2, 1);
+        actorSetMeshFlags(actor, 3, 1);
+        actorSetMeshFlags(actor, 4, 1);
+        actorSetMeshFlags(actor, 5, 1);
+        actorClearMeshFlags(actor, 0, 1);
+        actorClearMeshFlags(actor, 1, 1);
+        actorClearMeshFlags(actor, 6, 1);
+        actorClearMeshFlags(actor, 7, 1);
+        actorSetFlags(actor, ACTOR_SHADOW);
         break;
     }
     case EFC_SET_MOT: {
-        Actor *m = lookupTarget(0)->actor;
+        Actor *actor = lookupTarget(0)->actor;
 
-        actorStartMotion(m, msg->h[4], msg->h[2]);
-        m->loop = 1;
+        actorStartMotion(actor, msg->h[4], msg->h[2]);
+        actor->loop = 1;
         break;
     }
     case EFC_HIDE_ENV: {
-        Actor *m = lookupTarget(0)->actor;
+        Actor *actor = lookupTarget(0)->actor;
 
-        actorSetMeshFlags(m, 2, 1);
-        actorSetMeshFlags(m, 3, 1);
-        actorSetMeshFlags(m, 4, 1);
-        actorSetMeshFlags(m, 5, 1);
-        actorSetMeshFlags(m, 0, 1);
-        actorSetMeshFlags(m, 1, 1);
-        actorSetMeshFlags(m, 6, 1);
-        actorSetMeshFlags(m, 7, 1);
+        actorSetMeshFlags(actor, 2, 1);
+        actorSetMeshFlags(actor, 3, 1);
+        actorSetMeshFlags(actor, 4, 1);
+        actorSetMeshFlags(actor, 5, 1);
+        actorSetMeshFlags(actor, 0, 1);
+        actorSetMeshFlags(actor, 1, 1);
+        actorSetMeshFlags(actor, 6, 1);
+        actorSetMeshFlags(actor, 7, 1);
         break;
     }
     case 0:

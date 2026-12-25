@@ -115,9 +115,9 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
-    POLY_FT4 *p;
-    POLY_F4 *f;
-    DR_MOVE *m;
+    POLY_FT4 *polyTex;
+    POLY_F4 *polyFlat;
+    DR_MOVE *move;
     u32 *ot;
     s32 i;
 
@@ -129,68 +129,68 @@ void screenNegativeTask(s16 *task) {
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (POLY_FT4 *)gPacket;
+        polyTex = (POLY_FT4 *)gPacket;
         gPacket += sizeof(POLY_FT4);
-        SetPolyFT4(p);
-        p->r0 = 0x80;
-        p->g0 = 0x80;
-        p->b0 = 0x80;
-        p->code |= 2;
-        p->u0 = 0;
-        p->v0 = 0;
-        p->u1 = 64;
-        p->v1 = 0;
-        p->u2 = 0;
-        p->v2 = env.disp.h;
-        p->u3 = 64;
-        p->v3 = env.disp.h;
-        p->x0 = i * 64;
-        p->y0 = 0;
-        p->x1 = i * 64 + 64;
-        p->y1 = 0;
-        p->x2 = i * 64;
-        p->y2 = env.disp.h;
-        p->x3 = i * 64 + 64;
-        p->y3 = env.disp.h;
-        p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
-        AddPrim(ot, p);
-        f = (POLY_F4 *)gPacket;
+        SetPolyFT4(polyTex);
+        polyTex->r0 = 0x80;
+        polyTex->g0 = 0x80;
+        polyTex->b0 = 0x80;
+        polyTex->code |= 2;
+        polyTex->u0 = 0;
+        polyTex->v0 = 0;
+        polyTex->u1 = 64;
+        polyTex->v1 = 0;
+        polyTex->u2 = 0;
+        polyTex->v2 = env.disp.h;
+        polyTex->u3 = 64;
+        polyTex->v3 = env.disp.h;
+        polyTex->x0 = i * 64;
+        polyTex->y0 = 0;
+        polyTex->x1 = i * 64 + 64;
+        polyTex->y1 = 0;
+        polyTex->x2 = i * 64;
+        polyTex->y2 = env.disp.h;
+        polyTex->x3 = i * 64 + 64;
+        polyTex->y3 = env.disp.h;
+        polyTex->tpage = GetTPage(2, 2, 0x1C0, 0x100);
+        AddPrim(ot, polyTex);
+        polyFlat = (POLY_F4 *)gPacket;
         gPacket += sizeof(POLY_F4);
-        SetPolyF4(f);
-        f->r0 = 0xFF;
-        f->g0 = 0xFF;
-        f->b0 = 0xFF;
-        f->x0 = i * 64;
-        f->y0 = 0;
-        f->x1 = i * 64 + 64;
-        f->y1 = 0;
-        f->x2 = i * 64;
-        f->y2 = env.disp.h;
-        f->x3 = i * 64 + 64;
-        f->y3 = env.disp.h;
-        AddPrim(ot, f);
+        SetPolyF4(polyFlat);
+        polyFlat->r0 = 0xFF;
+        polyFlat->g0 = 0xFF;
+        polyFlat->b0 = 0xFF;
+        polyFlat->x0 = i * 64;
+        polyFlat->y0 = 0;
+        polyFlat->x1 = i * 64 + 64;
+        polyFlat->y1 = 0;
+        polyFlat->x2 = i * 64;
+        polyFlat->y2 = env.disp.h;
+        polyFlat->x3 = i * 64 + 64;
+        polyFlat->y3 = env.disp.h;
+        AddPrim(ot, polyFlat);
         {
-            DR_STP *s = (DR_STP *)gPacket;
+            DR_STP *stp = (DR_STP *)gPacket;
             gPacket += sizeof(DR_STP);
-            s->tag.len = 2;
-            s->code[0] = 0xE6000000;
-            s->code[1] = 0;
-            AddPrim(ot, s);
+            stp->tag.len = 2;
+            stp->code[0] = 0xE6000000;
+            stp->code[1] = 0;
+            AddPrim(ot, stp);
         }
         rect = env.disp;
         rect.w = 64;
         rect.x += i * 64;
-        m = (DR_MOVE *)gPacket;
+        move = (DR_MOVE *)gPacket;
         gPacket += 0x18;
-        SetDrawMove(m, &rect, 0x1C0, 0x100);
-        AddPrim(ot, m);
+        SetDrawMove(move, &rect, 0x1C0, 0x100);
+        AddPrim(ot, move);
         {
-            DR_STP *s = (DR_STP *)gPacket;
+            DR_STP *stp = (DR_STP *)gPacket;
             gPacket += sizeof(DR_STP);
-            s->tag.len = 2;
-            s->code[0] = 0xE6000001;
-            s->code[1] = 0;
-            AddPrim(ot, s);
+            stp->tag.len = 2;
+            stp->code[0] = 0xE6000001;
+            stp->code[1] = 0;
+            AddPrim(ot, stp);
         }
     }
 }
@@ -198,22 +198,22 @@ void screenNegativeTask(s16 *task) {
 /* Change how strongly the model wobbles. */
 void wobbleChangeTask(WobbleChange *t) {
     SVECTOR v;
-    s32 s;
+    s32 wobbleSize;
 
     if (gFrames != 0) {
         if ((s16)t->duration != 0) {
             v.vx = t->speedFrom.vx + (t->speedTo.vx - t->speedFrom.vx) * (s16)t->time / (s16)t->duration;
             v.vy = t->speedFrom.vy + (t->speedTo.vy - t->speedFrom.vy) * (s16)t->time / (s16)t->duration;
             v.vz = t->speedFrom.vz + (t->speedTo.vz - t->speedFrom.vz) * (s16)t->time / (s16)t->duration;
-            s = (s16)t->sizeFrom + ((s16)t->sizeTo - (s16)t->sizeFrom) * (s16)t->time / (s16)t->duration;
+            wobbleSize = (s16)t->sizeFrom + ((s16)t->sizeTo - (s16)t->sizeFrom) * (s16)t->time / (s16)t->duration;
         }
         t->time += gFrames;
         if ((s16)t->duration < (s16)t->time) {
             v = t->speedTo;
-            s = (s16)t->sizeTo;
+            wobbleSize = (s16)t->sizeTo;
             taskFree(t);
         }
-        gWobbleSize = s;
+        gWobbleSize = wobbleSize;
         gWobbleSpeed.vx = v.vx;
         gWobbleSpeed.vy = v.vy;
         gWobbleSpeed.vz = v.vz;
@@ -224,34 +224,34 @@ void wobbleChangeTask(WobbleChange *t) {
 void particleLightVerts(LightParticle *o) {
     u8 unused[0x20];
     SVECTOR v;
-    VECTOR a, b;
-    SVECTOR *s;
-    s32 i, d, c;
-    s32 q;
+    VECTOR delta, b;
+    SVECTOR *wobbleVert;
+    s32 i, distance, brightness;
+    s32 slope;
     s32 r;
 
     v.vx = o->x >> 16;
     v.vy = o->y >> 16;
     v.vz = o->z >> 16;
     r = (s16)(o->scaleX / 6);
-    q = -0x80;
+    slope = -0x80;
     for (i = 0; i != gVertCount; i++) {
-        s = &gWobbleVerts[i];
-        a.vx = s->vx - v.vx;
-        a.vz = s->vz - v.vz;
-        a.vy = s->vy - v.vy;
-        Square0(&a, &b);
-        d = SquareRoot0(b.vx + b.vz + b.vy) - r;
-        if (d < 0) {
-            d = -d;
-            d = d * q;
-            d /= r;
-            c = d + 0x80;
-            if (c < gVertColors[i].r) {
-                gVertColors[i].r = (o->colorR >> 4) * c / 128;
-                gVertColors[i].g = (o->colorG >> 4) * c / 128;
-                d = (o->colorB >> 4) * c;
-                gVertColors[i].b = d / 128;
+        wobbleVert = &gWobbleVerts[i];
+        delta.vx = wobbleVert->vx - v.vx;
+        delta.vz = wobbleVert->vz - v.vz;
+        delta.vy = wobbleVert->vy - v.vy;
+        Square0(&delta, &b);
+        distance = SquareRoot0(b.vx + b.vz + b.vy) - r;
+        if (distance < 0) {
+            distance = -distance;
+            distance = distance * slope;
+            distance /= r;
+            brightness = distance + 0x80;
+            if (brightness < gVertColors[i].r) {
+                gVertColors[i].r = (o->colorR >> 4) * brightness / 128;
+                gVertColors[i].g = (o->colorG >> 4) * brightness / 128;
+                distance = (o->colorB >> 4) * brightness;
+                gVertColors[i].b = distance / 128;
             }
         }
     }
@@ -263,11 +263,11 @@ void particleLightVerts(LightParticle *o) {
 /* Start: get memory for the vertices of the target and their colors, hide it, because this effect draws it itself, and
  * let the particles called "---" light it up. */
 void programStart(void) {
-    CVECTOR *p;
+    CVECTOR *vertColor;
     Resource *res;
-    CallCommand *o;
+    CallCommand *command;
     s32 i, n;
-    u32 f;
+    u32 verts;
 
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
@@ -276,24 +276,24 @@ void programStart(void) {
     gVertColors = memAlloc((gVertCount + 0x14) * 4, 1, 1);
     gWobbleVerts = memAlloc((gVertCount + 0x14) * 8, 1, 1);
     i = 0;
-    p = gVertColors;
+    vertColor = gVertColors;
     gTargetActor->flags |= 1;
     for (; i != gVertCount;) {
         i++;
-        p->r = 0x80;
-        p->g = 0x80;
-        p->b = 0x80;
-        p++;
+        vertColor->r = 0x80;
+        vertColor->g = 0x80;
+        vertColor->b = 0x80;
+        vertColor++;
     }
-    f = (u32)particleLightVerts;
+    verts = (u32)particleLightVerts;
     res = 0;
     n = gEffectFile->flags & 0x3F;
     while ((res = fileFindNextResource(res, 0xA, 0, n)) != 0) {
         if ((res->name & 0xFFFFFF) == 0x2D2D2D) {
-            o = particleFindCommand(((ParticleGen *)resourceData(res))->script, 0x48);
-            if (o != 0) {
-                o->funcLow = f;
-                o->funcHigh = f >> 16;
+            command = particleFindCommand(((ParticleGen *)resourceData(res))->script, 0x48);
+            if (command != 0) {
+                command->funcLow = verts;
+                command->funcHigh = verts >> 16;
             }
         }
     }
@@ -303,8 +303,8 @@ void programStart(void) {
  * */
 void programFrame(void) {
     s32 x, y, z, i;
-    u32 *p;
-    u32 c;
+    u32 *vertColor;
+    u32 colorWord;
 
     gTargetActor->flags &= 0xFFFE;
     actorSetMotionSpeed(gTargetActor, (u16)gFrames * (u16)gTargetActor->scriptSpeed);
@@ -319,11 +319,11 @@ void programFrame(void) {
     gWobbleAngles.vx += x;
     gWobbleAngles.vy += y;
     gWobbleAngles.vz += z;
-    p = (u32 *)gVertColors;
-    c = gTargetActor->color.r + (gTargetActor->color.g << 8) + (gTargetActor->color.b << 16);
+    vertColor = (u32 *)gVertColors;
+    colorWord = gTargetActor->color.r + (gTargetActor->color.g << 8) + (gTargetActor->color.b << 16);
     for (i = 0; i != gVertCount; ) {
         i++;
-        *p++ = c;
+        *vertColor++ = colorWord;
     }
 }
 
@@ -368,24 +368,24 @@ void programEnd(void) {
 /* Draw a model from the vertex list gWobbleVerts, which can wobble, with the vertex colours from gVertColors. */
 void actorDrawWobbling(Actor *actor) {
     SVECTOR buf[32];
-    MATRIX m; /* not used in this version */
-    VECTOR d, c, w, d2;
+    MATRIX matrix; /* not used in this version */
+    VECTOR place, center, wobble, delta;
     u32 *hdr;
     s32 flg, opz;
     u32 otz;
     s32 opz2;
     s32 i;
-    s32 tp, cl, num;
+    s32 tpage, clut, num;
     SVECTOR *old;
-    u32 *p;
+    u32 *words;
     u32 j;
     s32 n, r, k;
     SVECTOR *v0, *v1, *v2, *v3, *t;
-    POLY_GT4 *pk, *pk2;
-    POLY_F4 *pf;
-    FaceT3 *q3;
-    FaceF4 *q4;
-    FaceT4 *q5;
+    POLY_GT4 *poly, *polyCopy;
+    POLY_F4 *flat;
+    FaceT3 *face3;
+    FaceF4 *face4;
+    FaceT4 *faceT4;
 
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
@@ -398,60 +398,60 @@ void actorDrawWobbling(Actor *actor) {
     if ((gWobbleSpeed.vx | gWobbleSpeed.vy | gWobbleSpeed.vz) != 0) {
         t = gVertBuffer;
         for (k = 0; k != gVertCount; k++) {
-            w.vx = rsin(gWobbleAngles.vx + (t->vx << gWobbleShift));
-            w.vy = rsin(gWobbleAngles.vy + (t->vz << gWobbleShift));
-            w.vz = rsin(gWobbleAngles.vz + (t->vx << gWobbleShift));
-            gte_ldlvl_t(&w);
+            wobble.vx = rsin(gWobbleAngles.vx + (t->vx << gWobbleShift));
+            wobble.vy = rsin(gWobbleAngles.vy + (t->vz << gWobbleShift));
+            wobble.vz = rsin(gWobbleAngles.vz + (t->vx << gWobbleShift));
+            gte_ldlvl_t(&wobble);
             gte_gpf12();
-            gte_stlvl_t(&w);
-            t->vx += w.vx;
-            t->vy += w.vy;
-            t->vz += w.vz;
+            gte_stlvl_t(&wobble);
+            t->vx += wobble.vx;
+            t->vy += wobble.vy;
+            t->vz += wobble.vz;
             t++;
         }
     }
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
     num = *actor->model->meshes;
-    tp = actor->tpage;
-    cl = actor->clut;
+    tpage = actor->tpage;
+    clut = actor->clut;
     i = 0;
     if (num > 0) {
         do {
             actorMeshPrims(actor, i, &hdr);
-            p = hdr + 1;
+            words = hdr + 1;
             for (j = 0; j < *hdr; j++) {
-                n = *p >> 16;
+                n = *words >> 16;
                 r = 0;
-                switch (*p & 0xFF) {
+                switch (*words & 0xFF) {
                 case 0x24: /* textured triangles */
-                    p++;
-                    q3 = (FaceT3 *)*p++;
+                    words++;
+                    face3 = (FaceT3 *)*words++;
                     while (--n != -1) {
-                        pk = (void *)gPacket;
+                        poly = (void *)gPacket;
                         gPacket += 0x28;
-                        SetPolyGT3(pk);
-                        if (q3->i0 >= 0) {
-                            v0 = &gWobbleVerts[(q3->i0 >> 1) / 8];
-                            gWobbleVerts[(q3->i0 >> 1) / 8].pad = (q3->i0 >> 1) / 8;
+                        SetPolyGT3(poly);
+                        if (face3->i0 >= 0) {
+                            v0 = &gWobbleVerts[(face3->i0 >> 1) / 8];
+                            gWobbleVerts[(face3->i0 >> 1) / 8].pad = (face3->i0 >> 1) / 8;
                         } else {
-                            v0 = &buf[(r + (q3->i0 >> 1) / 8) & 0x1F];
+                            v0 = &buf[(r + (face3->i0 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        if (q3->i1 >= 0) {
-                            v1 = &gWobbleVerts[(q3->i1 >> 1) / 8];
-                            gWobbleVerts[(q3->i1 >> 1) / 8].pad = (q3->i1 >> 1) / 8;
+                        if (face3->i1 >= 0) {
+                            v1 = &gWobbleVerts[(face3->i1 >> 1) / 8];
+                            gWobbleVerts[(face3->i1 >> 1) / 8].pad = (face3->i1 >> 1) / 8;
                         } else {
-                            v1 = &buf[(r + (q3->i1 >> 1) / 8) & 0x1F];
+                            v1 = &buf[(r + (face3->i1 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        if (q3->i2 >= 0) {
-                            v2 = &gWobbleVerts[q3->i2 / 8];
-                            gWobbleVerts[q3->i2 / 8].pad = q3->i2 / 8;
+                        if (face3->i2 >= 0) {
+                            v2 = &gWobbleVerts[face3->i2 / 8];
+                            gWobbleVerts[face3->i2 / 8].pad = face3->i2 / 8;
                         } else {
-                            v2 = &buf[(r + q3->i2 / 8) & 0x1F];
+                            v2 = &buf[(r + face3->i2 / 8) & 0x1F];
                         }
                         r += 2;
                         r &= 0x1F;
@@ -473,81 +473,81 @@ void actorDrawWobbling(Actor *actor) {
                         (buf + ((r - 2) & 0x1F))->vz = v2->vz;
                         (buf + ((r - 2) & 0x1F))->pad = v2->pad;
                         if (opz > 0 && flg >= 0) {
-                            gte_stsxy3_t(&pk->x0, &pk->x1, &pk->x2);
+                            gte_stsxy3_t(&poly->x0, &poly->x1, &poly->x2);
                             gte_stszotz_t(&otz);
                             otz >>= gDepthShift;
-                            pk->r0 = gVertColors[v0->pad].r;
-                            pk->g0 = gVertColors[v0->pad].g;
-                            pk->b0 = gVertColors[v0->pad].b;
-                            pk->r1 = gVertColors[v1->pad].r;
-                            pk->g1 = gVertColors[v1->pad].g;
-                            pk->b1 = gVertColors[v1->pad].b;
-                            pk->r2 = gVertColors[v2->pad].r;
-                            pk->g2 = gVertColors[v2->pad].g;
-                            pk->b2 = gVertColors[v2->pad].b;
-                            pk->u0 = q3->u0;
-                            pk->u1 = q3->u1;
-                            pk->u2 = q3->u2;
-                            pk->v0 = q3->v0;
-                            pk->v1 = q3->v1;
-                            pk->v2 = q3->v2;
-                            pk->tpage = tp;
-                            pk->clut = cl;
-                            if (q3->i0 & 1) {
-                                pk->clut = cl + 0x40;
+                            poly->r0 = gVertColors[v0->pad].r;
+                            poly->g0 = gVertColors[v0->pad].g;
+                            poly->b0 = gVertColors[v0->pad].b;
+                            poly->r1 = gVertColors[v1->pad].r;
+                            poly->g1 = gVertColors[v1->pad].g;
+                            poly->b1 = gVertColors[v1->pad].b;
+                            poly->r2 = gVertColors[v2->pad].r;
+                            poly->g2 = gVertColors[v2->pad].g;
+                            poly->b2 = gVertColors[v2->pad].b;
+                            poly->u0 = face3->u0;
+                            poly->u1 = face3->u1;
+                            poly->u2 = face3->u2;
+                            poly->v0 = face3->v0;
+                            poly->v1 = face3->v1;
+                            poly->v2 = face3->v2;
+                            poly->tpage = tpage;
+                            poly->clut = clut;
+                            if (face3->i0 & 1) {
+                                poly->clut = clut + 0x40;
                             }
-                            if (q3->i1 & 1) {
-                                pk->tpage++;
+                            if (face3->i1 & 1) {
+                                poly->tpage++;
                             }
-                            pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
-                            if (pk->r0 != 0 || pk->r1 != 0 || pk->r2 != 0) {
-                                if (pk->r0 == 0x80) {
-                                    AddPrim(&gOt[otz], pk);
+                            poly->tpage = (poly->tpage & 0xFF9F) | 0x20;
+                            if (poly->r0 != 0 || poly->r1 != 0 || poly->r2 != 0) {
+                                if (poly->r0 == 0x80) {
+                                    AddPrim(&gOt[otz], poly);
                                 } else {
-                                    SetSemiTrans(pk, 1);
-                                    pk2 = (void *)gPacket;
+                                    SetSemiTrans(poly, 1);
+                                    polyCopy = (void *)gPacket;
                                     gPacket += 0x34;
-                                    *(WordsGT3 *)pk2 = *(WordsGT3 *)pk;
-                                    pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = actor->whiteClut;
-                                    AddPrim(&gOt[otz], pk);
-                                    AddPrim(&gOt[otz], pk2);
+                                    *(WordsGT3 *)polyCopy = *(WordsGT3 *)poly;
+                                    polyCopy->tpage = (polyCopy->tpage & 0xFF9F) | 0x40;
+                                    polyCopy->clut = actor->whiteClut;
+                                    AddPrim(&gOt[otz], poly);
+                                    AddPrim(&gOt[otz], polyCopy);
                                 }
                             }
                         }
-                        q3++;
+                        face3++;
                     }
                     break;
                 case 0x20: /* flat triangles */
-                    p++;
-                    q4 = (FaceF4 *)*p++;
+                    words++;
+                    face4 = (FaceF4 *)*words++;
                     while (--n != -1) {
-                        pf = (void *)gPacket;
+                        flat = (void *)gPacket;
                         gPacket += 0x14;
-                        SetPolyF3(pf);
-                        SetSemiTrans(pf, 0);
-                        SetShadeTex(pf, 1);
-                        if (q4->i0 >= 0) {
-                            v0 = &gWobbleVerts[q4->i0 / 8];
-                            gWobbleVerts[q4->i0 / 8].pad = q4->i0 / 8;
+                        SetPolyF3(flat);
+                        SetSemiTrans(flat, 0);
+                        SetShadeTex(flat, 1);
+                        if (face4->i0 >= 0) {
+                            v0 = &gWobbleVerts[face4->i0 / 8];
+                            gWobbleVerts[face4->i0 / 8].pad = face4->i0 / 8;
                         } else {
-                            v0 = &buf[(r + q4->i0 / 8) & 0x1F];
+                            v0 = &buf[(r + face4->i0 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        if (q4->i1 >= 0) {
-                            v1 = &gWobbleVerts[q4->i1 / 8];
-                            gWobbleVerts[q4->i1 / 8].pad = q4->i1 / 8;
+                        if (face4->i1 >= 0) {
+                            v1 = &gWobbleVerts[face4->i1 / 8];
+                            gWobbleVerts[face4->i1 / 8].pad = face4->i1 / 8;
                         } else {
-                            v1 = &buf[(r + q4->i1 / 8) & 0x1F];
+                            v1 = &buf[(r + face4->i1 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        if (q4->i2 >= 0) {
-                            v2 = &gWobbleVerts[q4->i2 / 8];
-                            gWobbleVerts[q4->i2 / 8].pad = q4->i2 / 8;
+                        if (face4->i2 >= 0) {
+                            v2 = &gWobbleVerts[face4->i2 / 8];
+                            gWobbleVerts[face4->i2 / 8].pad = face4->i2 / 8;
                         } else {
-                            v2 = &buf[(r + q4->i2 / 8) & 0x1F];
+                            v2 = &buf[(r + face4->i2 / 8) & 0x1F];
                         }
                         r += 2;
                         r &= 0x1F;
@@ -569,67 +569,67 @@ void actorDrawWobbling(Actor *actor) {
                         (buf + ((r - 2) & 0x1F))->vz = v2->vz;
                         (buf + ((r - 2) & 0x1F))->pad = v2->pad;
                         if (opz > 0 && flg >= 0) {
-                            gte_stsxy3_t(&pf->x0, &pf->x1, &pf->x2);
+                            gte_stsxy3_t(&flat->x0, &flat->x1, &flat->x2);
                             gte_stszotz_t(&otz);
                             otz >>= gDepthShift;
-                            AddPrim(&gOt[otz], pf);
+                            AddPrim(&gOt[otz], flat);
                         }
-                        q4++;
+                        face4++;
                     }
                     break;
                 case 0x28: /* flat quads */
                     n -= 2;
-                    p++;
-                    q4 = (FaceF4 *)*p++;
+                    words++;
+                    face4 = (FaceF4 *)*words++;
                     while (--n != -1) {
-                        if (q4->i0 >= 0) {
-                            v0 = &gWobbleVerts[q4->i0 / 8];
-                            gWobbleVerts[q4->i0 / 8].pad = q4->i0 / 8;
+                        if (face4->i0 >= 0) {
+                            v0 = &gWobbleVerts[face4->i0 / 8];
+                            gWobbleVerts[face4->i0 / 8].pad = face4->i0 / 8;
                         } else {
-                            v0 = &buf[(r + q4->i0 / 8) & 0x1F];
+                            v0 = &buf[(r + face4->i0 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        if (q4->i1 >= 0) {
-                            v1 = &gWobbleVerts[q4->i1 / 8];
-                            gWobbleVerts[q4->i1 / 8].pad = q4->i1 / 8;
+                        if (face4->i1 >= 0) {
+                            v1 = &gWobbleVerts[face4->i1 / 8];
+                            gWobbleVerts[face4->i1 / 8].pad = face4->i1 / 8;
                         } else {
-                            v1 = &buf[(r + q4->i1 / 8) & 0x1F];
+                            v1 = &buf[(r + face4->i1 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        if (q4->i2 >= 0) {
-                            v2 = &gWobbleVerts[q4->i2 / 8];
-                            gWobbleVerts[q4->i2 / 8].pad = q4->i2 / 8;
+                        if (face4->i2 >= 0) {
+                            v2 = &gWobbleVerts[face4->i2 / 8];
+                            gWobbleVerts[face4->i2 / 8].pad = face4->i2 / 8;
                         } else {
-                            v2 = &buf[(r + q4->i2 / 8) & 0x1F];
+                            v2 = &buf[(r + face4->i2 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        if (q4->i3 >= 0) {
-                            v3 = &gWobbleVerts[q4->i3 / 8];
-                            gWobbleVerts[q4->i3 / 8].pad = q4->i3 / 8;
+                        if (face4->i3 >= 0) {
+                            v3 = &gWobbleVerts[face4->i3 / 8];
+                            gWobbleVerts[face4->i3 / 8].pad = face4->i3 / 8;
                         } else {
-                            v3 = &buf[(r + q4->i3 / 8) & 0x1F];
+                            v3 = &buf[(r + face4->i3 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        pf = (void *)gPacket;
+                        flat = (void *)gPacket;
                         gPacket += 0x18;
-                        SetPolyF4(pf);
-                        SetSemiTrans(pf, 0);
-                        SetShadeTex(pf, 1);
+                        SetPolyF4(flat);
+                        SetSemiTrans(flat, 0);
+                        SetShadeTex(flat, 1);
                         gte_ldv3_t(v0, v1, v2);
                         gte_rtpt();
                         gte_stflg_t(&flg);
                         gte_nclip();
                         gte_stopz_t(&opz);
-                        gte_stsxy3_t(&pf->x0, &pf->x1, &pf->x2);
+                        gte_stsxy3_t(&flat->x0, &flat->x1, &flat->x2);
                         gte_ldv0_t(v3);
                         gte_rtps();
                         gte_nclip();
                         gte_stopz_t(&opz2);
-                        gte_stsxy_t(&pf->x3);
+                        gte_stsxy_t(&flat->x3);
                         (buf + ((r - 4) & 0x1F))->vx = v0->vx;
                         (buf + ((r - 4) & 0x1F))->vy = v0->vy;
                         (buf + ((r - 4) & 0x1F))->vz = v0->vz;
@@ -650,62 +650,62 @@ void actorDrawWobbling(Actor *actor) {
                             gte_avsz4();
                             gte_stszotz_t(&otz);
                             otz >>= gDepthShift;
-                            AddPrim(&gOt[otz], pf);
+                            AddPrim(&gOt[otz], flat);
                         }
-                        q4++;
+                        face4++;
                     }
                     break;
                 case 0x2C: /* textured quads */
                     n -= 2;
-                    p++;
-                    q5 = (FaceT4 *)*p++;
+                    words++;
+                    faceT4 = (FaceT4 *)*words++;
                     while (--n != -1) {
-                        if (q5->i0 >= 0) {
-                            v0 = &gWobbleVerts[(q5->i0 >> 1) / 8];
-                            gWobbleVerts[(q5->i0 >> 1) / 8].pad = (q5->i0 >> 1) / 8;
+                        if (faceT4->i0 >= 0) {
+                            v0 = &gWobbleVerts[(faceT4->i0 >> 1) / 8];
+                            gWobbleVerts[(faceT4->i0 >> 1) / 8].pad = (faceT4->i0 >> 1) / 8;
                         } else {
-                            v0 = &buf[(r + (q5->i0 >> 1) / 8) & 0x1F];
+                            v0 = &buf[(r + (faceT4->i0 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        if (q5->i1 >= 0) {
-                            v1 = &gWobbleVerts[(q5->i1 >> 1) / 8];
-                            gWobbleVerts[(q5->i1 >> 1) / 8].pad = (q5->i1 >> 1) / 8;
+                        if (faceT4->i1 >= 0) {
+                            v1 = &gWobbleVerts[(faceT4->i1 >> 1) / 8];
+                            gWobbleVerts[(faceT4->i1 >> 1) / 8].pad = (faceT4->i1 >> 1) / 8;
                         } else {
-                            v1 = &buf[(r + (q5->i1 >> 1) / 8) & 0x1F];
+                            v1 = &buf[(r + (faceT4->i1 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        if (q5->i2 >= 0) {
-                            v2 = &gWobbleVerts[q5->i2 / 8];
-                            gWobbleVerts[q5->i2 / 8].pad = q5->i2 / 8;
+                        if (faceT4->i2 >= 0) {
+                            v2 = &gWobbleVerts[faceT4->i2 / 8];
+                            gWobbleVerts[faceT4->i2 / 8].pad = faceT4->i2 / 8;
                         } else {
-                            v2 = &buf[(r + q5->i2 / 8) & 0x1F];
+                            v2 = &buf[(r + faceT4->i2 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        if (q5->i3 >= 0) {
-                            v3 = &gWobbleVerts[q5->i3 / 8];
-                            gWobbleVerts[q5->i3 / 8].pad = q5->i3 / 8;
+                        if (faceT4->i3 >= 0) {
+                            v3 = &gWobbleVerts[faceT4->i3 / 8];
+                            gWobbleVerts[faceT4->i3 / 8].pad = faceT4->i3 / 8;
                         } else {
-                            v3 = &buf[(r + q5->i3 / 8) & 0x1F];
+                            v3 = &buf[(r + faceT4->i3 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        pk = (void *)gPacket;
+                        poly = (void *)gPacket;
                         gPacket += 0x34;
-                        SetPolyGT4(pk);
+                        SetPolyGT4(poly);
                         gte_ldv3_t(v0, v1, v2);
                         gte_rtpt();
                         gte_stflg_t(&flg);
                         gte_nclip();
                         gte_stopz_t(&opz);
-                        gte_stsxy3_t(&pk->x0, &pk->x1, &pk->x2);
+                        gte_stsxy3_t(&poly->x0, &poly->x1, &poly->x2);
                         gte_ldv0_t(v3);
                         gte_rtps();
                         gte_nclip();
                         gte_stopz_t(&opz2);
-                        gte_stsxy_t(&pk->x3);
+                        gte_stsxy_t(&poly->x3);
                         (buf + ((r - 4) & 0x1F))->vx = v0->vx;
                         (buf + ((r - 4) & 0x1F))->vy = v0->vy;
                         (buf + ((r - 4) & 0x1F))->vz = v0->vz;
@@ -726,51 +726,51 @@ void actorDrawWobbling(Actor *actor) {
                             gte_avsz4();
                             gte_stszotz_t(&otz);
                             otz >>= gDepthShift;
-                            pk->r0 = gVertColors[v0->pad].r;
-                            pk->g0 = gVertColors[v0->pad].g;
-                            pk->b0 = gVertColors[v0->pad].b;
-                            pk->r1 = gVertColors[v1->pad].r;
-                            pk->g1 = gVertColors[v1->pad].g;
-                            pk->b1 = gVertColors[v1->pad].b;
-                            pk->r2 = gVertColors[v2->pad].r;
-                            pk->g2 = gVertColors[v2->pad].g;
-                            pk->b2 = gVertColors[v2->pad].b;
-                            pk->r3 = gVertColors[v3->pad].r;
-                            pk->g3 = gVertColors[v3->pad].g;
-                            pk->b3 = gVertColors[v3->pad].b;
-                            pk->u0 = q5->u0;
-                            pk->u1 = q5->u1;
-                            pk->u2 = q5->u2;
-                            pk->u3 = q5->u3;
-                            pk->v0 = q5->v0;
-                            pk->v1 = q5->v1;
-                            pk->v2 = q5->v2;
-                            pk->v3 = q5->v3;
-                            pk->tpage = tp;
-                            pk->clut = cl;
-                            if (q5->i0 & 1) {
-                                pk->clut = cl + 0x40;
+                            poly->r0 = gVertColors[v0->pad].r;
+                            poly->g0 = gVertColors[v0->pad].g;
+                            poly->b0 = gVertColors[v0->pad].b;
+                            poly->r1 = gVertColors[v1->pad].r;
+                            poly->g1 = gVertColors[v1->pad].g;
+                            poly->b1 = gVertColors[v1->pad].b;
+                            poly->r2 = gVertColors[v2->pad].r;
+                            poly->g2 = gVertColors[v2->pad].g;
+                            poly->b2 = gVertColors[v2->pad].b;
+                            poly->r3 = gVertColors[v3->pad].r;
+                            poly->g3 = gVertColors[v3->pad].g;
+                            poly->b3 = gVertColors[v3->pad].b;
+                            poly->u0 = faceT4->u0;
+                            poly->u1 = faceT4->u1;
+                            poly->u2 = faceT4->u2;
+                            poly->u3 = faceT4->u3;
+                            poly->v0 = faceT4->v0;
+                            poly->v1 = faceT4->v1;
+                            poly->v2 = faceT4->v2;
+                            poly->v3 = faceT4->v3;
+                            poly->tpage = tpage;
+                            poly->clut = clut;
+                            if (faceT4->i0 & 1) {
+                                poly->clut = clut + 0x40;
                             }
-                            if (q5->i1 & 1) {
-                                pk->tpage++;
+                            if (faceT4->i1 & 1) {
+                                poly->tpage++;
                             }
-                            pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
-                            if (pk->r0 != 0 || pk->r1 != 0 || pk->r2 != 0 || pk->r3 != 0) {
-                                if (pk->r0 == 0x80) {
-                                    AddPrim(&gOt[otz], pk);
+                            poly->tpage = (poly->tpage & 0xFF9F) | 0x20;
+                            if (poly->r0 != 0 || poly->r1 != 0 || poly->r2 != 0 || poly->r3 != 0) {
+                                if (poly->r0 == 0x80) {
+                                    AddPrim(&gOt[otz], poly);
                                 } else {
-                                    SetSemiTrans(pk, 1);
-                                    pk2 = (void *)gPacket;
+                                    SetSemiTrans(poly, 1);
+                                    polyCopy = (void *)gPacket;
                                     gPacket += 0x34;
-                                    *pk2 = *pk;
-                                    pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = actor->whiteClut;
-                                    AddPrim(&gOt[otz], pk);
-                                    AddPrim(&gOt[otz], pk2);
+                                    *polyCopy = *poly;
+                                    polyCopy->tpage = (polyCopy->tpage & 0xFF9F) | 0x40;
+                                    polyCopy->clut = actor->whiteClut;
+                                    AddPrim(&gOt[otz], poly);
+                                    AddPrim(&gOt[otz], polyCopy);
                                 }
                             }
                         }
-                        q5++;
+                        faceT4++;
                     }
                     break;
                 }

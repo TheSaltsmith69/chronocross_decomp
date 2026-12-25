@@ -13,29 +13,29 @@ extern s32 gNormalShift;                  /* shift for the edges of a face, so t
 void modelFileToPointers(void *file) {
     s32 *h = file;
     s32 n, cnt, j;
-    s32 *p, *q;
+    s32 *entry, *list;
     s32 *b;
 
     b = h;
     if (h[0] < 0) {
         n = h[0] & 0x7FFFFFFF;
         cnt = (s32)(h + 4); /* FAKE: through cnt, only decides the registers */
-        p = (s32 *)cnt;
+        entry = (s32 *)cnt;
         cnt = n - 1;
         h[0] = n;
         h[2] += (s32)h;
         h[3] += (s32)h;
         for (; cnt != -1; cnt--) {
-            *p += (s32)b;
-            q = (s32 *)*p;
-            p++;
-            j = *q;
+            *entry += (s32)b;
+            list = (s32 *)*entry;
+            entry++;
+            j = *list;
             j--;
-            q++;
+            list++;
             for (; j != -1; j--) {
-                q++;
-                *q += (s32)b;
-                q++;
+                list++;
+                *list += (s32)b;
+                list++;
             }
         }
     }
@@ -45,7 +45,7 @@ void modelFileToPointers(void *file) {
 void modelFileToOffsets(void *file) {
     s32 *h = file;
     s32 n, cnt, lim, lim2;
-    s32 *p, *q;
+    s32 *entry, *list;
     s32 *base;
 
     n = h[0];
@@ -53,7 +53,7 @@ void modelFileToOffsets(void *file) {
     if (n < 0) {
         return;
     }
-    p = h + 4;
+    entry = h + 4;
     cnt = n;
     cnt--;
     h[2] -= (s32)h;
@@ -61,19 +61,19 @@ void modelFileToOffsets(void *file) {
     if (n != 0) {
         lim = -1;
         do {
-            q = (s32 *)*p;
-            *p = (s32)q - (s32)base;
-            p++;
-            n = *q;
+            list = (s32 *)*entry;
+            *entry = (s32)list - (s32)base;
+            entry++;
+            n = *list;
             n--;
-            q++;
+            list++;
             if (n != lim) {
                 lim2 = -1;
                 do {
-                    q++;
-                    *q -= (s32)base;
+                    list++;
+                    *list -= (s32)base;
                     n--;
-                    q++;
+                    list++;
                 } while (n != lim2);
             }
             cnt--;
@@ -100,12 +100,12 @@ void modelFileToOffsets(void *file) {
 
 /* Make a model from number i of a file; top: at which end of the memory. */
 Model *modelCreate(void *file, s32 i, s32 top) {
-    ModelObject *o = memAlloc(sizeof(ModelObject), top, 4);
-    ModelFile *f = file;
+    ModelObject *object = memAlloc(sizeof(ModelObject), top, 4);
+    ModelFile *modelFile = file;
     s32 j;
 
-    INIT_MODEL(o, f, i);
-    return &o->m;
+    INIT_MODEL(object, modelFile, i);
+    return &object->m;
 }
 
 /* The same in the memory from o to end; returns what is behind it. */
@@ -184,21 +184,21 @@ void modelCountVerts(Model *model, s32 *verts) {
 
 /* The normal of a face. */
 s32 calcFaceNormal(SVECTOR *p0, SVECTOR *p1, SVECTOR *p2, SVECTOR *normal) {
-    Vec3 a, b, c;
-    s32 s;
+    Vec3 side1, side2, cross;
+    s32 normalShift;
 
-    a.vx = p1->vx - p0->vx;
-    a.vy = p1->vy - p0->vy;
-    a.vz = p1->vz - p0->vz;
-    b.vx = p2->vx - p0->vx;
-    b.vy = p2->vy - p0->vy;
-    b.vz = p2->vz - p0->vz;
-    s = gNormalShift;
-    OuterProduct0((VECTOR *)&a, (VECTOR *)&b, (VECTOR *)&c);
-    c.vx >>= s;
-    c.vy >>= s;
-    c.vz >>= s;
-    return VectorNormalS((VECTOR *)&c, normal);
+    side1.vx = p1->vx - p0->vx;
+    side1.vy = p1->vy - p0->vy;
+    side1.vz = p1->vz - p0->vz;
+    side2.vx = p2->vx - p0->vx;
+    side2.vy = p2->vy - p0->vy;
+    side2.vz = p2->vz - p0->vz;
+    normalShift = gNormalShift;
+    OuterProduct0((VECTOR *)&side1, (VECTOR *)&side2, (VECTOR *)&cross);
+    cross.vx >>= normalShift;
+    cross.vy >>= normalShift;
+    cross.vz >>= normalShift;
+    return VectorNormalS((VECTOR *)&cross, normal);
 }
 
 void moveTextureFT3(ModelFT3 *, s32 count, s32 x, s32 y);
@@ -207,14 +207,14 @@ void moveTextureFT4(ModelFT4 *, s32 count, s32 x, s32 y);
 void moveTextureGT4(ModelGT4 *, s32 count, s32 x, s32 y);
 /* Its texture has another place now: add this to x and y. */
 void modelMoveTexture(Model *model, s32 x, s32 y) {
-    s32 *p = model->prims;
-    s32 n = *p++;
+    s32 *words = model->prims;
+    s32 n = *words++;
     s32 id, count;
     void *prim;
 
     while (--n != -1) {
-        id = *p++;
-        prim = (void *)*p++;
+        id = *words++;
+        prim = (void *)*words++;
         count = id >> 16;
         switch (id & 0x3C) {
         case 0x20:
@@ -277,14 +277,14 @@ void setClutFT4(ModelFT4 *, s32 count, s32 x, s32 y);
 void setClutGT4(ModelGT4 *, s32 count, s32 x, s32 y);
 /* The colors of its texture are there now. */
 void modelSetClut(Model *model, s32 x, s32 y) {
-    s32 *p = model->prims;
-    s32 n = *p++;
+    s32 *words = model->prims;
+    s32 n = *words++;
     s32 id, count;
     void *prim;
 
     while (--n != -1) {
-        id = *p++;
-        prim = (void *)*p++;
+        id = *words++;
+        prim = (void *)*words++;
         count = id >> 16;
         switch (id & 0x3C) {
         case 0x20:
@@ -340,12 +340,12 @@ void applyUvAddFT4(Model *, ModelFT4 *, s32 count);
 void applyUvAddGT4(Model *, ModelGT4 *, s32 count);
 /* Move it inside its texture page by Model.uvAdd. */
 void modelApplyUvAdd(Model *model) {
-    s32 *p = model->prims;
-    s32 n = *p++;
+    s32 *words = model->prims;
+    s32 n = *words++;
 
     while (--n != -1) {
-        s32 id = *p++;
-        void *prim = (void *)*p++;
+        s32 id = *words++;
+        void *prim = (void *)*words++;
         s32 count = id >> 16;
 
         switch (id & 0x3C) {

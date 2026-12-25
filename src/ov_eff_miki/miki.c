@@ -134,9 +134,9 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
-    s32 cx, cz;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
+    s32 cellX, cellZ;
     GroundCell *cell;
     s32 n;
 
@@ -150,18 +150,18 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -173,15 +173,15 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
-    s32 ox;
-    s32 oz;
-    s32 cx;
-    s32 cz;
+    s32 paintX;
+    s32 paintZ;
+    s32 cellX;
+    s32 cellZ;
     GroundCell *cell;
     s32 n;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->i[0]];
         v[1] = verts[q->i[1]];
@@ -195,21 +195,21 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         v[2].vz -= 0x1400;
         v[3].vx += 0x1400;
         v[3].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        v[3].vx += ox;
-        v[3].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
-        cz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cx, cz, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cx, cz, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cx, cz, &v[3], cell, q->uv3, &q->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        v[3].vx += paintX;
+        v[3].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
         q->clut = cell->clut;
         q->tpage = cell->tpage;
     }
@@ -218,11 +218,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) {
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
-    s32 cx, cz;
+    s32 cellX, cellZ;
     s32 n;
     GroundCell *cell;
 
@@ -236,18 +236,18 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c[0]);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c[1]);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c[2]);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c[0]);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c[1]);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c[2]);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -259,13 +259,13 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid) {
     SVECTOR v0, v1, v2, v3;
     u8 unused[48];
-    s32 ox, oz;
+    s32 paintX, paintZ;
     s32 n;
-    s32 cx, cz;
+    s32 cellX, cellZ;
     GroundCell *cell;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[quad->i[0]];
@@ -280,21 +280,21 @@ void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid)
         v2.vz -= 0x1400;
         v3.vx += 0x1400;
         v3.vz -= 0x1400;
-        v0.vx += ox;
-        v0.vz += oz;
-        v1.vx += ox;
-        v1.vz += oz;
-        v2.vx += ox;
-        v2.vz += oz;
-        v3.vx += ox;
-        v3.vz += oz;
-        cx = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
-        cz = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v0, cell, quad->uv0, &quad->c[0]);
-        groundPaintVertex(cx, cz, &v1, cell, quad->uv1, &quad->c[1]);
-        groundPaintVertex(cx, cz, &v2, cell, quad->uv2, &quad->c[2]);
-        groundPaintVertex(cx, cz, &v3, cell, quad->uv3, &quad->c[3]);
+        v0.vx += paintX;
+        v0.vz += paintZ;
+        v1.vx += paintX;
+        v1.vz += paintZ;
+        v2.vx += paintX;
+        v2.vz += paintZ;
+        v3.vx += paintX;
+        v3.vz += paintZ;
+        cellX = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
+        cellZ = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v0, cell, quad->uv0, &quad->c[0]);
+        groundPaintVertex(cellX, cellZ, &v1, cell, quad->uv1, &quad->c[1]);
+        groundPaintVertex(cellX, cellZ, &v2, cell, quad->uv2, &quad->c[2]);
+        groundPaintVertex(cellX, cellZ, &v3, cell, quad->uv3, &quad->c[3]);
         n--;
         quad->clut = cell->clut;
         quad->tpage = cell->tpage;
@@ -318,14 +318,14 @@ void programStart(void) {
 void programFrame(void) {
     RECT rect;
     DISPENV env;
-    DR_MOVE *p;
+    DR_MOVE *move;
     gUnused6F70 += gFrames;
     GetDispEnv(&env);
     rect = env.disp;
-    p = (DR_MOVE *)gPacket;
-    gPacket = (u8 *)p + 0x18;
-    SetDrawMove(p, &rect, 0x1C0, 0x100);
-    AddPrim(gOt + 50, p);
+    move = (DR_MOVE *)gPacket;
+    gPacket = (u8 *)move + 0x18;
+    SetDrawMove(move, &rect, 0x1C0, 0x100);
+    AddPrim(gOt + 50, move);
 }
 
 /* Nothing to clean up. */

@@ -196,7 +196,7 @@ void filmMemFree(void) {
 /* Memory for 8 pictures and 8 parts of the sound. */
 void filmMemMake(void) {
     s32 i;
-    u8 *p;
+    u8 *place;
 
     gFilmSoundBuffer = 0;
     gFilmDecodeNext = 0;
@@ -211,12 +211,12 @@ void filmMemMake(void) {
     gFilmSoundBuffer = memAlloc(0x8000, 0, 2);
     streamStart(gFilmSoundBuffer, 0x8000);
     gSoundStream.frame = 0;
-    p = memTake(0x20000, 0);
-    gFilmMemory = p;
+    place = memTake(0x20000, 0);
+    gFilmMemory = place;
     for (i = 0; i < 8; i++) {
         gFilmSoundThere[i] = 0;
-        gFilmBuffers[i].data = (MovieHeader *)p;
-        p += 0x4000;
+        gFilmBuffers[i].data = (MovieHeader *)place;
+        place += 0x4000;
         gFilmBuffers[i].sector = 0;
         gFilmBuffers[i].last = 0xFF;
         gFilmBuffers[i].unused2 = 0;
@@ -531,7 +531,7 @@ again:
 /* Show the next picture: decode the one that is prepared and prepare the one after it. */
 void filmPictureShow(void) {
     s32 t;
-    u32 *d;
+    u32 *picture;
 
     if (gFilmPlacesNew != 0) {
         gMovieDecoder.rect[0] = gMovieDecoder.newRect[0];
@@ -546,7 +546,7 @@ void filmPictureShow(void) {
     DecDCTin(gMovieDecoder.codes[gMovieDecoder.codesNow], gFilmDecodes24Bit);
     DecDCTout(gMovieDecoder.strip[gMovieDecoder.stripNow], (gMovieDecoder.slice.w * gMovieDecoder.slice.h) / 2);
 top:
-    while (d = &gFilmPicture, (*d = (s32)filmPictureNext(gFilmLast, &gFilmHeader)) == 0) {
+    while (picture = &gFilmPicture, (*picture = (s32)filmPictureNext(gFilmLast, &gFilmHeader)) == 0) {
         gFilmNoRestart = 1;
         filmKeepReading();
         filmKeepReading();

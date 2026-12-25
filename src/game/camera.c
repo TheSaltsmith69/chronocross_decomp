@@ -186,16 +186,16 @@ BattleChar *lookupUnused(s32 index) {
 /* Go on with cameraMoveTo's move until both points are nearly there. */
 void cameraMoveStep(void) {
     s32 t;
-    s32 a, b;
+    s32 eyeArrived, b;
 
     if (gCameraMoveSpeed != 0) {
         t = gCameraMoveSpeed;
         gCameraLensNew = gCameraLens + (gCameraMoveLens - gCameraLens) * t / 256;
-        a = cameraMovePoint(&gCameraPos, &gCameraMoveEye, t);
+        eyeArrived = cameraMovePoint(&gCameraPos, &gCameraMoveEye, t);
         b = cameraMovePoint(&gCameraLookAt, &gCameraMoveTarget, gCameraMoveSpeed);
-        a *= gCameraMoveSpeed;
+        eyeArrived *= gCameraMoveSpeed;
         b *= gCameraMoveSpeed;
-        if (a < 256 && b < 256) {
+        if (eyeArrived < 256 && b < 256) {
             cameraLook();
             gCameraMoveSpeed = 0;
         } else {
@@ -249,49 +249,49 @@ static inline void freeAllPaths(CameraTask *camera) {
 
 /* One step of a camera script. */
 void cameraScriptStep(CameraTask *camera) {
-    CameraScript *s;
-    s32 at;
+    CameraScript *script;
+    s32 angle;
     s32 t;
     Actor *actor;
     SVECTOR v;
     VECTOR v2;
-    VECTOR sq;
+    VECTOR squares;
     SVECTOR eye;
     char name[8];
 
-    s = camera->script;
+    script = camera->script;
     if (camera->eye == 0) {
-        if (s->u.count < 0) {
-            cameraMakePaths(s->u.list, &camera->eye, &camera->at, &camera->lens, s->timing, countKeys(s), 1);
+        if (script->u.count < 0) {
+            cameraMakePaths(script->u.list, &camera->eye, &camera->at, &camera->lens, script->timing, countKeys(script), 1);
         } else {
-            cameraMakePaths(s->keys, &camera->eye, &camera->at, &camera->lens, s->timing, countKeys(s), 0);
+            cameraMakePaths(script->keys, &camera->eye, &camera->at, &camera->lens, script->timing, countKeys(script), 0);
         }
     }
-    if (s->follow) {
-        actor = charPlaceBetween(&camera->m, s->who, s->part, s->who2, s->part2, 0);
-        if (s->sized && actor != 0) {
+    if (script->follow) {
+        actor = charPlaceBetween(&camera->m, script->who, script->part, script->who2, script->part2, 0);
+        if (script->sized && actor != 0) {
             v2.vx = actor->effectSize;
             v2.vy = actor->effectSize;
             v2.vz = actor->effectSize;
             ScaleMatrix(&camera->m, &v2);
         }
     }
-    t = curveTime(camera->time, s->curve);
+    t = curveTime(camera->time, script->curve);
     pathAt(camera->eye, t, &v);
     ApplyMatrixSV(&camera->m, &v, &v);
     v.vx += camera->m.t[0];
     v.vy += camera->m.t[1];
     v.vz += camera->m.t[2];
-    cameraMovePoint(&gCameraPos, &v, s->speed);
-    if (s->near) {
+    cameraMovePoint(&gCameraPos, &v, script->speed);
+    if (script->near) {
         v2.vx = gCameraPos.vx;
         v2.vy = 0;
         v2.vz = gCameraPos.vz;
-        Square0(&v2, &sq);
-        if (SquareRoot0(sq.vx + sq.vz) > 0x1800) {
-            at = ratan2(gCameraPos.vz, gCameraPos.vx);
-            gCameraPos.vx = (rcos(at) * 0x1800) / 4096;
-            gCameraPos.vz = (rsin(at) * 0x1800) / 4096;
+        Square0(&v2, &squares);
+        if (SquareRoot0(squares.vx + squares.vz) > 0x1800) {
+            angle = ratan2(gCameraPos.vz, gCameraPos.vx);
+            gCameraPos.vx = (rcos(angle) * 0x1800) / 4096;
+            gCameraPos.vz = (rsin(angle) * 0x1800) / 4096;
         }
     }
     pathAt(camera->at, t, &v);
@@ -299,15 +299,15 @@ void cameraScriptStep(CameraTask *camera) {
     v.vx += camera->m.t[0];
     v.vy += camera->m.t[1];
     v.vz += camera->m.t[2];
-    cameraMovePoint(&gCameraLookAt, &v, s->speed);
+    cameraMovePoint(&gCameraLookAt, &v, script->speed);
     pathAt(camera->lens, t, &v);
     gCameraLensNew = v.vx;
     gCameraRoll = v.vy;
-    if (!s->free && s->who != 0 && gCameraPos.vy > 0) {
+    if (!script->free && script->who != 0 && gCameraPos.vy > 0) {
         gCameraPos.vy = 0;
     }
     cameraLook();
-    if (!s->free && s->who != 0) {
+    if (!script->free && script->who != 0) {
         /* the ground below the camera must not be higher than 0x100 on the screen */
         eye.vx = gCameraPos.vx;
         eye.vy = gCameraPos.vy;
@@ -347,10 +347,10 @@ static inline CameraTask *lastTask(void) {
 
 /* Start a camera script; with only one point there is no task, the camera just goes there. */
 CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
-    MATRIX m;
+    MATRIX matrix;
     VECTOR scale;
     SVECTOR v;
-    CameraTask *o, *next, *last;
+    CameraTask *task, *next, *last;
     CameraKey *k;
     Actor *actor;
 
@@ -371,12 +371,12 @@ CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
         errorPrint("\221\212\221\316\222l\202\360\216w\222\350\202\265\202\304\202\242\202\351\ntarget\ncaster\n\202\252\202\313\202\245");
         return 0;
     }
-    actor = charPlaceBetween(&m, s->who, s->part, s->who2, s->part2, 0);
+    actor = charPlaceBetween(&matrix, s->who, s->part, s->who2, s->part2, 0);
     if (s->sized && actor != 0) {
         scale.vx = actor->effectSize;
         scale.vy = actor->effectSize;
         scale.vz = actor->effectSize;
-        ScaleMatrix(&m, &scale);
+        ScaleMatrix(&matrix, &scale);
     }
     if (s->mode != 1) {
         k = s->u.list;
@@ -386,20 +386,20 @@ CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
         v.vx = k->x;
         v.vy = k->y;
         v.vz = k->z;
-        ApplyMatrixSV(&m, &v, &v);
-        v.vx += m.t[0];
-        v.vy += m.t[1];
-        v.vz += m.t[2];
+        ApplyMatrixSV(&matrix, &v, &v);
+        v.vx += matrix.t[0];
+        v.vy += matrix.t[1];
+        v.vz += matrix.t[2];
         gCameraPos.vx = v.vx;
         gCameraPos.vy = v.vy;
         gCameraPos.vz = v.vz;
         v.vx = k->atX;
         v.vy = k->atY;
         v.vz = k->atZ;
-        ApplyMatrixSV(&m, &v, &v);
-        v.vx += m.t[0];
-        v.vy += m.t[1];
-        v.vz += m.t[2];
+        ApplyMatrixSV(&matrix, &v, &v);
+        v.vx += matrix.t[0];
+        v.vy += matrix.t[1];
+        v.vz += matrix.t[2];
         gCameraLookAt.vx = v.vx;
         gCameraLookAt.vy = v.vy;
         gCameraLookAt.vz = v.vz;
@@ -417,30 +417,30 @@ CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
     if (countKeys(s) < 2) {
         return 0;
     }
-    o = taskAllocMust(sizeof(CameraTask), cameraScriptTask);
-    o->script = s;
-    o->time = 0;
-    o->name = name;
-    o->m = m;
-    o->at = 0;
-    o->eye = 0;
-    o->lens = 0;
+    task = taskAllocMust(sizeof(CameraTask), cameraScriptTask);
+    task->script = s;
+    task->time = 0;
+    task->name = name;
+    task->m = matrix;
+    task->at = 0;
+    task->eye = 0;
+    task->lens = 0;
     if (s->mode == 1) {
         last = lastTask();
         if (last != 0) {
-            last->next = o;
+            last->next = task;
         } else {
             freeAllPaths(gCameraTasks);
-            gCameraTasks = o;
+            gCameraTasks = task;
         }
-        o->next = 0;
+        task->next = 0;
     } else {
         next = gCameraTasks;
-        o->next = next;
+        task->next = next;
         freeAllPaths(next);
-        gCameraTasks = o;
+        gCameraTasks = task;
     }
-    return o;
+    return task;
 }
 
 /* Make the paths of a camera script. */
@@ -470,8 +470,8 @@ void cameraMakePaths(CameraKey *keys, Path **eyeOut, Path **atOut, Path **lensOu
     Path *lens;
     CameraKey *k;
     PathPoint *src;
-    PathPoint *d1;
-    PathPoint *d2;
+    PathPoint *dst1;
+    PathPoint *dst2;
     s32 n;
     s32 i;
 
@@ -507,29 +507,29 @@ void cameraMakePaths(CameraKey *keys, Path **eyeOut, Path **atOut, Path **lensOu
     }
     switch (timing) {
     case 1:
-        d1 = eye->points;
+        dst1 = eye->points;
         src = path->points;
-        d2 = lens->points;
+        dst2 = lens->points;
         break;
     case 2:
-        d2 = eye->points;
-        d1 = path->points;
+        dst2 = eye->points;
+        dst1 = path->points;
         src = lens->points;
         break;
     default:
         src = eye->points;
-        d1 = path->points;
-        d2 = lens->points;
+        dst1 = path->points;
+        dst2 = lens->points;
         break;
     }
     if (n > 0) {
         i = 0;
         do {
-            d1->t = src->t;
-            d2->t = src->t;
+            dst1->t = src->t;
+            dst2->t = src->t;
             src++;
-            d1++;
-            d2++;
+            dst1++;
+            dst2++;
         } while (++i != n);
     }
     memFree(buf);
@@ -540,22 +540,22 @@ void cameraMakePaths(CameraKey *keys, Path **eyeOut, Path **atOut, Path **lensOu
 
 /* The camera's matrix: from eye to at. */
 static inline void lookAt(SVECTOR *eye, SVECTOR *at, SVECTOR *up, MATRIX *matrix) {
-    VECTOR a, z, x, y;
-    s32 e;
+    VECTOR delta, z, x, y;
+    s32 upX;
 
-    a.vx = at->vx - eye->vx;
-    a.vy = at->vy - eye->vy;
-    a.vz = at->vz - eye->vz;
-    e = up->vx;
-    y.vx = e;
+    delta.vx = at->vx - eye->vx;
+    delta.vy = at->vy - eye->vy;
+    delta.vz = at->vz - eye->vz;
+    upX = up->vx;
+    y.vx = upX;
     y.vy = up->vy;
     y.vz = up->vz;
-    VectorNormal(&a, &z);
-    OuterProduct12(&y, &z, &a);
-    VectorNormal(&a, &x);
-    OuterProduct12(&z, &x, &a);
-    VectorNormal(&a, &y);
-    if (matrix) e = 1; /* FAKE: leaves no code, decides registers */
+    VectorNormal(&delta, &z);
+    OuterProduct12(&y, &z, &delta);
+    VectorNormal(&delta, &x);
+    OuterProduct12(&z, &x, &delta);
+    VectorNormal(&delta, &y);
+    if (matrix) upX = 1; /* FAKE: leaves no code, decides registers */
     matrix->m[0][0] = x.vx;
     matrix->m[0][1] = x.vy;
     matrix->m[0][2] = x.vz;
@@ -565,12 +565,12 @@ static inline void lookAt(SVECTOR *eye, SVECTOR *at, SVECTOR *up, MATRIX *matrix
     matrix->m[2][0] = z.vx;
     matrix->m[2][1] = z.vy;
     matrix->m[2][2] = z.vz;
-    ApplyMatrix(matrix, eye, &a);
+    ApplyMatrix(matrix, eye, &delta);
     gCameraMatrixNew = 1;
     gCameraMoveSpeed = 0;
-    matrix->t[0] = -a.vx;
-    matrix->t[1] = -a.vy;
-    matrix->t[2] = -a.vz;
+    matrix->t[0] = -delta.vx;
+    matrix->t[1] = -delta.vy;
+    matrix->t[2] = -delta.vz;
 }
 
 /* The camera matrix for the eye and the point it looks at. */
@@ -578,21 +578,21 @@ void cameraLook(void) {
     s32 x;
     SVECTOR up;
     SVECTOR rot;
-    VECTOR d;
-    MATRIX m;
+    VECTOR delta;
+    MATRIX matrix;
 
-    d.vx = gCameraLookAt.vx - gCameraPos.vx;
-    d.vy = gCameraLookAt.vy - gCameraPos.vy;
-    d.vz = gCameraLookAt.vz - gCameraPos.vz;
-    x = -d.vx;
-    rot.vy = ratan2(x, -d.vz);
+    delta.vx = gCameraLookAt.vx - gCameraPos.vx;
+    delta.vy = gCameraLookAt.vy - gCameraPos.vy;
+    delta.vz = gCameraLookAt.vz - gCameraPos.vz;
+    x = -delta.vx;
+    rot.vy = ratan2(x, -delta.vz);
     rot.vx = 0;
     rot.vz = gCameraRoll * 4;
-    RotMatrix(&rot, &m);
+    RotMatrix(&rot, &matrix);
     up.vx = 0;
     up.vy = 0x1000;
     up.vz = 0;
-    ApplyMatrixSV(&m, &up, &gCameraUp);
+    ApplyMatrixSV(&matrix, &up, &gCameraUp);
     if (up.vy) x = 1; /* FAKE: leaves no code, decides registers */
     lookAt(&gCameraPos, &gCameraLookAt, &gCameraUp, &gCameraMatrixNext);
 }
@@ -622,15 +622,15 @@ extern SVECTOR gCharPlaces[];
  * part: see actorAttachPoint. */
 Actor *charPlace(MATRIX *m, s32 who, s32 part) {
     VECTOR v;
-    SVECTOR r, c;
+    SVECTOR r, noShift;
     Actor *ret = 0;
     Actor *actor;
     BattleChar *fighter;
     s32 i, sum;
 
-    c.vx = 0;
-    c.vy = 0;
-    c.vz = 0;
+    noShift.vx = 0;
+    noShift.vy = 0;
+    noShift.vz = 0;
     switch (who) {
     case 7:
     case 0x18:
@@ -665,7 +665,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         actor = fighter->actor;
-        actorAttachPoint(actor, part, &c, m);
+        actorAttachPoint(actor, part, &noShift, m);
         rotate(&r, m, 0, actor->rot.vy, 0)
         ret = actor;
         break;
@@ -676,7 +676,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         actor = fighter->actor;
-        actorAttachPoint(actor, part, &c, m);
+        actorAttachPoint(actor, part, &noShift, m);
         rotate(&r, m, 0, actor->rot.vy, 0)
         ret = actor;
         break;
@@ -687,7 +687,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         actor = fighter->actor;
-        actorAttachPoint(actor, part, &c, m);
+        actorAttachPoint(actor, part, &noShift, m);
         rotate(&r, m, 0, actor->rot.vy, 0)
         ret = actor;
         break;
@@ -698,7 +698,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         actor = fighter->actor;
-        actorAttachPoint(actor, part, &c, m);
+        actorAttachPoint(actor, part, &noShift, m);
         rotate(&r, m, 0, actor->rot.vy, 0)
         ret = actor;
         break;
@@ -711,7 +711,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         if (!(*(u8 *)&fighter->flags >> 7)) {
             actor = fighter->actor;
             if (actor != 0) {
-                actorAttachPoint(actor, part, &c, m);
+                actorAttachPoint(actor, part, &noShift, m);
                 rotate(&r, m, 0, actor->rot.vy, 0)
                 ret = actor;
             }
@@ -719,7 +719,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             Particle *particle = (Particle *)fighter->actor;    /* a particle stands for it */
 
             if ((particle->res->flags & 0x3F) == 0x14) {
-                actorAttachPoint(resourceData(particle->res), part, &c, m);
+                actorAttachPoint(resourceData(particle->res), part, &noShift, m);
                 rotate(&r, m, 0, actor->rot.vy, 0)     /* bug: nothing has set actor */
                 ret = actor;
             } else {
@@ -744,8 +744,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         if (i == 0) {
             goto zero;
         }
-        pointsBox(gCharPlaces, i, &c, &max, &min);
-        moveTo(m, c.vx, c.vy, c.vz)
+        pointsBox(gCharPlaces, i, &noShift, &max, &min);
+        moveTo(m, noShift.vx, noShift.vy, noShift.vz)
         rotate(gCharPlaces, m, 0, 0, 0)
         break;
     }
@@ -764,8 +764,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         sum /= i;
-        pointsBox(gCharPlaces, i, &c, &max, &min);
-        moveTo(m, c.vx, c.vy, c.vz)
+        pointsBox(gCharPlaces, i, &noShift, &max, &min);
+        moveTo(m, noShift.vx, noShift.vy, noShift.vz)
         rotate(gCharPlaces, m, 0, sum, 0)
         break;
     }
@@ -784,8 +784,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         sum /= i;
-        pointsBox(gCharPlaces, i, &c, &max, &min);
-        moveTo(m, c.vx, c.vy, c.vz)
+        pointsBox(gCharPlaces, i, &noShift, &max, &min);
+        moveTo(m, noShift.vx, noShift.vy, noShift.vz)
         rotate(gCharPlaces, m, 0, sum, 0)
         break;
     }
@@ -804,9 +804,9 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         sum /= i;
-        pointsBox(gCharPlaces, i, &c, &max, &min);
-        c.vy = 0;
-        moveTo(m, c.vx, c.vy, c.vz)
+        pointsBox(gCharPlaces, i, &noShift, &max, &min);
+        noShift.vy = 0;
+        moveTo(m, noShift.vx, noShift.vy, noShift.vz)
         rotate(gCharPlaces, m, 0, sum, 0)
         break;
     }
@@ -827,9 +827,9 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         sum /= i;
-        pointsBox(gCharPlaces, i, &c, &max, &min);
-        c.vy = 0;
-        moveTo(m, c.vx, c.vy, c.vz)
+        pointsBox(gCharPlaces, i, &noShift, &max, &min);
+        noShift.vy = 0;
+        moveTo(m, noShift.vx, noShift.vy, noShift.vz)
         rotate(gCharPlaces, m, 0, sum, 0)
         break;
     }
@@ -844,15 +844,15 @@ extern Actor *gBetweenResult;
  * what is in it goes from one to the other, 0x1000 in it is the whole way. */
 Actor *charPlaceBetween(MATRIX *matrix, s32 who, s32 part, s32 who2, s32 part2, s32 arg) {
     register u32 sp asm("$29");
-    SVECTOR a;
+    SVECTOR pos;
     SVECTOR b;
     SVECTOR rot;
-    MATRIX m2;
-    VECTOR d;
-    VECTOR sq;
+    MATRIX toMatrix;
+    VECTOR delta;
+    VECTOR squares;
     VECTOR scale;
     s32 len;
-    s32 s;
+    s32 stretch;
 
     if (sp <= 0x1F80017F) {
         gBetweenMatrix = matrix;
@@ -886,87 +886,87 @@ Actor *charPlaceBetween(MATRIX *matrix, s32 who, s32 part, s32 who2, s32 part2, 
     if (who2 == 0) {
         return;    /* the result of charPlace is still there */
     }
-    charPlace(&m2, who2, part2);
-    a.vx = matrix->t[0];
-    a.vy = matrix->t[1];
-    a.vz = matrix->t[2];
-    b.vx = m2.t[0];
-    b.vy = m2.t[1];
-    b.vz = m2.t[2];
-    d.vy = b.vy - a.vy;
-    d.vx = b.vx - a.vx;
-    d.vz = b.vz - a.vz;
-    Square0(&d, &sq);
-    len = SquareRoot0(sq.vx + sq.vz);
+    charPlace(&toMatrix, who2, part2);
+    pos.vx = matrix->t[0];
+    pos.vy = matrix->t[1];
+    pos.vz = matrix->t[2];
+    b.vx = toMatrix.t[0];
+    b.vy = toMatrix.t[1];
+    b.vz = toMatrix.t[2];
+    delta.vy = b.vy - pos.vy;
+    delta.vx = b.vx - pos.vx;
+    delta.vz = b.vz - pos.vz;
+    Square0(&delta, &squares);
+    len = SquareRoot0(squares.vx + squares.vz);
     rot.vx = 0;
-    rot.vy = -ratan2(d.vz, d.vx);
-    rot.vz = ratan2(d.vy, (len << 1) >> 1);
+    rot.vy = -ratan2(delta.vz, delta.vx);
+    rot.vz = ratan2(delta.vy, (len << 1) >> 1);
     RotMatrix(&rot, matrix);
     if (rot.vz & 0x3FF) {
         rot.vz++;
     }
-    s = (len << 13) / rcos(rot.vz);
+    stretch = (len << 13) / rcos(rot.vz);
     scale.vy = 0x1000;
-    a.vx += b.vx;
-    a.vy += b.vy;
-    a.vz += b.vz;
-    a.vx /= 2;
-    a.vy /= 2;
-    a.vz /= 2;
-    scale.vx = s;
-    scale.vz = s;
-    matrix->t[0] = a.vx;
-    matrix->t[1] = a.vy;
-    matrix->t[2] = a.vz;
+    pos.vx += b.vx;
+    pos.vy += b.vy;
+    pos.vz += b.vz;
+    pos.vx /= 2;
+    pos.vy /= 2;
+    pos.vz /= 2;
+    scale.vx = stretch;
+    scale.vz = stretch;
+    matrix->t[0] = pos.vx;
+    matrix->t[1] = pos.vy;
+    matrix->t[2] = pos.vz;
     ScaleMatrix(matrix, &scale);
 }
 
 /* n, an "attach point" of the editor: 0: where it stands, 1: its top, 2 to 0x21: bone n - 2, 0x22: the ground
  * below it, 0x23: its middle (not in the editor's list). */
 void actorAttachPoint(Actor *actor, s32 n, SVECTOR *pos, MATRIX *matrix) {
-    Actor *a = actor;
+    Actor *owner = actor;
     VECTOR v;
     SVECTOR rot;
     s32 unused[2];
-    s32 at;
+    s32 bonePoint;
     MATRIX *bone;
 
     memset(&rot, 0, sizeof(rot));
-    if (a->other != 0) {
-        a = a->other;
+    if (owner->other != 0) {
+        owner = owner->other;
     }
     switch (n) {
     case 0:
-        pos->vx = a->pos.vx >> 12;
-        pos->vy = a->pos.vy >> 12;
-        pos->vz = a->pos.vz >> 12;
-        rot.vy = a->rot.vy;
+        pos->vx = owner->pos.vx >> 12;
+        pos->vy = owner->pos.vy >> 12;
+        pos->vz = owner->pos.vz >> 12;
+        rot.vy = owner->rot.vy;
         RotMatrix(&rot, matrix);
         break;
     case 1:
-        pos->vx = a->pos.vx >> 12;
-        pos->vy = (a->pos.vy >> 12) + a->top;
-        pos->vz = a->pos.vz >> 12;
-        rot.vy = a->rot.vy;
+        pos->vx = owner->pos.vx >> 12;
+        pos->vy = (owner->pos.vy >> 12) + owner->top;
+        pos->vz = owner->pos.vz >> 12;
+        rot.vy = owner->rot.vy;
         RotMatrix(&rot, matrix);
         break;
     case 0x22:
-        pos->vx = a->pos.vx >> 12;
+        pos->vx = owner->pos.vx >> 12;
         pos->vy = 0;
-        pos->vz = a->pos.vz >> 12;
-        rot.vy = a->rot.vy;
+        pos->vz = owner->pos.vz >> 12;
+        rot.vy = owner->rot.vy;
         RotMatrix(&rot, matrix);
         break;
     case 0x23:
-        pos->vx = a->pos.vx >> 12;
-        pos->vy = (a->pos.vy >> 12) + a->top / 2;
-        pos->vz = a->pos.vz >> 12;
-        rot.vy = a->rot.vy;
+        pos->vx = owner->pos.vx >> 12;
+        pos->vy = (owner->pos.vy >> 12) + owner->top / 2;
+        pos->vz = owner->pos.vz >> 12;
+        rot.vy = owner->rot.vy;
         RotMatrix(&rot, matrix);
         break;
     default:
-        actorGetPoint(a, n - 2, &at, &bone);
-        ApplyMatrixSV(bone, (SVECTOR *)at, pos);
+        actorGetPoint(owner, n - 2, &bonePoint, &bone);
+        ApplyMatrixSV(bone, (SVECTOR *)bonePoint, pos);
         pos->vx += bone->t[0];
         pos->vy += bone->t[1];
         pos->vz += bone->t[2];
@@ -981,19 +981,19 @@ void actorAttachPoint(Actor *actor, s32 n, SVECTOR *pos, MATRIX *matrix) {
 
 /* Build a look-at matrix from eye, target and up vectors. */
 void lookAtMatrix(MATRIX *matrix, SVECTOR *eye, SVECTOR *at, SVECTOR *up) {
-    VECTOR d, z, x, y;
+    VECTOR delta, z, x, y;
 
-    d.vx = at->vx - eye->vx;
-    d.vy = at->vy - eye->vy;
-    d.vz = at->vz - eye->vz;
+    delta.vx = at->vx - eye->vx;
+    delta.vy = at->vy - eye->vy;
+    delta.vz = at->vz - eye->vz;
     y.vx = up->vx;
     y.vy = up->vy;
     y.vz = up->vz;
-    VectorNormal(&d, &z);
-    OuterProduct12(&y, &z, &d);
-    VectorNormal(&d, &x);
-    OuterProduct12(&z, &x, &d);
-    VectorNormal(&d, &y);
+    VectorNormal(&delta, &z);
+    OuterProduct12(&y, &z, &delta);
+    VectorNormal(&delta, &x);
+    OuterProduct12(&z, &x, &delta);
+    VectorNormal(&delta, &y);
     matrix->m[0][0] = x.vx;
     matrix->m[0][1] = x.vy;
     matrix->m[0][2] = x.vz;
@@ -1003,10 +1003,10 @@ void lookAtMatrix(MATRIX *matrix, SVECTOR *eye, SVECTOR *at, SVECTOR *up) {
     matrix->m[2][0] = z.vx;
     matrix->m[2][1] = z.vy;
     matrix->m[2][2] = z.vz;
-    ApplyMatrix(matrix, eye, &d);
-    matrix->t[0] = -d.vx;
-    matrix->t[1] = -d.vy;
-    matrix->t[2] = -d.vz;
+    ApplyMatrix(matrix, eye, &delta);
+    matrix->t[0] = -delta.vx;
+    matrix->t[1] = -delta.vy;
+    matrix->t[2] = -delta.vz;
 }
 
 /* End all camera scripts. */
@@ -1064,25 +1064,25 @@ void cameraScriptPush(CameraTask *camera) {
 
 /* Take it out of the list. */
 void cameraScriptUnlink(CameraTask *o) {
-    CameraTask *p = gCameraTasks;
+    CameraTask *task = gCameraTasks;
     CameraTask *prev = 0;
     CameraTask *next;
 
-    while (p != 0) {
-        if (p == o) {
+    while (task != 0) {
+        if (task == o) {
             if (prev != 0) {
-                prev->next = p->next;
+                prev->next = task->next;
             } else {
-                next = p->next;
+                next = task->next;
                 freeAllPaths(gCameraTasks);
                 gCameraTasks = next;
             }
             break;
         }
-        prev = p;
-        p = p->next;
+        prev = task;
+        task = task->next;
     }
-    if (p == 0) {
+    if (task == 0) {
         errorPrint(gUnlinkCamText);
     }
 }
@@ -1138,17 +1138,17 @@ void cameraMoveTo(SVECTOR *eye, SVECTOR *at, s32 lens, s32 speed) {
 
 /* Move a by speed / 256 of the way to b; returns how far that was. */
 s32 cameraMovePoint(SVECTOR *a, SVECTOR *b, s32 speed) {
-    VECTOR d;
-    VECTOR sq;
+    VECTOR step;
+    VECTOR squares;
 
-    d.vx = (b->vx - a->vx) * speed / 256;
-    d.vy = (b->vy - a->vy) * speed / 256;
-    d.vz = (b->vz - a->vz) * speed / 256;
-    a->vx += d.vx;
-    a->vy += d.vy;
-    a->vz += d.vz;
-    Square0(&d, &sq);
-    return SquareRoot0(sq.vx + sq.vy + sq.vz);
+    step.vx = (b->vx - a->vx) * speed / 256;
+    step.vy = (b->vy - a->vy) * speed / 256;
+    step.vz = (b->vz - a->vz) * speed / 256;
+    a->vx += step.vx;
+    a->vy += step.vy;
+    a->vz += step.vz;
+    Square0(&step, &squares);
+    return SquareRoot0(squares.vx + squares.vy + squares.vz);
 }
 
 /* m is the camera matrix from now on; what the scripts have changed gets into it. */

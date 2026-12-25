@@ -40,9 +40,9 @@ void smithDrawDone(void) {
 void smithLoop(s32 mode) {
     s32 unused[2]; /* FAKE: unused stack slot */
     static const MATRIX m0 = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0x1F4, 0x200 } }; /* own copy: this was a separate source file */
-    MATRIX m = m0;
-    void *cb;
-    s32 n, i, md;
+    MATRIX matrix = m0;
+    void *showPicture;
+    s32 n, i, smithMode;
     Resource *res;
     s32 old;
 
@@ -57,11 +57,11 @@ void smithLoop(s32 mode) {
     fileUseAll(gSmithFaceFile);
     fileDropAfterDraw(gSmithFaceFile);
     n = 0;
-    md = 0;
+    smithMode = 0;
     res = resourceFind(3, 0x65636166); /* "face" */
     if (res)
         gSmithFaces = resourceData(res);
-    cb = smithShowPicture;
+    showPicture = smithShowPicture;
     gSmithJob = 0;
     shopLoadPalette();
     ClearOTagR(gDrawBuffers[0].ot, 0x1008);
@@ -72,7 +72,7 @@ void smithLoop(s32 mode) {
     old = (s32)DrawSyncCallback(smithDrawDone);
     VSync(0);
     gSmithPictureField = GetODE() == 0;
-    vblankCallAdd((s32 *)&cb);
+    vblankCallAdd((s32 *)&showPicture);
     while (1) {
         if (n >= 3)
             SetDispMask(1);
@@ -83,10 +83,10 @@ void smithLoop(s32 mode) {
         gOt = gSmithBuffer->ot;
         gOtFront = gSmithBuffer->ot;
         dbgSetOt(&gSmithBuffer->ot[2]);
-        cameraUse(&m);
+        cameraUse(&matrix);
         frameUpdate();
         shopDrawBackground(gOt + 0xFF);
-        if (md != 6) {
+        if (smithMode != 6) {
             shopDrawOrnament(0x48, 0x187, 0x1000, gOt + 9);
             shopDrawOrnament(0xD9, -0x10, 0xCCC, gOt + 9);
         }
@@ -101,7 +101,7 @@ void smithLoop(s32 mode) {
         n++;
     }
     DrawSync(0);
-    vblankCallRemove((s32 *)&cb);
+    vblankCallRemove((s32 *)&showPicture);
     DrawSyncCallback((void *)old);
     DrawSync(0);
     ResetGraph(1);
@@ -254,9 +254,9 @@ const u8 gSmithFormat3Zeros[] = "%03d";
 
 /* As shopDrawMoney. */
 void smithDrawMoney(s32 x, s32 y, s32 n) {
-    u8 s0[8];
-    u8 s1[8];
-    u8 s2[8];
+    u8 textLow[8];
+    u8 textMid[8];
+    u8 textHigh[8];
     NumText u = gSmithBlankNumber;
     s32 lo, mid, hi;
     s32 unused[2]; /* FAKE: unused stack slot */
@@ -267,30 +267,30 @@ void smithDrawMoney(s32 x, s32 y, s32 n) {
     n /= 1000;
     hi = n % 1000;
     if (mid == 0 && hi == 0) {
-        formatText(s0, gSmithFormat3, lo);
+        formatText(textLow, gSmithFormat3, lo);
     } else {
-        formatText(s0, gSmithFormat3Zeros, lo);
+        formatText(textLow, gSmithFormat3Zeros, lo);
     }
     if (hi == 0) {
-        formatText(s1, gSmithFormat3, mid);
+        formatText(textMid, gSmithFormat3, mid);
     } else {
-        formatText(s1, gSmithFormat3Zeros, mid);
+        formatText(textMid, gSmithFormat3Zeros, mid);
     }
-    formatText(s2, gSmithFormat3, hi);
-    u.text[8] = s0[0];
-    u.text[9] = s0[1];
-    u.text[10] = s0[2];
+    formatText(textHigh, gSmithFormat3, hi);
+    u.text[8] = textLow[0];
+    u.text[9] = textLow[1];
+    u.text[10] = textLow[2];
     if (mid > 0 || hi > 0) {
         u.text[7] = ',';
-        u.text[4] = s1[0];
-        u.text[5] = s1[1];
-        u.text[6] = s1[2];
+        u.text[4] = textMid[0];
+        u.text[5] = textMid[1];
+        u.text[6] = textMid[2];
     }
     if (hi > 0) {
         u.text[3] = ',';
-        u.text[0] = s2[0];
-        u.text[1] = s2[1];
-        u.text[2] = s2[2];
+        u.text[0] = textHigh[0];
+        u.text[1] = textHigh[1];
+        u.text[2] = textHigh[2];
     }
     shopDrawSmallDigitsWhite(x, y, u.text, gOt + 4);
     shopDrawPart(x + 0x58, y, gShopWindowParts[0], 0x21, gOt + 4, 0, 0x808080);
@@ -363,9 +363,9 @@ s32 smithForgePrice(void) {
     s32 i, x;
 
     for (i = 0; i < 0x20; i++) {
-        u8 *p = gSmithRecipes;
+        u8 *smithRecipes = gSmithRecipes;
         s32 k = smithChosen() << 5;
-        s32 v = p[i + k];
+        s32 v = smithRecipes[i + k];
 
         if (v != 0) {
             if (i < 7)
@@ -394,12 +394,12 @@ s32 smithListItem(s32 i) {
 
 /* Make the list of what this smith can make, of one kind. */
 void smithMakeForgeList(s16 *stock, s16 *list, s32 kind) {
-    s32 i, m;
+    s32 i, nothing;
 
     gSmithListLength = 0;
-    m = -1;
+    nothing = -1;
     for (i = 0x17F; i >= 0; i--)
-        list[i] = m;
+        list[i] = nothing;
     for (i = 0; i < 0x40; i++, stock++) {
         s32 v = *stock;
 
@@ -418,12 +418,12 @@ void smithMakeForgeList(s16 *stock, s16 *list, s32 kind) {
  * return a value though declared so. */
 s32 smithMakeItemList(s16 *list, s32 m) {
     s32 v[4];
-    s32 i, j, k, n, e;
+    s32 i, j, k, n, nothing;
 
     gSmithListLength = 0;
-    e = -1;
+    nothing = -1;
     for (i = 0x17F; i >= 0; i--) {
-        list[i] = e;
+        list[i] = nothing;
     }
     for (i = 0; i < 0x180; i++) {
         if (gSave.items[i] != 0 && (gSmithItems[gSave.items[i]].kind & 0xF) == m) {
@@ -522,7 +522,7 @@ void smithDrawNeeded(s32 x, s32 y, s32 needed, s32 there, s32 color) {
 /* The list of items to forge or take apart. */
 void smithDrawList(s32 kind) {
     u8 buf[0x38];
-    u8 s[0x38];
+    u8 text[0x38];
     s32 i, x, y, r, t;
 
     shopDrawPart(0x14, 0x20, gShopWindowParts[0], kind + 0x9A, gOt + 5, 0, 0x808080);
@@ -557,8 +557,8 @@ loop: /* FAKE: a for loop gives other registers */
     if (textQueueAllDone() != 0 && gSmithNamesDrawn < 0xB) {
         lineListChange();
         lineListChange();
-        s[0] = 0;
-        if (lineListNextShop(s) == 0) {
+        text[0] = 0;
+        if (lineListNextShop(text) == 0) {
             gSmithNamesDrawn = 0xB;
         } else {
             gSmithNamesDrawn = gSmithNamesDrawn + 1;
@@ -569,8 +569,8 @@ loop: /* FAKE: a for loop gives other registers */
 /* The window with the materials of the chosen item; showNeeded 0: just done, without the numbers needed. */
 void smithDrawMaterials(s32 showNeeded) {
     s32 i, n;
-    s32 bx = 0xDC;
-    s32 by = 0x20;
+    s32 windowX = 0xDC;
+    s32 windowY = 0x20;
 
     if (gSmithPage == 0x10) {
         shopDrawPart(0xDC, 0x20, gShopWindowParts[0], 0x9D, gOt + 5, 0, 0x808080);
@@ -582,25 +582,25 @@ void smithDrawMaterials(s32 showNeeded) {
         shopDrawText(shopMessage(gMenuTexts, 0x93), 0x134, 0x1C, 0x808080);
     }
     for (i = 0, n = 0; i < 0x20; i++) {
-        u8 *q = gSmithRecipes;
-        s32 c;
+        u8 *recipe = gSmithRecipes;
+        s32 amount;
 
-        q += i + smithChosen() * 32;
-        c = *q;
-        if (c != 0) {
+        recipe += i + smithChosen() * 32;
+        amount = *recipe;
+        if (amount != 0) {
             s32 col = 0x808080;
             s32 x = (n & 1) * 0x90;
             s32 y = (n >> 1) * 0x18;
-            s32 m = gSmithMaterials[i];
+            s32 smithMaterial = gSmithMaterials[i];
 
-            if (m < c && gSmithPage == 0x10) {
+            if (smithMaterial < amount && gSmithPage == 0x10) {
                 col = 0x303080;
             }
-            shopDrawName(shopArchiveText(0, i) + 1, bx + x + 4, by + y + 0x10, 0x808080);
+            shopDrawName(shopArchiveText(0, i) + 1, windowX + x + 4, windowY + y + 0x10, 0x808080);
             if (showNeeded == 0) {
-                c = -1;
+                amount = -1;
             }
-            smithDrawNeeded(bx + x + 0x60, by + y + 0x10, c, m, col);
+            smithDrawNeeded(windowX + x + 0x60, windowY + y + 0x10, amount, smithMaterial, col);
             n++;
         }
     }
@@ -632,7 +632,7 @@ static __inline__ s32 bit(s32 id, s32 n) {
 /* All characters: those who cannot use the item are dark, the others get a sign if it is better or worse
  * than theirs, or the same. */
 void smithDrawCharacters(s32 x, s32 y) {
-    s32 i, j, n, m, k, id, col, a;
+    s32 i, j, n, count, k, id, col, worn;
 
     shopDrawPart(x, y, gShopWindowParts[0], 0xAD, gOt + 5, 0, 0x808080);
     n = 0;
@@ -656,28 +656,28 @@ void smithDrawCharacters(s32 x, s32 y) {
             if (id != 0 && col == 0x707070) {
                 switch (gSmithItems[id].kind & 0xF) {
                 case 0:
-                    a = (s16)smithWeaponOf(n);
-                    if (a == id) {
+                    worn = (s16)smithWeaponOf(n);
+                    if (worn == id) {
                         k = 3;
-                    } else if (gSmithEquipment[a].power > gSmithEquipment[id].power) {
+                    } else if (gSmithEquipment[worn].power > gSmithEquipment[id].power) {
                         k = 2;
-                    } else if (gSmithEquipment[a].power < gSmithEquipment[id].power) {
+                    } else if (gSmithEquipment[worn].power < gSmithEquipment[id].power) {
                         k = 1;
                     }
                     break;
                 case 1:
-                    a = (s16)smithArmorOf(n);
-                    if (a == id) {
+                    worn = (s16)smithArmorOf(n);
+                    if (worn == id) {
                         k = 3;
-                    } else if (gSmithEquipment[a].power > gSmithEquipment[id].power) {
+                    } else if (gSmithEquipment[worn].power > gSmithEquipment[id].power) {
                         k = 2;
-                    } else if (gSmithEquipment[a].power < gSmithEquipment[id].power) {
+                    } else if (gSmithEquipment[worn].power < gSmithEquipment[id].power) {
                         k = 1;
                     }
                     break;
                 case 2:
-                    for (m = 0; m < 3; m++) {
-                        if ((s16)smithAccessoryOf(n, m) == id) {
+                    for (count = 0; count < 3; count++) {
+                        if ((s16)smithAccessoryOf(n, count) == id) {
                             k = 3;
                         }
                     }
@@ -705,9 +705,9 @@ s32 smithCheckForge(void) {
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        u8 *p = gSmithRecipes;
+        u8 *smithRecipes = gSmithRecipes;
         s32 k = smithChosen() << 5;
-        s32 v = p[i + k];
+        s32 v = smithRecipes[i + k];
 
         if (v != 0 && smithCountFree(i) < v)
             ok = 0;
@@ -722,10 +722,10 @@ s32 smithDoForge(void) {
     s32 i, j, n;
 
     for (i = 0; i < 0x20; i++) {
-        u8 *p = gSmithRecipes;
+        u8 *smithRecipes = gSmithRecipes;
         s32 k = smithChosen() << 5;
 
-        n = p[i + k];
+        n = smithRecipes[i + k];
         if (n != 0) {
             for (j = 0; j < n; j++)
                 equipmentTakeOne(i);
@@ -741,7 +741,7 @@ const u8 gSmithFormat2[] = "%2d";
 
 /* Forging: 0: choose an item, 1: sure?, 2, 3: not enough material or money, 4: done. */
 void smithForge(void) {
-    u8 *s;
+    u8 *question;
     s32 x, y;
 
     smithDrawList(gSmithKind);
@@ -753,8 +753,8 @@ void smithForge(void) {
     y = 0x20;
     switch (gSmithStep) {
     case 0:
-        s = shopMessage(gMenuTexts, gSmithKind + 0x11);
-        shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
+        question = shopMessage(gMenuTexts, gSmithKind + 0x11);
+        shopDrawText(question, gSmithMessageX, gSmithMessageY, 0x808080);
         smithDrawCharacters(0xE6, 0x13A);
         smithDrawMaterials(1);
         shopDrawCursor(x + 10, y + gSmithLine * 24 + 0x10, 1, gOt + 4);
@@ -817,8 +817,8 @@ void smithForge(void) {
         }
         break;
     case 1:
-        s = shopMessage(gMenuTexts, 0x14);
-        shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
+        question = shopMessage(gMenuTexts, 0x14);
+        shopDrawText(question, gSmithMessageX, gSmithMessageY, 0x808080);
         smithDrawMaterials(1);
         shopDrawCursor(x + 10, y + gSmithLine * 24 + 0x10, 0, gOt + 4);
         shopDrawCursor(gSmithMessageX, gSmithMessageY + gSmithAnswerNo * 16 + 0x16, 1, gOt + 4);
@@ -841,11 +841,11 @@ void smithForge(void) {
     case 2:
     case 3:
         if (gSmithStep == 2) {
-            s = shopMessage(gMenuTexts, gSmithKind + 0x15);
-            shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
+            question = shopMessage(gMenuTexts, gSmithKind + 0x15);
+            shopDrawText(question, gSmithMessageX, gSmithMessageY, 0x808080);
         } else {
-            s = shopMessage(gMenuTexts, 0x18);
-            shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
+            question = shopMessage(gMenuTexts, 0x18);
+            shopDrawText(question, gSmithMessageX, gSmithMessageY, 0x808080);
         }
         smithDrawMaterials(1);
         shopDrawCursor(x + 10, y + gSmithLine * 24 + 0x10, 1, gOt + 4);
@@ -856,8 +856,8 @@ void smithForge(void) {
         }
         break;
     case 4:
-        s = shopMessage(gMenuTexts, 0x19);
-        shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
+        question = shopMessage(gMenuTexts, 0x19);
+        shopDrawText(question, gSmithMessageX, gSmithMessageY, 0x808080);
         smithDrawMaterials(0);
         shopDrawCursor(x + 10, y + gSmithLine * 24 + 0x10, 1, gOt + 4);
         gSmithMessageFrames -= gFrames;
@@ -877,13 +877,13 @@ s32 smithCheckTakeApart(void) {
 /* Take it apart: all its materials come back. What goes beyond 99 is sold for a quarter. */
 s32 smithDoTakeApart(void) {
     s32 i, j, n, x;
-    u8 *p;
+    u8 *recipe;
 
     gSmithSoldRest = 0;
     for (i = 0; i < 0x20; i++) {
-        p = gSmithRecipes;
-        p += i + smithChosen() * 32;
-        n = *p;
+        recipe = gSmithRecipes;
+        recipe += i + smithChosen() * 32;
+        n = *recipe;
         if (n != 0) {
             x = n + smithCountFree(i) - 0x63;
             if (x > 0) {
@@ -904,7 +904,7 @@ s32 smithDoTakeApart(void) {
 /* Taking apart: 0: choose an item, 1: sure?, 2, 3: not possible, 4: done. */
 void smithTakeApart(void) {
     s32 x, y;
-    u8 *s;
+    u8 *question;
 
     smithDrawList(gSmithKind);
     gShopUploading = 1;
@@ -1001,11 +1001,11 @@ void smithTakeApart(void) {
     case 2:
     case 3:
         if (gSmithStep == 2) {
-            s = shopMessage(gMenuTexts, 0x1E);
+            question = shopMessage(gMenuTexts, 0x1E);
         } else {
-            s = shopMessage(gMenuTexts, 0x18);
+            question = shopMessage(gMenuTexts, 0x18);
         }
-        shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
+        shopDrawText(question, gSmithMessageX, gSmithMessageY, 0x808080);
         smithDrawMaterials(1);
         shopDrawCursor(x | 0xA, y + gSmithLine * 24 + 0x10, 1, gOt + 4);
         gSmithMessageFrames -= gFrames;
@@ -1033,15 +1033,15 @@ void smithTakeApart(void) {
 /* Price of n of the chosen item. */
 s32 smithPrice(s32 n) {
     s32 v = gSmithItems[((s32 (*)(s32))smithChosen)(n)].price;
-    s32 m = n * 10;
+    s32 tenfold = n * 10;
 
-    return v * m;
+    return v * tenfold;
 }
 
 /* The list of items to sell. It does not return a value though declared so. */
 s32 smithDrawSellList(s32 kind) {
     u8 buf[0x28];
-    u8 s[0x70];
+    u8 text[0x70];
     s32 i, x, y, r, t;
     u8 *fmt;
 
@@ -1069,8 +1069,8 @@ s32 smithDrawSellList(s32 kind) {
         if (gSmithNamesDrawn < 0xB) {
             lineListChange();
             lineListChange();
-            s[0] = 0;
-            if (lineListNextShop(s) == 0) {
+            text[0] = 0;
+            if (lineListNextShop(text) == 0) {
                 gSmithNamesDrawn = 0xB;
             } else {
                 gSmithNamesDrawn = gSmithNamesDrawn + 1;

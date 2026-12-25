@@ -43,7 +43,7 @@ void newGamePlusStart(void) {
     s32 i, j;
     u16 h20, h22;
     u8 element, portrait;
-    CharName *q;
+    CharName *name;
 
     if (gNewGamePlusStarting != 0) {
         for (i = 0; i < 44; i++) {
@@ -85,8 +85,8 @@ void newGamePlusStart(void) {
         for (i = 0; i < 0x2C; i++) {
             if (i != 4 && i != 5 && i != 8 && i != 9 && i != 7 && i != 0x10 && i != 0x11 && i != 0x16 && i != 0x2A &&
                 !((gSave.recruited[i >> 5] | gSave.oldFriends[i >> 5]) & (1 << (i & 0x1F)))) {
-                q = &gSave.names[i];
-                *q = *(i + gOldSave->names);
+                name = &gSave.names[i];
+                *name = *(i + gOldSave->names);
             }
         }
         for (i = 0; i < 0x160; i++) {

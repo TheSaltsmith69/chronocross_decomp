@@ -74,13 +74,13 @@ void suckIn(s32 mode, EffectMsg *msg) {
 
 /* Suck a character into the point gSuckInPoint: a wave runs along the body and pulls the vertices it has passed. */
 void suckInTask(SuckIn *suck) {
-    VECTOR sq0, d0, vec;
-    SVECTOR sv;
-    VECTOR sq, d;
-    s32 n0, n1, lim, k;
+    VECTOR squares0, delta0, vec;
+    SVECTOR place;
+    VECTOR squares, delta;
+    s32 nverts, nverts2, lim, k;
     Actor *actor = suck->obj;
     SVECTOR *v;
-    s32 i, r, amp, a, w, ang, c;
+    s32 i, r, amp, part, w, ang, timeLeft;
 
     if (suck->t == 0) {
         s32 min = 0x7FFF;
@@ -92,14 +92,14 @@ void suckInTask(SuckIn *suck) {
         actorWorldMatrices(actor);
         gVertsOut = gVertsDrawn = gVertBuffer;
         gDepthsOut = gDepthsDrawn = gDepthBuffer;
-        actorCountVerts(actor, &n0);
+        actorCountVerts(actor, &nverts);
         v = gVertBuffer;
-        for (i = 0; i != n0; i++, v++) {
-            d0.vx = v->vx - gSuckInPoint.vx;
-            d0.vy = v->vy - gSuckInPoint.vy;
-            d0.vz = v->vz - gSuckInPoint.vz;
-            Square0(&d0, &sq0);
-            r = SquareRoot0(sq0.vx + sq0.vy + sq0.vz);
+        for (i = 0; i != nverts; i++, v++) {
+            delta0.vx = v->vx - gSuckInPoint.vx;
+            delta0.vy = v->vy - gSuckInPoint.vy;
+            delta0.vz = v->vz - gSuckInPoint.vz;
+            Square0(&delta0, &squares0);
+            r = SquareRoot0(squares0.vx + squares0.vy + squares0.vz);
             if (r < min) {
                 min = r;
             }
@@ -125,48 +125,48 @@ void suckInTask(SuckIn *suck) {
     gVertsOut = gVertsDrawn = gVertBuffer;
     gDepthsOut = gDepthsDrawn = gDepthBuffer;
     actorGetPointPos(actor, 9, &vec);
-    sv.vx = vec.vx;
-    sv.vy = vec.vy;
-    sv.vz = vec.vz;
-    lightsApply(&sv, 0);
+    place.vx = vec.vx;
+    place.vy = vec.vy;
+    place.vz = vec.vz;
+    lightsApply(&place, 0);
     if (actor->flags & 0x160) {
         actorSkin(actor, gVertsOut, gDepthsOut);
     } else {
-        s16 f;
+        s16 codes;
         s32 cnt = actorFileCountMeshes(actor->model);
 
-        f = 0;
+        codes = 0;
 
-        for (a = 0; a < cnt; a++) {
-            f |= (&actor->colors[0].cd)[a * 4];
+        for (part = 0; part < cnt; part++) {
+            codes |= (&actor->colors[0].cd)[part * 4];
         }
-        if (f & 0x60) {
+        if (codes & 0x60) {
             actorSkin(actor, gVertsOut, gDepthsOut);
         } else {
             actorTransformVerts(actor, &gVertsOut);
         }
     }
     actorGetBox(actor, &actor->min, &actor->max);
-    actorCountVerts(actor, &n1);
+    actorCountVerts(actor, &nverts2);
     amp = suck->amp;
     v = gVertBuffer;
     lim = (amp + amp / 2) * suck->t / suck->dur - (amp + amp / 2) + (actor->pos.vy >> 12) + amp / 2;
     k = suck->k;
-    for (i = 0; i != n1; i++, v++) {
-        d.vx = v->vx - gSuckInPoint.vx;
-        d.vy = v->vy - gSuckInPoint.vy;
-        d.vz = v->vz - gSuckInPoint.vz;
-        Square0(&d, &sq);
-        SquareRoot0(sq.vx + sq.vy + sq.vz);
+    for (i = 0; i != nverts2; i++, v++) {
+        delta.vx = v->vx - gSuckInPoint.vx;
+        delta.vy = v->vy - gSuckInPoint.vy;
+        delta.vz = v->vz - gSuckInPoint.vz;
+        Square0(&delta, &squares);
+        SquareRoot0(squares.vx + squares.vy + squares.vz);
         if (v->vy < lim) {
-            a = (v->vy + amp + (actor->pos.vy >> 12)) * suck->dur / (amp + amp / 2);
-            w = suck->t - a;
-            c = suck->dur - a;
-            w = (w << 10) / c;
+            part = (v->vy + amp + (actor->pos.vy >> 12)) * suck->dur / (amp + amp / 2);
+            w = suck->t - part;
+            timeLeft = suck->dur - part;
+            w = (w << 10) / timeLeft;
             ang = w + 0x400;
-            v->vx += d.vx * rcos(ang) / 4096;
-            v->vy += d.vy * rcos(ang) / 4096 + rcos(w * 2 + 0x400) * k / 4096;
-            v->vz += d.vz * rcos(ang) / 4096;
+            v->vx += delta.vx * rcos(ang) / 4096;
+            v->vy += delta.vy * rcos(ang) / 4096 + rcos(w * 2 + 0x400) * k / 4096;
+            v->vz += delta.vz * rcos(ang) / 4096;
         }
     }
     SetRotMatrix(gActorCamera);

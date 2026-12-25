@@ -185,26 +185,26 @@ void piecesFree(Pieces *pieces) {
 
 /* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
 s32 rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
-    SVec3 d;
+    SVec3 way;
 
-    d.vx = p->vx - c->vx;
-    d.vy = p->vy - c->vy;
-    d.vz = p->vz - c->vz;
+    way.vx = p->vx - c->vx;
+    way.vy = p->vy - c->vy;
+    way.vz = p->vz - c->vz;
     switch (axis) {
     case 0:
-        p->vy = (d.vy * rcos(angle) - d.vz * rsin(angle)) >> 12;
-        p->vz = (d.vy * rsin(angle) + d.vz * rcos(angle)) >> 12;
-        p->vx = d.vx;
+        p->vy = (way.vy * rcos(angle) - way.vz * rsin(angle)) >> 12;
+        p->vz = (way.vy * rsin(angle) + way.vz * rcos(angle)) >> 12;
+        p->vx = way.vx;
         break;
     case 1:
-        p->vx = (d.vz * rsin(angle) + d.vx * rcos(angle)) >> 12;
-        p->vz = (d.vz * rcos(angle) - d.vx * rsin(angle)) >> 12;
-        p->vy = d.vy;
+        p->vx = (way.vz * rsin(angle) + way.vx * rcos(angle)) >> 12;
+        p->vz = (way.vz * rcos(angle) - way.vx * rsin(angle)) >> 12;
+        p->vy = way.vy;
         break;
     case 2:
-        p->vx = (d.vx * rcos(angle) - d.vy * rsin(angle)) >> 12;
-        p->vy = (d.vx * rsin(angle) + d.vy * rcos(angle)) >> 12;
-        p->vz = d.vz;
+        p->vx = (way.vx * rcos(angle) - way.vy * rsin(angle)) >> 12;
+        p->vy = (way.vx * rsin(angle) + way.vy * rcos(angle)) >> 12;
+        p->vz = way.vz;
         break;
     }
     p->vx += c->vx;
@@ -214,7 +214,7 @@ s32 rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
 
 /* Move, turn and draw the pieces, each once its wait is over. */
 void piecesDraw(Pieces *h, s32 a, s32 g, s32 ot) {
-    SVec3 d, c;
+    SVec3 step, center;
     Piece *t = h->t;
     u32 i;
 
@@ -224,45 +224,45 @@ void piecesDraw(Pieces *h, s32 a, s32 g, s32 ot) {
             if (t->flyFrames + t->wait < t->time) {
                 goto next;
             }
-            d.vx = gFrames * ((s16)t->vel.x >> 4);
-            d.vy = gFrames * ((s16)t->vel.y >> 4);
-            d.vz = gFrames * ((s16)t->vel.z >> 4);
+            step.vx = gFrames * ((s16)t->vel.x >> 4);
+            step.vy = gFrames * ((s16)t->vel.y >> 4);
+            step.vz = gFrames * ((s16)t->vel.z >> 4);
             t->vel.x += t->acc.vx * gFrames;
             t->vel.y += t->acc.vy * gFrames;
             t->vel.z += t->acc.vz * gFrames;
-            t->v0.vx += d.vx;
-            t->v0.vy += d.vy;
-            t->v0.vz += d.vz;
-            t->v1.vx += d.vx;
-            t->v1.vy += d.vy;
-            t->v1.vz += d.vz;
-            t->v2.vx += d.vx;
-            t->v2.vy += d.vy;
-            t->v2.vz += d.vz;
-            c.vx = t->v0.vx + t->v1.vx + t->v2.vx;
-            c.vy = t->v0.vy + t->v1.vy + t->v2.vy;
-            c.vz = t->v0.vz + t->v1.vz + t->v2.vz;
+            t->v0.vx += step.vx;
+            t->v0.vy += step.vy;
+            t->v0.vz += step.vz;
+            t->v1.vx += step.vx;
+            t->v1.vy += step.vy;
+            t->v1.vz += step.vz;
+            t->v2.vx += step.vx;
+            t->v2.vy += step.vy;
+            t->v2.vz += step.vz;
+            center.vx = t->v0.vx + t->v1.vx + t->v2.vx;
+            center.vy = t->v0.vy + t->v1.vy + t->v2.vy;
+            center.vz = t->v0.vz + t->v1.vz + t->v2.vz;
             if (t->ncorners == 3) {
-                c.vx /= 3;
-                c.vy /= 3;
-                c.vz /= 3;
-                rotatePoint(&t->v0, &c, gFrames * 50, t->axis);
-                rotatePoint(&t->v1, &c, gFrames * 50, t->axis);
-                rotatePoint(&t->v2, &c, gFrames * 50, t->axis);
+                center.vx /= 3;
+                center.vy /= 3;
+                center.vz /= 3;
+                rotatePoint(&t->v0, &center, gFrames * 50, t->axis);
+                rotatePoint(&t->v1, &center, gFrames * 50, t->axis);
+                rotatePoint(&t->v2, &center, gFrames * 50, t->axis);
             } else {
-                t->v3.vx += d.vx;
-                t->v3.vy += d.vy;
-                t->v3.vz += d.vz;
-                c.vx += t->v3.vx;
-                c.vy += t->v3.vy;
-                c.vz += t->v3.vz;
-                c.vx >>= 2;
-                c.vy >>= 2;
-                c.vz >>= 2;
-                rotatePoint(&t->v0, &c, gFrames * 50, t->axis);
-                rotatePoint(&t->v1, &c, gFrames * 50, t->axis);
-                rotatePoint(&t->v2, &c, gFrames * 50, t->axis);
-                rotatePoint(&t->v3, &c, gFrames * 50, t->axis);
+                t->v3.vx += step.vx;
+                t->v3.vy += step.vy;
+                t->v3.vz += step.vz;
+                center.vx += t->v3.vx;
+                center.vy += t->v3.vy;
+                center.vz += t->v3.vz;
+                center.vx >>= 2;
+                center.vy >>= 2;
+                center.vz >>= 2;
+                rotatePoint(&t->v0, &center, gFrames * 50, t->axis);
+                rotatePoint(&t->v1, &center, gFrames * 50, t->axis);
+                rotatePoint(&t->v2, &center, gFrames * 50, t->axis);
+                rotatePoint(&t->v3, &center, gFrames * 50, t->axis);
             }
         }
         if (t->ncorners == 3) {
@@ -287,28 +287,28 @@ next:
 
 /* Draw a piece with three corners. */
 void pieceDrawTri(Pieces *a, PieceCorners *corners, s32 *ot) {
-    s32 flg, otz, dp;
-    PolyGT4 *p = (PolyGT4 *)gPacket;
+    s32 flg, otz, depthPart;
+    PolyGT4 *poly = (PolyGT4 *)gPacket;
 
     gPacket += 0x28;
     gte_ldv3(&corners->v[0], &corners->v[1], &corners->v[2]);
     gte_rtpt();
     gte_stflg(&flg);
     if (flg >= 0) {
-        gte_stsxy3(&p->x0, &p->x1, &p->x2);
+        gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         gte_avsz3();
         gte_stotz(&otz);
         do { otz >>= gDepthShift; } while (0);
-        p->uv0 = corners->uv0;
-        p->uv1 = corners->uv1;
-        p->uv2 = corners->uv2;
-        gte_stdp(&dp);
-        DpqColor(&corners->c[0], dp, &p->c0);
-        DpqColor(&corners->c[1], dp, &p->c1);
-        DpqColor(&corners->c[2], dp, &p->c2);
-        p->len = 9;
-        p->c0.cd = 0x34;
-        AddPrim(&ot[otz], p);
+        poly->uv0 = corners->uv0;
+        poly->uv1 = corners->uv1;
+        poly->uv2 = corners->uv2;
+        gte_stdp(&depthPart);
+        DpqColor(&corners->c[0], depthPart, &poly->c0);
+        DpqColor(&corners->c[1], depthPart, &poly->c1);
+        DpqColor(&corners->c[2], depthPart, &poly->c2);
+        poly->len = 9;
+        poly->c0.cd = 0x34;
+        AddPrim(&ot[otz], poly);
     }
 }
 
@@ -317,31 +317,31 @@ void pieceDrawTri(Pieces *a, PieceCorners *corners, s32 *ot) {
 /* Draw a piece with four corners. */
 void pieceDrawQuad(Pieces *a, PieceCorners *corners, s32 *ot) {
     s32 flg, otz;
-    PolyGT4 *p = (PolyGT4 *)gPacket;
+    PolyGT4 *poly = (PolyGT4 *)gPacket;
 
     gPacket += 0x34;
     gte_ldv3(&corners->v[0], &corners->v[1], &corners->v[2]);
     gte_rtpt();
     gte_stflg(&flg);
     if (flg >= 0) {
-        gte_stsxy3(&p->x0, &p->x1, &p->x2);
+        gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         gte_ldv0(&corners->v[3]);
         gte_rtps();
-        gte_stsxy(&p->x3);
+        gte_stsxy(&poly->x3);
         gte_avsz4();
         gte_stotz(&otz);
         do { otz >>= gDepthShift; } while (0);
-        p->uv0 = corners->uv0;
-        p->uv1 = corners->uv1;
-        p->uv2 = corners->uv2;
-        p->uv3 = corners->uv3;
-        p->c0 = corners->c[0];
-        p->c1 = corners->c[1];
-        p->c2 = corners->c[2];
-        p->c3 = corners->c[3];
-        p->len = 0xC;
-        p->c0.cd = 0x3C;
-        AddPrim(&ot[otz], p);
+        poly->uv0 = corners->uv0;
+        poly->uv1 = corners->uv1;
+        poly->uv2 = corners->uv2;
+        poly->uv3 = corners->uv3;
+        poly->c0 = corners->c[0];
+        poly->c1 = corners->c[1];
+        poly->c2 = corners->c[2];
+        poly->c3 = corners->c[3];
+        poly->len = 0xC;
+        poly->c0.cd = 0x3C;
+        AddPrim(&ot[otz], poly);
     }
 }
 
@@ -368,22 +368,22 @@ Pieces *piecesFromGround(Ground *ground, s32 top) {
 /* The three kinds of polygons of the ground: plain triangles, shaded triangles and the grid of cells. */
 void piecesFromGroundParts(Ground *ground) {
     u8 buf[8];
-    u8 c[4];
-    u16 f;
+    u8 color[4];
+    u16 flags;
     memset(buf, 0, 8);
-    f = ground->flags;
-    if (!(f & 1)) {
-        gPieceTranslucent = f & 2;
+    flags = ground->flags;
+    if (!(flags & 1)) {
+        gPieceTranslucent = flags & 2;
         gPieceBlend = 0;
-        c[0] = ground->color.r;
-        c[1] = ground->color.g;
-        c[2] = ground->color.b;
+        color[0] = ground->color.r;
+        color[1] = ground->color.g;
+        color[2] = ground->color.b;
         gPieceDepth = 100;
         {
             SVECTOR *x = (SVECTOR *)*(s32 *)&ground->verts;
             s32 y = ground->nprims4;
             FaceFT3 *z = ground->prims4;
-            *(s32 *)&gPieceColor = *(s32 *)c;
+            *(s32 *)&gPieceColor = *(s32 *)color;
             piecesFromFT3(x, y, z);
         }
         piecesFromGT3(ground->verts, ground->nprims20, ground->prims20);
@@ -393,109 +393,109 @@ void piecesFromGroundParts(Ground *ground) {
 
 /* Make pieces out of plain textured triangles. They fly to the center; the farther along, the longer they wait. */
 void piecesFromFT3(SVECTOR *vv, u16 n, FaceFT3 *e) {
-    CVECTOR c;
-    SVECTOR m;
+    CVECTOR color;
+    SVECTOR middle;
     SVECTOR v[3];
     s32 unused[12];
     s32 col = *(s32 *)&gPieceColor;
     s32 i, z, t;
-    PieceTri *p;
+    PieceTri *tri;
     s32 x1, x3;
     u16 x2;
 
     i = n;
     if (i != 0) do {
-        p = (PieceTri *)pieceNext();
+        tri = (PieceTri *)pieceNext();
         v[0] = vv[e->i0];
         v[1] = vv[e->i1];
         v[2] = vv[e->i2];
-        p->v[0] = v[0];
-        p->v[1] = v[1];
-        p->v[2] = v[2];
-        p->vel.pad = 3;
-        p->uv0 = e->uv0;
-        p->uv1 = e->uv1;
-        p->uv2 = e->uv2;
-        colorMul(&c, &col, e);
-        p->c[0] = c;
-        p->c[1] = c;
-        p->c[2] = c;
-        m.vx = (v[0].vx + v[1].vx + v[2].vx) / 3;
-        m.vy = (v[0].vy + v[1].vy + v[2].vy) / 3;
-        m.vz = (v[0].vz + v[1].vz + v[2].vz) / 3;
-        p->vel.vx = (gCenterPoint.vx - m.vx) / gFlyFrames * 16;
-        p->vel.vy = (gCenterPoint.vy - m.vy) / gFlyFrames * 16;
-        p->vel.vz = (gCenterPoint.vz - m.vz) / gFlyFrames * 16;
-        VectorNormalSS(&p->vel, &p->acc);
-        p->acc.vx >>= 8;
-        p->acc.vy >>= 8;
-        p->acc.vz >>= 8;
-        t = 0x1C49 - m.vx;
-        z = m.vz >> 2;
+        tri->v[0] = v[0];
+        tri->v[1] = v[1];
+        tri->v[2] = v[2];
+        tri->vel.pad = 3;
+        tri->uv0 = e->uv0;
+        tri->uv1 = e->uv1;
+        tri->uv2 = e->uv2;
+        colorMul(&color, &col, e);
+        tri->c[0] = color;
+        tri->c[1] = color;
+        tri->c[2] = color;
+        middle.vx = (v[0].vx + v[1].vx + v[2].vx) / 3;
+        middle.vy = (v[0].vy + v[1].vy + v[2].vy) / 3;
+        middle.vz = (v[0].vz + v[1].vz + v[2].vz) / 3;
+        tri->vel.vx = (gCenterPoint.vx - middle.vx) / gFlyFrames * 16;
+        tri->vel.vy = (gCenterPoint.vy - middle.vy) / gFlyFrames * 16;
+        tri->vel.vz = (gCenterPoint.vz - middle.vz) / gFlyFrames * 16;
+        VectorNormalSS(&tri->vel, &tri->acc);
+        tri->acc.vx >>= 8;
+        tri->acc.vy >>= 8;
+        tri->acc.vz >>= 8;
+        t = 0x1C49 - middle.vx;
+        z = middle.vz >> 2;
         x1 = (u32)(z >= 0 ? t - z : t + z) >> 6;
         x2 = gFlyFrames;
-        p->wait = x1;
-        p->flyFrames = x2;
+        tri->wait = x1;
+        tri->flyFrames = x2;
         x3 = rand();
         i--;
-        p->v[1].pad = 0;
-        p->v[2].pad = x3 % 3;
+        tri->v[1].pad = 0;
+        tri->v[2].pad = x3 % 3;
         e++;
     } while (i != 0);
 }
 
 /* The same for shaded textured triangles. */
 void piecesFromGT3(SVECTOR *vv, u16 n, FaceGT3 *e) {
-    CVECTOR c, c1, c2;
-    SVECTOR m;
+    CVECTOR color, c1, c2;
+    SVECTOR middle;
     SVECTOR v[3];
     s32 unused[12];
     s32 col = *(s32 *)&gPieceColor;
     s32 i, z, t;
-    PieceTri *p;
+    PieceTri *tri;
     s32 x1, x3;
     u16 x2;
 
     i = n;
     if (i != 0) do {
-        p = (PieceTri *)pieceNext();
+        tri = (PieceTri *)pieceNext();
         v[0] = vv[e->i0];
         v[1] = vv[e->i1];
         v[2] = vv[e->i2];
-        p->v[0] = v[0];
-        p->v[1] = v[1];
-        p->v[2] = v[2];
-        p->vel.pad = 3;
-        p->uv0 = e->uv0;
-        p->uv1 = e->uv1;
-        p->uv2 = e->uv2;
-        colorMul(&c, &col, (FaceFT3 *)&e->c[0]);
+        tri->v[0] = v[0];
+        tri->v[1] = v[1];
+        tri->v[2] = v[2];
+        tri->vel.pad = 3;
+        tri->uv0 = e->uv0;
+        tri->uv1 = e->uv1;
+        tri->uv2 = e->uv2;
+        colorMul(&color, &col, (FaceFT3 *)&e->c[0]);
         colorMul(&c1, &col, (FaceFT3 *)&e->c[1]);
         colorMul(&c2, &col, (FaceFT3 *)&e->c[2]);
-        p->c[0] = c;
-        p->c[1] = c1;
-        p->c[2] = c2;
-        m.vx = (v[0].vx + v[1].vx + v[2].vx) / 3;
-        m.vy = (v[0].vy + v[1].vy + v[2].vy) / 3;
-        m.vz = (v[0].vz + v[1].vz + v[2].vz) / 3;
-        p->vel.vx = (gCenterPoint.vx - m.vx) / gFlyFrames * 16;
-        p->vel.vy = (gCenterPoint.vy - m.vy) / gFlyFrames * 16;
-        p->vel.vz = (gCenterPoint.vz - m.vz) / gFlyFrames * 16;
-        VectorNormalSS(&p->vel, &p->acc);
-        p->acc.vx >>= 8;
-        p->acc.vy >>= 8;
-        p->acc.vz >>= 8;
-        t = 0x1C49 - m.vx;
-        z = m.vz >> 2;
+        tri->c[0] = color;
+        tri->c[1] = c1;
+        tri->c[2] = c2;
+        middle.vx = (v[0].vx + v[1].vx + v[2].vx) / 3;
+        middle.vy = (v[0].vy + v[1].vy + v[2].vy) / 3;
+        middle.vz = (v[0].vz + v[1].vz + v[2].vz) / 3;
+        tri->vel.vx = (gCenterPoint.vx - middle.vx) / gFlyFrames * 16;
+        tri->vel.vy = (gCenterPoint.vy - middle.vy) / gFlyFrames * 16;
+        tri->vel.vz = (gCenterPoint.vz - middle.vz) / gFlyFrames * 16;
+        VectorNormalSS(&tri->vel, &tri->acc);
+        tri->acc.vx >>= 8;
+        tri->acc.vy >>= 8;
+        tri->acc.vz >>= 8;
+        t = 0x1C49 - middle.vx;
+        z = middle.vz >> 2;
         x1 = (u32)(z >= 0 ? t - z : t + z) >> 6;
         x2 = gFlyFrames;
-        p->wait = x1;
-        p->flyFrames = x2;
+        tri->wait = x1;
+        tri->flyFrames = x2;
         x3 = rand();
         i--;
         e++;
-        p->v[1].pad = 0;
-        p->v[2].pad = x3 % 3;
+        tri->v[1].pad = 0;
+        tri->v[2].pad = x3 % 3;
     } while (i != 0);
 }
 
@@ -503,23 +503,23 @@ void piecesFromGT3(SVECTOR *vv, u16 n, FaceGT3 *e) {
 void piecesFromCells(Cell *a, void *b) {
     SVECTOR v[4];
     CVECTOR c0, c1, c2, c3;
-    SVECTOR m;
+    SVECTOR middle;
     s32 col = *(s32 *)&gPieceColor;
-    s32 x, z, j, n, t, zz, s, k, r;
-    Cell *e;
-    SVECTOR *dd;
-    PieceQuad *p;
+    s32 x, z, j, n, t, rowTime, wait, k, r;
+    Cell *cell;
+    SVECTOR *centerPoint;
+    PieceQuad *quad;
 
     v[0].vy = 0;
     v[1].vy = 0;
     v[2].vy = 0;
     v[3].vy = 0;
-    dd = &gCenterPoint;
+    centerPoint = &gCenterPoint;
     k = 0x1C49;
     n = 0;
     for (z = 0x1400; z >= -0x13FF; z -= 0x400) {
-        for (x = -0x1400, zz = z >> 2; x < 0x1400; x += 0x400, n++) {
-            e = &a[n];
+        for (x = -0x1400, rowTime = z >> 2; x < 0x1400; x += 0x400, n++) {
+            cell = &a[n];
             v[0].vx = x;
             v[0].vz = z;
             v[1].vx = x + 0x400;
@@ -528,57 +528,57 @@ void piecesFromCells(Cell *a, void *b) {
             v[2].vz = z - 0x400;
             v[3].vx = x + 0x400;
             v[3].vz = z - 0x400;
-            colorMul(&c0, &col, (FaceFT3 *)&e->c[0]);
-            colorMul(&c1, &col, (FaceFT3 *)&e->c[1]);
-            colorMul(&c2, &col, (FaceFT3 *)&e->c[2]);
-            colorMul(&c3, &col, (FaceFT3 *)&e->c[3]);
+            colorMul(&c0, &col, (FaceFT3 *)&cell->c[0]);
+            colorMul(&c1, &col, (FaceFT3 *)&cell->c[1]);
+            colorMul(&c2, &col, (FaceFT3 *)&cell->c[2]);
+            colorMul(&c3, &col, (FaceFT3 *)&cell->c[3]);
             t = k - x;
             for (j = 0; j < 2; j++) {
-                s = (t + zz) >> 6;
-                p = (PieceQuad *)pieceNext();
+                wait = (t + rowTime) >> 6;
+                quad = (PieceQuad *)pieceNext();
                 if (j == 0) {
-                    p->v[0] = v[0];
-                    p->v[1] = v[1];
-                    p->v[2] = v[2];
-                    p->uv0.w = e->uv0.w;
-                    p->uv1.w = e->uv1.w;
-                    p->uv2 = e->uv2;
-                    p->c[0] = c0;
-                    p->c[1] = c1;
-                    p->c[2] = c2;
+                    quad->v[0] = v[0];
+                    quad->v[1] = v[1];
+                    quad->v[2] = v[2];
+                    quad->uv0.w = cell->uv0.w;
+                    quad->uv1.w = cell->uv1.w;
+                    quad->uv2 = cell->uv2;
+                    quad->c[0] = c0;
+                    quad->c[1] = c1;
+                    quad->c[2] = c2;
                 } else {
-                    p->v[0] = v[1];
-                    p->v[1] = v[2];
-                    p->v[2] = v[3];
-                    p->uv0.h[0] = e->uv1.h[0];
-                    p->uv1.h[0] = e->uv2;
-                    p->uv2 = e->uv3;
-                    p->c[0] = c1;
-                    p->c[1] = c2;
-                    p->c[2] = c3;
+                    quad->v[0] = v[1];
+                    quad->v[1] = v[2];
+                    quad->v[2] = v[3];
+                    quad->uv0.h[0] = cell->uv1.h[0];
+                    quad->uv1.h[0] = cell->uv2;
+                    quad->uv2 = cell->uv3;
+                    quad->c[0] = c1;
+                    quad->c[1] = c2;
+                    quad->c[2] = c3;
                 }
-                p->vel.pad = 3;
-                p->uv0.h[1] = e->uv0.h[1];
-                p->uv1.h[1] = e->uv1.h[1];
-                m.vx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) >> 2;
-                m.vy = (v[0].vy + v[1].vy + v[2].vy + v[3].vy) >> 2;
-                m.vz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) >> 2;
-                p->vel.vx = (gCenterPoint.vx - m.vx) / gFlyFrames * 16;
-                p->vel.vy = (dd->vy - m.vy) / gFlyFrames * 16;
-                p->vel.vz = (dd->vz - m.vz) / gFlyFrames * 16;
-                VectorNormalSS(&p->vel, &p->acc);
-                p->acc.vx >>= 8;
-                p->acc.vy >>= 8;
-                p->acc.vz >>= 8;
-                if (zz >= 0) {
-                    p->wait = (t - zz) >> 6;
+                quad->vel.pad = 3;
+                quad->uv0.h[1] = cell->uv0.h[1];
+                quad->uv1.h[1] = cell->uv1.h[1];
+                middle.vx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) >> 2;
+                middle.vy = (v[0].vy + v[1].vy + v[2].vy + v[3].vy) >> 2;
+                middle.vz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) >> 2;
+                quad->vel.vx = (gCenterPoint.vx - middle.vx) / gFlyFrames * 16;
+                quad->vel.vy = (centerPoint->vy - middle.vy) / gFlyFrames * 16;
+                quad->vel.vz = (centerPoint->vz - middle.vz) / gFlyFrames * 16;
+                VectorNormalSS(&quad->vel, &quad->acc);
+                quad->acc.vx >>= 8;
+                quad->acc.vy >>= 8;
+                quad->acc.vz >>= 8;
+                if (rowTime >= 0) {
+                    quad->wait = (t - rowTime) >> 6;
                 } else {
-                    p->wait = s;
+                    quad->wait = wait;
                 }
-                p->flyFrames = gFlyFrames;
+                quad->flyFrames = gFlyFrames;
                 r = rand();
-                p->v[1].pad = 0;
-                p->v[2].pad = r % 3;
+                quad->v[1].pad = 0;
+                quad->v[2].pad = r % 3;
             }
         }
     }

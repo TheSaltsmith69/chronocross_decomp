@@ -94,10 +94,10 @@ void actorSetEyes(Actor *actor, s32 n) {
     u16 x, y;
     s32 i, z;
     u32 uv;
-    DR_MOVE *p;
-    ActorState *e = stateOf(actor);
+    DR_MOVE *move;
+    ActorState *state = stateOf(actor);
 
-    if (e->eyes != n) {
+    if (state->eyes != n) {
         actorGetTexturePos(actor, (s16 *)&x, (s16 *)&y);
         i = (x >> 6) - 10;
         uv = ((u32 **)actor->scripts)[1][0x20];
@@ -110,20 +110,20 @@ void actorSetEyes(Actor *actor, s32 n) {
         from = gPartyEyes[i].r[n];
         from2 = gPartyEyes[i].r[n];
         from2.x += 0x10;
-        p = (DR_MOVE *)gPacket;
-        if ((u8 *)(p + 2) < gPacketEnd) {
-            gPacket = (u8 *)(p + 2);
-            SetDrawMove(p, &from, left.x, left.y);
-            SetDrawMove(p + 1, &from2, right.x, right.y);
-            z = 10 - e->drawn;      /* later ones are drawn first, so that the last one wins */
+        move = (DR_MOVE *)gPacket;
+        if ((u8 *)(move + 2) < gPacketEnd) {
+            gPacket = (u8 *)(move + 2);
+            SetDrawMove(move, &from, left.x, left.y);
+            SetDrawMove(move + 1, &from2, right.x, right.y);
+            z = 10 - state->drawn;      /* later ones are drawn first, so that the last one wins */
             if (z < 0) {
                 z = 0;
             }
-            addPrim(gOt + z, p);
-            addPrim(gOt + z, p + 1);
+            addPrim(gOt + z, move);
+            addPrim(gOt + z, move + 1);
         }
-        e->eyes = n;
-        e->drawn++;
+        state->eyes = n;
+        state->drawn++;
     }
 }
 
@@ -145,7 +145,7 @@ void actorTransformVerts(Actor *actor, SVECTOR **out) {
     s32 *meshes;
     SVECTOR *to;
     Bone *bones;
-    s32 *s, *mesh;
+    s32 *group, *mesh;
     SVECTOR *from;
     s32 count, k, bone, bone2;
     s16 part, part2;
@@ -158,9 +158,9 @@ void actorTransformVerts(Actor *actor, SVECTOR **out) {
         mesh = (s32 *)*meshes++;
         count = mesh[3];
         from = (SVECTOR *)mesh[4];
-        s = mesh + 5;
+        group = mesh + 5;
         while (--count != -1) {
-            bone = *s++;
+            bone = *group++;
             k = bone & 0xFFFF;
             bone >>= 16;
             gte_SetRotMatrix(&bones[bone].world);
@@ -169,12 +169,12 @@ void actorTransformVerts(Actor *actor, SVECTOR **out) {
             from += k;
             to += k;
         }
-        count = *s++;
-        from = (SVECTOR *)*s++;
+        count = *group++;
+        from = (SVECTOR *)*group++;
         while (--count != -1) {
-            k = *s++;
-            bone = *s++;
-            bone2 = *s++;
+            k = *group++;
+            bone = *group++;
+            bone2 = *group++;
             part = bone >> 16;
             part2 = bone2 >> 16;
             bone &= 0xFFFF;
@@ -315,11 +315,11 @@ void actorFreeWeapons(Actor *actor) {
 
 /* Draw its weapons. */
 void actorDrawWeapons(Actor *actor, u32 *ot) {
-    MATRIX own, m;
+    MATRIX own, matrix;
     u8 unused[0x20]; /* FAKE: unused */
     SVECTOR v;
-    VECTOR d;
-    s16 *p;
+    VECTOR distance;
+    s16 *bonePoint;
     MATRIX *bone;
     HeldItem *h;
     Model *model;
@@ -333,17 +333,17 @@ void actorDrawWeapons(Actor *actor, u32 *ot) {
         model = h->model;
         if (model != NULL && h->hidden == 0) {
             RotMatrixZYX_gte(&h->rot, &own);
-            actorGetPoint(actor, h->bone, (s32 *)&p, &bone);
-            own.t[0] = p[0] + (h->x >> 12);
-            own.t[1] = p[1] + (h->y >> 12);
-            own.t[2] = p[2] + (h->z >> 12);
-            CompMatrix(bone, &own, &m);
+            actorGetPoint(actor, h->bone, (s32 *)&bonePoint, &bone);
+            own.t[0] = bonePoint[0] + (h->x >> 12);
+            own.t[1] = bonePoint[1] + (h->y >> 12);
+            own.t[2] = bonePoint[2] + (h->z >> 12);
+            CompMatrix(bone, &own, &matrix);
             if (!(actor->flags & ACTOR_COLOR_LIGHTS)) {
-                SetLightMatrix(&m);
-                gHighlightMatrix = &m;
-                v.vx = m.t[0] - gShadowLight.vx;
-                v.vy = m.t[1] - gShadowLight.vy;
-                v.vz = m.t[2] - gShadowLight.vz;
+                SetLightMatrix(&matrix);
+                gHighlightMatrix = &matrix;
+                v.vx = matrix.t[0] - gShadowLight.vx;
+                v.vy = matrix.t[1] - gShadowLight.vy;
+                v.vz = matrix.t[2] - gShadowLight.vz;
                 if ((__builtin_abs(v.vx) > 0x4000) | (__builtin_abs(v.vy) > 0x4000) | (__builtin_abs(v.vz) > 0x4000)) {
                     v.vx = 0x1000;
                     v.vz = 0;
@@ -351,12 +351,12 @@ void actorDrawWeapons(Actor *actor, u32 *ot) {
                 }
                 VectorNormalSS(&v, &gLightDirection);
             } else {
-                MulMatrix0(&m, &gModelLight, &own);
+                MulMatrix0(&matrix, &gModelLight, &own);
                 SetLightMatrix(&own);
                 SetColorMatrix(&gModelLightColor);
                 SetBackColor(0xC0, 0xC0, 0xC0);
             }
-            CompMatrix(gActorCamera, &m, &own);
+            CompMatrix(gActorCamera, &matrix, &own);
             SetRotMatrix(&own);
             SetTransMatrix(&own);
             flags = model->flags;
@@ -365,14 +365,14 @@ void actorDrawWeapons(Actor *actor, u32 *ot) {
                 model->flags = flags | MODEL_TRANSLUCENT;
                 model->blend |= actor->tpage & 0x60;
             }
-            d.vx = __builtin_abs(gEyePlace.vx - own.t[0]);
-            d.vy = __builtin_abs(gEyePlace.vy - own.t[1]);
-            d.vz = __builtin_abs(gEyePlace.vz - own.t[2]);
-            near = d.vx < 0x1000;
-            if (d.vy < 0x1000) {
+            distance.vx = __builtin_abs(gEyePlace.vx - own.t[0]);
+            distance.vy = __builtin_abs(gEyePlace.vy - own.t[1]);
+            distance.vz = __builtin_abs(gEyePlace.vz - own.t[2]);
+            near = distance.vx < 0x1000;
+            if (distance.vy < 0x1000) {
                 near++;
             }
-            if (d.vz < 0x1000) {
+            if (distance.vz < 0x1000) {
                 near++;
             }
             if (actor->flags & ACTOR_COLOR_LIGHTS) {
@@ -397,16 +397,16 @@ typedef struct {
 
 /* The three colored lights turn. */
 void colorLightsTask(LightsTask *task) {
-    MATRIX m;
+    MATRIX matrix;
 
     task->rot.vx += 0x20;
     task->rot.vz += 0x40;
     task->rot.vx &= 0xFFF;
     task->rot.vz &= 0xFFF;
-    RotMatrixZYX_gte(&task->rot, &m);
-    ApplyMatrixSV(&m, &task->lights[0], (SVECTOR *)gModelLight.m[0]);
-    ApplyMatrixSV(&m, &task->lights[1], (SVECTOR *)gModelLight.m[1]);
-    ApplyMatrixSV(&m, &task->lights[2], (SVECTOR *)gModelLight.m[2]);
+    RotMatrixZYX_gte(&task->rot, &matrix);
+    ApplyMatrixSV(&matrix, &task->lights[0], (SVECTOR *)gModelLight.m[0]);
+    ApplyMatrixSV(&matrix, &task->lights[1], (SVECTOR *)gModelLight.m[1]);
+    ApplyMatrixSV(&matrix, &task->lights[2], (SVECTOR *)gModelLight.m[2]);
 }
 
 /* Does nothing. */
@@ -432,25 +432,25 @@ void actorStartColorLights(Actor *actor) {
 
 /* Draw a model with highlights (only GT3 and GT4). */
 void modelDrawHighlights(Model *model, u32 *ot) {
-    u32 *p;
+    u32 *words;
     s32 n;
 
     gHighlightFace = 0;
     if (!(model->flags & MODEL_HIDDEN)) {
-        p = (u32 *)model->prims;
-        n = *p++;
+        words = (u32 *)model->prims;
+        n = *words++;
         while (--n != -1) {
-            u32 v = *p;
+            u32 v = *words;
 
             switch (v & 0x3C) {
             case 0x34:
-                drawHighlightsGT3(model, (ModelGT3 *)p, ot);
+                drawHighlightsGT3(model, (ModelGT3 *)words, ot);
                 break;
             case 0x3C:
-                drawHighlightsGT4(model, (ModelGT4 *)p, ot);
+                drawHighlightsGT4(model, (ModelGT4 *)words, ot);
                 break;
             }
-            p += 2;
+            words += 2;
             gHighlightFace += v >> 16;
         }
     }
@@ -473,11 +473,11 @@ void drawHighlightsGT3(Model *model, ModelGT3 *f, u32 *ot) {
     u16 uv;
     s32 shift, n, face;
     SVECTOR *verts, *normals;
-    s32 l0, l1, l2;
-    u32 i0, i1, i2;
-    POLY_GT3 *p;
+    s32 light0, light1, light2;
+    u32 index0, index1, index2;
+    POLY_GT3 *poly;
 
-    p = (POLY_GT3 *)gPacket;
+    poly = (POLY_GT3 *)gPacket;
     light = gLightDirection;
     eye = gEyePlace;
     add = model->depth;
@@ -491,15 +491,15 @@ void drawHighlightsGT3(Model *model, ModelGT3 *f, u32 *ot) {
     f = ((PrimList *)f)->data;
     verts = model->verts;
     normals = model->faceNormals;
-    if ((u8 *)(p + n) < gPacketEnd) {
+    if ((u8 *)(poly + n) < gPacketEnd) {
         while (--n != -1) {
-            i1 = *(u32 *)&f->i0;
-            i2 = *(u32 *)f->uv2;
-            i0 = i1 & 0xFFFF;
-            i1 >>= 16;
-            uv = i2;
-            i2 >>= 16;
-            gte_ldv3(&verts[i0], &verts[i1], &verts[i2]);
+            index1 = *(u32 *)&f->i0;
+            index2 = *(u32 *)f->uv2;
+            index0 = index1 & 0xFFFF;
+            index1 >>= 16;
+            uv = index2;
+            index2 >>= 16;
+            gte_ldv3(&verts[index0], &verts[index1], &verts[index2]);
             gte_rtpt();
             gte_stflg(&t);
             if (t < 0) {
@@ -527,35 +527,35 @@ void drawHighlightsGT3(Model *model, ModelGT3 *f, u32 *ot) {
             c2 = f->c[2];
             c1 = f->c[1];
             c0 = f->c[0];
-            l0 = highlightAt(&normals[face], &verts[i0], &eye, &light);
-            l1 = highlightAt(&normals[face], &verts[i1], &eye, &light);
-            l2 = highlightAt(&normals[face], &verts[i2], &eye, &light);
-            ADD_LIGHT(c2, l2);
-            ADD_LIGHT(c1, l1);
-            ADD_LIGHT(c0, l0);
+            light0 = highlightAt(&normals[face], &verts[index0], &eye, &light);
+            light1 = highlightAt(&normals[face], &verts[index1], &eye, &light);
+            light2 = highlightAt(&normals[face], &verts[index2], &eye, &light);
+            ADD_LIGHT(c2, light2);
+            ADD_LIGHT(c1, light1);
+            ADD_LIGHT(c0, light0);
             c0.cd |= translucent;
-            *(s32 *)&p->x0 = xy0;
-            *(s32 *)&p->x1 = xy1;
-            *(s32 *)&p->x2 = xy2;
-            *(s32 *)&p->r0 = *(s32 *)&c0;
-            *(s32 *)&p->r1 = *(s32 *)&c1;
-            *(s32 *)&p->r2 = *(s32 *)&c2;
-            *(u32 *)&p->u0 = *(u32 *)f->uv0;
+            *(s32 *)&poly->x0 = xy0;
+            *(s32 *)&poly->x1 = xy1;
+            *(s32 *)&poly->x2 = xy2;
+            *(s32 *)&poly->r0 = *(s32 *)&c0;
+            *(s32 *)&poly->r1 = *(s32 *)&c1;
+            *(s32 *)&poly->r2 = *(s32 *)&c2;
+            *(u32 *)&poly->u0 = *(u32 *)f->uv0;
             if (translucent) {
-                *(u32 *)&p->u1 = (*(u32 *)f->uv1 & 0xFF9FFFFF) | blend;
+                *(u32 *)&poly->u1 = (*(u32 *)f->uv1 & 0xFF9FFFFF) | blend;
             } else {
-                *(u32 *)&p->u1 = *(u32 *)f->uv1;
+                *(u32 *)&poly->u1 = *(u32 *)f->uv1;
             }
-            *(u16 *)&p->u2 = uv;
-            gte_AddPrim(&ot[otz], p, 0x0900);
-            p++;
+            *(u16 *)&poly->u2 = uv;
+            gte_AddPrim(&ot[otz], poly, 0x0900);
+            poly++;
         next:
             do { /* FAKE: only decides the registers */
                 f++;
             } while (0);
             face++;
         }
-        gPacket = (u8 *)p;
+        gPacket = (u8 *)poly;
     }
 }
 
@@ -566,11 +566,11 @@ void drawHighlightsGT4(Model *model, ModelGT4 *f, u32 *ot) {
     s32 t, opz, xy0, xy1, xy2, xy3, otz;
     s32 translucent, blend, add, last, shift, n, face;
     SVECTOR *verts, *normals;
-    s32 l0, l1, l2, l3;
-    u32 i0, i1, i2, i3;
-    POLY_GT4 *p;
+    s32 light0, light1, light2, light3;
+    u32 index0, index1, index2, index3;
+    POLY_GT4 *poly;
 
-    p = (POLY_GT4 *)gPacket;
+    poly = (POLY_GT4 *)gPacket;
     light = gLightDirection;
     eye = gEyePlace;
     add = model->depth;
@@ -584,15 +584,15 @@ void drawHighlightsGT4(Model *model, ModelGT4 *f, u32 *ot) {
     f = ((PrimList *)f)->data;
     verts = model->verts;
     normals = model->faceNormals;
-    if ((u8 *)(p + n) < gPacketEnd) {
+    if ((u8 *)(poly + n) < gPacketEnd) {
         while (--n != -1) {
-            i1 = *(u32 *)&f->i[0];
-            i3 = *(u32 *)&f->i[2];
-            i0 = i1 & 0xFFFF;
-            i1 >>= 16;
-            i2 = i3 & 0xFFFF;
-            i3 >>= 16;
-            gte_ldv3(&verts[i0], &verts[i1], &verts[i2]);
+            index1 = *(u32 *)&f->i[0];
+            index3 = *(u32 *)&f->i[2];
+            index0 = index1 & 0xFFFF;
+            index1 >>= 16;
+            index2 = index3 & 0xFFFF;
+            index3 >>= 16;
+            gte_ldv3(&verts[index0], &verts[index1], &verts[index2]);
             gte_rtpt();
             gte_stflg(&t);
             if (t & 0x80000000) {
@@ -604,7 +604,7 @@ void drawHighlightsGT4(Model *model, ModelGT4 *f, u32 *ot) {
                 goto next;
             }
             gte_stsxy3(&xy0, &xy1, &xy2);
-            gte_ldv0(&verts[i3]);
+            gte_ldv0(&verts[index3]);
             gte_rtps();
             gte_stflg(&t);
             if (t & 0x80000000) {
@@ -628,51 +628,51 @@ void drawHighlightsGT4(Model *model, ModelGT4 *f, u32 *ot) {
             c2 = f->c[2];
             c1 = f->c[1];
             c0 = f->c[0];
-            l0 = highlightAt(&normals[face], &verts[i0], &eye, &light);
-            l1 = highlightAt(&normals[face], &verts[i1], &eye, &light);
-            l2 = highlightAt(&normals[face], &verts[i2], &eye, &light);
-            l3 = highlightAt(&normals[face], &verts[i3], &eye, &light);
-            ADD_LIGHT(c3, l3);
-            ADD_LIGHT(c2, l2);
-            ADD_LIGHT(c1, l1);
-            ADD_LIGHT(c0, l0);
+            light0 = highlightAt(&normals[face], &verts[index0], &eye, &light);
+            light1 = highlightAt(&normals[face], &verts[index1], &eye, &light);
+            light2 = highlightAt(&normals[face], &verts[index2], &eye, &light);
+            light3 = highlightAt(&normals[face], &verts[index3], &eye, &light);
+            ADD_LIGHT(c3, light3);
+            ADD_LIGHT(c2, light2);
+            ADD_LIGHT(c1, light1);
+            ADD_LIGHT(c0, light0);
             c0.cd |= translucent;
-            *(s32 *)&p->x0 = xy0;
-            *(s32 *)&p->x1 = xy1;
-            *(s32 *)&p->x2 = xy2;
-            *(s32 *)&p->x3 = xy3;
+            *(s32 *)&poly->x0 = xy0;
+            *(s32 *)&poly->x1 = xy1;
+            *(s32 *)&poly->x2 = xy2;
+            *(s32 *)&poly->x3 = xy3;
             xy0 = *(u32 *)f->uv2;       /* FAKE: in xy0, only decides the stack */
-            *(s32 *)&p->r0 = *(s32 *)&c0;
-            *(s32 *)&p->r1 = *(s32 *)&c1;
-            *(s32 *)&p->r2 = *(s32 *)&c2;
-            *(s32 *)&p->r3 = *(s32 *)&c3;
-            *(u32 *)&p->u0 = *(u32 *)f->uv0;
+            *(s32 *)&poly->r0 = *(s32 *)&c0;
+            *(s32 *)&poly->r1 = *(s32 *)&c1;
+            *(s32 *)&poly->r2 = *(s32 *)&c2;
+            *(s32 *)&poly->r3 = *(s32 *)&c3;
+            *(u32 *)&poly->u0 = *(u32 *)f->uv0;
             if (translucent) {
-                *(u32 *)&p->u1 = (*(u32 *)f->uv1 & 0xFF9FFFFF) | blend;
+                *(u32 *)&poly->u1 = (*(u32 *)f->uv1 & 0xFF9FFFFF) | blend;
             } else {
-                *(u32 *)&p->u1 = *(u32 *)f->uv1;
+                *(u32 *)&poly->u1 = *(u32 *)f->uv1;
             }
-            *(u16 *)&p->u2 = *(u16 *)&xy0;
-            *(u16 *)&p->u3 = ((u16 *)&xy0)[1];
-            gte_AddPrim(&ot[otz], p, 0x0C00);
-            p++;
+            *(u16 *)&poly->u2 = *(u16 *)&xy0;
+            *(u16 *)&poly->u3 = ((u16 *)&xy0)[1];
+            gte_AddPrim(&ot[otz], poly, 0x0C00);
+            poly++;
         next:
             f++;
             face++;
         }
-        gPacket = (u8 *)p;
+        gPacket = (u8 *)poly;
     }
 }
 
 #define gte_llv0() __asm__ volatile ("nop; nop; mvmva 1, 1, 0, 3, 0")
 /* How bright a highlight is at a corner, 0 to 0xFF: how well the light that the face reflects hits the eye, to the power of 12. */
 s32 highlightAt(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light) {
-    SVECTOR n, v, e, l, r;
-    s32 s, t;
+    SVECTOR n, v, delta, toLight, r;
+    s32 shine, t;
 
-    l.vx = -light->vx;
-    l.vy = -light->vy;
-    l.vz = -light->vz;
+    toLight.vx = -light->vx;
+    toLight.vy = -light->vy;
+    toLight.vz = -light->vz;
     gte_ldv0(normal);
     gte_llv0();
     gte_stsvir(&n);
@@ -683,30 +683,30 @@ s32 highlightAt(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light) 
     v.vx += gHighlightMatrix->t[0];
     v.vy += gHighlightMatrix->t[1];
     v.vz += gHighlightMatrix->t[2];
-    e.vx = eye->vx - v.vx;
-    e.vy = eye->vy - v.vy;
-    e.vz = eye->vz - v.vz;
-    VectorNormalSS(&e, &e);
-    s = (n.vx * l.vx + n.vy * l.vy + n.vz * l.vz) >> 11;
-    if (s > 0) {
-        r.vx = ((s * n.vx) >> 12) - l.vx;
-        r.vy = ((s * n.vy) >> 12) - l.vy;
-        r.vz = ((s * n.vz) >> 12) - l.vz;
+    delta.vx = eye->vx - v.vx;
+    delta.vy = eye->vy - v.vy;
+    delta.vz = eye->vz - v.vz;
+    VectorNormalSS(&delta, &delta);
+    shine = (n.vx * toLight.vx + n.vy * toLight.vy + n.vz * toLight.vz) >> 11;
+    if (shine > 0) {
+        r.vx = ((shine * n.vx) >> 12) - toLight.vx;
+        r.vy = ((shine * n.vy) >> 12) - toLight.vy;
+        r.vz = ((shine * n.vz) >> 12) - toLight.vz;
         VectorNormalSS(&r, &r);
-        s = (r.vx * e.vx + r.vy * e.vy + r.vz * e.vz) >> 12;
-        if (s > 0) {
-            s = (s * s) >> 12;
-            s = (s * s) >> 12;
-            t = s;
-            s = (s * s) >> 12;
-            s = (s * t) >> 16;
-            if (s >= 0x100) {
-                s = 0xFF;
+        shine = (r.vx * delta.vx + r.vy * delta.vy + r.vz * delta.vz) >> 12;
+        if (shine > 0) {
+            shine = (shine * shine) >> 12;
+            shine = (shine * shine) >> 12;
+            t = shine;
+            shine = (shine * shine) >> 12;
+            shine = (shine * t) >> 16;
+            if (shine >= 0x100) {
+                shine = 0xFF;
             }
             goto end;
         }
     }
-    s = 0;
+    shine = 0;
 end:
-    return s;
+    return shine;
 }

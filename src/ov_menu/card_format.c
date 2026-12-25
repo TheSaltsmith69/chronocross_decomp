@@ -37,14 +37,14 @@ s32 _card_format(s32 ch) {
     s32 i;
 
     for (i = 0; i < 15; i++) {
-        CardEntry *e;
+        CardEntry *entry;
         bzero(gCardFormatFrame, 0x80);
-        e = &gCardFormatEntries[i];
-        bzero(e, 0x20);
+        entry = &gCardFormatEntries[i];
+        bzero(entry, 0x20);
         gCardFormatEntries[i].state = 0xA0;
         gCardFormatEntries[i].size = 0;
         gCardFormatEntries[i].next = 0xFFFF;
-        *(Bytes32 *)gCardFormatFrame = *(Bytes32 *)e;
+        *(Bytes32 *)gCardFormatFrame = *(Bytes32 *)entry;
         if (cardWriteChecked(ch, i + 1, gCardFormatFrame) != 1) {
             return 0;
         }

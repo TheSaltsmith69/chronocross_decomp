@@ -36,7 +36,7 @@ void Kz_ActionRead(void) {
     BattleAction *action = getAction();
     BattleChar *who;
     s32 file, size;
-    void *p;
+    void *place;
 
     if (action != 0) {
         switch (action->kind) {
@@ -55,10 +55,10 @@ void Kz_ActionRead(void) {
             size = fileSize(file);
             fileNameOnPc(file);
             memNameNext("ATTACK RES");
-            p = memAlloc(size, 1, 4);
+            place = memAlloc(size, 1, 4);
             gAttackLoads[0].file = file;
-            gAttackLoads[0].dst = p;
-            gAttackResources = p;
+            gAttackLoads[0].dst = place;
+            gAttackResources = place;
             gAttackLoaded = 1;
             hitTargetsAlloc();
             hitTargetsStart();
@@ -151,15 +151,15 @@ void Kz_resourceOpenExec(Resource *p) {
 /* Let the caster attack, and the targets take it. */
 void Kz_ActionStart(void) {
     BattleAction *action = getAction();
-    BattleChar *c;
-    Resource *s;
+    BattleChar *caster;
+    Resource *attackRes;
     Actor *actor;
-    Resource *p;
+    Resource *scriptRes;
     s32 digit, n, k;
     void *seq;
     u32 type1, type2, type3;
     s32 w;
-    BattleChar *q;
+    BattleChar *targetWho;
 
     if (action == 0)
         return;
@@ -167,43 +167,43 @@ void Kz_ActionStart(void) {
     case 0:
         break;
     case 1:
-        c = lookupCaster(0);
-        if (c == 0)
+        caster = lookupCaster(0);
+        if (caster == 0)
             errorPrint("Kz_ActionStart()\n  " CASTER_IS_NULL);
-        actor = c->actor;
-        s = gAttackResources;
-        if (s == 0)
+        actor = caster->actor;
+        attackRes = gAttackResources;
+        if (attackRes == 0)
             errorPrint("Kz_ActionStart()\n  " NOT_LOADED);
-        if ((s->flags & 0x3F) == 0) {
-            Kz_resourceOpenExec(s);
-            p = fileFindResource(0x19, 0x307461, s->flags & 0x3F); /* "at0" */
-            if (p == 0)
+        if ((attackRes->flags & 0x3F) == 0) {
+            Kz_resourceOpenExec(attackRes);
+            scriptRes = fileFindResource(0x19, 0x307461, attackRes->flags & 0x3F); /* "at0" */
+            if (scriptRes == 0)
                 errorPrint("Kz_ActionStart()\n  " NO_MOTION);
-            w = (s32)resourceData(p);
+            w = (s32)resourceData(scriptRes);
             actor->motions = (void *)w;
             actorSetMoreMotions(actor, (void *)w);
             /* names that end with s, m or l and the caster's digit: '_' in its place, the script asks for that */
             type1 = 's' << 8;
             type2 = 'm' << 8;
             type3 = 'l' << 8;
-            p = 0;
-            digit = c->variant + '0';
-            while ((p = fileFindNextResource(p, 0xA, 0, s->flags & 0x3F)) != 0) {
-                w = p->name;
+            scriptRes = 0;
+            digit = caster->variant + '0';
+            while ((scriptRes = fileFindNextResource(scriptRes, 0xA, 0, attackRes->flags & 0x3F)) != 0) {
+                w = scriptRes->name;
                 if ((w & 0xFF) == digit && ((w & 0xFF00) == type1 || (w & 0xFF00) == type2 || (w & 0xFF00) == type3)) {
-                    k = p->name & ~0xFF;
-                    resourceSetName(p, k | '_');
+                    k = scriptRes->name & ~0xFF;
+                    resourceSetName(scriptRes, k | '_');
                 }
             }
             /* the same for the other type, with the next lower digit if there is none */
             do {
                 n = 0;
-                p = 0;
-                while ((p = fileFindNextResource(p, 0x16, 0, s->flags & 0x3F)) != 0) {
-                    w = p->name;
+                scriptRes = 0;
+                while ((scriptRes = fileFindNextResource(scriptRes, 0x16, 0, attackRes->flags & 0x3F)) != 0) {
+                    w = scriptRes->name;
                     if ((w & 0xFF) == digit && ((w & 0xFF00) == type1 || (w & 0xFF00) == type2 || (w & 0xFF00) == type3)) {
-                        k = p->name & ~0xFF;
-                        resourceSetName(p, k | '_');
+                        k = scriptRes->name & ~0xFF;
+                        resourceSetName(scriptRes, k | '_');
                         n++;
                     }
                 }
@@ -218,23 +218,23 @@ void Kz_ActionStart(void) {
             gTargetFinder = gOldTargetFunc;
             gOldTargetFunc = 0;
         }
-        p = fileFindResource(0x1A, 0x6B7461, s->flags & 0x3F); /* "atk" */
-        if (p == 0)
+        scriptRes = fileFindResource(0x1A, 0x6B7461, attackRes->flags & 0x3F); /* "atk" */
+        if (scriptRes == 0)
             errorPrint("Kz_ActionStart()\n  " NO_SEQUENCE);
-        seq = resourceData(p);
+        seq = resourceData(scriptRes);
         scriptSetMore(actor, seq);
         n = 0;
-        while ((q = lookupTarget(n)) != 0) {
-            if (q->actor)
-                scriptSetMore(q->actor, seq);
+        while ((targetWho = lookupTarget(n)) != 0) {
+            if (targetWho->actor)
+                scriptSetMore(targetWho->actor, seq);
             n++;
         }
         hitTargetsKeep();
         if (gOldTargetFunc == 0)
             gOldTargetFunc = gTargetFinder;
         setTargetFinder(getHitTarget);
-        w = c->motion;
-        scriptStart(c->actor, w, 0);
+        w = caster->motion;
+        scriptStart(caster->actor, w, 0);
         semaphoreUp();
         gAttackHand ^= 1;
         break;
@@ -319,26 +319,26 @@ BattleChar *getHitTarget(s32 i) {
 /* Draw a character in battle. */
 void fighterDraw(Actor *actor, u32 *ot) {
     VECTOR v;
-    SVECTOR s;
+    SVECTOR rot;
     s32 i, n;
-    u8 f;
+    u8 codes;
 
     if (!(actor->flags & 1)) {
         gVertsOut = gVertsDrawn = gVertBuffer;
         gDepthsOut = gDepthsDrawn = gDepthBuffer;
         actorGetPointPos(actor, 9, &v);
-        s.vx = v.vx;
-        s.vy = v.vy;
-        s.vz = v.vz;
-        lightsApply(&s, 0);
+        rot.vx = v.vx;
+        rot.vy = v.vy;
+        rot.vz = v.vz;
+        lightsApply(&rot, 0);
         if (actor->flags & 0x160) {
             actorSkin(actor, gVertsOut, gDepthsOut);
         } else {
             n = actorFileCountMeshes(actor->model);
-            for (i = 0, f = 0; i < n; i++) {
-                f |= actor->colors[i].cd;
+            for (i = 0, codes = 0; i < n; i++) {
+                codes |= actor->colors[i].cd;
             }
-            if (f & 0x60) {
+            if (codes & 0x60) {
                 actorSkin(actor, gVertsOut, gDepthsOut);
             } else {
                 actorTransformVerts(actor, &gVertsOut);
@@ -356,38 +356,38 @@ void fighterDraw(Actor *actor, u32 *ot) {
 
 /* Draw the parts of its model. */
 void fighterDrawParts(Actor *actor, u32 *ot) {
-    CVECTOR c;
-    s32 *q;
+    CVECTOR color;
+    s32 *list;
     s32 i, n, type, count;
     void *data;
 
     for (i = *actor->model->meshes - 1; i >= 0; i--) {
-        actorMeshPrims(actor, i, &q);
-        n = *q++;
-        c = actor->colors[i];
-        gModelColor.r = actor->color.r * c.r / 128;
-        gModelColor.g = actor->color.g * c.g / 128;
-        gModelColor.b = actor->color.b * c.b / 128;
-        gModelColor.cd = (c.cd | actor->flags) & 2;
+        actorMeshPrims(actor, i, &list);
+        n = *list++;
+        color = actor->colors[i];
+        gModelColor.r = actor->color.r * color.r / 128;
+        gModelColor.g = actor->color.g * color.g / 128;
+        gModelColor.b = actor->color.b * color.b / 128;
+        gModelColor.cd = (color.cd | actor->flags) & 2;
         if (actor->flags & 2) {
             gModelTPage = actor->tpage;
         } else {
-            gModelTPage = (actor->tpage & 0xFF9F) | ((c.cd & 0xC) << 3);
+            gModelTPage = (actor->tpage & 0xFF9F) | ((color.cd & 0xC) << 3);
         }
-        if (!(c.cd & 1)) {
+        if (!(color.cd & 1)) {
             do {
-                type = *q++;
-                data = (void *)*q++;
+                type = *list++;
+                data = (void *)*list++;
                 count = type >> 16;
                 type &= 0xFFFF;
-                gModelColor.cd = (c.cd | actor->flags) & 2;
+                gModelColor.cd = (color.cd | actor->flags) & 2;
                 switch (type) {
                 case 0x24:
-                    if ((actor->flags & 0x160) || (c.cd & 0x60)) {
-                        gModelColor.cd = c.cd;
+                    if ((actor->flags & 0x160) || (color.cd & 0x60)) {
+                        gModelColor.cd = color.cd;
                         actorDrawFT3(actor, data, count, ot);
                     } else if (gPacket + count * sizeof(POLY_FT3) < gPacketEnd) {
-                        if (c.cd & 0x10) {
+                        if (color.cd & 0x10) {
                             fighterDrawFT3Far(actor, data, count, ot);
                         } else {
                             fighterDrawFT3(actor, data, count, ot);
@@ -395,11 +395,11 @@ void fighterDrawParts(Actor *actor, u32 *ot) {
                     }
                     break;
                 case 0x2C:
-                    if ((actor->flags & 0x160) || (c.cd & 0x60)) {
-                        gModelColor.cd = c.cd;
+                    if ((actor->flags & 0x160) || (color.cd & 0x60)) {
+                        gModelColor.cd = color.cd;
                         actorDrawFT4(actor, data, count, ot);
                     } else if (gPacket + count * sizeof(POLY_FT4) < gPacketEnd) {
-                        if (c.cd & 0x10) {
+                        if (color.cd & 0x10) {
                             fighterDrawFT4Far(actor, data, count, ot);
                         } else {
                             fighterDrawFT4(actor, data, count, ot);
@@ -730,7 +730,7 @@ void ordersStep(void) {
             }
         } else if (v == -2) {
             s32 n;
-            u8 f;
+            u8 isFree;
 
             if (gBattle.idle == 0) {
                 return;
@@ -748,8 +748,8 @@ void ordersStep(void) {
                 gBattleScripts->norders[i] = -1;
                 gFighters[i].s.wait = gFighters[i].c.turnTime + randomRange(0, gFighters[i].c.turnTime >> 2);
                 end = 1;
-                f = nobodyHasTurn();
-                if (f) {
+                isFree = nobodyHasTurn();
+                if (isFree) {
                     gBattle.cameraShot = 0;
                     gBattle.enemyFirst = 0;
                     gBattle.partyStopped = 0;
@@ -778,20 +778,20 @@ const s32 jtbl_800A3B40_pad = 0;
 
 /* Let the time pass until the next enemy has its turn; the party gets stamina for it. */
 void timePass(void) {
-    s32 m;
+    s32 shortest;
     s32 i;
 
-    m = 0xFF;
+    shortest = 0xFF;
     for (i = 3; i < 9; i++) {
         if (hasFighterBit(gTakingPart, i)) {
-            if (gFighters[i].s.wait != 0 && m >= gFighters[i].s.wait && gFighters[i].s.hidden == 0) {
-                m = (u8)gFighters[i].s.wait;
+            if (gFighters[i].s.wait != 0 && shortest >= gFighters[i].s.wait && gFighters[i].s.hidden == 0) {
+                shortest = (u8)gFighters[i].s.wait;
             }
         }
     }
     for (i = 0; i < 9; i++) {
         if (hasFighterBit(gTakingPart, i)) {
-            gFighters[i].s.wait -= (u8)m;
+            gFighters[i].s.wait -= (u8)shortest;
             if (gFighters[i].s.wait < 0) {
                 gFighters[i].s.wait = 0;
             }
@@ -799,7 +799,7 @@ void timePass(void) {
     }
     for (i = 0; i < 3; i++) {
         if (fighterIsAlive(i)) {
-            gFighters[i].s.stamina += m * (gFighters[i].c.staminaRecovery + gFighterBonuses[i].staminaRecovery);
+            gFighters[i].s.stamina += shortest * (gFighters[i].c.staminaRecovery + gFighterBonuses[i].staminaRecovery);
             if (gFighters[i].s.stamina > 70) {
                 gFighters[i].s.stamina = 70;
             }

@@ -64,22 +64,22 @@ void textStart(s32 i, TextWindow *p, s32 lo, s32 hi) {
 
 /* Begin to load the text of the next message. */
 void messageLoad(void) {
-    TextWindow *m = gTextWindows;
-    Message *s = &gMessages[gMessageShown & 0xF];
+    TextWindow *window = gTextWindows;
+    Message *message = &gMessages[gMessageShown & 0xF];
     TextEntry *x;
     s32 lo, hi;
 
-    if (s->stage != 0 && s->stage != 2 && s->stage != 3 && m->wait == 0) {
-        x = &((TextEntry *)gBattleTexts)[s->text];
+    if (message->stage != 0 && message->stage != 2 && message->stage != 3 && window->wait == 0) {
+        x = &((TextEntry *)gBattleTexts)[message->text];
         lo = x[0].offset;
         hi = x[1].offset;
-        m->text = gBattleTexts + lo;
-        textStart(0, m, lo, hi);
-        m->vramX = 0x3C0;
-        m->vramY = 0x1EA;
-        m->x = 0x20;
-        m->y = 0x90;
-        s->stage = 2;
+        window->text = gBattleTexts + lo;
+        textStart(0, window, lo, hi);
+        window->vramX = 0x3C0;
+        window->vramY = 0x1EA;
+        window->x = 0x20;
+        window->y = 0x90;
+        message->stage = 2;
     }
 }
 
@@ -99,96 +99,96 @@ void messageOpen(void) {
 
 /* A letter of a text, with its shadow, ... */
 void textDrawLetter(s16 x, s16 y, u8 u, u8 v, u8 color) {
-    POLY_FT4 *p, *q;
+    POLY_FT4 *poly, *shadow;
 
-    p = (POLY_FT4 *)gPacket;
-    gPacket = (u8 *)(p + 1);
-    SetPolyFT4(p);
-    p->x0 = x;
-    p->y0 = y;
-    p->x1 = x + 12;
-    p->y1 = y;
-    p->x2 = x;
-    p->y2 = y + 12;
-    p->x3 = x + 12;
-    p->y3 = y + 12;
-    p->u0 = u;
-    p->v0 = v;
-    p->u1 = u + 12;
-    p->v1 = v;
-    p->u2 = u;
-    p->v2 = v + 12;
-    p->u3 = u + 12;
-    p->v3 = v + 12;
-    p->tpage = GetTPage(0, 0, gLetterPageX, 0x100);
-    p->clut = GetClut(color * 16 + 0x100, 0xFF);
-    p->r0 = gTextWindows[gTextWindow].r;
-    p->g0 = gTextWindows[gTextWindow].g;
-    p->b0 = gTextWindows[gTextWindow].b;
-    AddPrim(gDrawBuffer->ot2, p);
-    q = (POLY_FT4 *)gPacket;
-    gPacket = (u8 *)(q + 1);
-    memmove(q, p, sizeof(POLY_FT4));
-    q->x0 = x + 1;
-    q->y0 = y + 1;
-    q->x1 = x + 13;
-    q->y1 = y + 1;
-    q->x2 = x + 1;
-    q->y2 = y + 13;
-    q->x3 = x + 13;
-    q->y3 = y + 13;
-    q->clut = GetClut(color * 16 + 0x140, 0xFF);
-    q->r0 = 0x80;
-    q->g0 = 0x80;
-    q->b0 = 0x80;
-    AddPrim(gDrawBuffer->ot2, q);
+    poly = (POLY_FT4 *)gPacket;
+    gPacket = (u8 *)(poly + 1);
+    SetPolyFT4(poly);
+    poly->x0 = x;
+    poly->y0 = y;
+    poly->x1 = x + 12;
+    poly->y1 = y;
+    poly->x2 = x;
+    poly->y2 = y + 12;
+    poly->x3 = x + 12;
+    poly->y3 = y + 12;
+    poly->u0 = u;
+    poly->v0 = v;
+    poly->u1 = u + 12;
+    poly->v1 = v;
+    poly->u2 = u;
+    poly->v2 = v + 12;
+    poly->u3 = u + 12;
+    poly->v3 = v + 12;
+    poly->tpage = GetTPage(0, 0, gLetterPageX, 0x100);
+    poly->clut = GetClut(color * 16 + 0x100, 0xFF);
+    poly->r0 = gTextWindows[gTextWindow].r;
+    poly->g0 = gTextWindows[gTextWindow].g;
+    poly->b0 = gTextWindows[gTextWindow].b;
+    AddPrim(gDrawBuffer->ot2, poly);
+    shadow = (POLY_FT4 *)gPacket;
+    gPacket = (u8 *)(shadow + 1);
+    memmove(shadow, poly, sizeof(POLY_FT4));
+    shadow->x0 = x + 1;
+    shadow->y0 = y + 1;
+    shadow->x1 = x + 13;
+    shadow->y1 = y + 1;
+    shadow->x2 = x + 1;
+    shadow->y2 = y + 13;
+    shadow->x3 = x + 13;
+    shadow->y3 = y + 13;
+    shadow->clut = GetClut(color * 16 + 0x140, 0xFF);
+    shadow->r0 = 0x80;
+    shadow->g0 = 0x80;
+    shadow->b0 = 0x80;
+    AddPrim(gDrawBuffer->ot2, shadow);
 }
 
 /* ... and a narrow one. */
 void textDrawNarrowLetter(s16 x, s16 y, u8 u, u8 v, u8 color) {
-    POLY_FT4 *p, *q;
+    POLY_FT4 *poly, *shadow;
 
-    p = (POLY_FT4 *)gPacket;
-    gPacket = (u8 *)(p + 1);
-    SetPolyFT4(p);
-    p->u0 = u;
-    p->v0 = v;
-    p->u1 = u + 8;
-    p->v1 = v;
-    p->u2 = u;
-    p->v2 = v + 12;
-    p->u3 = u + 8;
-    p->v3 = v + 12;
-    p->x0 = x;
-    p->y0 = y;
-    p->x1 = x + 8;
-    p->y1 = y;
-    p->x2 = x;
-    p->y2 = y + 12;
-    p->x3 = x + 8;
-    p->y3 = y + 12;
-    p->tpage = GetTPage(0, 0, gLetterPageX, 0x100);
-    p->clut = GetClut(color * 16 + 0x100, 0xFF);
-    p->r0 = gTextWindows[gTextWindow].r;
-    p->g0 = gTextWindows[gTextWindow].g;
-    p->b0 = gTextWindows[gTextWindow].b;
-    AddPrim(gDrawBuffer->ot2, p);
-    q = (POLY_FT4 *)gPacket;
-    gPacket = (u8 *)(q + 1);
-    memmove(q, p, sizeof(POLY_FT4));
-    q->x0 = x + 1;
-    q->y0 = y + 1;
-    q->x1 = x + 9;
-    q->y1 = y + 1;
-    q->x2 = x + 1;
-    q->y2 = y + 13;
-    q->x3 = x + 9;
-    q->y3 = y + 13;
-    q->clut = GetClut(color * 16 + 0x140, 0xFF);
-    q->r0 = 0x80;
-    q->g0 = 0x80;
-    q->b0 = 0x80;
-    AddPrim(gDrawBuffer->ot2, q);
+    poly = (POLY_FT4 *)gPacket;
+    gPacket = (u8 *)(poly + 1);
+    SetPolyFT4(poly);
+    poly->u0 = u;
+    poly->v0 = v;
+    poly->u1 = u + 8;
+    poly->v1 = v;
+    poly->u2 = u;
+    poly->v2 = v + 12;
+    poly->u3 = u + 8;
+    poly->v3 = v + 12;
+    poly->x0 = x;
+    poly->y0 = y;
+    poly->x1 = x + 8;
+    poly->y1 = y;
+    poly->x2 = x;
+    poly->y2 = y + 12;
+    poly->x3 = x + 8;
+    poly->y3 = y + 12;
+    poly->tpage = GetTPage(0, 0, gLetterPageX, 0x100);
+    poly->clut = GetClut(color * 16 + 0x100, 0xFF);
+    poly->r0 = gTextWindows[gTextWindow].r;
+    poly->g0 = gTextWindows[gTextWindow].g;
+    poly->b0 = gTextWindows[gTextWindow].b;
+    AddPrim(gDrawBuffer->ot2, poly);
+    shadow = (POLY_FT4 *)gPacket;
+    gPacket = (u8 *)(shadow + 1);
+    memmove(shadow, poly, sizeof(POLY_FT4));
+    shadow->x0 = x + 1;
+    shadow->y0 = y + 1;
+    shadow->x1 = x + 9;
+    shadow->y1 = y + 1;
+    shadow->x2 = x + 1;
+    shadow->y2 = y + 13;
+    shadow->x3 = x + 9;
+    shadow->y3 = y + 13;
+    shadow->clut = GetClut(color * 16 + 0x140, 0xFF);
+    shadow->r0 = 0x80;
+    shadow->g0 = 0x80;
+    shadow->b0 = 0x80;
+    AddPrim(gDrawBuffer->ot2, shadow);
 }
 
 /* Draw both texts as far as they have been typed, following the control codes in them: 0: end, 1: new line,
@@ -196,18 +196,18 @@ void textDrawNarrowLetter(s16 x, s16 y, u8 u, u8 v, u8 color) {
 void textDraw(void) {
     s32 w, x, y, n, col, line;
     TextWindow *t;
-    Message *e;
-    u8 *s, *back, *p;
+    Message *message;
+    u8 *letter, *back, *nameCode;
     u8 u, v, sub, b3B, go, ins;
 
     for (w = 0; w < 2; w++) {
         if (gWindowStates[w + 3] != 2)
             continue;
         t = &gTextWindows[w];
-        e = &gMessages[gMessageShown & 0xF];
+        message = &gMessages[gMessageShown & 0xF];
         if (t->on == 0)
             continue;
-        s = t->shown;
+        letter = t->shown;
         x = t->x;
         y = t->y;
         gTextWindow = w;
@@ -226,12 +226,12 @@ void textDraw(void) {
         n = t->firstLetter;
         col = n - n / 64 * 64;
         line = 0;
-        for (; n < t->nloaded; s++) {
+        for (; n < t->nloaded; letter++) {
             if (!go)
                 break;
-            if (*s >= 0x20) {
+            if (*letter >= 0x20) {
                 textDrawLetter(x, y, u, v, sub);
-                x += gLetterWidths[*s - 0x20];
+                x += gLetterWidths[*letter - 0x20];
                 if (++sub >= 4) {
                     sub = 0;
                     u += 0x10;
@@ -244,15 +244,15 @@ void textDraw(void) {
                     v += 0xC;
                 }
             } else if (ins) {
-                switch (*s) {
+                switch (*letter) {
                 case 0:
                 case 1:
-                    s = back;
+                    letter = back;
                     ins = 0;
                     break;
                 }
             } else {
-                switch (*s) {
+                switch (*letter) {
                 case 0:
                     fontSelect(0xAC);
                     fontDrawPlain(x, y - 8, ((gBattleFrame & 0x3F) >> 3) + 1);
@@ -265,55 +265,55 @@ void textDraw(void) {
                     break;
                 case 0x15:
                     ins = 1;
-                    s++;
-                    back = s;
-                    if (e->who < 0x40) {
-                        s = gSaveNames[e->who];
+                    letter++;
+                    back = letter;
+                    if (message->who < 0x40) {
+                        letter = gSaveNames[message->who];
                     } else {
-                        s = archiveText(6, e->who - 0x40);
+                        letter = archiveText(6, message->who - 0x40);
                     }
-                    s--;
+                    letter--;
                     break;
                 case 7:
                     ins = 1;
-                    s += 2;
-                    back = s;
-                    if (e->what >= 0x200) {
-                        s = archiveText(4, e->what - 0x200);
+                    letter += 2;
+                    back = letter;
+                    if (message->what >= 0x200) {
+                        letter = archiveText(4, message->what - 0x200);
                     } else {
-                        s = archiveText(0, e->what);
+                        letter = archiveText(0, message->what);
                     }
-                    s--;
+                    letter--;
                     break;
                 case 9:
                     ins = 1;
-                    s++;
-                    p = s++;
-                    back = s;
-                    s = archiveText(6, (p[1] << 8) | p[0]);
-                    s--;
+                    letter++;
+                    nameCode = letter++;
+                    back = letter;
+                    letter = archiveText(6, (nameCode[1] << 8) | nameCode[0]);
+                    letter--;
                     break;
                 case 0x1A:
                     ins = 1;
-                    s++;
-                    back = s;
-                    s = gBattleTextNumbers[gBattleScripts->vars[*s + 0x1C]];
-                    s--;
+                    letter++;
+                    back = letter;
+                    letter = gBattleTextNumbers[gBattleScripts->vars[*letter + 0x1C]];
+                    letter--;
                     break;
                 case 0xE:
-                    s++;
-                    t->r = gBattleTextColors[*s][0];
-                    t->g = gBattleTextColors[*s][1];
-                    t->b = gBattleTextColors[*s][2];
+                    letter++;
+                    t->r = gBattleTextColors[*letter][0];
+                    t->g = gBattleTextColors[*letter][1];
+                    t->b = gBattleTextColors[*letter][2];
                     break;
                 case 4:
                     if (line == t->nwaits) {
                         if (t->waits == 0) {
                             go = 0;
-                            t->wait = s[1];
+                            t->wait = letter[1];
                             t->waits = 1;
                         } else if (t->waits == 2) {
-                            s++;
+                            letter++;
                             line++;
                             t->waits = 0;
                             t->nwaits++;
@@ -321,18 +321,18 @@ void textDraw(void) {
                             go = 0;
                         }
                     } else {
-                        s++;
+                        letter++;
                         line++;
                     }
                     break;
                 case 6:
                     if (t->waits == 0) {
                         go = 0;
-                        t->wait = s[1];
+                        t->wait = letter[1];
                         t->waits = 1;
                         t->noButton = 1;
                     } else if (t->waits == 2) {
-                        s++;
+                        letter++;
                         line++;
                         t->waits = 0;
                         t->endState = 1;
@@ -353,9 +353,9 @@ void textDraw(void) {
                         fontDrawPlain(x, y - 8, ((gBattleFrame & 0x3F) >> 3) + 1);
                         break;
                     case 3:
-                        s += 2;
+                        letter += 2;
                         t->endState = 0;
-                        t->shown = s;
+                        t->shown = letter;
                         y = t->y;
                         x = t->x;
                         t->pageU = u;
@@ -380,19 +380,19 @@ void textToVram(void) {
     RECT r;
     s32 i, n;
     u8 ok;
-    s16 c;
+    s16 letter;
     s32 k;
-    u8 *s, *p;
+    u8 *text, *nameCode;
     TextWindow *t;
-    Message *q;
+    Message *message;
 
     for (i = 0; i < 2; i++) {
         t = &gTextWindows[i];
-        q = &gMessages[gMessageShown & 0xF];
-        if (t->loading != 0 && (i != 0 || q->stage == 2)) {
+        message = &gMessages[gMessageShown & 0xF];
+        if (t->loading != 0 && (i != 0 || message->stage == 2)) {
             n = 0;
             ok = 1;
-            s = t->next;
+            text = t->next;
             t->buffer ^= 1;
             bzero(t->buffer ? t->buffers[1] : t->buffers[0], 0x100);
             r.x = t->vramX + (t->nloaded & 0x3C);
@@ -400,19 +400,19 @@ void textToVram(void) {
             r.w = 4;
             r.h = 12;
             while (ok && n < 4) {
-                if (*s >= 0x20) {
-                    if (*s >= 0xF8) {
-                        c = *s - 0xF7;
-                        s++;
+                if (*text >= 0x20) {
+                    if (*text >= 0xF8) {
+                        letter = *text - 0xF7;
+                        text++;
                         t->nread++;
                         if (t->inserted) {
                             t->length++;
                         } else {
                             t->ntext++;
                         }
-                        k = *s + (c << 8) - 0x20;
+                        k = *text + (letter << 8) - 0x20;
                     } else {
-                        k = *s - 0x20;
+                        k = *text - 0x20;
                     }
                     smallLetterToPicture(k, n, t->buffer ? t->buffers[1] : t->buffers[0]);
                     n++;
@@ -423,16 +423,16 @@ void textToVram(void) {
                         t->ntext++;
                     }
                 } else if (t->inserted) {
-                    switch (*s) {
+                    switch (*text) {
                     case 0:
                     case 1:
-                        s = t->back;
+                        text = t->back;
                         t->inserted = 0;
                         t->nlines++;
                         break;
                     }
                 } else {
-                    switch (*s) {
+                    switch (*text) {
                     case 0:
                     case 6:
                         ok = 0;
@@ -442,67 +442,67 @@ void textToVram(void) {
                         break;
                     case 0x15:
                         do {
-                            s++;
-                        } while (0); /* FAKE: extra register weight for s */
+                            text++;
+                        } while (0); /* FAKE: extra register weight for text */
                         t->inserted = 1;
-                        t->back = s;
-                        if (q->who < 0x40) {
-                            s = gSaveNames[q->who];
+                        t->back = text;
+                        if (message->who < 0x40) {
+                            text = gSaveNames[message->who];
                         } else {
-                            s = archiveText(6, q->who - 0x40);
+                            text = archiveText(6, message->who - 0x40);
                         }
-                        s--;
+                        text--;
                         t->ntext += 2;
                         break;
                     case 0x1A:
-                        s++;
+                        text++;
                         t->inserted = 1;
-                        t->back = s;
-                        s = gBattleTextNumbers[gBattleScripts->vars[*s + 0x1C]];
+                        t->back = text;
+                        text = gBattleTextNumbers[gBattleScripts->vars[*text + 0x1C]];
                         t->ntext++;
-                        s--;
+                        text--;
                         break;
                     case 7:
                         do {
-                            s += 2;
-                        } while (0); /* FAKE: extra register weight for s */
+                            text += 2;
+                        } while (0); /* FAKE: extra register weight for text */
                         t->inserted = 1;
-                        t->back = s;
-                        if (q->what >= 0x200) {
-                            s = archiveText(4, q->what - 0x200);
+                        t->back = text;
+                        if (message->what >= 0x200) {
+                            text = archiveText(4, message->what - 0x200);
                         } else {
-                            s = archiveText(0, q->what);
+                            text = archiveText(0, message->what);
                         }
-                        s--;
+                        text--;
                         t->ntext += 2;
                         break;
                     case 9:
-                        s++;
-                        p = s;
-                        s++;
+                        text++;
+                        nameCode = text;
+                        text++;
                         t->inserted = 1;
-                        t->back = s;
-                        s = archiveText(6, (p[1] << 8) | p[0]);
-                        s--;
+                        t->back = text;
+                        text = archiveText(6, (nameCode[1] << 8) | nameCode[0]);
+                        text--;
                         t->ntext += 2;
                         break;
                     case 4:
                     case 0xE:
-                        s++;
+                        text++;
                         t->nread++;
                         t->ntext++;
                         break;
                     }
                 }
                 do {
-                    s++;
-                } while (0); /* FAKE: extra register weight for s */
+                    text++;
+                } while (0); /* FAKE: extra register weight for text */
                 if (++t->nread >= t->length - 1) {
                     t->loading = 0;
                     ok = 0;
                 }
             }
-            t->next = s;
+            t->next = text;
             LoadImage(&r, t->buffer ? t->buffers[1] : t->buffers[0]);
         }
     }

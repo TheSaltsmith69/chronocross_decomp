@@ -162,24 +162,24 @@ s32 busySounds(void) {
 
 /* Tell the scripts in variable 0x4E what is busy, one bit each. */
 void busyTellScripts(void) {
-    s16 f = busyAreaChange() == -1;
+    s16 busyBits = busyAreaChange() == -1;
 
     if (busySong() == -1) {
-        f |= 2;
+        busyBits |= 2;
     }
     if (busyPartyModel() == -1) {
-        f |= 4;
+        busyBits |= 4;
     }
     if (busyBattle() == -1) {
-        f |= 8;
+        busyBits |= 8;
     }
     if (busyFace() == -1) {
-        f |= 0x10;
+        busyBits |= 0x10;
     }
     if (busyMotions() == -1) {
-        f |= 0x20;
+        busyBits |= 0x20;
     }
-    variableSet(0x4E, f);
+    variableSet(0x4E, busyBits);
 }
 
 /* Any of them but the song and the face? */
@@ -336,10 +336,10 @@ void evZoneCall(void) {
 /* Command 58: ... and the height of the zone is between feet and head. */
 void evZoneHeightCall(void) {
     u8 *pc = (u8 *)(gScriptObject->pc + (s32)gScriptCode);
-    FieldObject *q = gMapObjects;
-    FieldObject *o = (FieldObject *)(gField.leader * sizeof(FieldObject) + (u32)q); /* FAKE: &gMapObjects[gField.leader] */
+    FieldObject *objects = gMapObjects;
+    FieldObject *leader = (FieldObject *)(gField.leader * sizeof(FieldObject) + (u32)objects); /* FAKE: &gMapObjects[gField.leader] */
 
-    if (o->y.h.hi > gZones[pc[1]].v[0].y && o->y.h.hi - o->height < gZones[pc[1]].v[0].y) {
+    if (leader->y.h.hi > gZones[pc[1]].v[0].y && leader->y.h.hi - leader->height < gZones[pc[1]].v[0].y) {
         evZoneCall();
     } else {
         gScriptObject->pc += 4;
@@ -434,57 +434,57 @@ void evVarObjectDistance(void) {
 
 /* Command 4E: ... without the height */
 void evVarObjectDistance2D(void) {
-    s32 a = scriptArgObject(3);
-    s32 b = scriptArgObject(4);
-    s32 ax = gMapObjects[a].x.h.hi;
-    s32 az = gMapObjects[a].z.h.hi;
-    s32 bx = gMapObjects[b].x.h.hi;
-    s32 bz = gMapObjects[b].z.h.hi;
+    s32 first = scriptArgObject(3);
+    s32 second = scriptArgObject(4);
+    s32 firstX = gMapObjects[first].x.h.hi;
+    s32 firstZ = gMapObjects[first].z.h.hi;
+    s32 secondX = gMapObjects[second].x.h.hi;
+    s32 secondZ = gMapObjects[second].z.h.hi;
     s32 v = scriptArgU16(1) & 0xFFFF;
 
-    variableSet(v, length2(bx - ax, bz - az));
+    variableSet(v, length2(secondX - firstX, secondZ - firstZ));
     gScriptObject->pc += 5;
 }
 
 /* Command 4D: variable = distance of two points */
 void evVarPointDistance(void) {
-    s32 a = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 0xF], 0x40);
-    s32 b = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 0xF], 0x20);
-    s32 c = scriptArgFlag(7, gScriptCode[gScriptObject->pc + 0xF], 0x10);
-    s32 d = scriptArgFlag(9, gScriptCode[gScriptObject->pc + 0xF], 8);
-    s32 e = scriptArgFlag(0xB, gScriptCode[gScriptObject->pc + 0xF], 4);
-    s32 f = scriptArgFlag(0xD, gScriptCode[gScriptObject->pc + 0xF], 2);
+    s32 x1 = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 0xF], 0x40);
+    s32 y1 = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 0xF], 0x20);
+    s32 z1 = scriptArgFlag(7, gScriptCode[gScriptObject->pc + 0xF], 0x10);
+    s32 x2 = scriptArgFlag(9, gScriptCode[gScriptObject->pc + 0xF], 8);
+    s32 y2 = scriptArgFlag(0xB, gScriptCode[gScriptObject->pc + 0xF], 4);
+    s32 z2 = scriptArgFlag(0xD, gScriptCode[gScriptObject->pc + 0xF], 2);
     s32 var = (u16)scriptArgU16(1);
 
-    variableSet(var, length3(d - a, f - c, e - b));
+    variableSet(var, length3(x2 - x1, z2 - z1, y2 - y1));
     gScriptObject->pc += 0x10;
 }
 
 /* Command 4C: ... without the height */
 void evVarPointDistance2D(void) {
-    s32 a = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 0xB], 0x40);
-    s32 b = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 0xB], 0x20);
-    s32 c = scriptArgFlag(7, gScriptCode[gScriptObject->pc + 0xB], 0x10);
-    s32 d = scriptArgFlag(9, gScriptCode[gScriptObject->pc + 0xB], 0x8);
+    s32 x1 = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 0xB], 0x40);
+    s32 z1 = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 0xB], 0x20);
+    s32 x2 = scriptArgFlag(7, gScriptCode[gScriptObject->pc + 0xB], 0x10);
+    s32 z2 = scriptArgFlag(9, gScriptCode[gScriptObject->pc + 0xB], 0x8);
     s32 v = scriptArgU16(1) & 0xFFFF;
 
-    variableSet(v, length2(c - a, d - b));
+    variableSet(v, length2(x2 - x1, z2 - z1));
     gScriptObject->pc += 0xC;
 }
 
 /* Command 5D: Move the picture to x, y in some frames. 0: at once, 0x7FFF: one dot per frame. */
 void evScrollTo(void) {
-    s32 tx, ty, n, x0, y0;
+    s32 toX, toY, n, x0, y0;
 
     gField.bits.w |= 1;
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
-        tx = scriptArgFlag(2, gScriptCode[gScriptObject->pc + 8], 0x80) << 16;
-        ty = scriptArgFlag(4, gScriptCode[gScriptObject->pc + 8], 0x40) << 16;
+        toX = scriptArgFlag(2, gScriptCode[gScriptObject->pc + 8], 0x80) << 16;
+        toY = scriptArgFlag(4, gScriptCode[gScriptObject->pc + 8], 0x40) << 16;
         n = scriptArgFlag(6, gScriptCode[gScriptObject->pc + 8], 0x20);
         gField.scrollLeft = n;
         if (n == 0) {
-            gField.scrollX.w = tx;
-            gField.scrollY.w = ty;
+            gField.scrollX.w = toX;
+            gField.scrollY.w = toY;
             gScriptObject->pc += 11;
         } else {
             x0 = gLayerScroll[0] << 16;
@@ -492,11 +492,11 @@ void evScrollTo(void) {
             gField.scrollX.w = x0;
             gField.scrollY.w = y0;
             if (n == 0x7FFF) {
-                n = length2((tx - x0) >> 16, (ty - y0) >> 16);
+                n = length2((toX - x0) >> 16, (toY - y0) >> 16);
             }
             gField.scrollLeft = n;
-            gField.scrollStepX = (tx - x0) / n + 1;
-            gField.scrollStepY = (ty - y0) / n + 1;
+            gField.scrollStepX = (toX - x0) / n + 1;
+            gField.scrollStepY = (toY - y0) / n + 1;
             gScriptObject->pc += 9;
         }
     } else if (gField.scrollLeft < 0) {
@@ -597,10 +597,10 @@ void evVar0Get(void) {
 
 /* Command 6E: Exchange two variables. */
 void evVarSwap(void) {
-    s32 a = variableGet(scriptArgU16(1));
+    s32 oldValue = variableGet(scriptArgU16(1));
     s32 b = variableGet(scriptArgU16(3));
 
-    variableSet(scriptArgU16(3), a);
+    variableSet(scriptArgU16(3), oldValue);
     variableSet(scriptArgU16(1), b);
     gScriptObject->pc += 5;
 }
@@ -659,12 +659,12 @@ void evIfFlagBit(void) {
 
 /* Command 68: Change the color of the screen: how, r, g, b, frames. */
 void evScreenColor(void) {
-    s32 a = scriptArg(9);
-    s32 b = scriptArg(3) & 0xFF;
-    s32 c = scriptArg(5) & 0xFF;
-    s32 d = scriptArg(7) & 0xFF;
+    s32 red = scriptArg(9);
+    s32 green = scriptArg(3) & 0xFF;
+    s32 blue = scriptArg(5) & 0xFF;
+    s32 blend = scriptArg(7) & 0xFF;
 
-    screenFadeStart(1, a, b, c, d, scriptArg(1));
+    screenFadeStart(1, red, green, blue, blend, scriptArg(1));
     gScriptObject->pc += 0xB;
 }
 

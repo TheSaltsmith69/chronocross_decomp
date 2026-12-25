@@ -544,8 +544,8 @@ void fieldStateSave(void) {
     gStatePointer += 4;
     objectsMotionFilesFree();
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        s32 at = i * sizeof(FieldObject);
-        FieldObject *src = (FieldObject *)(at + (s32)gFieldMap.objects);
+        s32 offset = i * sizeof(FieldObject);
+        FieldObject *src = (FieldObject *)(offset + (s32)gFieldMap.objects);
 
         __builtin_memcpy(gStatePointer, src, sizeof(FieldObject));
         gStatePointer += sizeof(FieldObject);
@@ -606,8 +606,8 @@ void fieldStateRestore(void) {
             gSoundSources[i].started = 0;
         }
         for (i = 0; i < gFieldMap.nobjects; i++) {
-            s32 at = i * sizeof(FieldObject);
-            FieldObject *object = (FieldObject *)(at + (s32)gFieldMap.objects);
+            s32 offset = i * sizeof(FieldObject);
+            FieldObject *object = (FieldObject *)(offset + (s32)gFieldMap.objects);
             u32 hasFile = object->state.bit.hasMotionFile;
             MotionFile *file = object->motionFile;
             Actor *actor = object->actor;

@@ -195,23 +195,23 @@ void evIfMoney(void) {
 
 /* Command BD: Give or take money, 9999999 at most. */
 void evMoney(void) {
-    s32 a = scriptArg(2);
-    SaveData *p = &gSave;
+    s32 amount = scriptArg(2);
+    SaveData *data = &gSave;
     s32 v;
 
-    v = p->money;
+    v = data->money;
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
-        v += a;
+        v += amount;
         if (0x98967F < v) {
             v = 0x98967F;
         }
     } else {
-        v -= a;
+        v -= amount;
         if (v < 0) {
             v = 0;
         }
     }
-    p->money = v;
+    data->money = v;
     __asm__ volatile("" ::: "memory"); /* FAKE: keeps the order */
     gScriptObject->pc += 4;
 }
@@ -229,21 +229,21 @@ void evThingGiveTake(void) {
 /* Command D5: variable = how many of a thing */
 void evVarThingCount(void) {
     s32 r = 0;
-    s32 a = scriptArg(3);
+    s32 thing = scriptArg(3);
     s32 i;
 
-    if (a < 0x200) {
-        i = thingFindLine(a);
+    if (thing < 0x200) {
+        i = thingFindLine(thing);
         if (i != -1) {
             r = gSave.itemCounts[i];
         }
-    } else if (a < 0x400) {
-        i = thingFindLine(a);
+    } else if (thing < 0x400) {
+        i = thingFindLine(thing);
         if (i != -1) {
             r = gSave.elementCounts[i - 0x200];
         }
-    } else if (a < 0x440) {
-        if (keyItemOwned(a - 0x401)) {
+    } else if (thing < 0x440) {
+        if (keyItemOwned(thing - 0x401)) {
             r = 1;
         }
     }

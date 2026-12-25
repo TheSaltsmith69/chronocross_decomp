@@ -67,22 +67,22 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 /* Command PUSH: the target is pushed away from the caster. */
 void commandPush(EffectMsg *msg) {
     s32 n = msg->h[4];
-    BattleChar *p, *p2;
-    Actor *q, *r;
-    p = lookupTarget(0);
-    q = p->actor;
-    gWho = p;
-    p2 = lookupCaster(0);
-    r = p2->actor;
-    gWho = p2;
-    gTargetSpeed.vx = q->pos.vx - r->pos.vx;
-    gTargetSpeed.vy = q->pos.vy - r->pos.vy;
-    gTargetSpeed.vz = q->pos.vz - r->pos.vz;
+    BattleChar *target, *caster;
+    Actor *actor, *r;
+    target = lookupTarget(0);
+    actor = target->actor;
+    gWho = target;
+    caster = lookupCaster(0);
+    r = caster->actor;
+    gWho = caster;
+    gTargetSpeed.vx = actor->pos.vx - r->pos.vx;
+    gTargetSpeed.vy = actor->pos.vy - r->pos.vy;
+    gTargetSpeed.vz = actor->pos.vz - r->pos.vz;
     gTargetSpeed.vx = (gTargetSpeed.vx * n) >> 12;
     gTargetSpeed.vy = (gTargetSpeed.vy * n) >> 12;
     gTargetSpeed.vz = (gTargetSpeed.vz * n) >> 12;
     gCommandNow = 0x180;
-    actorStartMotion(q, 5, 1);
+    actorStartMotion(actor, 5, 1);
 }
 
 /* Command OHHH: the target loses its shadow and is pulled to the camera. */
@@ -159,7 +159,7 @@ void programFrame(void) {
     s32 t = gCommandNow;
     Actor *actor;
     Resource *res;
-    void *d;
+    void *scripts;
 
     gWho = target;
     actor = target->actor;
@@ -213,9 +213,9 @@ void programFrame(void) {
             gCommandNow = LANDED;
             res = 0;
             while ((res = resourceFindNext(res, 0x1A, 0x64616564)) != 0) {
-                d = resourceData(res);
+                scripts = resourceData(res);
             }
-            scriptSetMore(actor, d);
+            scriptSetMore(actor, scripts);
             scriptStart(actor, 0x80, 7);
         }
         actorBoneMatrices(actor);

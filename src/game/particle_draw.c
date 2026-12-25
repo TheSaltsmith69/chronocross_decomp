@@ -51,9 +51,9 @@ void particleDrawByName(Particle *particle) {
     SVECTOR zero;
     union { RECT r; SVECTOR v; } u;
     RECT rest;
-    s32 flg, p2, dp, flg2;
+    s32 flg, depthPart, fogPart, flg2;
     union { POLY_F4 f; LINE_G2 l; } *p;
-    DR_MOVE *mv, *mv2;
+    DR_MOVE *move, *mv2;
     s32 z, depth, out;
     s32 x, y, w;
     RECT *r;
@@ -66,8 +66,8 @@ void particleDrawByName(Particle *particle) {
         u.r.y = 0xEE;
         u.r.h = 1;
         u.r.w = 0x40;
-        nextMove(mv)
-        moveImage(mv, r, 0x140, 0x1FF);
+        nextMove(move)
+        moveImage(move, r, 0x140, 0x1FF);
         rest.x = 0x140;
         rest.y = 0x180;
         rest.h = 0x80;
@@ -80,8 +80,8 @@ void particleDrawByName(Particle *particle) {
         u.r.y = 0x180;
         u.r.h = 1;
         u.r.w = 0x40;
-        nextMove(mv)
-        moveImage(mv, r, 0, 0xEE);
+        nextMove(move)
+        moveImage(move, r, 0, 0xEE);
         break;
     case 0x306E7573: /* "sun0": keep the position of the sun */
         x = high(particle->x);
@@ -134,10 +134,10 @@ void particleDrawByName(Particle *particle) {
             u.v.vx = -particle->vx >> (12 - gGteShift);
             u.v.vy = -particle->vy >> (12 - gGteShift);
             u.v.vz = -particle->vz >> (12 - gGteShift);
-            z = RotTransPers3(&zero, &u.v, &zero, (s32 *)&p->l.x0, (s32 *)&p->l.x1, &p2, &dp, &flg2) >> gOtShift;
+            z = RotTransPers3(&zero, &u.v, &zero, (s32 *)&p->l.x0, (s32 *)&p->l.x1, &depthPart, &fogPart, &flg2) >> gOtShift;
             if (!(flg2 & 0x4000)) {
                 if (flag(particle, PF_FOG) && gFogOn) {
-                    DpqColor((CVECTOR *)&p->l.r0, dp, (CVECTOR *)&p->l.r0);
+                    DpqColor((CVECTOR *)&p->l.r0, fogPart, (CVECTOR *)&p->l.r0);
                 }
                 addFlat(particle, p)
             }
@@ -158,46 +158,46 @@ s32 pictureDraw(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 
 
 /* A character as a particle (resource type 0x14). */
 void particleDrawActor(ParticleEx *arg) {
-    ParticleEx *o = arg; /* FAKE: the copy only steers register allocation */
+    ParticleEx *ex = arg; /* FAKE: the copy only steers register allocation */
     s32 unused[8];
-    VECTOR v, sq;
+    VECTOR v, squares;
     SVECTOR rot;
-    MATRIX m;
+    MATRIX matrix;
     s32 count[2];
     s32 flat;
-    Actor *actor = resourceData(o->p.res);
+    Actor *actor = resourceData(ex->p.res);
 
-    if (flag(&o->p, PF_DRAW)) {
-        *(s32 *)&actor->color = *(s32 *)&o->p.color;
-        actor->pos.vx = o->p.x >> 4;
-        actor->pos.vy = o->p.y >> 4;
-        actor->pos.vz = o->p.z >> 4;
-        actor->rot.vx = o->p.rotX;
-        actor->rot.vy = o->p.rotY;
-        actor->rot.vz = o->p.rotZ;
-        actor->scale.vx = o->p.scaleX;
-        actor->scale.vy = o->p.scaleY;
-        actor->scale.vz = o->p.scaleZ;
-        if (o->draw.b.move) {
+    if (flag(&ex->p, PF_DRAW)) {
+        *(s32 *)&actor->color = *(s32 *)&ex->p.color;
+        actor->pos.vx = ex->p.x >> 4;
+        actor->pos.vy = ex->p.y >> 4;
+        actor->pos.vz = ex->p.z >> 4;
+        actor->rot.vx = ex->p.rotX;
+        actor->rot.vy = ex->p.rotY;
+        actor->rot.vz = ex->p.rotZ;
+        actor->scale.vx = ex->p.scaleX;
+        actor->scale.vy = ex->p.scaleY;
+        actor->scale.vz = ex->p.scaleZ;
+        if (ex->draw.b.move) {
             actorCountMotions(actor, count);
-            if (o->p.number < count[0]) {
-                if (forward(o)) {
-                    v.vx = o->p.vx >> 8;
-                    v.vy = o->p.vy >> 8;
-                    v.vz = o->p.vz >> 8;
-                    Square0(&v, &sq);
-                    flat = SquareRoot0(sq.vx + sq.vz);
+            if (ex->p.number < count[0]) {
+                if (forward(ex)) {
+                    v.vx = ex->p.vx >> 8;
+                    v.vy = ex->p.vy >> 8;
+                    v.vz = ex->p.vz >> 8;
+                    Square0(&v, &squares);
+                    flat = SquareRoot0(squares.vx + squares.vz);
                     rot.vx = 0;
                     rot.vy = -ratan2(v.vz, v.vx);
-                    if (forward(o) & 2) {
+                    if (forward(ex) & 2) {
                         rot.vz = 0;
                     } else {
                         rot.vz = ratan2(v.vy, flat);
                     }
-                    RotMatrix(&rot, &m);
-                    gParentMatrix = &m;
+                    RotMatrix(&rot, &matrix);
+                    gParentMatrix = &matrix;
                 }
-                actorSetMotionSpeed(actor, gFrames * o->motionSpeed);
+                actorSetMotionSpeed(actor, gFrames * ex->motionSpeed);
                 actorUpdateMotion(actor);
                 actorBoneMatrices(actor);
                 actorWorldMatrices(actor);
@@ -226,7 +226,7 @@ void lensFlareDraw(void *images, SVECTOR *pos, u32 *ot, u32 color);
 /* A lens flare (0x15). */
 void particleDrawLensFlare(Particle *particle) {
     SVECTOR v;
-    MATRIX m;
+    MATRIX placeMatrix;
     MATRIX *matrix;
     u8 *k;
     ParticleGen *gen;
@@ -242,8 +242,8 @@ void particleDrawLensFlare(Particle *particle) {
         } else {
             k = particleFindCommand(gen->script, PTC_HARITUKE);
             if (k != 0) {
-                charPlaceBetween(&m, k[2], k[3], k[4], k[5], 0);
-                matrix = &m;
+                charPlaceBetween(&placeMatrix, k[2], k[3], k[4], k[5], 0);
+                matrix = &placeMatrix;
                 setPlace16(v, particle)
                 apply16(matrix, v)
             }
@@ -318,20 +318,20 @@ void particleDrawModel(Particle *arg) {
         gDepthShift = 0xE;
     }
     if (flag(&o->p, PF_DRAW)) {
-        ParticleEx *e;
+        ParticleEx *current;
 
         with = 0;
-        e = o;
+        current = o;
         if (o->draw.w & 0x70000) {
             camera = *gCameraMatrix;
-            if (e->draw.b.facing) {
+            if (current->draw.b.facing) {
                 rot.vx = 0;
                 rot.vy = ratan2(camera.m[2][0], camera.m[2][2]) & 0xFFF;
                 rot.vz = 0;
                 RotMatrix(&rot, &turn);
                 MulMatrix(&camera, &turn);
             }
-            if (e->draw.b.upright) {
+            if (current->draw.b.upright) {
                 camera.m[1][0] = 0;
                 camera.m[1][1] = 0x1000;
                 camera.m[1][2] = 0;
@@ -340,15 +340,15 @@ void particleDrawModel(Particle *arg) {
             }
             SetMulMatrix(&camera, &o->p.m);
         }
-        w = e->draw.w;
+        w = current->draw.w;
         flags[0] = w & 0x1FF;
         if (w & DRAW_MIX) {
-            with = resourceData(e->mixWith);
-            if (e->mixWith == 0) {
+            with = resourceData(current->mixWith);
+            if (current->mixWith == 0) {
                 flags[0] ^= DRAW_MIX;
             }
-            e->mixTime += e->mixSpeed * (u16)gFrames;
-            t = curveTime((s16)e->mixTime, e->draw.b.curve);
+            current->mixTime += current->mixSpeed * (u16)gFrames;
+            t = curveTime((s16)current->mixTime, current->draw.b.curve);
         }
         if (out != 0) {
             return;    /* bug: with PF_FIXED_DEPTH gDepthShift stays 0xE */
@@ -360,7 +360,7 @@ void particleDrawModel(Particle *arg) {
         if (flag(&o->p, PF_FOG) && gFogOn != 0) {
             flags[0] |= DRAW_FOG;
         }
-        drawModel(e, flags[0], model, with, t, o->p.flags & 7)
+        drawModel(current, flags[0], model, with, t, o->p.flags & 7)
     } else {
         if (out != 0) {
             return;
@@ -422,11 +422,11 @@ void particleDrawModelTwice(ParticleEx *arg) {
     model->depth = o->p.depth;
     *(s32 *)&model->color = *(s32 *)&o->p.color;
     if (flag(&o->p, PF_DRAW)) {
-        ParticleEx *e;
+        ParticleEx *current;
 
         with = 0;
         w = o->draw.w;
-        e = o;
+        current = o;
         flags[0] = w & 0x1FF;
         if (w & DRAW_MIX) {
             with = resourceData(o->mixWith);
@@ -447,14 +447,14 @@ void particleDrawModelTwice(ParticleEx *arg) {
             flags[0] |= DRAW_FOG;
         }
         if ((o->p.flags & 7) == 5) {
-            drawModel(e, flags[0], model, with, t, 2)
-            drawModel(e, flags[0], model, with, t, 3)
+            drawModel(current, flags[0], model, with, t, 2)
+            drawModel(current, flags[0], model, with, t, 3)
         } else {
-            drawModel(e, flags[0], model, with, t, 3)
-            drawModel(e, flags[0], model, with, t, 2)
+            drawModel(current, flags[0], model, with, t, 3)
+            drawModel(current, flags[0], model, with, t, 2)
         }
-        e->scrollX += e->scrollSpeedX * gFrames;
-        e->scrollY += e->scrollSpeedY * gFrames;
+        current->scrollX += current->scrollSpeedX * gFrames;
+        current->scrollY += current->scrollSpeedY * gFrames;
     } else {
         if (out != 0) {
             return;
@@ -515,13 +515,13 @@ extern SVECTOR gPictureCorners[4];
 /* Draw picture n, from 1 on. 0: there is none with that number. */
 s32 pictureDraw(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 fixed, u8 fog) {
     ShapeFile *shapes = file;
-    s32 flg, otz, dp;
+    s32 flg, otz, depthPart;
     s32 abr = (blend - 1) & 3;
     Shape *shape;
     ShapePart *part;
     s32 i, count;
-    POLY_FT4 *p;
-    SVECTOR *a, *b, *c, *d;
+    POLY_FT4 *poly;
+    SVECTOR *corner0, *corner1, *corner2, *corner3;
     u32 uv;
 
     if (shapes->count < n) {
@@ -534,10 +534,10 @@ s32 pictureDraw(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 
     count = shape->count;
     part = shape->parts;
     for (i = 0; i != count; i++, part++) {
-        p = (POLY_FT4 *)gPacket;
-        gPacket = (u8 *)(p + 1);
+        poly = (POLY_FT4 *)gPacket;
+        gPacket = (u8 *)(poly + 1);
         if (gPacket > gPacketEnd) {
-            gPacket = (u8 *)p;
+            gPacket = (u8 *)poly;
             return;
         }
         gPictureCorners[0].vx = part->x << gGteShift;
@@ -550,38 +550,38 @@ s32 pictureDraw(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 
         gPictureCorners[3].vy = (part->y + part->h) << gGteShift;
         switch ((part->tpage >> 9) & 3) {
         case 0:
-            a = &gPictureCorners[0];
-            b = &gPictureCorners[1];
-            c = &gPictureCorners[2];
-            d = &gPictureCorners[3];
+            corner0 = &gPictureCorners[0];
+            corner1 = &gPictureCorners[1];
+            corner2 = &gPictureCorners[2];
+            corner3 = &gPictureCorners[3];
             break;
         case 1:
-            a = &gPictureCorners[1];
-            b = &gPictureCorners[0];
-            c = &gPictureCorners[3];
-            d = &gPictureCorners[2];
+            corner0 = &gPictureCorners[1];
+            corner1 = &gPictureCorners[0];
+            corner2 = &gPictureCorners[3];
+            corner3 = &gPictureCorners[2];
             break;
         case 2:
-            a = &gPictureCorners[2];
-            b = &gPictureCorners[3];
-            c = &gPictureCorners[0];
-            d = &gPictureCorners[1];
+            corner0 = &gPictureCorners[2];
+            corner1 = &gPictureCorners[3];
+            corner2 = &gPictureCorners[0];
+            corner3 = &gPictureCorners[1];
             break;
         case 3:
-            a = &gPictureCorners[3];
-            b = &gPictureCorners[2];
-            c = &gPictureCorners[1];
-            d = &gPictureCorners[0];
+            corner0 = &gPictureCorners[3];
+            corner1 = &gPictureCorners[2];
+            corner2 = &gPictureCorners[1];
+            corner3 = &gPictureCorners[0];
             break;
         }
-        gteLdv3(a, b, c);
+        gteLdv3(corner0, corner1, corner2);
         __asm__ volatile ("nop; nop");
         __asm__ volatile ("rtpt");
-        gteStsxy3(&p->x0, &p->x1, &p->x2);
-        gteLdv0(d);
+        gteStsxy3(&poly->x0, &poly->x1, &poly->x2);
+        gteLdv0(corner3);
         __asm__ volatile ("nop; nop");
         __asm__ volatile ("rtps");
-        gteStsxy(&p->x3);
+        gteStsxy(&poly->x3);
         gteStflg(&flg);
         if (i == 0) {
             if (fixed) {
@@ -601,28 +601,28 @@ s32 pictureDraw(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 
             gPacket -= sizeof(POLY_FT4);
             break;
         }
-        ((OT_TAG *)p)->addr = ((OT_TAG *)&ot[otz])->addr;
-        ot[otz] = (ot[otz] & 0xFF000000) | ((u32)p & 0xFFFFFF);
-        *(s32 *)&p->r0 = color;
-        *(s32 *)&p->u0 = *(s32 *)&part->u;
+        ((OT_TAG *)poly)->addr = ((OT_TAG *)&ot[otz])->addr;
+        ot[otz] = (ot[otz] & 0xFF000000) | ((u32)poly & 0xFFFFFF);
+        *(s32 *)&poly->r0 = color;
+        *(s32 *)&poly->u0 = *(s32 *)&part->u;
         uv = *(u16 *)&part->u;
         uv += ((*(u32 *)&part->w & 0xFFFF00FF) | (abr << 21));
-        *(s32 *)&p->u1 = uv - 1;
-        p->u2 = part->u;
-        p->v2 = part->v + part->h - 1;
-        p->u3 = part->u + part->w - 1;
-        p->v3 = part->v + part->h - 1;
-        p->tag.len = 9;
-        p->code = 0x2C;
+        *(s32 *)&poly->u1 = uv - 1;
+        poly->u2 = part->u;
+        poly->v2 = part->v + part->h - 1;
+        poly->u3 = part->u + part->w - 1;
+        poly->v3 = part->v + part->h - 1;
+        poly->tag.len = 9;
+        poly->code = 0x2C;
         if (blend) {
-            p->code = 0x2E;
+            poly->code = 0x2E;
         }
         if (fog) {
-            gteStdp(&dp);
-            gteLdrgb(&p->r0);
-            gteLddp(dp);
+            gteStdp(&depthPart);
+            gteLdrgb(&poly->r0);
+            gteLddp(depthPart);
             gteDpcs();
-            gteStrgb(&p->r0);
+            gteStrgb(&poly->r0);
         }
     }
     return 1;

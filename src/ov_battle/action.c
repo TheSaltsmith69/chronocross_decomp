@@ -19,36 +19,36 @@ void hitClear(void) {
 /* What a hit needs of the target (ofTarget 1) or of who acts (0): attack, defense, ... with equipment, status and
  * colors. A percentage is always rounded up. */
 void hitGather(u8 ofTarget) {
-    s32 i, c, n, d;
+    s32 i, colorBits, n, powerMore;
     s16 v;
     s16 k;
     Fighter *r;
-    Character *p;
-    FighterStats *q;
+    Character *character;
+    FighterStats *stats;
 
     if (ofTarget) {
         u8 *z;
         Fighter *r;
-        Character *p;
-        FighterStats *q;
+        Character *character;
+        FighterStats *stats;
 
         for (i = 6, z = (u8 *)&gHit + i; i >= 0; i--, z--) {
             z[0x8F] = 0;
         }
         r = gHit.to = &gFighters[gHit.target];
-        p = gHit.toChar = &gFighters[gHit.target].c;
-        q = gHit.toStats = &gFighters[gHit.target].stats;
+        character = gHit.toChar = &gFighters[gHit.target].c;
+        stats = gHit.toStats = &gFighters[gHit.target].stats;
         gHit.toTimers = (StatusTimers *)gFighters[gHit.target].timers;
-        gHit.toStatus[0] = p->itemStatus | p->status;
-        gHit.toStatus[1] = p->itemStatus2 | p->status2;
-        gHit.ndefense = p->resistance + 1;
-        v = q->defense * q->percent[2];
+        gHit.toStatus[0] = character->itemStatus | character->status;
+        gHit.toStatus[1] = character->itemStatus2 | character->status2;
+        gHit.ndefense = character->resistance + 1;
+        v = stats->defense * stats->percent[2];
         gHit.defense = v / 100;
         if ((s16)(v % 100)) {
             gHit.defense++;
         }
-        gHit.nmagicDefense = p->magicResistance + 1;
-        v = q->magicDefense * q->percent[5];
+        gHit.nmagicDefense = character->magicResistance + 1;
+        v = stats->magicDefense * stats->percent[5];
         gHit.magicDefense = v / 100;
         if ((s16)(v % 100)) {
             gHit.magicDefense++;
@@ -59,7 +59,7 @@ void hitGather(u8 ofTarget) {
                 gHit.magicDefense = gHit.magicDefense * 300 / 400;
             }
         }
-        v = q->evade * q->percent[3];
+        v = stats->evade * stats->percent[3];
         gHit.evade = v / 100;
         if ((s16)(v % 100)) {
             gHit.evade++;
@@ -73,23 +73,23 @@ void hitGather(u8 ofTarget) {
         if (gHit.toStatus[0] & STATUS_SLEEP) {
             gHit.evade = 0;
         }
-        gHit.targetElement = p->element;
-        gHit.immune[0] = q->immune0;
-        gHit.immune[1] = q->immune1;
-        gHit.weak[0] = p->weak0;
-        gHit.weak[1] = p->weak1;
-        c = p->element >> 2;
-        gHit.toColor = gColorNumber[c] - 1;
+        gHit.targetElement = character->element;
+        gHit.immune[0] = stats->immune0;
+        gHit.immune[1] = stats->immune1;
+        gHit.weak[0] = character->weak0;
+        gHit.weak[1] = character->weak1;
+        colorBits = character->element >> 2;
+        gHit.toColor = gColorNumber[colorBits] - 1;
         gHit.targetColors[gHit.toColor] = 1;
         gHit.absorbs = 0;
-        if (p->element & 2) {
-            gHit.absorbs = p->element & 0xFC;
+        if (character->element & 2) {
+            gHit.absorbs = character->element & 0xFC;
         }
         if (r->items[1].color & 2) {
             gHit.absorbs |= r->items[1].color;
         }
-        gHit.resists = q->resists;
-        gHit.time = p->statusTime + (u8)gFighterBonuses[gHit.target].statusTime;
+        gHit.resists = stats->resists;
+        gHit.time = character->statusTime + (u8)gFighterBonuses[gHit.target].statusTime;
         gHit.resisted = gHit.critical = 0;
         gHit.colors = 1000;
         return;
@@ -99,14 +99,14 @@ void hitGather(u8 ofTarget) {
         gHit.fieldColors[i] = 0;
     }
     r = gHit.by = &gFighters[gHit.who];
-    p = gHit.byChar = &gFighters[gHit.who].c;
-    q = gHit.byStats = &gFighters[gHit.who].stats;
+    character = gHit.byChar = &gFighters[gHit.who].c;
+    stats = gHit.byStats = &gFighters[gHit.who].stats;
     gHit.byTimers = (StatusTimers *)gFighters[gHit.who].timers;
-    gHit.byStatus[0] = p->itemStatus | p->status;
-    gHit.byStatus[1] = p->itemStatus2 | p->status2;
-    gHit.nattack = p->strength + 1;
+    gHit.byStatus[0] = character->itemStatus | character->status;
+    gHit.byStatus[1] = character->itemStatus2 | character->status2;
+    gHit.nattack = character->strength + 1;
     k = (gHit.byStatus[1] >> 29) * 10 + 100;
-    v = q->attack * q->percent[0];
+    v = stats->attack * stats->percent[0];
     gHit.attack = v / 100;
     if ((s16)(v % 100)) {
         gHit.attack++;
@@ -119,8 +119,8 @@ void hitGather(u8 ofTarget) {
     if (charBits(gHit.who).fullSet) {
         gHit.attack *= 2;
     }
-    gHit.nmagic = p->magic + 1;
-    v = q->magic * q->percent[4];
+    gHit.nmagic = character->magic + 1;
+    v = stats->magic * stats->percent[4];
     gHit.magic = v / 100;
     if ((s16)(v % 100)) {
         gHit.magic++;
@@ -129,23 +129,23 @@ void hitGather(u8 ofTarget) {
         gHit.attack = gHit.attack * 300 / 400;
         gHit.magic = gHit.magic * 300 / 400;
     }
-    gHit.targetElement = p->element;
-    c = p->element >> 2;
-    gHit.attackColors[gColorNumber[c] - 1] = 1;
+    gHit.targetElement = character->element;
+    colorBits = character->element >> 2;
+    gHit.attackColors[gColorNumber[colorBits] - 1] = 1;
     if (gBattle.kind == 1) {
-        c = gHit.element->color >> 2;
-        if (c == 0x3F) {
-            c = 0x21;
+        colorBits = gHit.element->color >> 2;
+        if (colorBits == 0x3F) {
+            colorBits = 0x21;
         }
     } else {
-        c = gHit.byStatus[1] & 0x3F;
-        if (c == 0) {
-            c = p->element >> 2;
+        colorBits = gHit.byStatus[1] & 0x3F;
+        if (colorBits == 0) {
+            colorBits = character->element >> 2;
         }
     }
-    gHit.color = gColorNumber[c] - 1;
+    gHit.color = gColorNumber[colorBits] - 1;
     for (i = 0; i < 3; i++) {
-        gHit.attackColors[gColorNumber[c] - 1]++;
+        gHit.attackColors[gColorNumber[colorBits] - 1]++;
         gHit.fieldColors[gColorNumber[gFieldColors[i * 4]] - 1]++;
     }
     gHit.goodAgainst = r->items[0].immune1;
@@ -154,18 +154,18 @@ void hitGather(u8 ofTarget) {
             gHit.goodAgainst |= gHit.by->items[i + 2].immune1;
         }
     }
-    gHit.casterTime = p->statusTime + (u8)gFighterBonuses[gHit.who].statusTime;
+    gHit.casterTime = character->statusTime + (u8)gFighterBonuses[gHit.who].statusTime;
     gHit.criticalRange = 0xE;
     if (gBattle.kind == 1) {
         gHit.power = 1000;
         if (gHit.who < 3) {
             n = gFighters[gBattle.fighter].gridState[gGridPlace];
-            c = (n & 0x700);
-            if (c) {
-                d = n & 0x8000 ? 0x7D : -0x7D;
-                c = (u32)c >> 8;
-                for (i = 0; i < c; i++) {
-                    gHit.power += d;
+            colorBits = (n & 0x700);
+            if (colorBits) {
+                powerMore = n & 0x8000 ? 0x7D : -0x7D;
+                colorBits = (u32)colorBits >> 8;
+                for (i = 0; i < colorBits; i++) {
+                    gHit.power += powerMore;
                 }
             }
         }
@@ -213,24 +213,24 @@ void statusCombineAll(void) {
 
 /* Lock the elements of the colors that a status of the fighter forbids. */
 s32 lockElementsByStatus(s32 who) {
-    u8 a = who;
+    u8 fighter = who;
     s32 i, j;
     u8 color;
 
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 10; j++) {
-            if (gStartGrids[a][i * 10 + j] != 0) {
-                s32 v = gStartGrids[a][i * 10 + j];
+            if (gStartGrids[fighter][i * 10 + j] != 0) {
+                s32 v = gStartGrids[fighter][i * 10 + j];
                 Element *element = &gBattleElements[v];
 
                 color = element->color >> 2;
                 if ((element->color >> 2) != 0x3F) {
                     s32 t = color;
 
-                    if (gFighters[a].s.status & gColorLocks[gColorNumber[t]]) {
-                        gFighters[a].gridState[i * 10 + j] |= 0x80;
+                    if (gFighters[fighter].s.status & gColorLocks[gColorNumber[t]]) {
+                        gFighters[fighter].gridState[i * 10 + j] |= 0x80;
                     } else {
-                        gFighters[a].gridState[i * 10 + j] &= 0xFF7F;
+                        gFighters[fighter].gridState[i * 10 + j] &= 0xFF7F;
                     }
                 }
             }
@@ -240,7 +240,7 @@ s32 lockElementsByStatus(s32 who) {
 
 /* Chances of the three attacks: attack 1 to 3 raise them in a combo; begins: a new combo. */
 void comboChances(u8 begins) {
-    s16 e[3];
+    s16 chances[3];
     s32 i, j;
     u8 k = gComboGoesOn;
 
@@ -256,21 +256,21 @@ void comboChances(u8 begins) {
         gBattle.comboBonus[0] += gComboSteps[gAction.which];
     }
     for (i = 0; i < 3; i++) {
-        e[i] = gFighters[gBattle.fighter].stats.hits[i] * gFighters[gBattle.fighter].stats.percent[1] / 100;
-        if (e[i] >= 100) {
-            e[i] = 99;
+        chances[i] = gFighters[gBattle.fighter].stats.hits[i] * gFighters[gBattle.fighter].stats.percent[1] / 100;
+        if (chances[i] >= 100) {
+            chances[i] = 99;
         }
-        e[i] -= gFighters[gBattle.target].c.agility * gFighters[gBattle.target].stats.percent[3] / 100;
-        if (e[i] < 0) {
-            e[i] = 0;
+        chances[i] -= gFighters[gBattle.target].c.agility * gFighters[gBattle.target].stats.percent[3] / 100;
+        if (chances[i] < 0) {
+            chances[i] = 0;
         }
         for (j = 0; j < gBattle.comboBonus[0]; j++) {
-            e[i] += (gComboLimits[i] - e[i]) * gComboSpeeds[i] / 100;
-            if (e[i] >= 100) {
-                e[i] = 99;
+            chances[i] += (gComboLimits[i] - chances[i]) * gComboSpeeds[i] / 100;
+            if (chances[i] >= 100) {
+                chances[i] = 99;
             }
         }
-        gBattle.chances[i] = e[i];
+        gBattle.chances[i] = chances[i];
         if (gFighters[gBattle.fighter].s.status2 & 0x1000) {
             gBattle.chances[i] = 99;
         }
@@ -351,44 +351,44 @@ u8 finishAction(void) {
     s16 step;
     u8 ret;
     s32 i, j, k;
-    s16 d, n;
+    s16 level, levels;
     u8 b, flag;
-    s16 f;
-    s32 m;
-    s16 c, v;
+    s16 mayAct;
+    s32 vigor;
+    s16 stamina, v;
     FighterState *state;
 
     flag = 0;
     ret = 1;
-    n = 0;
+    levels = 0;
     b = gHit.miss;
     state = &statusFighters[gBattle.fighter].f.s;
-    m = state->status2 & STATUS2_VIGORA;
-    f = m == 0;
+    vigor = state->status2 & STATUS2_VIGORA;
+    mayAct = vigor == 0;
     switch (gCommands[0].kind & 0x7FFF) {
     case 0:
-        n = d = step = gCommands[0].which + 1;
-        c = step * 10;
-        if (m) {
+        levels = level = step = gCommands[0].which + 1;
+        stamina = step * 10;
+        if (vigor) {
             u8 x = statusFighters[gBattle.fighter].f.timers[0x26];
 
             if (x < step) {
-                c = (step - x) * 10;
-                f = 1;
+                stamina = (step - x) * 10;
+                mayAct = 1;
             }
         }
         if (state->status & STATUS_FATIGUE) {
-            c = c * 500 / 400;
+            stamina = stamina * 500 / 400;
         }
-        state->stamina -= c * f;
+        state->stamina -= stamina * mayAct;
         if (state->stamina < 0) {
             state->stamina = 0;
         }
         break;
     case 1:
         step = 1;
-        d = 7;
-        n = ~gBattle.gridRow;
+        level = 7;
+        levels = ~gBattle.gridRow;
         if (gHit.partners[0] != 0xFF) {
             flag = 1;
             for (i = 0; i < 3; i++) {
@@ -406,11 +406,11 @@ u8 finishAction(void) {
                 }
             }
         } else {
-            state->stamina -= f * 70;
+            state->stamina -= mayAct * 70;
         }
         break;
     case 2:
-        d = 1;
+        level = 1;
         step = 1;
         state->stamina += 10;
         if (state->stamina >= 0x46) {
@@ -426,7 +426,7 @@ u8 finishAction(void) {
     for (i = 0; i < 9; i++) {
         if ((fighterStatus(i, 0) | fighterStatus(i, 2)) & 1) {
             if (i < 3) {
-                statusFighters[i].f.c.hp -= d;
+                statusFighters[i].f.c.hp -= level;
                 if (statusFighters[i].f.c.hp <= 0) {
                     statusFighters[i].f.c.hp = 0;
                     fighterStatus(i, 2) = (fighterStatus(i, 2) | 0x80) & 0xFFFE;
@@ -446,7 +446,7 @@ u8 finishAction(void) {
                     gBattle.defending[i] = 0;
                 }
             } else {
-                statusFighters[i].f.c.hp -= d;
+                statusFighters[i].f.c.hp -= level;
                 if (statusFighters[i].f.c.hp == 0) {
                     statusFighters[i].f.c.hp = 1;
                 }
@@ -454,7 +454,7 @@ u8 finishAction(void) {
         }
         v = statusFighters[i].f.c.hp;
         if (v != 0 && ((fighterStatus(i, 1) | fighterStatus(i, 3)) & 0x80000)) {
-            statusFighters[i].f.c.hp = v + d;
+            statusFighters[i].f.c.hp = v + level;
             if (statusFighters[i].f.c.hp > statusFighters[i].f.c.maxHp) {
                 statusFighters[i].f.c.hp = statusFighters[i].f.c.maxHp;
             }
@@ -468,20 +468,20 @@ u8 finishAction(void) {
                 }
             }
         } else {
-            state->gridRow = gridLevelAfter(n, gBattle.fighter);
+            state->gridRow = gridLevelAfter(levels, gBattle.fighter);
         }
     }
     for (i = 0; i < 3; i++) {
         if (i != gBattle.fighter && i != gHit.partners[0] && i != gHit.partners[1] && i != gHit.partners[2] && fighterIsAlive(i)) {
             state = &statusFighters[i].f.s;
             {
-                s16 e;
+                s16 recovery;
 
-                e = statusFighters[i].f.c.staminaRecovery + gFighterBonuses[i].staminaRecovery;
+                recovery = statusFighters[i].f.c.staminaRecovery + gFighterBonuses[i].staminaRecovery;
                 if (statusFighters[i].f.s.status & 0x20) {
-                    e = e * 300 / 400;
+                    recovery = recovery * 300 / 400;
                 }
-                state->stamina += e * step;
+                state->stamina += recovery * step;
             }
             if (state->stamina > 0x46) {
                 state->stamina = 0x46;
@@ -504,9 +504,9 @@ u8 finishAction(void) {
         if (hasFighterBit(gTakingPart, i)) {
             for (j = 0; j < 2; j++) {
                 for (k = 0; k < w[j]; k++) {
-                    u32 m = statusBit(k);
+                    u32 mask = statusBit(k);
 
-                    if ((m & gTimedStatus[j]) && (m & fighterStatus(i, j + 2))) {
+                    if ((mask & gTimedStatus[j]) && (mask & fighterStatus(i, j + 2))) {
                         s16 v = statusFighters[i].f.timers[gStatusTimers[j * 32 + k]];
 
                         v -= step;
@@ -516,10 +516,10 @@ u8 finishAction(void) {
                             statusFighters[i].f.timers[gStatusTimers[j * 32 + k]] = 0;
                             fighterStatus(i, j + 2) &= statusBitsWithout(k);
                             if (j != 0) {
-                                s16 *q = statusFighters[i].f.stats.percent;
+                                s16 *percent = statusFighters[i].f.stats.percent;
 
                                 if (k >= 6 && k < 12) {
-                                    q[k - 6] = 0x64;
+                                    percent[k - 6] = 0x64;
                                 }
                             }
                         }
@@ -597,11 +597,11 @@ typedef struct {
 /* Has a trap caught the element? Then it changes sides. */
 u8 trapCatches(void) {
     u8 r = 0;
-    u8 f = 1;
+    u8 isFree = 1;
     u16 h = gBattle.element;
     u16 v;
-    ElementList *c;
-    u16 *q;
+    ElementList *list;
+    u16 *place;
     s32 i;
     u8 k;
 
@@ -615,11 +615,11 @@ u8 trapCatches(void) {
                         gElementField.ncaught[i] = 99;
                     }
                     r = 1;
-                    f = 0;
+                    isFree = 0;
                     break;
                 }
             }
-            if (f) {
+            if (isFree) {
                 for (i = 0; i < 0x20; i++) {
                     if (gElementField.caught[i] == 0) {
                         gElementField.caught[i] = h;
@@ -644,12 +644,12 @@ u8 trapCatches(void) {
             gStartGrids[gBattle.fighter][gGridPlace] = 0;
             gFighters[gBattle.fighter].grid[gGridPlace] = 0;
             gElementField.trapState = 4;
-            c = &((ElementList *)gSave.chars[0].grid)[gBattleParty[gBattle.fighter]];
-            q = &c->h[((u8 *)gGridSource)[gBattle.fighter * 0x50 + gGridPlace]];
-            *q &= 0xC000;
-            q = gFighters[gBattle.fighter].c.grid;
-            q = &q[((u8 *)gGridSource)[gBattle.fighter * 0x50 + gGridPlace]];
-            *q &= 0xC000;
+            list = &((ElementList *)gSave.chars[0].grid)[gBattleParty[gBattle.fighter]];
+            place = &list->h[((u8 *)gGridSource)[gBattle.fighter * 0x50 + gGridPlace]];
+            *place &= 0xC000;
+            place = gFighters[gBattle.fighter].c.grid;
+            place = &place[((u8 *)gGridSource)[gBattle.fighter * 0x50 + gGridPlace]];
+            *place &= 0xC000;
             r = 1;
             if (gFighters[gBattle.fighter].c.portrait < 0x40 && (gHit.element->flags & 0x40))
                 gBattleScripts->vars[1] |= fighterBit(gColorNumber[gBattle.color] - 1);
@@ -661,12 +661,12 @@ u8 trapCatches(void) {
 /* The partners of an element of several characters; it is used up for all of them. */
 void findTechPartners(u16 element) {
     s32 i, j, k;
-    u8 c;
+    u8 user;
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            c = gHit.element->users[i];
-            if (c != 0xFF && gBattleParty[j] == c) {
+            user = gHit.element->users[i];
+            if (user != 0xFF && gBattleParty[j] == user) {
                 gCasters[i] = gHit.partners[i] = j;
                 gBattleChars[j].partner = i;
                 gBattleChars[j].effect = gBattleChars[gBattle.caster].effect;
@@ -690,13 +690,13 @@ void findMonsterPartners(void) {
         u8 v = gBattleScripts->partners[i];
 
         if (v != 0xFF) {
-            u8 *q = &gCasters[i];
+            u8 *casterEntry = &gCasters[i];
 
             gHit.partners[i] = v;
-            *q = v;
-            gBattleChars[*q].partner = i;
-            gBattleChars[*q].effect = gBattleChars[gBattle.caster].effect;
-            gBattleChars[*q].color = gBattleChars[gBattle.caster].color;
+            *casterEntry = v;
+            gBattleChars[*casterEntry].partner = i;
+            gBattleChars[*casterEntry].effect = gBattleChars[gBattle.caster].effect;
+            gBattleChars[*casterEntry].color = gBattleChars[gBattle.caster].color;
         }
     }
 }
@@ -704,18 +704,18 @@ void findMonsterPartners(void) {
 /* Count the colors that are used while Pip is in the party. */
 void pipCountColor(u8 color) {
     u16 k = gColorNumber[color] - 1;
-    u8 f = 0;
+    u8 hasPip = 0;
 
     if (color) {
         s32 i;
 
         for (i = 0; i < 3; i++) {
             if (gBattleParty[i] == 0x2B) {
-                f = 1;
+                hasPip = 1;
                 break;
             }
         }
-        if (f && k < 6) {
+        if (hasPip && k < 6) {
             if (++gBattleScripts->vars[k + 2] > 0xFFFE)
                 gBattleScripts->vars[k + 2] = 0xFFFF;
         }
@@ -739,8 +739,8 @@ void hitOnlyColor(void) {
 
 /* Do one action: find out what it is, who takes part, and what it does to every target. */
 void doAction(void) {
-    s32 e = 0;
-    u8 d = 0;
+    s32 color = 0;
+    u8 message = 0;
     u8 r = 0;
     s32 i;
 
@@ -763,20 +763,20 @@ void doAction(void) {
         break;
     case 1: {
         u16 id;
-        u8 c;
+        u8 colorNumber;
         s32 j;
 
         gActionElement = gBattle.effect;
         gHit.element = &gBattleElements[gBattle.effect];
         id = gBattle.effect;
         if (id < 0x12E) {
-            u32 m = (gFighters[gBattle.caster].c.itemStatus | gFighters[gBattle.caster].c.status) >> 8;
+            u32 colorLocks = (gFighters[gBattle.caster].c.itemStatus | gFighters[gBattle.caster].c.status) >> 8;
 
-            if ((m & 0x888888) && (gHit.element->flags & 0x100)) {
-                c = gColorNumber[gHit.element->color >> 2];
-                m >>= (c - 1) * 4;
-                if (m & 8) {
-                    e = c;
+            if ((colorLocks & 0x888888) && (gHit.element->flags & 0x100)) {
+                colorNumber = gColorNumber[gHit.element->color >> 2];
+                colorLocks >>= (colorNumber - 1) * 4;
+                if (colorLocks & 8) {
+                    color = colorNumber;
                 }
             }
         }
@@ -823,7 +823,7 @@ void doAction(void) {
             findMonsterPartners();
         }
         if (gHit.element->message) {
-            d = gHit.element->message;
+            message = gHit.element->message;
         }
         if (!(gHit.element->flags & 0x80)) {
             if (gColorHistoryFull) {
@@ -853,9 +853,9 @@ void doAction(void) {
         break;
     }
     }
-    if (e) {
+    if (color) {
         gBattle.effect = 0x32;
-        gBattleChars[gBattle.caster].effect = e + 0xBE;
+        gBattleChars[gBattle.caster].effect = color + 0xBE;
     }
     gHit.who = gBattle.caster;
     hitGather(0);
@@ -881,9 +881,9 @@ void doAction(void) {
             gMessage->stage = 1;
             gMessageNext++;
         }
-    } else if (d && r) {
+    } else if (message && r) {
         gMessage = &gMessages[gMessageNext & 0xF];
-        gMessage->text = d;
+        gMessage->text = message;
         gMessage->stage = 1;
         gMessageNext++;
     }

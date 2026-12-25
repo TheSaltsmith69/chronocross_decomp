@@ -5,17 +5,17 @@
 
 /* Where an object is on the screen; returns the depth. */
 s32 objectToScreen(s32 i, s32 *x, s32 *y, s32 dy) {
-    MATRIX m0, m1;
+    MATRIX ownMatrix, whole;
     struct { SVECTOR v; DVECTOR sxy; s32 p, flag; } w;
     s32 z;
 
-    matrixUnit(&m0);
-    m0.t[0] = gFieldMap.objects[i].x.h.hi;
-    m0.t[1] = gFieldMap.objects[i].y.h.hi + dy;
-    m0.t[2] = gFieldMap.objects[i].z.h.hi;
-    CompMatrix(&gFieldMap.camera, &m0, &m1);
-    SetRotMatrix(&m1);
-    SetTransMatrix(&m1);
+    matrixUnit(&ownMatrix);
+    ownMatrix.t[0] = gFieldMap.objects[i].x.h.hi;
+    ownMatrix.t[1] = gFieldMap.objects[i].y.h.hi + dy;
+    ownMatrix.t[2] = gFieldMap.objects[i].z.h.hi;
+    CompMatrix(&gFieldMap.camera, &ownMatrix, &whole);
+    SetRotMatrix(&whole);
+    SetTransMatrix(&whole);
     svectorClear(&w.v);
     z = RotTransPers(&w.v, (s32 *)&w.sxy, &w.p, &w.flag);
     *y = w.sxy.vy;
@@ -26,19 +26,19 @@ s32 objectToScreen(s32 i, s32 *x, s32 *y, s32 dy) {
 /* Move the drawing origin to the buffer that is drawn now. */
 void drawOffsetSet(void) {
     DrawBuffer *buf;
-    DR_OFFSET *p, *q;
+    DR_OFFSET *prim, *offsetPrim;
 
     gDrawOffsets[gBufferIndex].vx = gBufferIndex * gBufferWidth;
     gDrawOffsets[gBufferIndex].vy = 0;
     SetDrawOffset(&gDrawOffsetPrims[gBufferIndex], (u16 *)&gDrawOffsets[gBufferIndex]);
     SetDrawOffset(&gDrawOffsetPrims2[gBufferIndex], (u16 *)&gDrawOffsets[gBufferIndex]);
-    p = &gDrawOffsetPrims[gBufferIndex];
-    q = &gDrawOffsetPrims2[gBufferIndex];
+    prim = &gDrawOffsetPrims[gBufferIndex];
+    offsetPrim = &gDrawOffsetPrims2[gBufferIndex];
     buf = gDrawBuffer;
-    *(u32 *)&p->tag = (*(u32 *)&p->tag & 0xFF000000) | (buf->ot[0] & 0xFFFFFF);
-    buf->ot[0] = (buf->ot[0] & 0xFF000000) | ((u32)p & 0xFFFFFF);
-    *(u32 *)&q->tag = (*(u32 *)&q->tag & 0xFF000000) | (buf->ot2[0] & 0xFFFFFF);
-    buf->ot2[0] = (buf->ot2[0] & 0xFF000000) | ((u32)q & 0xFFFFFF);
+    *(u32 *)&prim->tag = (*(u32 *)&prim->tag & 0xFF000000) | (buf->ot[0] & 0xFFFFFF);
+    buf->ot[0] = (buf->ot[0] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
+    *(u32 *)&offsetPrim->tag = (*(u32 *)&offsetPrim->tag & 0xFF000000) | (buf->ot2[0] & 0xFFFFFF);
+    buf->ot2[0] = (buf->ot2[0] & 0xFF000000) | ((u32)offsetPrim & 0xFFFFFF);
 }
 
 /* Per frame: let the picture follow the leader (1/12 of the way each time) or what the script wants, within the borders of the area, and shake it. */
@@ -147,37 +147,37 @@ void bgTilesJoin(void) {
 
 /* Make a tile of the background from its three words in the file. */
 void bgTileMake(Tile *tile, u32 *words, s32 idx) {
-    u32 w0, w1, w2;
-    s32 h, x, y, cx, cy, u, v, tp, abr, w, st;
+    u32 placeWord, imageWord, flagWord;
+    s32 h, x, y, clutX, clutY, u, v, colorMode, abr, w, isTranslucent;
 
-    w0 = *words++;
-    w2 = words[1];
-    w1 = words[0];
-    h = w2 >> 16;
-    x = w0 & 0xFFFF;
-    y = w0 >> 16;
-    cx = (w1 >> 11) & 0x1F;
-    cy = (w1 >> 27) + 0xE0;
-    u = w1 & 0x7FF;
-    v = ((w1 >> 16) & 0x7FF) + 0x100;
-    tp = (w2 >> 13) & 3;
-    abr = (w2 >> 11) & 3;
-    w = w2 & 0xFF;
-    st = (w2 >> 15) & 1;
+    placeWord = *words++;
+    flagWord = words[1];
+    imageWord = words[0];
+    h = flagWord >> 16;
+    x = placeWord & 0xFFFF;
+    y = placeWord >> 16;
+    clutX = (imageWord >> 11) & 0x1F;
+    clutY = (imageWord >> 27) + 0xE0;
+    u = imageWord & 0x7FF;
+    v = ((imageWord >> 16) & 0x7FF) + 0x100;
+    colorMode = (flagWord >> 13) & 3;
+    abr = (flagWord >> 11) & 3;
+    w = flagWord & 0xFF;
+    isTranslucent = (flagWord >> 15) & 1;
     if (h < 8) {
         h = 8;
     }
     gTileLayers[idx] = w;
     gTileDepths[idx] = h;
-    SetDrawMode(&tile->p[0].mode, 0, 0, GetTPage(tp, abr, w1 & 0x7C0, 0x100), 0);
-    SetDrawMode(&tile->p[1].mode, 0, 0, GetTPage(tp, abr, w1 & 0x7C0, 0x100), 0);
+    SetDrawMode(&tile->p[0].mode, 0, 0, GetTPage(colorMode, abr, imageWord & 0x7C0, 0x100), 0);
+    SetDrawMode(&tile->p[1].mode, 0, 0, GetTPage(colorMode, abr, imageWord & 0x7C0, 0x100), 0);
     SetSprt16(&tile->p[0].sprite);
     SetSprt16(&tile->p[1].sprite);
     tile->p[0].sprite.x0 = x;
     tile->p[1].sprite.x0 = x;
     tile->p[0].sprite.y0 = y;
     tile->p[1].sprite.y0 = y;
-    if (!tp) {
+    if (!colorMode) {
         tile->p[0].sprite.u0 = u << 2;
         tile->p[1].sprite.u0 = u << 2;
     } else {
@@ -192,10 +192,10 @@ void bgTileMake(Tile *tile, u32 *words, s32 idx) {
     tile->p[1].sprite.r0 = 0x80;
     tile->p[1].sprite.g0 = 0x80;
     tile->p[1].sprite.b0 = 0x80;
-    tile->p[0].sprite.clut = GetClut(cx, cy);
-    tile->p[1].sprite.clut = GetClut(cx, cy);
-    SetSemiTrans(&tile->p[0].sprite, st);
-    SetSemiTrans(&tile->p[1].sprite, st);
+    tile->p[0].sprite.clut = GetClut(clutX, clutY);
+    tile->p[1].sprite.clut = GetClut(clutX, clutY);
+    SetSemiTrans(&tile->p[0].sprite, isTranslucent);
+    SetSemiTrans(&tile->p[1].sprite, isTranslucent);
     MargePrim(&tile->p[0].mode, &tile->p[0].sprite);
     MargePrim(&tile->p[1].mode, &tile->p[1].sprite);
 }
@@ -247,13 +247,13 @@ void bgFree(void) {
 void bgDraw(u32 *ot) {
     u8 hidden[0x40];
     s32 i;
-    u32 a, b;
+    u32 layerFlags, b;
 
-    a = gField.flags[0];
+    layerFlags = gField.flags[0];
     b = gField.flags[1];
     for (i = 0; i < 0x20; i++) {
-        hidden[i] = a & 1;
-        a >>= 1;
+        hidden[i] = layerFlags & 1;
+        layerFlags >>= 1;
         hidden[i + 0x20] = b & 1;
         b >>= 1;
     }

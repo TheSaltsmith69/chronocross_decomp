@@ -5,9 +5,9 @@
 
 /* Number in the code of the scripts. */
 s16 scriptReadShort(s32 pc) {
-    u8 *p = gScriptCode + pc;
+    u8 *code = gScriptCode + pc;
 
-    return p[0] + (p[1] << 8);
+    return code[0] + (code[1] << 8);
 }
 
 /* The switches of an area are kept until three others have been visited. */
@@ -52,11 +52,11 @@ void areaBitSet(s32 n) {
 
 /* -1: it is on. */
 s32 areaBitIsSet(s32 n) {
-    s32 m, *p;
+    s32 bit, *switches;
 
-    p = &gAreaSwitchesNow;
-    m = 1 << n;
-    if (!(gAreaSwitchesNow & m)) {
+    switches = &gAreaSwitchesNow;
+    bit = 1 << n;
+    if (!(gAreaSwitchesNow & bit)) {
         return 0;
     }
     return -1;
@@ -116,16 +116,16 @@ void variableSet(s32 variable, s32 value) {
 
 /* Number after the command that runs. */
 s16 scriptArgS16(s32 n) {
-    u8 *p = gScriptCode + (gScriptObject->pc + n);
+    u8 *code = gScriptCode + (gScriptObject->pc + n);
 
-    return p[0] + (p[1] << 8);
+    return code[0] + (code[1] << 8);
 }
 
 /* ... without sign. */
 u16 scriptArgU16(s32 n) {
-    u8 *p = gScriptCode + (gScriptObject->pc + n);
+    u8 *code = gScriptCode + (gScriptObject->pc + n);
 
-    return p[0] | (p[1] << 8);
+    return code[0] | (code[1] << 8);
 }
 
 /* Argument of a command: a number with 0x8000, or a variable. */

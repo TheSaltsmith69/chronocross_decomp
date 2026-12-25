@@ -10,21 +10,21 @@ s32 cardWriteChecked(s32 ch, s32 sec, u8 *buf) {
     u8 tmp[0x80];
     s32 n;
     u8 *t;
-    u8 *p;
+    u8 *written;
     s32 i;
     u8 x;
-    u8 *p2;
+    u8 *readBack;
     s32 i2;
     u8 x2;
 
     n = 0;
-    p = buf;
+    written = buf;
     x = 0;
     n = 0;
     for (i = 0x7E; i >= 0; i--) {
-        x ^= *p++;
+        x ^= *written++;
     }
-    *p = x;
+    *written = x;
     while (1) {
         if (n >= 8) {
             return 0;
@@ -42,10 +42,10 @@ s32 cardWriteChecked(s32 ch, s32 sec, u8 *buf) {
             while (!(_card_status(ch >> 4) & 1)) {
             }
         }
-        p2 = tmp;
+        readBack = tmp;
         x2 = 0;
         for (i2 = 0x7E; i2 >= 0; i2--) {
-            x2 ^= *p2++;
+            x2 ^= *readBack++;
         }
         if (buf[0x7F] == x2) {
             return 1;

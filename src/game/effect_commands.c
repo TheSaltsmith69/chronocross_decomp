@@ -166,15 +166,15 @@ s32 curveTime(s32 t, s32 curve) {
 
 /* Make a light for the effect editor. */
 Resource *lightMakeForEditor(void) {
-    Resource *p = toolsAlloc(0x20);
+    Resource *res = toolsAlloc(0x20);
 
-    memClear(p, 0x20);
-    resourceInit(p);
-    p->flags = (p->flags & ~0x3F) | RES_LIGHT;
-    p->name = toolsNewName(RES_LIGHT, 0);
-    resourceAdd(p, D_803DE7B4);
-    resourceUse(p);
-    return p;
+    memClear(res, 0x20);
+    resourceInit(res);
+    res->flags = (res->flags & ~0x3F) | RES_LIGHT;
+    res->name = toolsNewName(RES_LIGHT, 0);
+    resourceAdd(res, D_803DE7B4);
+    resourceUse(res);
+    return res;
 }
 
 /* "The semaphore has been lowered too often" */
@@ -354,7 +354,7 @@ void controllerRead(PadData *in, Controller *controller, s32 port) {
     u16 r;
     u16 k;
     u32 kind;
-    s32 a;
+    s32 portBits;
 
     if (in->status == 0) {
         kind = in->kind >> 4;
@@ -405,8 +405,8 @@ void controllerRead(PadData *in, Controller *controller, s32 port) {
                     if (controller->stickY > 0xC0) {
                         k |= PAD_DOWN;
                     }
-                    a = k << 16;
-                    a >>= 16;
+                    portBits = k << 16;
+                    portBits >>= 16;
                     controller->raw = k;
                     break;
                 }
@@ -416,15 +416,15 @@ void controllerRead(PadData *in, Controller *controller, s32 port) {
                     controller->analog = 0;
                     h = in->buttons;
                     k = ~((h >> 8) | ((h & 0xFF) << 8));
-                    a = k << 16;
-                    a >>= 16;
+                    portBits = k << 16;
+                    portBits >>= 16;
                     controller->raw = k;
                     break;
                 }
             default:
                 return;
             }
-            r = buttonsToActions(a);
+            r = buttonsToActions(portBits);
             k = r;
             if (gProgramKind == 0 && gNoTestSettings != 0) {
                 if (r & 8) {
@@ -443,16 +443,16 @@ void controllerRead(PadData *in, Controller *controller, s32 port) {
 
 /* Let a controller rumble in the next frame. */
 void controllerRumble(Controller *controller, s32 small, s32 big) {
-    s32 a = controller->motorNext[0];
+    s32 force = controller->motorNext[0];
     s32 b = controller->motorNext[1];
 
     if (gVibrationOn != 0 && gFrames != 0) {
-        a += small;
-        if (a != 0) {
-            a = 1;
+        force += small;
+        if (force != 0) {
+            force = 1;
         }
         b += big;
-        controller->motorNext[0] = a;
+        controller->motorNext[0] = force;
         if ((u32)b > 0xFF) {
             b = 0xFF;
         }
@@ -519,7 +519,7 @@ void effectLoadStep(void) {
     static const char prd[8] = "prd";
     s32 n = gEffectFirstFile;
     s32 size, file;
-    void *p;
+    void *place;
 
 loop:
     if (gEffectLoadStep != 0 && filesLoading() == 0) {
@@ -538,9 +538,9 @@ loop:
             file = n + 2;
             size = fileSize(file);
             memNameNext((char *)prd);
-            p = memAlloc(size, 0, 1);
-            fileLoad(file, p, 0);
-            gEffectFile = p;
+            place = memAlloc(size, 0, 1);
+            fileLoad(file, place, 0);
+            gEffectFile = place;
             gEffectLoadStep++;
             goto loop;
         case 3:
@@ -672,98 +672,98 @@ void effectClearCommandFunc(void) {
 
 /* Task: the color of a flash over the whole screen. */
 void flashTask(FlashFade *t) {
-    CVECTOR c;
+    CVECTOR color;
     s16 dt = gFrames;
 
     if (dt != 0) {
         if (t->duration != 0) {
-            c.r = FADE(t, t->from.r, t->to.r);
-            c.g = FADE(t, t->from.g, t->to.g);
-            c.b = FADE(t, t->from.b, t->to.b);
+            color.r = FADE(t, t->from.r, t->to.r);
+            color.g = FADE(t, t->from.g, t->to.g);
+            color.b = FADE(t, t->from.b, t->to.b);
         }
         t->time += dt;
         if (t->duration < t->time) {
-            c = t->to;
+            color = t->to;
             taskFree(t);
         }
         if (t->flags & 1) {
-            gFlashFrontColor = c;
+            gFlashFrontColor = color;
         } else {
-            gFlashBackColor = c;
+            gFlashBackColor = color;
         }
     }
 }
 
 /* Task: the light that is everywhere. */
 void lightTask(LightFade *t) {
-    CVECTOR c;
+    CVECTOR color;
 
     if (gFrames != 0) {
         if (t->duration != 0) {
-            c.r = FADE(t, t->from.r, t->to.r);
-            c.g = FADE(t, t->from.g, t->to.g);
-            c.b = FADE(t, t->from.b, t->to.b);
+            color.r = FADE(t, t->from.r, t->to.r);
+            color.g = FADE(t, t->from.g, t->to.g);
+            color.b = FADE(t, t->from.b, t->to.b);
         }
         t->time += gFrames;
         if (t->duration < t->time) {
-            c = t->to;
+            color = t->to;
             taskFree(t);
         }
-        backColorSet(c.r, c.g, c.b);
+        backColorSet(color.r, color.g, color.b);
     }
 }
 
 /* Task: the fog. */
 void fogTask(FogFade *f) {
-    CVECTOR c;
+    CVECTOR color;
     s32 near, far;
-    s32 u, t, w, w2, p, q;
-    s16 d = gFrames;
+    s32 u, t, w, way, nearFrom, farFrom;
+    s16 frames = gFrames;
 
-    if (d != 0) {
+    if (frames != 0) {
         if (f->duration != 0) {
             u = (f->to.r - f->from.r) * f->time;
-            c.r = f->from.r + u / f->duration;
+            color.r = f->from.r + u / f->duration;
             u = (f->to.g - f->from.g) * f->time;
-            c.g = f->from.g + u / f->duration;
+            color.g = f->from.g + u / f->duration;
             u = (f->to.b - f->from.b) * f->time;
-            c.b = f->from.b + u / f->duration;
-            p = f->nearFrom;
-            w = f->nearTo - p;
+            color.b = f->from.b + u / f->duration;
+            nearFrom = f->nearFrom;
+            w = f->nearTo - nearFrom;
             t = w * f->time;
-            near = p + t / f->duration;
-            q = f->farFrom;
-            w2 = f->farTo - q;
-            t = w2 * f->time;
-            far = q + t / f->duration;
+            near = nearFrom + t / f->duration;
+            farFrom = f->farFrom;
+            way = f->farTo - farFrom;
+            t = way * f->time;
+            far = farFrom + t / f->duration;
             do {
-                if (w2) u = 1; /* FAKE: leaves no code, decides registers */
+                if (way) u = 1; /* FAKE: leaves no code, decides registers */
             } while (0);
         }
-        f->time += d;
+        f->time += frames;
         if (f->duration < f->time) {
-            c = f->to;
+            color = f->to;
             near = f->nearTo;
             far = f->farTo;
             taskFree(f);
         }
         fogSetNearFar(near, far, gCameraLens);
-        fogSetColor(c.r, c.g, c.b);
+        fogSetColor(color.r, color.g, color.b);
     }
 }
 
 /* Task: the blur. A mistake: blue takes the values of green until the last frame. */
 void blurTask(BlurFade *t) {
-    CVECTOR c;
+    CVECTOR color;
     SVECTOR move, rot;
     DVECTOR middle;
     s16 dt = gFrames;
 
     if (dt != 0) {
         if (t->duration != 0) {
-            c.r = FADE(t, t->from.r, t->to.r);
-            c.g = FADE(t, t->from.g, t->to.g);
-            c.b = FADE(t, t->from.g, t->to.g);
+            color.r = FADE(t, t->from.r, t->to.r);
+            color.g = FADE(t, t->from.g, t->to.g);
+            color.b = FADE(t, t->from.g, t->to.g);
             rot.vx = FADE(t, t->rotFrom.vx, t->rotTo.vx);
             rot.vy = FADE(t, t->rotFrom.vy, t->rotTo.vy);
             rot.vz = FADE(t, t->rotFrom.vz, t->rotTo.vz);
@@ -775,13 +775,13 @@ void blurTask(BlurFade *t) {
         }
         t->time += dt;
         if (t->time > t->duration) {
-            c = t->to;
+            color = t->to;
             rot = t->rotTo;
             move = t->moveTo;
             middle = t->middleTo;
             taskFree(t);
         }
-        gBlurColor = c;
+        gBlurColor = color;
         gBlurMove = move;
         gBlurRotation = rot;
         gBlurMiddle = middle;
@@ -790,10 +790,10 @@ void blurTask(BlurFade *t) {
 
 /* End all tasks with this function. */
 void taskEndAllOf(void *func) {
-    void *p = NULL;
+    void *found = NULL;
 
-    while ((p = taskFindNext(p, func)) != NULL) {
-        taskFree(p);
+    while ((found = taskFindNext(found, func)) != NULL) {
+        taskFree(found);
     }
 }
 
@@ -897,30 +897,30 @@ void effectImagesTask(void *task) {
 
 /* Task: the color of a character. */
 void charColorTask(ColorFade *t) {
-    CVECTOR c;
+    CVECTOR color;
     Actor *actor;
 
     if (gFrames != 0) {
         actor = t->target->actor;
         if (t->duration != 0) {
-            c.r = FADE(t, t->from.r, t->to.r);
-            c.g = FADE(t, t->from.g, t->to.g);
-            c.b = FADE(t, t->from.b, t->to.b);
+            color.r = FADE(t, t->from.r, t->to.r);
+            color.g = FADE(t, t->from.g, t->to.g);
+            color.b = FADE(t, t->from.b, t->to.b);
         }
         t->time += gFrames;
         if (t->duration < t->time) {
-            c = t->to;
+            color = t->to;
             taskFree(t);
         }
-        actor->color.r = c.r;
-        actor->color.g = c.g;
-        actor->color.b = c.b;
+        actor->color.r = color.r;
+        actor->color.g = color.g;
+        actor->color.b = color.b;
     }
 }
 
 /* Run one command of an effect script; docs/effect_commands.md has more about them. */
 s32 effectCommand(s32 cmd, EffectMsg *msg) {
-    EffectMsg *c = msg;
+    EffectMsg *args = msg;
     s16 *arg = msg->h;
     SchedulerTask *timeline = gTimelineNow;
     BattleChar *w;
@@ -951,73 +951,73 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         break;
     case EFC_SCHEDULER:
         if (timeline->target != 0) {
-            Resource *p = timelineCopy(resourceFind(RES_SCRIPT, c->w[3]), 1);
+            Resource *res = timelineCopy(resourceFind(RES_SCRIPT, args->w[3]), 1);
 
-            timelineSetTargets(resourceData(p), 0, timeline->target);
-            timelineStart2(resourceData(p), p->name)->parentTarget = timeline->target;
+            timelineSetTargets(resourceData(res), 0, timeline->target);
+            timelineStart2(resourceData(res), res->name)->parentTarget = timeline->target;
             timelineRunLast();
         } else if (timeline->parentTarget != 0) {
-            Resource *p = timelineCopy(resourceFind(RES_SCRIPT, c->w[3]), 1);
+            Resource *res = timelineCopy(resourceFind(RES_SCRIPT, args->w[3]), 1);
 
-            timelineSetTargets(resourceData(p), 0, timeline->parentTarget);
-            timelineStart2(resourceData(p), c->w[3])->parentTarget = timeline->parentTarget;
+            timelineSetTargets(resourceData(res), 0, timeline->parentTarget);
+            timelineStart2(resourceData(res), args->w[3])->parentTarget = timeline->parentTarget;
             timelineRunLast();
         } else {
-            timelineStart2(resourceData(resourceFind(RES_SCRIPT, c->w[3])), c->w[3])->parentTarget = timeline->target;
+            timelineStart2(resourceData(resourceFind(RES_SCRIPT, args->w[3])), args->w[3])->parentTarget = timeline->target;
             timelineRunLast();
         }
         break;
     case EFC_SCH_END:
         if (timeline->target != 0) {
-            if (c->w[2] == 0) {
-                c->w[2] = (s32)resourceFind(RES_GENERATOR, c->w[3]);
-                if (c->w[2] == 0) {
+            if (args->w[2] == 0) {
+                args->w[2] = (s32)resourceFind(RES_GENERATOR, args->w[3]);
+                if (args->w[2] == 0) {
                     break;
                 }
             }
-            genStart(effectGenCopyFor((Resource *)c->w[2], 0, timeline->target));
+            genStart(effectGenCopyFor((Resource *)args->w[2], 0, timeline->target));
         } else {
-            if (c->w[2] == 0) {
-                c->w[2] = (s32)resourceFind(RES_GENERATOR, c->w[3]);
-                if (c->w[2] == 0) {
+            if (args->w[2] == 0) {
+                args->w[2] = (s32)resourceFind(RES_GENERATOR, args->w[3]);
+                if (args->w[2] == 0) {
                     break;
                 }
             }
-            genStart((Resource *)c->w[2]);
+            genStart((Resource *)args->w[2]);
         }
         break;
     case EFC_BOSS_MODE:
         gBossFight = 1;
         break;
     case EFC_TARGET_SEQ:
-        w = lookupTarget(c->h[5] + timeline->target);
+        w = lookupTarget(args->h[5] + timeline->target);
         if (w != NULL) {
-            w->motion = c->h[4] + 0x80;
-            scriptStart(w->actor, c->h[4] + 0x80, 7);
+            w->motion = args->h[4] + 0x80;
+            scriptStart(w->actor, args->h[4] + 0x80, 7);
         }
         break;
     case EFC_RING_OT: {
-            NumberFade *p;
+            NumberFade *fade;
 
             taskEndAllOf(groundDepthTask);
-            p = taskAllocMust(8, groundDepthTask);
-            p->time = 0;
-            p->duration = c->h[2];
-            p->to = c->h[4];
-            p->from = gGroundDepthNext;
-            groundDepthTask(p);
+            fade = taskAllocMust(8, groundDepthTask);
+            fade->time = 0;
+            fade->duration = args->h[2];
+            fade->to = args->h[4];
+            fade->from = gGroundDepthNext;
+            groundDepthTask(fade);
             break;
         }
     case EFC_RING_OT_DEFAULT: {
-            NumberFade *p;
+            NumberFade *fade;
 
             taskEndAllOf(groundDepthTask);
-            p = taskAllocMust(8, groundDepthTask);
-            p->time = 0;
-            p->duration = c->h[2];
-            p->from = gGroundDepthNext;
-            p->to = 100;
-            groundDepthTask(p);
+            fade = taskAllocMust(8, groundDepthTask);
+            fade->time = 0;
+            fade->duration = args->h[2];
+            fade->from = gGroundDepthNext;
+            fade->to = 100;
+            groundDepthTask(fade);
             break;
         }
     case EFC_VIB_L:
@@ -1028,10 +1028,10 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             }
         }
         if (arg[2] != 0) {
-            timeline->rumbleSpeed = ((c->h[4] << 7) - timeline->rumble) / arg[2];
+            timeline->rumbleSpeed = ((args->h[4] << 7) - timeline->rumble) / arg[2];
             timeline->rumbleTime = arg[2];
         } else {
-            timeline->rumbleSpeed = c->h[4] << 7;
+            timeline->rumbleSpeed = args->h[4] << 7;
             timeline->rumbleTime = 0;
         }
         break;
@@ -1048,17 +1048,17 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         gUnusedAF5C = 1;
         break;
     case EFC_AMBIENT_LIGHT: {
-            LightFade *p;
+            LightFade *fade;
 
             taskEndAllOf(lightTask);
-            p = taskAllocMust(0xC, lightTask);
-            p->time = 0;
-            p->duration = c->h[2];
-            p->to.r = c->b[8];
-            p->to.g = c->b[9];
-            p->to.b = c->b[10];
-            p->from = gBackColor;
-            lightTask(p);
+            fade = taskAllocMust(0xC, lightTask);
+            fade->time = 0;
+            fade->duration = args->h[2];
+            fade->to.r = args->b[8];
+            fade->to.g = args->b[9];
+            fade->to.b = args->b[10];
+            fade->from = gBackColor;
+            lightTask(fade);
             break;
         }
     case EFC_LIGHT_CLEAR:
@@ -1109,13 +1109,13 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         }
         break;
     case EFC_OLD_SLOW:
-        if (c->h[5] == 0) {
-            gFrameVblanks = c->b[8];
+        if (args->h[5] == 0) {
+            gFrameVblanks = args->b[8];
             break;
         }
         /* fall through */
     case EFC_NEW_SLOW:
-        gSlowMotion = c->b[8];
+        gSlowMotion = args->b[8];
         break;
     case EFC_ACTOR_FOG_OFF:
         i = 0;
@@ -1139,25 +1139,25 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         }
         break;
     case EFC_TARGET_FREEZE:
-        w = lookupTarget(c->h[4]);
+        w = lookupTarget(args->h[4]);
         if (w != NULL) {
             actorAddShadowCopy(w->actor, 1);
         }
         break;
     case EFC_CASTER_FREEZE:
-        w = lookupCaster(c->h[4]);
+        w = lookupCaster(args->h[4]);
         if (w != NULL) {
             actorAddShadowCopy(w->actor, 1);
         }
         break;
     case EFC_CASTER_UNFREEZE:
-        w = lookupCaster(c->h[4]);
+        w = lookupCaster(args->h[4]);
         if (w != NULL) {
             actorFreeShadowCopy(w->actor);
         }
         break;
     case EFC_TARGET_UNFREEZE:
-        w = lookupTarget(c->h[4]);
+        w = lookupTarget(args->h[4]);
         if (w != NULL) {
             actorFreeShadowCopy(w->actor);
         }
@@ -1187,7 +1187,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         }
         break;
     case EFC_DAM_VALUE:
-        w = lookupTarget(c->h[4]);
+        w = lookupTarget(args->h[4]);
         if (w != NULL) {
             numberShowTarget(w);
         }
@@ -1202,49 +1202,49 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
     case EFC_CASTER_ALL_SEQ:
         i = 0;
         while ((w = lookupCaster(i)) != NULL) {
-            w->motion = c->h[4] + 0x80;
-            scriptStart(w->actor, c->h[4] + 0x80, w->partner);
+            w->motion = args->h[4] + 0x80;
+            scriptStart(w->actor, args->h[4] + 0x80, w->partner);
             i++;
         }
         break;
     case EFC_TARGET_ALL_SEQ:
         i = 0;
         while ((w = lookupTarget(i)) != NULL) {
-            w->motion = c->h[4] + 0x80;
-            scriptStart(w->actor, c->h[4] + 0x80, 7);
+            w->motion = args->h[4] + 0x80;
+            scriptStart(w->actor, args->h[4] + 0x80, 7);
             i++;
         }
         break;
     case EFC_CASTER_SEQ:
-        w = lookupCaster(c->h[5]);
+        w = lookupCaster(args->h[5]);
         if (w != NULL) {
-            w->motion = c->h[4] + 0x80;
-            scriptStart(w->actor, c->h[4] + 0x80, w->partner);
+            w->motion = args->h[4] + 0x80;
+            scriptStart(w->actor, args->h[4] + 0x80, w->partner);
         }
         break;
     case EFC_CASTER_SYS_SEQ:
-        w = lookupCaster(c->h[5]);
+        w = lookupCaster(args->h[5]);
         if (w != NULL) {
-            w->motion = c->h[4];
-            scriptStart(w->actor, c->h[4], w->partner);
+            w->motion = args->h[4];
+            scriptStart(w->actor, args->h[4], w->partner);
         }
         break;
     case EFC_TARGET_SYS_SEQ:
-        w = lookupTarget(c->h[5]);
+        w = lookupTarget(args->h[5]);
         if (w != NULL) {
-            w->motion = c->h[4];
-            scriptStart(w->actor, c->h[4], 0);
+            w->motion = args->h[4];
+            scriptStart(w->actor, args->h[4], 0);
         }
         break;
     case EFC_TARGET_MOTION:
-        w = lookupTarget(c->h[5]);
+        w = lookupTarget(args->h[5]);
         if (w != NULL) {
-            w->actor->loop = c->h[6];
-            actorStartMotion(w->actor, c->h[4], 0x20);
+            w->actor->loop = args->h[6];
+            actorStartMotion(w->actor, args->h[4], 0x20);
         }
         break;
     case EFC_MUSIC_VOL:
-        songFade(0, c->h[2], c->h[4]);
+        songFade(0, args->h[2], args->h[4]);
         break;
     case EFC_BG_ON:
         bgNearOn();
@@ -1284,7 +1284,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         effectStartWhenLoaded();
         break;
     case EFC_SHAKE:
-        shakeStart(c->b[8], c->b[9], c->h[2]);
+        shakeStart(args->b[8], args->b[9], args->h[2]);
         break;
     case EFC_FOG_ON:
         charsSetFog(1);
@@ -1321,50 +1321,50 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         gBlurOn = 0;
         break;
     case EFC_FOG: {
-            FogFade *p;
+            FogFade *fade;
 
             taskEndAllOf(fogTask);
-            p = taskAllocMust(0x14, fogTask);
-            p->time = 0;
-            p->duration = c->h[2];
-            p->from = gFogColor;
-            p->nearFrom = gFogNear;
-            p->nearTo = c->h[4];
-            p->farFrom = gFogFar;
-            p->farTo = c->h[5];
-            p->to.r = c->b[12];
-            p->to.g = c->b[13];
-            p->to.b = c->b[14];
-            fogTask(p);
+            fade = taskAllocMust(0x14, fogTask);
+            fade->time = 0;
+            fade->duration = args->h[2];
+            fade->from = gFogColor;
+            fade->nearFrom = gFogNear;
+            fade->nearTo = args->h[4];
+            fade->farFrom = gFogFar;
+            fade->farTo = args->h[5];
+            fade->to.r = args->b[12];
+            fade->to.g = args->b[13];
+            fade->to.b = args->b[14];
+            fogTask(fade);
             break;
         }
     case EFC_BLUR: {
-            BlurFade *p;
+            BlurFade *fade;
 
             taskEndAllOf(blurTask);
-            p = taskAllocMust(0x34, blurTask);
-            p->time = 0;
-            p->duration = c->h[2];
-            p->from = gBlurColor;
-            p->to = *(CVECTOR *)&c->b[0x18];
-            p->rotFrom.vx = gBlurRotation.vx;
-            p->rotFrom.vy = gBlurRotation.vy;
-            p->rotFrom.vz = gBlurRotation.vz;
-            p->rotTo.vx = c->h[4];
-            p->rotTo.vy = c->h[5];
-            p->rotTo.vz = c->h[6];
-            p->moveFrom.vx = gBlurMove.vx;
-            p->moveFrom.vy = gBlurMove.vy;
-            p->moveFrom.vz = gBlurMove.vz;
-            p->moveTo.vx = c->h[7];
-            p->moveTo.vy = c->h[8];
-            p->moveTo.vz = c->h[9];
-            p->middleTo.vx = c->h[10];
-            p->middleTo.vy = c->h[11];
-            p->middleFrom.vx = gBlurMiddle.vx;
-            p->middleFrom.vy = gBlurMiddle.vy;
-            gBlurBlend = c->b[0x1B];
-            blurTask(p);
+            fade = taskAllocMust(0x34, blurTask);
+            fade->time = 0;
+            fade->duration = args->h[2];
+            fade->from = gBlurColor;
+            fade->to = *(CVECTOR *)&args->b[0x18];
+            fade->rotFrom.vx = gBlurRotation.vx;
+            fade->rotFrom.vy = gBlurRotation.vy;
+            fade->rotFrom.vz = gBlurRotation.vz;
+            fade->rotTo.vx = args->h[4];
+            fade->rotTo.vy = args->h[5];
+            fade->rotTo.vz = args->h[6];
+            fade->moveFrom.vx = gBlurMove.vx;
+            fade->moveFrom.vy = gBlurMove.vy;
+            fade->moveFrom.vz = gBlurMove.vz;
+            fade->moveTo.vx = args->h[7];
+            fade->moveTo.vy = args->h[8];
+            fade->moveTo.vz = args->h[9];
+            fade->middleTo.vx = args->h[10];
+            fade->middleTo.vy = args->h[11];
+            fade->middleFrom.vx = gBlurMiddle.vx;
+            fade->middleFrom.vy = gBlurMiddle.vy;
+            gBlurBlend = args->b[0x1B];
+            blurTask(fade);
             break;
         }
     case EFC_DONT_VOLUME_RESET:
@@ -1373,9 +1373,9 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
     case EFC_FLASH_MASK0:
     case EFC_FLASH_MASK1:
         if (cmd == EFC_FLASH_MASK1) {
-            flashMask1(c->b[9], c->b[10], c->b[11], c->b[8], c->h[2]);
+            flashMask1(args->b[9], args->b[10], args->b[11], args->b[8], args->h[2]);
         } else {
-            flashMask0(c->b[9], c->b[10], c->b[11], c->b[8], c->h[2]);
+            flashMask0(args->b[9], args->b[10], args->b[11], args->b[8], args->h[2]);
         }
         break;
     case EFC_SUB_SEMA:
@@ -1385,56 +1385,56 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         semaphoreUp();
         break;
     case EFC_SEP:
-        c->w[2] = (s32)resourceFind(RES_SOUNDS, c->w[3]);
-        if (c->w[2] != 0) {
-            soundPlayData(resourceData((Resource *)c->w[2]), c->w[5], c->h[9], c->h[8]);
+        args->w[2] = (s32)resourceFind(RES_SOUNDS, args->w[3]);
+        if (args->w[2] != 0) {
+            soundPlayData(resourceData((Resource *)args->w[2]), args->w[5], args->h[9], args->h[8]);
         }
         break;
     case EFC_SYS_SE:
-        /* its prototype has u16 */ ((void (*)(s32, s32, s32, s32))soundPlay)(c->h[4], c->w[3], c->b[11], c->b[10]);
+        /* its prototype has u16 */ ((void (*)(s32, s32, s32, s32))soundPlay)(args->h[4], args->w[3], args->b[11], args->b[10]);
         break;
     case EFC_ACTOR_OFF: {
-            BattleChar *a;
-            Actor *m;
+            BattleChar *who;
+            Actor *actor;
 
             i = 0;
-            while ((a = lookupChar(i++)) != NULL) {
-                m = a->actor;
-                if (!((a->flags >> 8) & 1)) {
-                    actorSetFlags(m, ACTOR_HIDDEN);
+            while ((who = lookupChar(i++)) != NULL) {
+                actor = who->actor;
+                if (!((who->flags >> 8) & 1)) {
+                    actorSetFlags(actor, ACTOR_HIDDEN);
                 }
             }
             break;
         }
     case EFC_ACTOR_ON: {
-            BattleChar *a;
-            Actor *m;
+            BattleChar *who;
+            Actor *actor;
 
             i = 0;
-            while ((a = lookupChar(i++)) != NULL) {
-                m = a->actor;
-                if (!((a->flags >> 8) & 1)) {
-                    actorClearFlags(m, ACTOR_HIDDEN);
+            while ((who = lookupChar(i++)) != NULL) {
+                actor = who->actor;
+                if (!((who->flags >> 8) & 1)) {
+                    actorClearFlags(actor, ACTOR_HIDDEN);
                 }
             }
             break;
         }
     case EFC_ENEMY_OFF: {
             s32 k;
-            BattleChar *a;
-            Actor *m;
+            BattleChar *who;
+            Actor *actor;
 
             k = 0;
-            while ((a = lookupChar(k++)) != NULL) {
-                m = a->actor;
-                if (!((a->flags >> 8) & 1)) {
+            while ((who = lookupChar(k++)) != NULL) {
+                actor = who->actor;
+                if (!((who->flags >> 8) & 1)) {
                     if (lookupCaster(0)->model & 0x8000) {
-                        if (!(a->model & 0x8000)) {
-                            actorSetFlags(m, ACTOR_HIDDEN);
+                        if (!(who->model & 0x8000)) {
+                            actorSetFlags(actor, ACTOR_HIDDEN);
                         }
                     } else {
-                        if (a->model & 0x8000) {
-                            actorSetFlags(m, ACTOR_HIDDEN);
+                        if (who->model & 0x8000) {
+                            actorSetFlags(actor, ACTOR_HIDDEN);
                         }
                     }
                 }
@@ -1443,20 +1443,20 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         }
     case EFC_ENEMY_ON: {
             s32 k;
-            BattleChar *a;
-            Actor *m;
+            BattleChar *who;
+            Actor *actor;
 
             k = 0;
-            while ((a = lookupChar(k++)) != NULL) {
-                m = a->actor;
-                if (!((a->flags >> 8) & 1)) {
+            while ((who = lookupChar(k++)) != NULL) {
+                actor = who->actor;
+                if (!((who->flags >> 8) & 1)) {
                     if (lookupCaster(0)->model & 0x8000) {
-                        if (!(a->model & 0x8000)) {
-                            actorClearFlags(m, ACTOR_HIDDEN);
+                        if (!(who->model & 0x8000)) {
+                            actorClearFlags(actor, ACTOR_HIDDEN);
                         }
                     } else {
-                        if (a->model & 0x8000) {
-                            actorClearFlags(m, ACTOR_HIDDEN);
+                        if (who->model & 0x8000) {
+                            actorClearFlags(actor, ACTOR_HIDDEN);
                         }
                     }
                 }
@@ -1464,43 +1464,43 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             break;
         }
     case EFC_TARGET_COLOR: {
-            ColorFade *p;
-            Actor *m;
+            ColorFade *fade;
+            Actor *actor;
 
-            p = taskAllocMust(0x10, charColorTask);
-            p->time = 0;
-            p->duration = c->h[2];
-            p->to.r = c->b[8];
-            p->to.g = c->b[9];
-            p->to.b = c->b[10];
-            p->target = lookupTarget(c->b[11] + timeline->target);
-            m = p->target->actor;
-            p->from.r = m->color.r;
-            p->from.g = m->color.g;
-            p->from.b = m->color.b;
-            charColorTask(p);
+            fade = taskAllocMust(0x10, charColorTask);
+            fade->time = 0;
+            fade->duration = args->h[2];
+            fade->to.r = args->b[8];
+            fade->to.g = args->b[9];
+            fade->to.b = args->b[10];
+            fade->target = lookupTarget(args->b[11] + timeline->target);
+            actor = fade->target->actor;
+            fade->from.r = actor->color.r;
+            fade->from.g = actor->color.g;
+            fade->from.b = actor->color.b;
+            charColorTask(fade);
             break;
         }
     case EFC_KILL_GENERATER:
-        if (c->w[2] != 0) {
-            genEndByName(c->w[2]);
+        if (args->w[2] != 0) {
+            genEndByName(args->w[2]);
         }
         break;
     case EFC_DELETE_GENERATER:
-        if (c->w[2] != 0) {
-            Resource *p = resourceFind(RES_GENERATOR, c->w[2]);
+        if (args->w[2] != 0) {
+            Resource *res = resourceFind(RES_GENERATOR, args->w[2]);
 
-            if (p != NULL) {
-                genKill(p);
+            if (res != NULL) {
+                genKill(res);
             }
         }
         break;
     case EFC_TARGET_OFF: {
-            BattleChar *a;
+            BattleChar *who;
 
             i = 0;
-            while ((a = lookupTarget(i++)) != NULL) {
-                actorSetFlags(a->actor, ACTOR_HIDDEN);
+            while ((who = lookupTarget(i++)) != NULL) {
+                actorSetFlags(who->actor, ACTOR_HIDDEN);
             }
             break;
         }
@@ -1508,48 +1508,48 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         numberShowCaster(lookupCaster(0));
         break;
     case EFC_TARGET_ON: {
-            BattleChar *a;
+            BattleChar *who;
 
             i = 0;
-            while ((a = lookupTarget(i++)) != NULL) {
-                actorClearFlags(a->actor, ACTOR_HIDDEN);
+            while ((who = lookupTarget(i++)) != NULL) {
+                actorClearFlags(who->actor, ACTOR_HIDDEN);
             }
             break;
         }
     case EFC_CASTER_OFF: {
-            BattleChar *a;
+            BattleChar *who;
 
             i = 0;
-            while ((a = lookupCaster(i++)) != NULL) {
-                actorSetFlags(a->actor, ACTOR_HIDDEN);
+            while ((who = lookupCaster(i++)) != NULL) {
+                actorSetFlags(who->actor, ACTOR_HIDDEN);
             }
             break;
         }
     case EFC_CASTER_ON: {
-            BattleChar *a;
+            BattleChar *who;
 
             i = 0;
-            while ((a = lookupCaster(i++)) != NULL) {
-                actorClearFlags(a->actor, ACTOR_HIDDEN);
+            while ((who = lookupCaster(i++)) != NULL) {
+                actorClearFlags(who->actor, ACTOR_HIDDEN);
             }
             break;
         }
     case EFC_TEAMMAIT_OFF: {
             s32 k;
-            BattleChar *a;
-            Actor *m;
+            BattleChar *who;
+            Actor *actor;
 
             k = 0;
-            while ((a = lookupChar(k++)) != NULL) {
-                m = a->actor;
-                if (!((a->flags >> 8) & 1)) {
+            while ((who = lookupChar(k++)) != NULL) {
+                actor = who->actor;
+                if (!((who->flags >> 8) & 1)) {
                     if (lookupCaster(0)->model & 0x8000) {
-                        if (a->model & 0x8000) {
-                            actorSetFlags(m, ACTOR_HIDDEN);
+                        if (who->model & 0x8000) {
+                            actorSetFlags(actor, ACTOR_HIDDEN);
                         }
                     } else {
-                        if (!(a->model & 0x8000)) {
-                            actorSetFlags(m, ACTOR_HIDDEN);
+                        if (!(who->model & 0x8000)) {
+                            actorSetFlags(actor, ACTOR_HIDDEN);
                         }
                     }
                 }
@@ -1558,20 +1558,20 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         }
     case EFC_TEAMMAIT_ON: {
             s32 k;
-            BattleChar *a;
-            Actor *m;
+            BattleChar *who;
+            Actor *actor;
 
             k = 0;
-            while ((a = lookupChar(k++)) != NULL) {
-                m = a->actor;
-                if (!((a->flags >> 8) & 1)) {
+            while ((who = lookupChar(k++)) != NULL) {
+                actor = who->actor;
+                if (!((who->flags >> 8) & 1)) {
                     if (lookupCaster(0)->model & 0x8000) {
-                        if (a->model & 0x8000) {
-                            actorClearFlags(m, ACTOR_HIDDEN);
+                        if (who->model & 0x8000) {
+                            actorClearFlags(actor, ACTOR_HIDDEN);
                         }
                     } else {
-                        if (!(a->model & 0x8000)) {
-                            actorClearFlags(m, ACTOR_HIDDEN);
+                        if (!(who->model & 0x8000)) {
+                            actorClearFlags(actor, ACTOR_HIDDEN);
                         }
                     }
                 }
@@ -1579,23 +1579,23 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             break;
         }
     case 0x2A: { /* move the light for particles to this one */
-            Resource *p = resourceFind(RES_LIGHT, c->w[3]);
+            Resource *res = resourceFind(RES_LIGHT, args->w[3]);
 
-            if (p != NULL) {
-                s16 *q = resourceData(p);
+            if (res != NULL) {
+                s16 *lightMatrix = resourceData(res);
 
-                gParticleLight.m[0][0] = q[0];
-                gParticleLight.m[0][1] = q[1];
-                gParticleLight.m[0][2] = q[2];
-                gParticleLightColor.m[0][0] = q[3];
-                gParticleLightColor.m[1][0] = q[4];
-                gParticleLightColor.m[2][0] = q[5];
+                gParticleLight.m[0][0] = lightMatrix[0];
+                gParticleLight.m[0][1] = lightMatrix[1];
+                gParticleLight.m[0][2] = lightMatrix[2];
+                gParticleLightColor.m[0][0] = lightMatrix[3];
+                gParticleLightColor.m[1][0] = lightMatrix[4];
+                gParticleLightColor.m[2][0] = lightMatrix[5];
                 SetColorMatrix(&gParticleLightColor);
             }
             break;
         }
     case EFC_GEN:
-        cameraScriptStartByName(c->w[3]);
+        cameraScriptStartByName(args->w[3]);
         break;
     case EFC_FOG_OFF:
         break;
@@ -1624,60 +1624,60 @@ s32 effectRunCommand(s32 command, EffectMsg *msg) {
 
 /* The task for a flash; blend is not used. */
 FlashFade *flashMake(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
-    FlashFade *p = taskAllocMust(0x10, flashTask);
+    FlashFade *fade = taskAllocMust(0x10, flashTask);
 
-    p->time = 0;
-    p->to.r = r;
-    p->to.g = g;
-    p->to.b = b;
-    p->duration = frames;
-    return p;
+    fade->time = 0;
+    fade->to.r = r;
+    fade->to.g = g;
+    fade->to.b = b;
+    fade->duration = frames;
+    return fade;
 }
 
 /* The color over the whole screen goes to r, g, b; blend -1: as before. There are two layers, this one is drawn first. */
 void flashMask1(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
-    FlashFade *p = NULL;
+    FlashFade *fade = NULL;
 
 again:
-    while ((p = taskFindNext(p, flashTask)) != NULL) {
-        if (p->flags & 1) {
-            taskFree(p);
+    while ((fade = taskFindNext(fade, flashTask)) != NULL) {
+        if (fade->flags & 1) {
+            taskFree(fade);
             goto again;
         }
     }
     if (gFlashFrontColor.r == r && gFlashFrontColor.g == g && gFlashFrontColor.b == b && (gFlashFrontBlend == blend || blend == -1)) {
         return;
     }
-    p = flashMake(r, g, b, blend, frames);
-    p->flags |= 1;
-    p->from = gFlashFrontColor;
+    fade = flashMake(r, g, b, blend, frames);
+    fade->flags |= 1;
+    fade->from = gFlashFrontColor;
     if (blend != -1) {
         gFlashFrontBlend = blend;
     }
-    flashTask(p);
+    flashTask(fade);
 }
 
 /* The same for the other layer. */
 void flashMask0(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
-    FlashFade *p = NULL;
+    FlashFade *fade = NULL;
 
 again:
-    while ((p = taskFindNext(p, flashTask)) != NULL) {
-        if (!(p->flags & 1)) {
-            taskFree(p);
+    while ((fade = taskFindNext(fade, flashTask)) != NULL) {
+        if (!(fade->flags & 1)) {
+            taskFree(fade);
             goto again;
         }
     }
     if (gFlashBackColor.r == r && gFlashBackColor.g == g && gFlashBackColor.b == b && (gFlashBackBlend == blend || blend == -1)) {
         return;
     }
-    p = flashMake(r, g, b, blend, frames);
-    p->flags &= ~1;
-    p->from = gFlashBackColor;
+    fade = flashMake(r, g, b, blend, frames);
+    fade->flags &= ~1;
+    fade->from = gFlashBackColor;
     if (blend != -1) {
         gFlashBackBlend = blend;
     }
-    flashTask(p);
+    flashTask(fade);
 }
 
 /* Task: when no script runs any more there is one thing less to wait for. */
@@ -1737,58 +1737,58 @@ void effectLoad(s32 n) {
 
 /* Measure a path, and how much of it is behind each point. */
 void pathMeasure(Path *path) {
-    VECTOR a, b, c, d;
-    s32 m = path->count - 1;
+    VECTOR delta, squares, delta2, squares2;
+    s32 last = path->count - 1;
     s32 total = 0;
     s32 sum, i;
     s32 t;
-    PathPoint *p, *q;
+    PathPoint *point, *nextPoint;
 
-    if (m <= 0) {
-        if (m == 0) {
+    if (last <= 0) {
+        if (last == 0) {
             path->points[0].t = 0;
             path->end = path->points[1];
         }
     } else {
-        p = &path->points[0];
-        p->t = 0;
-        q = &path->points[1];
-        for (i = 0; i != m; i++) {
-            a.vx = q->x - p->x;
-            a.vy = q->y - p->y;
-            a.vz = q->z - p->z;
-            Square0(&a, &b);
-            t = SquareRoot0(b.vx + b.vy + b.vz);
+        point = &path->points[0];
+        point->t = 0;
+        nextPoint = &path->points[1];
+        for (i = 0; i != last; i++) {
+            delta.vx = nextPoint->x - point->x;
+            delta.vy = nextPoint->y - point->y;
+            delta.vz = nextPoint->z - point->z;
+            Square0(&delta, &squares);
+            t = SquareRoot0(squares.vx + squares.vy + squares.vz);
             total += t;
-            p = q;
-            q = p + 1;
+            point = nextPoint;
+            nextPoint = point + 1;
         }
     }
-    if (m > 0) {
+    if (last > 0) {
         do { /* FAKE: only steers register allocation */
             sum = 0;
         } while (0);
-        p = &path->points[0];
-        q = &path->points[1];
-        for (i = 0; i != m; i++) {
+        point = &path->points[0];
+        nextPoint = &path->points[1];
+        for (i = 0; i != last; i++) {
             if (total == 0) {
-                q->t = 0;
-                if (i + 1 == m) {
-                    q->t = 0x1000;
+                nextPoint->t = 0;
+                if (i + 1 == last) {
+                    nextPoint->t = 0x1000;
                 }
             } else {
-                c.vx = q->x - p->x;
-                c.vy = q->y - p->y;
-                c.vz = q->z - p->z;
-                Square0(&c, &d);
-                sum += SquareRoot0(d.vx + d.vy + d.vz);
+                delta2.vx = nextPoint->x - point->x;
+                delta2.vy = nextPoint->y - point->y;
+                delta2.vz = nextPoint->z - point->z;
+                Square0(&delta2, &squares2);
+                sum += SquareRoot0(squares2.vx + squares2.vy + squares2.vz);
                 t = (sum << 12) / total;
-                q->t = t;
+                nextPoint->t = t;
             }
-            p = q;
-            q = p + 1;
+            point = nextPoint;
+            nextPoint = point + 1;
         }
-        path->end = *p;
+        path->end = *point;
     }
     path->length = total;
 }
@@ -1796,78 +1796,78 @@ void pathMeasure(Path *path) {
 /* The place on a path at t. */
 void pathAt(Path *path, u16 t, SVECTOR *o) {
     VECTOR v;
-    s32 m = path->count - 1;
+    s32 last = path->count - 1;
     u32 k = t;
     s32 i;
-    PathPoint *p, *q;
+    PathPoint *point, *nextPoint;
 
-    if (m <= 0) {
+    if (last <= 0) {
         o->vx = path->points[0].x;
         o->vy = path->points[0].y;
         o->vz = path->points[0].z;
         return;
     }
-    p = &path->points[0];
-    q = &path->points[1];
-    for (i = 0; i != m; i++) {
-        if (k < q->t) {
-            if (q->t != p->t) {
-                v.vx = q->x - p->x;
-                v.vy = q->y - p->y;
-                v.vz = q->z - p->z;
-                v.vx *= k - p->t;
-                v.vy *= k - p->t;
-                v.vz *= k - p->t;
-                v.vx /= q->t - p->t;
-                v.vy /= q->t - p->t;
-                v.vz /= q->t - p->t;
-                v.vx += p->x;
-                v.vy += p->y;
-                v.vz += p->z;
+    point = &path->points[0];
+    nextPoint = &path->points[1];
+    for (i = 0; i != last; i++) {
+        if (k < nextPoint->t) {
+            if (nextPoint->t != point->t) {
+                v.vx = nextPoint->x - point->x;
+                v.vy = nextPoint->y - point->y;
+                v.vz = nextPoint->z - point->z;
+                v.vx *= k - point->t;
+                v.vy *= k - point->t;
+                v.vz *= k - point->t;
+                v.vx /= nextPoint->t - point->t;
+                v.vy /= nextPoint->t - point->t;
+                v.vz /= nextPoint->t - point->t;
+                v.vx += point->x;
+                v.vy += point->y;
+                v.vz += point->z;
                 o->vx = v.vx;
                 o->vy = v.vy;
                 o->vz = v.vz;
                 return;
             }
-            o->vx = p->x;
-            o->vy = p->y;
-            o->vz = p->z;
+            o->vx = point->x;
+            o->vy = point->y;
+            o->vz = point->z;
             return;
         }
-        p = q;
-        q = p + 1;
+        point = nextPoint;
+        nextPoint = point + 1;
     }
-    o->vx = p->x;
-    o->vy = p->y;
-    o->vz = p->z;
+    o->vx = point->x;
+    o->vy = point->y;
+    o->vz = point->z;
 }
 
 /* Leave out points of a path that are there twice; the new count if something has changed. */
 s32 pathRemoveDoubles(Path *path) {
-    PathPoint *buf, *d, *s, *q;
-    s32 i, m, count;
+    PathPoint *buf, *dst, *src, *nextPoint;
+    s32 i, last, count;
 
-    m = path->count - 1;
-    if (m > 0) {
+    last = path->count - 1;
+    if (last > 0) {
         buf = memAlloc(path->count * sizeof(PathPoint), 1, 1);
-        d = buf;
-        s = &path->points[0];
-        q = &path->points[1];
-        *d = *s;
+        dst = buf;
+        src = &path->points[0];
+        nextPoint = &path->points[1];
+        *dst = *src;
         count = 1;
-        for (i = 0; i != m; i++) {
-            if (q->x != d->x || q->y != d->y || q->z != d->z) {
-                if (s->x != d->x || s->y != d->y || s->z != d->z || s->t != d->t) {
-                    d++;
-                    *d = *s;
+        for (i = 0; i != last; i++) {
+            if (nextPoint->x != dst->x || nextPoint->y != dst->y || nextPoint->z != dst->z) {
+                if (src->x != dst->x || src->y != dst->y || src->z != dst->z || src->t != dst->t) {
+                    dst++;
+                    *dst = *src;
                     count++;
                 }
-                d++;
-                *d = *q;
+                dst++;
+                *dst = *nextPoint;
                 count++;
             }
-            s = q;
-            q++;
+            src = nextPoint;
+            nextPoint++;
         }
         if (path->count < count) {
             errorStop();
@@ -1884,11 +1884,11 @@ s32 pathRemoveDoubles(Path *path) {
 
 /* How many points a path has. */
 static inline s32 countNodes(PathData *path) {
-    PathNode *p = path->u.nodes;
+    PathNode *node = path->u.nodes;
     s32 n = 0;
 
-    while (p != NULL) {
-        p = p->next;
+    while (node != NULL) {
+        node = node->next;
         n++;
     }
     return n;
@@ -1898,9 +1898,9 @@ static inline s32 countNodes(PathData *path) {
 Path *pathMake(PathData *o) {
     Path *path;
     SVECTOR *points;
-    PathNode *p;
+    PathNode *node;
     s32 n, k, i;
-    SVECTOR *d;
+    SVECTOR *dst;
 
     k = countNodes(o);
     if (k < 5) {
@@ -1914,13 +1914,13 @@ Path *pathMake(PathData *o) {
         k = 5;
     }
     points = memAlloc(k * 0x10, 0, 1);
-    d = points;
-    p = o->u.nodes;
-    for (i = 0; i != n; i++, d++) {
-        d->vx = p->x;
-        d->vy = p->y;
-        d->vz = p->z;
-        p = p->next;
+    dst = points;
+    node = o->u.nodes;
+    for (i = 0; i != n; i++, dst++) {
+        dst->vx = node->x;
+        dst->vy = node->y;
+        dst->vz = node->z;
+        node = node->next;
     }
     splineLines(n, points, pathAddLine, path);
     path->count++;
@@ -1942,27 +1942,27 @@ void pathFree(Resource *res) {
 
 /* The same as pathMake with a path that is there already. */
 void pathRemake(PathData *o, Path *path) {
-    PathNode *p;
-    SVECTOR *points, *d;
+    PathNode *node;
+    SVECTOR *points, *dst;
     s32 n;
-    s32 i, m;
+    s32 i, count;
 
     n = countNodes(o);
-    m = n;
-    if (m < 5) {
+    count = n;
+    if (count < 5) {
         n = 5;
     }
     points = memAlloc(n * 16, 0, 1);
-    d = points;
-    p = o->u.nodes;
-    for (i = 0; i != m; i++) {
-        d->vx = p->x;
-        d->vy = p->y;
-        d->vz = p->z;
-        d++;
-        p = p->next;
+    dst = points;
+    node = o->u.nodes;
+    for (i = 0; i != count; i++) {
+        dst->vx = node->x;
+        dst->vy = node->y;
+        dst->vz = node->z;
+        dst++;
+        node = node->next;
     }
-    splineLines(m, points, pathAddLine, path);
+    splineLines(count, points, pathAddLine, path);
     path->count++;
     pathMeasure(path);
     memFree(points);
@@ -1970,25 +1970,25 @@ void pathRemake(PathData *o, Path *path) {
 
 /* Add a line to a path (count is one too low until the end). */
 void pathAddLine(VECTOR *a, VECTOR *b, Path *path) {
-    PathPoint *d = &path->points[path->count];
+    PathPoint *point = &path->points[path->count];
     s32 i;
 
     if (path->count == 0) {
-        d->x = a->vx;
-        d->y = a->vy;
-        d->z = a->vz;
-        d++;
-        d->x = b->vx;
-        d->y = b->vy;
-        d->z = b->vz;
+        point->x = a->vx;
+        point->y = a->vy;
+        point->z = a->vz;
+        point++;
+        point->x = b->vx;
+        point->y = b->vy;
+        point->z = b->vz;
         path->count++;
     } else {
         for (i = 0; i != 2; i++) {
             path->count++;
-            d++;
-            d->x = a->vx;
-            d->y = a->vy;
-            d->z = a->vz;
+            point++;
+            point->x = a->vx;
+            point->y = a->vy;
+            point->z = a->vz;
             a = b;
         }
     }

@@ -40,14 +40,14 @@ void dbgPrintf(char *fmt, ...) {
     char buf[0x80];
     char out[0x80];
     char *args;
-    char *p;
+    char *str;
     char *dst;
-    char *q;
-    char *s;
+    char *target;
+    char *digit;
     char *t;
     u8 zero;
     u8 width;
-    u8 c;
+    u8 ch;
     u8 kind;
     s32 n;
     s32 i;
@@ -57,27 +57,27 @@ void dbgPrintf(char *fmt, ...) {
     zero = 0;
     *(u32 *)&gDbgColor = 0x80808080;
     args = (char *)&fmt + 4;
-    p = fmt;
+    str = fmt;
     dst = gDbgText;
-    while ((c = *p) != 0) {
-        if (c == '%') {
+    while ((ch = *str) != 0) {
+        if (ch == '%') {
             t = buf;
-            p++;
-            if (*p == '0') {
+            str++;
+            if (*str == '0') {
                 zero = 1;
-                p++;
+                str++;
             }
-            for (c = *p; (u32)(c - '0') < 10; c = *p, t++) {
-                p++;
-                *t = c;
+            for (ch = *str; (u32)(ch - '0') < 10; ch = *str, t++) {
+                str++;
+                *t = ch;
             }
-            p++;
-            p--;
-            kind = *p;
+            str++;
+            str--;
+            kind = *str;
             *t = 0;
             width = atoi(buf);
             strcpy(out, "");
-            p++;
+            str++;
             switch (kind) {
             case 'C':
                 do { /* FAKE: only steers register allocation */
@@ -113,29 +113,29 @@ void dbgPrintf(char *fmt, ...) {
             case 'x':
                 v = nextArg(s32);
                 n = 0;
-                q = out;
+                target = out;
                 for (i = 0; i != 8; i++) {
                     if ((u32)v >> 28) goto digits;
                     v <<= 4;
                 }
                 n++;
-                q[0] = '0';
-                q[1] = 0;
+                target[0] = '0';
+                target[1] = 0;
                 goto pad;
             digits:
                 for (; i != 8; i++) {
                     n++;
-                    *q++ = gHexDigits[(u32)v >> 28];
+                    *target++ = gHexDigits[(u32)v >> 28];
                     v <<= 4;
                 }
-                *q = 0;
+                *target = 0;
             pad:
                 buf[0] = 0;
-                q = buf;
+                target = buf;
                 for (; n < width; n++) {
-                    if (zero) *q++ = '0'; else *q++ = ' ';
+                    if (zero) *target++ = '0'; else *target++ = ' ';
                 }
-                *q = 0;
+                *target = 0;
                 strcat(buf, out);
                 strcpy(out, buf);
                 break;
@@ -143,15 +143,15 @@ void dbgPrintf(char *fmt, ...) {
             case 'd':
                 v = nextArg(s32);
                 numberToText(v, buf, 8, 0, '0');
-                s = buf + 1;
+                digit = buf + 1;
                 v = buf[0];
-                q = out;
+                target = out;
                 while (v < width) {
-                    *q++ = ' ';
+                    *target++ = ' ';
                     v++;
                 }
-                for (v = 0; v != buf[0]; v++) *q++ = *s++;
-                *q = 0;
+                for (v = 0; v != buf[0]; v++) *target++ = *digit++;
+                *target = 0;
                 break;
             default:
                 strcpy(buf, out);
@@ -161,8 +161,8 @@ void dbgPrintf(char *fmt, ...) {
             strcat(dst, out);
             dst += strlen(out);
         } else {
-            *dst = c;
-            p++;
+            *dst = ch;
+            str++;
             dst++;
         }
     }
@@ -183,13 +183,13 @@ void dbgPrintf(char *fmt, ...) {
 /* Show a text at the place where the last one ended. */
 void dbgPuts(char *str) {
     s32 step, n;
-    u32 e;
-    u32 ch;
-    u32 bt;
+    u32 tab;
+    u32 letter;
+    u32 byte;
     u32 k;
-    u32 c;
-    TextPrim *p, *q;
-    u8 *s;
+    u32 code;
+    TextPrim *prim, *nextPrim;
+    u8 *text;
 
     if (gDbgPcFile != 0) {
         func_8031BA1C(gDbgPcFile, str, strlen(str));
@@ -198,67 +198,67 @@ void dbgPuts(char *str) {
     if (gDbgNarrow != 0) {
         step = 6;
     }
-    s = str;
-    while ((ch = *s) != 0) {
-        c = ch;
-        s++;
-        switch (c & 0xFF) {
+    text = str;
+    while ((letter = *text) != 0) {
+        code = letter;
+        text++;
+        switch (code & 0xFF) {
         case '\t':
             n = step * 4;
             gDbgPos.vx--;
-            e = step * 4;
-            gDbgPos.vx = (gDbgPos.vx + e) & ~e;
+            tab = step * 4;
+            gDbgPos.vx = (gDbgPos.vx + tab) & ~tab;
             break;
         case '\n':
             gDbgPos.vx = gDbgWindow.x;
             gDbgPos.vy += step;
             break;
         default:
-            if ((c & 0xFF) == ' ') {
+            if ((code & 0xFF) == ' ') {
                 gDbgPos.vx += step;
-            } else if ((c & 0xFF) >= ' ') {
+            } else if ((code & 0xFF) >= ' ') {
                 if (gDbgWindow.x + gDbgWindow.w < gDbgPos.vx) {
                     gDbgPos.vx = gDbgWindow.x;
                     gDbgPos.vy += step;
                 }
                 if (gDevMachine == 0) {
-                    p = (TextPrim *)gPacket;
-                    gPacket = (u8 *)(p + 1);
+                    prim = (TextPrim *)gPacket;
+                    gPacket = (u8 *)(prim + 1);
                     if (gPacketEnd < gPacket) {
-                        gPacket = (u8 *)p;
+                        gPacket = (u8 *)prim;
                         return;
                     }
                 } else {
-                    p = (TextPrim *)gToolsPacket;
-                    gToolsPacket = (u8 *)(p + 1);
+                    prim = (TextPrim *)gToolsPacket;
+                    gToolsPacket = (u8 *)(prim + 1);
                 }
-                SetSprt8(p);
-                SetSemiTrans(p, 0);
-                p->s.r0 = gDbgColor.r;
-                p->s.g0 = gDbgColor.g;
-                p->s.b0 = gDbgColor.b;
-                bt = c & 0x7F;
-                c = (s8)bt;
-                if (c >= 0x60) {
-                    c = bt - 0x20;    /* no small letters */
+                SetSprt8(prim);
+                SetSemiTrans(prim, 0);
+                prim->s.r0 = gDbgColor.r;
+                prim->s.g0 = gDbgColor.g;
+                prim->s.b0 = gDbgColor.b;
+                byte = code & 0x7F;
+                code = (s8)byte;
+                if (code >= 0x60) {
+                    code = byte - 0x20;    /* no small letters */
                 }
-                e = c;
-                k = e - 0x20;
+                tab = code;
+                k = tab - 0x20;
                 {
-                    s32 a, u, v, clut;
+                    s32 page, u, v, clut;
 
-                    a = k >> 5;
-                    a &= 1;
+                    page = k >> 5;
+                    page &= 1;
                     u = (k & 0x1F) * 8;
                     v = ((k >> 3) & 8) + gDbgFontLine;
-                    clut = gDbgFontClut + a + gDbgNarrow * 2;
-                    p->s.u0 = u;
-                    p->s.clut = clut;
-                    p->s.v0 = v;
+                    clut = gDbgFontClut + page + gDbgNarrow * 2;
+                    prim->s.u0 = u;
+                    prim->s.clut = clut;
+                    prim->s.v0 = v;
                 }
-                p->s.x0 = gDbgPos.vx;
-                p->s.y0 = gDbgPos.vy;
-                if (p->s.y0 > 0xE0) {
+                prim->s.x0 = gDbgPos.vx;
+                prim->s.y0 = gDbgPos.vy;
+                if (prim->s.y0 > 0xE0) {
                     if (gDevMachine != 0) {
                         gToolsPacket -= sizeof(TextPrim);
                     } else {
@@ -266,7 +266,7 @@ void dbgPuts(char *str) {
                     }
                     break;
                 }
-                if (p->s.y0 < 0) {
+                if (prim->s.y0 < 0) {
                     if (gDevMachine != 0) {
                         gToolsPacket -= sizeof(TextPrim);
                     } else {
@@ -275,36 +275,36 @@ void dbgPuts(char *str) {
                     break;
                 }
                 if (gDbgNoLetters == 0) {
-                    AddPrim(gDbgOt, p);
+                    AddPrim(gDbgOt, prim);
                 }
                 gDbgPos.vx += step;
                 if (gDbgBoxes == 0) {
-                    nextTextPacket(q, sizeof(TextPrim))
-                    *q = *p;
-                    SetShadeTex(q, 0);
-                    q->s.r0 = 0;
-                    q->s.g0 = 0;
-                    q->s.b0 = 0;
-                    q->s.x0++;
-                    q->s.y0++;
-                    AddPrim(gDbgOt, q);
+                    nextTextPacket(nextPrim, sizeof(TextPrim))
+                    *nextPrim = *prim;
+                    SetShadeTex(nextPrim, 0);
+                    nextPrim->s.r0 = 0;
+                    nextPrim->s.g0 = 0;
+                    nextPrim->s.b0 = 0;
+                    nextPrim->s.x0++;
+                    nextPrim->s.y0++;
+                    AddPrim(gDbgOt, nextPrim);
                 }
                 if (gDbgBoxes != 0) {
-                    nextTextPacket(q, sizeof(TextPrim))
-                    SetTile(q);
-                    SetSemiTrans(q, 1);
-                    q->t.r0 = 0x60;
-                    q->t.g0 = 0x60;
-                    q->t.b0 = 0x60;
-                    q->t.w = step;
-                    q->t.h = step;
-                    q->t.x0 = p->s.x0;
-                    q->t.y0 = p->s.y0;
-                    AddPrim(gDbgOt, q);
+                    nextTextPacket(nextPrim, sizeof(TextPrim))
+                    SetTile(nextPrim);
+                    SetSemiTrans(nextPrim, 1);
+                    nextPrim->t.r0 = 0x60;
+                    nextPrim->t.g0 = 0x60;
+                    nextPrim->t.b0 = 0x60;
+                    nextPrim->t.w = step;
+                    nextPrim->t.h = step;
+                    nextPrim->t.x0 = prim->s.x0;
+                    nextPrim->t.y0 = prim->s.y0;
+                    AddPrim(gDbgOt, nextPrim);
                 }
-                nextTextPacket(q, sizeof(DR_TPAGE))
-                SetDrawTPage((DR_TPAGE *)q, 0, 0, gDbgFontTPage);
-                AddPrim(gDbgOt, q);
+                nextTextPacket(nextPrim, sizeof(DR_TPAGE))
+                SetDrawTPage((DR_TPAGE *)nextPrim, 0, 0, gDbgFontTPage);
+                AddPrim(gDbgOt, nextPrim);
             }
             break;
         }

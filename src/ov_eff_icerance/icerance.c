@@ -38,27 +38,27 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 
 /* A particle that flies against its speed. */
 void particleFlyBack(Particle *particle) {
-    s32 a = (particle->vx << gGteShift) * gFrames;
+    s32 stepX = (particle->vx << gGteShift) * gFrames;
     s32 b = (particle->vy << gGteShift) * gFrames;
-    s32 c = (particle->vz << gGteShift) * gFrames;
+    s32 stepZ = (particle->vz << gGteShift) * gFrames;
 
-    particle->x -= a;
+    particle->x -= stepX;
     particle->y -= b;
-    particle->z -= c;
+    particle->z -= stepZ;
     particleDrawModel(particle);
 }
 
 /* Start: add the commands, start the script and let the particles "1" fly back. */
 void programStart(void) {
-    u32 fp;
+    u32 back;
     u16 *r;
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    fp = (u32)particleFlyBack;
+    back = (u32)particleFlyBack;
     r = particleFindCommand(((ParticleGen *)resourceData(resourceFind(0xA, 0x31)))->script, 0x48);
     if (r != 0) {
-        r[2] = fp;
-        r[3] = fp >> 16;
+        r[2] = back;
+        r[3] = back >> 16;
     }
 }
 

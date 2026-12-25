@@ -27,63 +27,63 @@ void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 mode, EffectMsg *msg) {
-    EffectMsg *m = msg;
+    EffectMsg *message = msg;
     s32 res;
-    MATRIX e;
-    SVECTOR p;
-    BattleChar *o, *o2;
-    Actor *q, *q2;
-    Whirl *t, *t2;
+    MATRIX placeMatrix;
+    SVECTOR pos;
+    BattleChar *targetWho, *targetWho2;
+    Actor *targetActor, *targetActor2;
+    Whirl *t, *whirl;
     s32 i, j;
 
     switch (mode) {
     case EFC_TARGET_GURUGURU:
-        charPlace(&e, 4, 0);
-        p.vx = e.t[0];
-        p.vy = e.t[1];
-        p.vz = e.t[2];
+        charPlace(&placeMatrix, 4, 0);
+        pos.vx = placeMatrix.t[0];
+        pos.vy = placeMatrix.t[1];
+        pos.vz = placeMatrix.t[2];
         i = 0;
-        while ((o = lookupTarget(i++)) != 0) {
+        while ((targetWho = lookupTarget(i++)) != 0) {
             t = taskAllocMust(0x30, whirlTask);
             t->time = 0;
-            t->duration = m->u[2];
+            t->duration = message->u[2];
             t->scaleFrom = 0x1000;
-            t->target = o;
+            t->target = targetWho;
             t->scaleTo = 0x200;
-            q = o->actor;
-            t->x = p.vx;
-            t->y = p.vy;
-            t->z = p.vz;
-            t->angle = -ratan2(p.vz - (q->pos.vz >> 12), p.vx - (q->pos.vx >> 12));
-            t->radius = SquareRoot0(SQUARE(p.vz - (q->pos.vz >> 12)) + SQUARE(p.vx - (q->pos.vx >> 12)));
-            t->angleSpeed = m->h[4];
-            t->angleAccel = m->h[5];
-            t->riseAccel = m->h[6];
-            t->riseSpeed = m->h[7];
-            t->rot.vx = m->h[8];
-            t->rot.vy = m->h[9];
-            t->rot.vz = m->h[10];
-            actorStartMotion(q, 8, 0x20);
+            targetActor = targetWho->actor;
+            t->x = pos.vx;
+            t->y = pos.vy;
+            t->z = pos.vz;
+            t->angle = -ratan2(pos.vz - (targetActor->pos.vz >> 12), pos.vx - (targetActor->pos.vx >> 12));
+            t->radius = SquareRoot0(SQUARE(pos.vz - (targetActor->pos.vz >> 12)) + SQUARE(pos.vx - (targetActor->pos.vx >> 12)));
+            t->angleSpeed = message->h[4];
+            t->angleAccel = message->h[5];
+            t->riseAccel = message->h[6];
+            t->riseSpeed = message->h[7];
+            t->rot.vx = message->h[8];
+            t->rot.vy = message->h[9];
+            t->rot.vz = message->h[10];
+            actorStartMotion(targetActor, 8, 0x20);
             whirlTask(t);
         }
         break;
     case EFC_TARGET_GURUGURU_RETURN:
         j = 0;
-        while ((o2 = lookupTarget(j++)) != 0) {
-            t2 = taskAllocMust(0x30, returnTask);
-            t2->time = 0;
-            t2->duration = m->u[2];
-            t2->scaleFrom = 0x200;
-            t2->target = o2;
-            t2->scaleTo = 0x1000;
-            q2 = o2->actor;
-            t2->x = q2->pos.vx >> 12;
-            t2->y = q2->pos.vy >> 12;
-            t2->z = q2->pos.vz >> 12;
-            t2->rot.vx = q2->rot.vx;
-            t2->rot.vy = q2->rot.vy;
-            t2->rot.vz = q2->rot.vz;
-            returnTask(t2);
+        while ((targetWho2 = lookupTarget(j++)) != 0) {
+            whirl = taskAllocMust(0x30, returnTask);
+            whirl->time = 0;
+            whirl->duration = message->u[2];
+            whirl->scaleFrom = 0x200;
+            whirl->target = targetWho2;
+            whirl->scaleTo = 0x1000;
+            targetActor2 = targetWho2->actor;
+            whirl->x = targetActor2->pos.vx >> 12;
+            whirl->y = targetActor2->pos.vy >> 12;
+            whirl->z = targetActor2->pos.vz >> 12;
+            whirl->rot.vx = targetActor2->rot.vx;
+            whirl->rot.vy = targetActor2->rot.vy;
+            whirl->rot.vz = targetActor2->rot.vz;
+            returnTask(whirl);
         }
         break;
     case 0:
@@ -116,40 +116,40 @@ void programFrame(void) {
 /* Bring a character back to its place in the battle, turning it to where it looked from. */
 void returnTask(Whirl *whirl) {
     SVECTOR cur, pos, rot;
-    MATRIX m1, m0;
-    SVECTOR a, b;
+    MATRIX toMatrix, fromMatrix;
+    SVECTOR fromPos, toPos;
     Actor *actor;
     BattleChar *who;
-    SVECTOR *q, *r;
+    SVECTOR *turnRot, *r;
 
     if (gFrames != 0) {
         who = whirl->target;
         actor = who->actor;
-        charPlace(&m0, 3, 0);
-        charPlace(&m1, 4, 0);
-        a.vx = m0.t[0];
-        a.vy = m0.t[1];
-        a.vz = m0.t[2];
-        b.vx = m1.t[0];
-        b.vy = m1.t[1];
-        b.vz = m1.t[2];
-        rot.vy = -ratan2(a.vz - (actor->pos.vz >> 12), a.vx - (actor->pos.vx >> 12)) - 0x400;
+        charPlace(&fromMatrix, 3, 0);
+        charPlace(&toMatrix, 4, 0);
+        fromPos.vx = fromMatrix.t[0];
+        fromPos.vy = fromMatrix.t[1];
+        fromPos.vz = fromMatrix.t[2];
+        toPos.vx = toMatrix.t[0];
+        toPos.vy = toMatrix.t[1];
+        toPos.vz = toMatrix.t[2];
+        rot.vy = -ratan2(fromPos.vz - (actor->pos.vz >> 12), fromPos.vx - (actor->pos.vx >> 12)) - 0x400;
         rot.vx = 0;
         rot.vz = 0;
         if (whirl->duration != 0) {
-        q = &whirl->rot;
+        turnRot = &whirl->rot;
         r = &rot;
-        cur.vx = q->vx + (r->vx - q->vx) * whirl->time / whirl->duration;
-        cur.vy = q->vy + (r->vy - q->vy) * whirl->time / whirl->duration;
-        cur.vz = q->vz + (r->vz - q->vz) * whirl->time / whirl->duration;
+        cur.vx = turnRot->vx + (r->vx - turnRot->vx) * whirl->time / whirl->duration;
+        cur.vy = turnRot->vy + (r->vy - turnRot->vy) * whirl->time / whirl->duration;
+        cur.vz = turnRot->vz + (r->vz - turnRot->vz) * whirl->time / whirl->duration;
         cur.vx = actor->pos.vx >> 12;
         cur.vy = actor->pos.vy >> 12;
         cur.vz = actor->pos.vz >> 12;
-        q = &cur;
+        turnRot = &cur;
         r = &who->pos;
-        pos.vx = q->vx + (r->vx - q->vx) * whirl->time / whirl->duration;
-        pos.vy = q->vy + (r->vy - q->vy) * whirl->time / whirl->duration;
-        pos.vz = q->vz + (r->vz - q->vz) * whirl->time / whirl->duration;
+        pos.vx = turnRot->vx + (r->vx - turnRot->vx) * whirl->time / whirl->duration;
+        pos.vy = turnRot->vy + (r->vy - turnRot->vy) * whirl->time / whirl->duration;
+        pos.vz = turnRot->vz + (r->vz - turnRot->vz) * whirl->time / whirl->duration;
         }
         whirl->time += gFrames;
         if (whirl->time > whirl->duration) {

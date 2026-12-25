@@ -9,13 +9,13 @@ extern s16 gScriptSharedVars[];                /* variables that all scripts sha
 /* A point of a smooth curve near three points (a B-spline): t = 0: halfway from p[0] to p[1], 0x1000: halfway from p[1] to p[2]. */
 void curveMiddlePoint(s32 t, SVECTOR *p, SVECTOR *out) {
     s32 rest = 0x1000 - t;
-    s32 a = (rest * rest * 8) >> 12;
-    s32 b = ((rest * t) >> 8) + 0x8000;
-    s32 c = (t * t * 8) >> 12;
+    s32 part0 = (rest * rest * 8) >> 12;
+    s32 part1 = ((rest * t) >> 8) + 0x8000;
+    s32 part2 = (t * t * 8) >> 12;
 
-    out->vx = (p[0].vx * a + p[1].vx * b + p[2].vx * c) >> 16;
-    out->vy = (p[0].vy * a + p[1].vy * b + p[2].vy * c) >> 16;
-    out->vz = (p[0].vz * a + p[1].vz * b + p[2].vz * c) >> 16;
+    out->vx = (p[0].vx * part0 + p[1].vx * part1 + p[2].vx * part2) >> 16;
+    out->vy = (p[0].vy * part0 + p[1].vy * part1 + p[2].vy * part2) >> 16;
+    out->vz = (p[0].vz * part0 + p[1].vz * part1 + p[2].vz * part2) >> 16;
 }
 
 #define SHORT_ANGLE(d)                  \
@@ -60,43 +60,43 @@ u8 *actorGetFileHead(Actor *actor) {
 
 /* Direction and distance from a to b: on the ground, ... */
 void dirAndDistGround(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist) {
-    VECTOR d;
+    VECTOR way;
 
-    d.vx = (b->vx - a->vx) >> 12;
-    d.vz = (b->vz - a->vz) >> 12;
-    d.vy = 0;
-    *dist = SquareRoot0(d.vx * d.vx + d.vz * d.vz);
-    VectorNormal(&d, dir);
+    way.vx = (b->vx - a->vx) >> 12;
+    way.vz = (b->vz - a->vz) >> 12;
+    way.vy = 0;
+    *dist = SquareRoot0(way.vx * way.vx + way.vz * way.vz);
+    VectorNormal(&way, dir);
 }
 
 /* ... with the height, ... */
 void dirAndDist(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist) {
-    VECTOR d;
+    VECTOR way;
 
-    d.vx = (b->vx - a->vx) >> 12;
-    d.vz = (b->vz - a->vz) >> 12;
-    d.vy = (b->vy - a->vy) >> 12;
-    *dist = SquareRoot0(d.vx * d.vx + d.vy * d.vy + d.vz * d.vz);
-    VectorNormal(&d, dir);
+    way.vx = (b->vx - a->vx) >> 12;
+    way.vz = (b->vz - a->vz) >> 12;
+    way.vy = (b->vy - a->vy) >> 12;
+    *dist = SquareRoot0(way.vx * way.vx + way.vy * way.vy + way.vz * way.vz);
+    VectorNormal(&way, dir);
 }
 
 /* ... until this point of a touches b. */
 void dirAndDistToTouch(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s16 point) {
-    VECTOR p, q;
+    VECTOR from, to;
     s32 r, t;
 
     dirAndDistGround(&a->pos, &b->pos, dir, dist);
-    actorGetPointPos(a, point, &p);
-    actorGetPointPos(b, POINT_HIT, &q);
-    p.vx -= a->pos.vx >> 12;
-    p.vz -= a->pos.vz >> 12;
-    p.vy = 0;
-    t = p.vx * p.vx + p.vz * p.vz;
-    q.vx -= b->pos.vx >> 12;
-    q.vz -= b->pos.vz >> 12;
-    q.vy = 0;
+    actorGetPointPos(a, point, &from);
+    actorGetPointPos(b, POINT_HIT, &to);
+    from.vx -= a->pos.vx >> 12;
+    from.vz -= a->pos.vz >> 12;
+    from.vy = 0;
+    t = from.vx * from.vx + from.vz * from.vz;
+    to.vx -= b->pos.vx >> 12;
+    to.vz -= b->pos.vz >> 12;
+    to.vy = 0;
     r = SquareRoot0(t);
-    r += SquareRoot0(q.vx * q.vx + q.vz * q.vz);
+    r += SquareRoot0(to.vx * to.vx + to.vz * to.vz);
     *dist -= r;
 }
 
@@ -114,7 +114,7 @@ void actorPlaceToTouch(Actor *a, Actor *b, VECTOR *pos, s16 point) {
 /* The middle of a character, or that of a side of the box around it. */
 void actorGetSidePos(Actor *actor, u32 side, VECTOR *pos) {
     SVECTOR v;
-    MATRIX m;
+    MATRIX matrix;
     VECTOR r;
 
     switch (side) {
@@ -144,10 +144,10 @@ void actorGetSidePos(Actor *actor, u32 side, VECTOR *pos) {
         v.vz = actor->max.vz;
         break;
     }
-    RotMatrix(&actor->rot, &m);
-    m.t[0] = m.t[1] = m.t[2] = 0;
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    RotMatrix(&actor->rot, &matrix);
+    matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     gte_ldv0(&v);
     gte_rt();
     gte_stlvnl(&r);
@@ -210,25 +210,25 @@ typedef struct {
  * Kz_anmseqSetNubmer (or Number: the message may have a typo). */
 void scriptStart(Actor *actor, s32 file, s32 number) {
     s32 n = file;
-    s32 *p;
+    s32 *scripts;
     s32 base, off;
 
     if (file < 0x80) {
-        p = actor->scripts;
+        scripts = actor->scripts;
     } else {
-        p = actor->moreScripts;
+        scripts = actor->moreScripts;
         file &= 0x7F;
     }
-    if (p == NULL) {
+    if (scripts == NULL) {
         dbgPrintf("Kz_anmseqSetNubmer(): err000\n");
         return;
     }
-    if ((u32)file >= *p) {
+    if ((u32)file >= *scripts) {
         dbgPrintf("Kz_anmseqSetNubmer(): err001 %x\n", n);
         return;
     }
     file++;
-    base = p[file];
+    base = scripts[file];
     off = ((s16 *)base)[number];
     if (off == 0) {
         dbgPrintf("Kz_anmseqSetNubmer(): err002 %x %x\n", file, number);
@@ -242,13 +242,13 @@ void scriptStart(Actor *actor, s32 file, s32 number) {
 
 /* Run it for this frame. A command returns how many halfwords to go on, 0: that is all for now. */
 void scriptRun(Actor *actor) {
-    ActorState *s = stateOf(actor);
+    ActorState *state = stateOf(actor);
     s32 n = 0;
 
-    if (s->args != NULL) {
+    if (state->args != NULL) {
         do {
-            s->args += n;
-            n = gActorCommands[s->args[0]](actor);
+            state->args += n;
+            n = gActorCommands[state->args[0]](actor);
         } while (n != 0);
     }
 }
@@ -298,27 +298,27 @@ s32 scriptEnd(Actor *actor) {
 
 /* 1: go to */
 s32 scriptGoto(Actor *actor) {
-    ActorState *s = stateOf(actor);
+    ActorState *state = stateOf(actor);
 
-    s->args += s->args[1];
+    state->args += state->args[1];
     return 1;
 }
 
 /* 2: call, ... */
 s32 scriptCall(Actor *actor) {
-    ActorState *s = stateOf(actor);
+    ActorState *state = stateOf(actor);
     s16 *arg;
 
-    arg = s->calls[s->depth++] = s->args;
-    s->args += arg[1];
+    arg = state->calls[state->depth++] = state->args;
+    state->args += arg[1];
     return 1;
 }
 
 /* 3: ... and return */
 s32 scriptReturn(Actor *actor) {
-    ActorState *s = stateOf(actor);
+    ActorState *state = stateOf(actor);
 
-    s->args = s->calls[--s->depth];
+    state->args = state->calls[--state->depth];
     return 2;
 }
 
@@ -365,11 +365,11 @@ s32 scriptGotoUnless(Actor *actor) {
 
 /* 5: like scriptElse, but remembers where it was */
 s32 scriptSkipRemember(Actor *actor) {
-    ActorState *s = stateOf(actor);
-    s16 *arg = s->args;
+    ActorState *state = stateOf(actor);
+    s16 *arg = state->args;
 
     gUnusedSwitch[0] = arg;
-    s->args = arg + arg[1];
+    state->args = arg + arg[1];
     return 2;
 }
 
@@ -391,9 +391,9 @@ s32 scriptIf(Actor *actor) {
 
 /* 7: else: here the first part is done, go to what is behind the scriptEndIf */
 s32 scriptElse(Actor *actor) {
-    ActorState *s = stateOf(actor);
+    ActorState *state = stateOf(actor);
 
-    s->args += s->args[1];
+    state->args += state->args[1];
     return 2;
 }
 
@@ -406,17 +406,17 @@ s32 scriptEndIf(Actor *actor) {
 
 /* So many frames. 0: for ever. */
 s32 waitScriptFrames(Actor *actor, s32 frames) {
-    ActorState *s = stateOf(actor);
+    ActorState *state = stateOf(actor);
     s32 done = 0;
 
-    if (s->late <= 0) {
-        s->late += frames;
+    if (state->late <= 0) {
+        state->late += frames;
         if (frames > 0) {
-            done = s->late <= 0;
+            done = state->late <= 0;
         }
     } else {
-        s->late -= FRAMES;
-        if (s->late <= 0) {
+        state->late -= FRAMES;
+        if (state->late <= 0) {
             done = 1;
         }
     }
@@ -425,21 +425,21 @@ s32 waitScriptFrames(Actor *actor, s32 frames) {
 
 /* Until so many frames before the end of the motion: a key frame takes 4. */
 s32 waitScriptMotion(Actor *actor, s32 frames) {
-    ActorState *s = stateOf(actor);
+    ActorState *state = stateOf(actor);
     s32 done = 0;
 
-    if (s->late <= 0) {
+    if (state->late <= 0) {
         s16 n = ((actor->length >> 8) - 1) * 4 - frames;
 
         if (n > 0) {
-            s->late += n;
-            done = s->late <= 0;
+            state->late += n;
+            done = state->late <= 0;
         } else {
             done = 1;
         }
     } else {
-        s->late -= FRAMES;
-        if (s->late <= 0) {
+        state->late -= FRAMES;
+        if (state->late <= 0) {
             done = 1;
         }
     }
@@ -448,23 +448,23 @@ s32 waitScriptMotion(Actor *actor, s32 frames) {
 
 /* Until so many frames before the end of the movement. */
 s32 waitScriptMove(Actor *actor, s32 frames) {
-    ActorState *s = stateOf(actor);
+    ActorState *state = stateOf(actor);
     s32 done = 0;
 
-    if (s->late <= 0) {
+    if (state->late <= 0) {
         s16 n = actor->moveTime - frames;
 
         if (n > 0) {
-            s->late += n;
-            if (s->late <= 0) {
+            state->late += n;
+            if (state->late <= 0) {
                 done = 1;
             }
         } else {
             done = 1;
         }
     } else {
-        s->late -= FRAMES;
-        if (s->late <= 0) {
+        state->late -= FRAMES;
+        if (state->late <= 0) {
             done = 1;
         }
     }
@@ -617,7 +617,7 @@ s32 scriptSortFarthest(Actor *actor) {
 void particleTaskPlace(GenTask *task, SVECTOR *v, MATRIX *matrix) {
     GenTask *t = task; /* FAKE: only decides the order of the first instructions */
     SVECTOR r;
-    VECTOR s;
+    VECTOR scale;
 
     switch (t->how & 0x7F) {
     case 0:
@@ -634,14 +634,14 @@ void particleTaskPlace(GenTask *task, SVECTOR *v, MATRIX *matrix) {
         MulMatrix(&t->m, matrix);
         break;
     }
-    s.vx = t->actor->scale.vx;
-    s.vy = t->actor->scale.vy;
-    s.vz = t->actor->scale.vz;
-    ScaleMatrix(&t->m, &s);
-    ApplyMatrix(matrix, v, &s);
-    t->m.t[0] = matrix->t[0] + s.vx + t->x;
-    t->m.t[1] = matrix->t[1] + s.vy + t->y;
-    t->m.t[2] = matrix->t[2] + s.vz + t->z;
+    scale.vx = t->actor->scale.vx;
+    scale.vy = t->actor->scale.vy;
+    scale.vz = t->actor->scale.vz;
+    ScaleMatrix(&t->m, &scale);
+    ApplyMatrix(matrix, v, &scale);
+    t->m.t[0] = matrix->t[0] + scale.vx + t->x;
+    t->m.t[1] = matrix->t[1] + scale.vy + t->y;
+    t->m.t[2] = matrix->t[2] + scale.vz + t->z;
 }
 
 /* Task: a generator goes with the character. */
@@ -825,20 +825,20 @@ s32 scriptRandom(Actor *actor) {
 
 /* 0x20: distance of two places, each in two variables: x, z */
 s32 scriptDistance(Actor *actor) {
-    VECTOR p, q, dir;
+    VECTOR fromPos, toPos, dir;
     s32 dist;
     s16 *arg = actor->args;
     s16 *from = scriptVar(actor, arg[1]);
     s16 *to = scriptVar(actor, arg[2]);
     s16 *v = scriptVar(actor, arg[3]);
 
-    p.vx = from[0];
-    p.vz = from[1];
-    p.vy = 0;
-    q.vx = to[0];
-    q.vz = to[1];
-    q.vy = 0;
-    dirAndDistGround(&p, &q, &dir, &dist);
+    fromPos.vx = from[0];
+    fromPos.vz = from[1];
+    fromPos.vy = 0;
+    toPos.vx = to[0];
+    toPos.vz = to[1];
+    toPos.vy = 0;
+    dirAndDistGround(&fromPos, &toPos, &dir, &dist);
     *v = dist;
     return 4;
 }

@@ -3,7 +3,7 @@
 /* Size of the buffer needed for a text; newlines round up to 16 characters. */
 s32 GetTimSize(u8 *s) {
     s32 n = 0;
-    s32 m;
+    s32 imageSize;
 
     while (*s != 0 && n < 0x100) {
         if (*s == 10) {
@@ -19,11 +19,11 @@ s32 GetTimSize(u8 *s) {
         }
     }
     if (n < 0x10) {
-        m = n * 32;
+        imageSize = n * 32;
     } else {
-        m = ((n - 1) / 16 + 1) * 512;
+        imageSize = ((n - 1) / 16 + 1) * 512;
     }
-    return (m + 0x10) * 4;
+    return (imageSize + 0x10) * 4;
 }
 
 extern void bzero(void *, s32);
@@ -35,10 +35,10 @@ extern void printfStub(char *, ...);
 /* Draw a line of 15x15 kanji ROM glyphs into a 4-bit TIM image. */
 s32 Krom2Tim(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
     struct { u16 img[0x100][16]; u16 out[0x8000]; } w;
-    s32 i, j, m, n, k, sz, more, x;
+    s32 i, j, count, n, k, sz, more, x;
     u16 code;
     u8 *g;
-    u16 *q;
+    u16 *dots;
 
     n = 0;
     bzero(w.img, 0x2000);
@@ -73,15 +73,15 @@ s32 Krom2Tim(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
     }
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 16; j++) {
-            for (m = 0; m < 16; m++, k += 4) {
-                x = i * 16 + m;
+            for (count = 0; count < 16; count++, k += 4) {
+                x = i * 16 + count;
                 more = x < n;
                 if (more) {
-                    q = (u16 *)(j * 2 + (x * 32 + (s32)w.img));
-                    w.out[k] = (((*q >> 7) & 1)) | (((*q >> 6) & 1) << 4) | (((*q >> 5) & 1) << 8) | (((*q >> 4) & 1) << 12);
-                    w.out[1 + k] = (((*q >> 3) & 1)) | (((*q >> 2) & 1) << 4) | (((*q >> 1) & 1) << 8) | ((*q & 1) << 12);
-                    w.out[2 + k] = (((*q >> 15) & 1)) | (((*q >> 14) & 1) << 4) | (((*q >> 13) & 1) << 8) | (((*q >> 12) & 1) << 12);
-                    w.out[3 + k] = (((*q >> 11) & 1)) | (((*q >> 10) & 1) << 4) | (((*q >> 9) & 1) << 8) | (((*q >> 8) & 1) << 12);
+                    dots = (u16 *)(j * 2 + (x * 32 + (s32)w.img));
+                    w.out[k] = (((*dots >> 7) & 1)) | (((*dots >> 6) & 1) << 4) | (((*dots >> 5) & 1) << 8) | (((*dots >> 4) & 1) << 12);
+                    w.out[1 + k] = (((*dots >> 3) & 1)) | (((*dots >> 2) & 1) << 4) | (((*dots >> 1) & 1) << 8) | ((*dots & 1) << 12);
+                    w.out[2 + k] = (((*dots >> 15) & 1)) | (((*dots >> 14) & 1) << 4) | (((*dots >> 13) & 1) << 8) | (((*dots >> 12) & 1) << 12);
+                    w.out[3 + k] = (((*dots >> 11) & 1)) | (((*dots >> 10) & 1) << 4) | (((*dots >> 9) & 1) << 8) | (((*dots >> 8) & 1) << 12);
                 }
             }
         }
@@ -106,11 +106,11 @@ s32 Krom2Tim(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
     buf[15] = (((n - 1) / 16 + 1) << 20) | (n < 0x11 ? ((n - 1) % 16 + 1) * 4 : 0x40);
     if (n < 0x10) {
         x = 0;
-        m = 0;
+        count = 0;
         for (j = 0; j < sz; j++, x += 2) {
             if (x % 64 >= n * 4) {
-                m++;
-                x = m * 64;
+                count++;
+                x = count * 64;
             }
             buf[0x10 + j] = w.out[x] | (w.out[1 + x] << 16);
         }

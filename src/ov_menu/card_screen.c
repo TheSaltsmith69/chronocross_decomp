@@ -157,8 +157,8 @@ void cardSetMessages(s32 page) {
 
 /* Draw the frame of the cursor around block n. */
 void cardDrawBlockFrame(s32 bx, s32 by, s32 n, void *ot) {
-    LINE_F4 *p;
-    LINE_F2 *q;
+    LINE_F4 *line4;
+    LINE_F2 *line2;
     s32 x = bx + n * 34 + 8;
     s32 y = by + 0xE;
 
@@ -166,28 +166,28 @@ void cardDrawBlockFrame(s32 bx, s32 by, s32 n, void *ot) {
         x = bx + (n - 8) * 34 + 8;
         y = by + 0x30;
     }
-    p = (LINE_F4 *)gPacket;
-    gPacket = (u8 *)(p + 1);
-    setLineF4(p);
-    p->x0 = x - 1;
-    p->y0 = y - 1;
-    p->x1 = x + 0x20;
-    p->y1 = y - 1;
-    p->x2 = x + 0x20;
-    p->y2 = y + 0x20;
-    p->x3 = x - 1;
-    p->y3 = y + 0x20;
-    setRGB0(p, 0xFF, 0xFF, 0xFF);
-    AddPrim(ot, p);
-    q = (LINE_F2 *)gPacket;
-    gPacket = (u8 *)(q + 1);
-    setLineF2(q);
-    q->x0 = x - 1;
-    q->y0 = y + 0x20;
-    q->x1 = x - 1;
-    q->y1 = y - 1;
-    setRGB0(q, 0xFF, 0xFF, 0xFF);
-    AddPrim(ot, q);
+    line4 = (LINE_F4 *)gPacket;
+    gPacket = (u8 *)(line4 + 1);
+    setLineF4(line4);
+    line4->x0 = x - 1;
+    line4->y0 = y - 1;
+    line4->x1 = x + 0x20;
+    line4->y1 = y - 1;
+    line4->x2 = x + 0x20;
+    line4->y2 = y + 0x20;
+    line4->x3 = x - 1;
+    line4->y3 = y + 0x20;
+    setRGB0(line4, 0xFF, 0xFF, 0xFF);
+    AddPrim(ot, line4);
+    line2 = (LINE_F2 *)gPacket;
+    gPacket = (u8 *)(line2 + 1);
+    setLineF2(line2);
+    line2->x0 = x - 1;
+    line2->y0 = y + 0x20;
+    line2->x1 = x - 1;
+    line2->y1 = y - 1;
+    setRGB0(line2, 0xFF, 0xFF, 0xFF);
+    AddPrim(ot, line2);
 }
 
 /* Does this block hold a saved game of ours? */
@@ -218,27 +218,27 @@ s32 cardFreeNumber(void) {
 
 /* Draw the icons of the 15 blocks; the chosen one is bright. */
 void cardDrawBlocks(s32 x, s32 y, s32 sel, void *ot) {
-    s32 i, c, dy, col;
+    s32 i, column, dy, col;
 
     for (i = 0; i < gCardBlocksUsed[gCard]; i++) {
-        c = i;
+        column = i;
         dy = 0;
         col = 0x404040;
         if (i >= 8) {
-            c = i - 8;
+            column = i - 8;
             dy = 0x22;
         }
         if (i == sel) {
             col = 0x808080;
         }
         if (cardBlockIsOurs(i) == 0) {
-            s32 e = dy + 0xE;
+            s32 offsetY = dy + 0xE;
 
-            cardDrawFileIcon(x + c * 34 + 8, y + e, 0, ot, col);
+            cardDrawFileIcon(x + column * 34 + 8, y + offsetY, 0, ot, col);
         } else {
-            s32 e = dy + 0xE;
+            s32 offsetY = dy + 0xE;
 
-            cardDrawFileIcon(x + c * 34 + 8, y + e, strtoul(gCardFiles[gCardFileOfBlock[i][gCard]][gCard].name + 18, &gMenu.end, 0) + 1, ot, col);
+            cardDrawFileIcon(x + column * 34 + 8, y + offsetY, strtoul(gCardFiles[gCardFileOfBlock[i][gCard]][gCard].name + 18, &gMenu.end, 0) + 1, ot, col);
         }
     }
     cardDrawBlockFrame(x, y, sel, ot);
@@ -246,79 +246,79 @@ void cardDrawBlocks(s32 x, s32 y, s32 sel, void *ot) {
 
 /* Draw the progress bar. It only counts frames. */
 void cardDrawProgress(s32 x, s32 y, void *ot) {
-    POLY_G4 *p[2];
-    POLY_G4 *q;
+    POLY_G4 *polys[2];
+    POLY_G4 *poly;
     s32 i;
 
     menuDrawPart(x, y, gMenuWindowParts[0], 0x51, ot, 0, 0x808080);
     for (i = 0; i < 2; i++) {
-        q = (POLY_G4 *)gPacket;
-        p[i] = q;
-        gPacket = (u8 *)(q + 1);
-        setlen(p[i], 8);
+        poly = (POLY_G4 *)gPacket;
+        polys[i] = poly;
+        gPacket = (u8 *)(poly + 1);
+        setlen(polys[i], 8);
         do { /* FAKE: only steers register allocation */
-            p[i]->code = 0x38;
+            polys[i]->code = 0x38;
         } while (0);
-        p[i]->x0 = x + 8;
-        p[i]->y0 = y + i * 4 + 0xE;
-        p[i]->x1 = x + (((u32)(gCardProgressShown * 5) >> 2) + 8);
-        p[i]->y1 = y + i * 4 + 0xE;
-        p[i]->x2 = x + 8;
-        p[i]->y2 = y + i * 4 + 0x12;
-        p[i]->x3 = x + (((u32)(gCardProgressShown * 5) >> 2) + 8);
-        p[i]->y3 = y + i * 4 + 0x12;
+        polys[i]->x0 = x + 8;
+        polys[i]->y0 = y + i * 4 + 0xE;
+        polys[i]->x1 = x + (((u32)(gCardProgressShown * 5) >> 2) + 8);
+        polys[i]->y1 = y + i * 4 + 0xE;
+        polys[i]->x2 = x + 8;
+        polys[i]->y2 = y + i * 4 + 0x12;
+        polys[i]->x3 = x + (((u32)(gCardProgressShown * 5) >> 2) + 8);
+        polys[i]->y3 = y + i * 4 + 0x12;
         if (i != 0) {
-            p[i]->r2 = 0xFF;
-            p[i]->g2 = 0x6C;
-            p[i]->b2 = 0x6C;
-            p[i]->r3 = 0xFF;
-            p[i]->g3 = 0x6C;
-            p[i]->b3 = 0x6C;
-            p[i]->r0 = 0xFF;
-            p[i]->g0 = 0xE4;
-            p[i]->b0 = 0xE4;
-            p[i]->r1 = 0xFF;
-            p[i]->g1 = 0xE4;
-            p[i]->b1 = 0xE4;
+            polys[i]->r2 = 0xFF;
+            polys[i]->g2 = 0x6C;
+            polys[i]->b2 = 0x6C;
+            polys[i]->r3 = 0xFF;
+            polys[i]->g3 = 0x6C;
+            polys[i]->b3 = 0x6C;
+            polys[i]->r0 = 0xFF;
+            polys[i]->g0 = 0xE4;
+            polys[i]->b0 = 0xE4;
+            polys[i]->r1 = 0xFF;
+            polys[i]->g1 = 0xE4;
+            polys[i]->b1 = 0xE4;
         } else {
-            p[0]->r0 = 0xFF;
-            p[0]->g0 = 0x6C;
-            p[0]->b0 = 0x6C;
-            p[0]->r1 = 0xFF;
-            p[0]->g1 = 0x6C;
-            p[0]->b1 = 0x6C;
-            p[0]->r2 = 0xFF;
-            p[0]->g2 = 0xE4;
-            p[0]->b2 = 0xE4;
-            p[0]->r3 = 0xFF;
-            p[0]->g3 = 0xE4;
-            p[0]->b3 = 0xE4;
+            polys[0]->r0 = 0xFF;
+            polys[0]->g0 = 0x6C;
+            polys[0]->b0 = 0x6C;
+            polys[0]->r1 = 0xFF;
+            polys[0]->g1 = 0x6C;
+            polys[0]->b1 = 0x6C;
+            polys[0]->r2 = 0xFF;
+            polys[0]->g2 = 0xE4;
+            polys[0]->b2 = 0xE4;
+            polys[0]->r3 = 0xFF;
+            polys[0]->g3 = 0xE4;
+            polys[0]->b3 = 0xE4;
         }
-        AddPrim(ot, p[i]);
+        AddPrim(ot, polys[i]);
     }
 }
 
 /* Draw the summary of a saved game. */
 void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
     u8 buf[16];
-    u8 nm[16];
+    u8 name[16];
     u8 b1[8], b2[8], b3[8];
-    s32 i, j, a, b, sec, min, hr;
-    u32 tm, mon;
+    s32 i, j, level, b, sec, min, hours;
+    u32 playTime, mon;
     s32 lo, mid, hi;
 
-    nm[12] = 0;
-    nm[13] = 0;
+    name[12] = 0;
+    name[13] = 0;
     bitsBegin(gCardHeaders[gCardFileOfBlock[block][gCard]].info);
     for (i = 0; i < 12; i++) {
-        nm[i] = bitsRead(8);
+        name[i] = bitsRead(8);
     }
     for (i = 0; i < 3; i++) {
         gCardPortraits[i] = bitsRead(8);
     }
-    tm = bitsRead(0x20);
+    playTime = bitsRead(0x20);
     mon = bitsRead(0x20);
-    a = bitsRead(8);
+    level = bitsRead(8);
     b = bitsRead(0x10);
     gCardPlusState = bitsRead(2);
     bitsEnd(gCardHeaders[gCardFileOfBlock[block][gCard]].info);
@@ -336,7 +336,7 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
         }
     }
     cardDrawPortraits(x + 4, y + 0xC, gOt + 4);
-    formatText(buf, "%2d", a & 0xFF);
+    formatText(buf, "%2d", level & 0xFF);
     if (gCardPlusState & 1) {
         menuDrawPart(x + 0x130, y + 0x14, gMenuWindowParts[0], 6, ot, 0, 0x108080);
         menuDrawDigits(x + 0x13E, y + 0x15, buf, ot, 0x108080);
@@ -344,13 +344,13 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
         menuDrawPart(x + 0x130, y + 0x14, gMenuWindowParts[0], 6, ot, 0, 0x808080);
         menuDrawDigits(x + 0x13E, y + 0x15, buf, ot, 0x808080);
     }
-    sec = tm / 60;
+    sec = playTime / 60;
     min = sec / 60;
     sec = sec % 60;
-    hr = min / 60;
+    hours = min / 60;
     min = min % 60;
     menuDrawPart(x + 0x161, y + 0xE, gMenuWindowParts[0], 0x24, ot, 0, 0x808080);
-    formatText(buf, "%03d:%02d:%02d", hr, min, sec);
+    formatText(buf, "%03d:%02d:%02d", hours, min, sec);
     menuDrawSmallDigitsWhite(x + 0x181, y + 0xE, buf, ot);
     formatText(buf, "%9d", mon);
     lo = mon % 1000;
@@ -391,7 +391,7 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
         } while (*(u8 *)(gStoryNames[j++] + (s32)gStoryNames) <= b);
         j -= 2;
         menuDrawText((u8 *)(gStoryNames[j] + (s32)gStoryNames + 1), x + 0xC8, y + 0x26, 0x808080);
-        menuDrawName(nm, x + 0xC8, y + 0x10, 0x808080);
+        menuDrawName(name, x + 0xC8, y + 0x10, 0x808080);
     }
 }
 
@@ -445,38 +445,38 @@ s32 cardUploadPortraits(void) {
 
 /* Draw the portraits. */
 void cardDrawPortraits(s32 x, s32 y, void *ot) {
-    POLY_FT4 *p[4];
+    POLY_FT4 *polys[4];
     POLY_FT4 *t;
     s32 i;
 
     if (cardUploadPortraits() == 0) {
         for (i = 0; i < gCardPortraitCount; i++) {
-            p[i] = t = (POLY_FT4 *)gPacket;
+            polys[i] = t = (POLY_FT4 *)gPacket;
             gPacket = (u8 *)(t + 1);
-            p[i]->x0 = x + i * 64;
-            p[i]->y0 = y;
-            p[i]->x1 = x + i * 64 + 64;
-            p[i]->y1 = y;
-            p[i]->x2 = x + i * 64;
-            p[i]->y2 = y + 0x40;
-            p[i]->x3 = x + i * 64 + 64;
-            p[i]->y3 = y + 0x40;
-            p[i]->u0 = 0;
-            p[i]->v0 = i * 64;
-            p[i]->u1 = 0x40;
-            p[i]->v1 = i * 64;
-            p[i]->u2 = 0;
-            p[i]->v2 = i * 64 + 0x40;
-            p[i]->u3 = 0x40;
-            p[i]->v3 = i * 64 + 0x40;
-            p[i]->tpage = GetTPage(1, 0, 0x2C0, 0);
-            p[i]->clut = (i + 0x1C1) << 6;
-            p[i]->r0 = 0x80;
-            p[i]->g0 = 0x80;
-            p[i]->b0 = 0x80;
-            setlen(p[i], 9);
-            p[i]->code = 0x2C;
-            AddPrim(ot, p[i]);
+            polys[i]->x0 = x + i * 64;
+            polys[i]->y0 = y;
+            polys[i]->x1 = x + i * 64 + 64;
+            polys[i]->y1 = y;
+            polys[i]->x2 = x + i * 64;
+            polys[i]->y2 = y + 0x40;
+            polys[i]->x3 = x + i * 64 + 64;
+            polys[i]->y3 = y + 0x40;
+            polys[i]->u0 = 0;
+            polys[i]->v0 = i * 64;
+            polys[i]->u1 = 0x40;
+            polys[i]->v1 = i * 64;
+            polys[i]->u2 = 0;
+            polys[i]->v2 = i * 64 + 0x40;
+            polys[i]->u3 = 0x40;
+            polys[i]->v3 = i * 64 + 0x40;
+            polys[i]->tpage = GetTPage(1, 0, 0x2C0, 0);
+            polys[i]->clut = (i + 0x1C1) << 6;
+            polys[i]->r0 = 0x80;
+            polys[i]->g0 = 0x80;
+            polys[i]->b0 = 0x80;
+            setlen(polys[i], 9);
+            polys[i]->code = 0x2C;
+            AddPrim(ot, polys[i]);
         }
     }
 }
@@ -531,10 +531,10 @@ s32 cardPage(s32 buffer) {
     char buf[16];
     char buf2[16];
     char buf3[16];
-    s32 e0[2], e1[2], e2[2], e3[2], e4[2], e5[2], e6[2], e7[2], e8[2], e9[2], e10[2];
+    s32 event0[2], event1[2], event2[2], event3[2], event4[2], event5[2], event6[2], event7[2], event8[2], event9[2], e10[2];
     s32 x0, y0, x1, y1, x2, y2, x3, y3;
-    s32 i, j, k, n, f, g;
-    Menu *m = &gMenu;
+    s32 i, j, k, n, done, g;
+    Menu *menu = &gMenu;
 
     gCardDelay = 0;
     y1 = 0x140;
@@ -546,13 +546,13 @@ s32 cardPage(s32 buffer) {
     x3 = 0x54;
     y3 = 0xE6;
     if (textQueueAllDone() == 0) {
-        m->delay = 4;
+        menu->delay = 4;
     }
-    m->frames++;
-    if (m->frames >= 3) {
+    menu->frames++;
+    if (menu->frames >= 3) {
         SetDispMask(1);
     }
-    switch (m->page) {
+    switch (menu->page) {
     case PAGE_START:
         if (PAD.repeat & PAD_UP) {
             menuPlaySound(1);
@@ -624,17 +624,17 @@ s32 cardPage(s32 buffer) {
             menuPlaySound(8);
             gMenu.page = (gMenu.item + 1) << 4;
             if (gMenu.page == PAGE_SAVE) {
-                f = 0;
+                done = 0;
                 if (gCardBlocksUsed[gCard] == 15) {
                     for (i = 0; i < gCardBlocksUsed[gCard]; i++) {
                         if (cardBlockIsOurs(i) != 0) {
-                            f = 1;
+                            done = 1;
                         }
                     }
                 } else {
-                    f = 1;
+                    done = 1;
                 }
-                if (f == 0) {
+                if (done == 0) {
                     gMenu.page = PAGE_FULL;
                 }
             } else {
@@ -768,7 +768,7 @@ s32 cardPage(s32 buffer) {
                 gCardError = 0;
                 saveFree();
             } else if (gCardBusyWith == 0 && gCardProgressShown >= 0xFF) {
-                cardSync(0, &e0[0], &e0[1]);
+                cardSync(0, &event0[0], &event0[1]);
                 gCardBusyWith = 0;
                 gCardProgressShown = 0;
                 gCardStates[0] = gCardStates[1] = 0;
@@ -966,7 +966,7 @@ s32 cardPage(s32 buffer) {
     case PAGE_FORMATTING:
     case PAGE_FORMATTED:
         if ((gCardStates[gCard] & 4) && (gCardStates[gCard] & 0x10)) {
-            cardSync(0, &e1[0], &e1[1]);
+            cardSync(0, &event1[0], &event1[1]);
             gCardBusyWith = 0;
             gMenu.page = PAGE_SAVING;
             gCardSaves = 1;
@@ -977,7 +977,7 @@ s32 cardPage(s32 buffer) {
         menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
         menuDrawText(menuMessage(gMenuTexts, 0x2B), x1 + 8, y1 + 12, 0x808080);
         if (textQueueAllDone() != 0 && gCardFormatStarted == 0) {
-            cardSync(0, &e2[0], &e2[1]);
+            cardSync(0, &event2[0], &event2[1]);
             gCardBusyWith = 0;
             if (_card_format(gCard << 4) != 0) {
                 gCardFailures = 0;
@@ -999,7 +999,7 @@ s32 cardPage(s32 buffer) {
     case PAGE_FORMAT_FAILED:
     case PAGE_FULL:
         if (pressedAlone(PAD_OK) || gCardFrames >= 181) {
-            cardSync(0, &e3[0], &e3[1]);
+            cardSync(0, &event3[0], &event3[1]);
             gCardBusyWith = 0;
             gMenu.delay = 10;
             gCardStates[0] = gCardStates[1] = 0;
@@ -1054,7 +1054,7 @@ s32 cardPage(s32 buffer) {
         menuDrawPart(0, 0xE2, gCardTitleParts, 2, gOt + 20, 0, 0x808080);
     }
     if (gCardSaves != 0 && gCardBusyWith == 0 && gCardFrames >= 16) {
-        cardSync(0, &e4[0], &e4[1]);
+        cardSync(0, &event4[0], &event4[1]);
         cardButtonsOff();
         gCardBusyWith = 0;
         gCardError = 0;
@@ -1086,7 +1086,7 @@ s32 cardPage(s32 buffer) {
         if (gCardFailures >= 11) {
             gMenu.page = PAGE_NO_CARD;
             cardSetMessages(gMenu.page);
-            cardSync(0, &e5[0], &e5[1]);
+            cardSync(0, &event5[0], &event5[1]);
             gCardBusyWith = 0;
         }
         if (gCardStates[gCard] & 8) {
@@ -1108,13 +1108,13 @@ s32 cardPage(s32 buffer) {
         if ((!(gCardStates[gCard] & 0x10) || gCardStates[gCard] == 0) && gCardFailures >= 11) {
             gMenu.page = PAGE_NO_CARD;
             cardSetMessages(gMenu.page);
-            cardSync(0, &e6[0], &e6[1]);
+            cardSync(0, &event6[0], &event6[1]);
             gCardBusyWith = 0;
         }
         break;
     }
-    if (cardSync(1, &e7[0], &e7[1]) != 0) {
-        cardHandle(e7[0], e7[1]);
+    if (cardSync(1, &event7[0], &event7[1]) != 0) {
+        cardHandle(event7[0], event7[1]);
         gCardSyncCount++;
     }
     if (gMenuGameLoaded != 0) {
@@ -1128,7 +1128,7 @@ s32 cardPage(s32 buffer) {
         memFree(gCardPortraitFiles[1]);
         memFree(gCardPortraitFiles[2]);
         memFree(gCardHeaders);
-        cardSync(0, &e8[0], &e8[1]);
+        cardSync(0, &event8[0], &event8[1]);
         cardStop();
         gMenu.firstPage = 0;
         gMenuLeavesPage = 1;
@@ -1152,7 +1152,7 @@ s32 cardPage(s32 buffer) {
             memFree(gCardPortraitFiles[1]);
             memFree(gCardPortraitFiles[2]);
             memFree(gCardHeaders);
-            cardSync(0, &e9[0], &e9[1]);
+            cardSync(0, &event9[0], &event9[1]);
             cardStop();
             gMenu.item = 5;
             gMenuLeavesPage = 1;
@@ -1210,24 +1210,24 @@ void bitsEnd(void *unused) {
 /* Read n bits. */
 s32 bitsRead(s32 count) {
     s32 r = 0;
-    s32 sh = 0;
+    s32 shift = 0;
     s32 n = count;
-    s32 b, k, v, m;
+    s32 b, k, v, part;
 
     while (n > 0) {
         b = gBitsCount & 7;
         v = (gBitsData[gBitsCount >> 3] >> b) & gBitMasksHigh[b];
         k = 8 - b;
         n -= k;
-        m = v;
+        part = v;
         if (n < 0) {
             k += n;
-            m = gBitMasksLow[k];
-            m &= v;
+            part = gBitMasksLow[k];
+            part &= v;
         }
-        r |= m << sh;
+        r |= part << shift;
         gBitsCount += k;
-        sh += k;
+        shift += k;
     }
     return r;
 }
@@ -1235,15 +1235,15 @@ s32 bitsRead(s32 count) {
 /* Write n bits. */
 void bitsWrite(s32 v, s32 n) {
     while (n > 0) {
-        u8 *p = gBitsData;
+        u8 *place = gBitsData;
         u32 pos = gBitsCount;
-        s32 sh = pos & 7;
-        u8 *m = &gBitMasksLow[sh];
-        s32 k = 8 - sh;
+        s32 shift = pos & 7;
+        u8 *bitMasksLow = &gBitMasksLow[shift];
+        s32 k = 8 - shift;
 
-        p += pos >> 3;
+        place += pos >> 3;
         n -= k;
-        *p = (*p & *m) | (v << sh);
+        *place = (*place & *bitMasksLow) | (v << shift);
         if (n < 0) {
             k += n;
         }

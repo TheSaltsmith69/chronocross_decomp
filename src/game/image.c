@@ -10,36 +10,36 @@
 s32 imagesLoad(void *file, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY) {
     RECT r;
     s32 i, n, type;
-    u16 *p;
+    u16 *entry;
 
     if (file == 0) {
         return 1;
     }
     n = *(s32 *)file;
-    p = (u16 *)((u8 *)file + (n * 4 + 4));
+    entry = (u16 *)((u8 *)file + (n * 4 + 4));
     for (i = 0; i < n; i++) {
-        type = *(s32 *)p;
-        p += 2;
+        type = *(s32 *)entry;
+        entry += 2;
 #define load(how, x0, y0) \
             switch ((s16)how) { \
             case 1: \
-                r.x = x0 + p[2]; \
-                r.y = y0 + p[3]; \
+                r.x = x0 + entry[2]; \
+                r.y = y0 + entry[3]; \
                 break; \
             case 2: \
-                r.x = x0 + p[0] + p[2]; \
-                r.y = y0 + p[1] + p[3]; \
+                r.x = x0 + entry[0] + entry[2]; \
+                r.y = y0 + entry[1] + entry[3]; \
                 break; \
             default: \
-                r.x = p[0] + p[2]; \
-                r.y = p[1] + p[3]; \
+                r.x = entry[0] + entry[2]; \
+                r.y = entry[1] + entry[3]; \
                 break; \
             } \
-            p += 4; \
-            r.w = *p++; \
-            r.h = *p++; \
-            LoadImage(&r, p); \
-            p += r.w * r.h;
+            entry += 4; \
+            r.w = *entry++; \
+            r.h = *entry++; \
+            LoadImage(&r, entry); \
+            entry += r.w * r.h;
         if (type == 0x1100) {
             load(how, x, y)
         } else if (type == 0x1101) {
@@ -54,13 +54,13 @@ s32 imagesLoad(void *file, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 cl
 /* Load a picture (TIM) to where the file says. */
 void timLoad(s32 *tim) {
     RECT unused;
-    s32 *p = tim + 2;
+    s32 *block = tim + 2;
 
     if (tim[1] & 8) {
-        p = (s32 *)((u8 *)p + tim[2]);
+        block = (s32 *)((u8 *)block + tim[2]);
         LoadImage((RECT *)(tim + 3), tim + 5);
     }
-    tim = p;
+    tim = block;
     LoadImage((RECT *)(tim + 1), tim + 3);
 }
 
@@ -142,18 +142,18 @@ static inline u32 readBits(BitReader *reader, s32 n) {
 /* Unpack (LZSS). Bit 1: a byte follows; 0: 12 bits for the place in the window, 4 for the length. */
 void lzssUnpack(BitReader *reader, u8 *dst) {
     u8 *out = dst;
-    s32 at;
+    s32 windowPos;
     u8 *window = instructionCacheFill;
-    s32 c, from, n, i;
+    s32 byte, from, n, i;
 
     reader->src += 0xC;
-    at = 1;
+    windowPos = 1;
     while (1) {
         if (readBit(reader) != 0) {
-            c = readBits(reader, 8);
-            *out++ = c;
-            window[at] = c;
-            at = (at + 1) & 0xFFF;
+            byte = readBits(reader, 8);
+            *out++ = byte;
+            window[windowPos] = byte;
+            windowPos = (windowPos + 1) & 0xFFF;
         } else {
             from = readBits(reader, 12);
             if (from == 0) {
@@ -161,10 +161,10 @@ void lzssUnpack(BitReader *reader, u8 *dst) {
             }
             n = readBits(reader, 4) + 1;
             for (i = 0; i <= n; i++) {
-                c = window[(from + i) & 0xFFF];
-                *out++ = c;
-                window[at] = c;
-                at = (at + 1) & 0xFFF;
+                byte = window[(from + i) & 0xFFF];
+                *out++ = byte;
+                window[windowPos] = byte;
+                windowPos = (windowPos + 1) & 0xFFF;
             }
         }
     }

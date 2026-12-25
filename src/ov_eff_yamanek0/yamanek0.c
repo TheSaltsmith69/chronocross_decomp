@@ -36,26 +36,26 @@ void programStart(void) {
 void programFrame(void) {
     RECT rect;
     DISPENV env;
-    DR_MOVE *m;
-    DR_STP *p, *q;
-    p = (DR_STP *)gPacket;
-    gPacket = (u8 *)(p + 1);
-    p->tag.len = 2;
-    p->code[0] = 0xE6000001;
-    p->code[1] = 0;
-    AddPrim(gOt + 2, p);
+    DR_MOVE *move;
+    DR_STP *stpOn, *stpOff;
+    stpOn = (DR_STP *)gPacket;
+    gPacket = (u8 *)(stpOn + 1);
+    stpOn->tag.len = 2;
+    stpOn->code[0] = 0xE6000001;
+    stpOn->code[1] = 0;
+    AddPrim(gOt + 2, stpOn);
     GetDispEnv(&env);
-    m = (DR_MOVE *)gPacket;
+    move = (DR_MOVE *)gPacket;
     rect = env.disp;
-    gPacket = (u8 *)(m + 1);
-    SetDrawMove(m, &rect, 0x1C0, 0x100);
-    AddPrim(gOt + 2, m);
-    q = (DR_STP *)gPacket;
-    gPacket = (u8 *)(q + 1);
-    q->tag.len = 2;
-    q->code[0] = 0xE6000000;
-    q->code[1] = 0;
-    AddPrim(gOt + 2, q);
+    gPacket = (u8 *)(move + 1);
+    SetDrawMove(move, &rect, 0x1C0, 0x100);
+    AddPrim(gOt + 2, move);
+    stpOff = (DR_STP *)gPacket;
+    gPacket = (u8 *)(stpOff + 1);
+    stpOff->tag.len = 2;
+    stpOff->code[0] = 0xE6000000;
+    stpOff->code[1] = 0;
+    AddPrim(gOt + 2, stpOff);
 }
 
 /* Nothing to clean up. */

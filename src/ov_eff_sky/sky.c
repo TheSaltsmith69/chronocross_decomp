@@ -68,23 +68,23 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 
 /* Task: fade the color of an actor to another one. */
 void colorFadeTask(SkyFade *fade) {
-    CVECTOR c;
+    CVECTOR color;
     Actor *actor;
     if (gFrames != 0) {
         actor = fade->target->actor;
         if ((s16)fade->duration != 0) {
-            c.r = fade->from.r + (fade->to.r - fade->from.r) * (s16)fade->time / (s16)fade->duration;
-            c.g = fade->from.g + (fade->to.g - fade->from.g) * (s16)fade->time / (s16)fade->duration;
-            c.b = fade->from.b + (fade->to.b - fade->from.b) * (s16)fade->time / (s16)fade->duration;
+            color.r = fade->from.r + (fade->to.r - fade->from.r) * (s16)fade->time / (s16)fade->duration;
+            color.g = fade->from.g + (fade->to.g - fade->from.g) * (s16)fade->time / (s16)fade->duration;
+            color.b = fade->from.b + (fade->to.b - fade->from.b) * (s16)fade->time / (s16)fade->duration;
         }
         fade->time += gFrames;
         if ((s16)fade->duration < (s16)fade->time) {
-            c = fade->to;
+            color = fade->to;
             taskFree(fade);
         }
-        actor->color.r = c.r;
-        actor->color.g = c.g;
-        actor->color.b = c.b;
+        actor->color.r = color.r;
+        actor->color.g = color.g;
+        actor->color.b = color.b;
     }
 }
 
@@ -135,8 +135,8 @@ void programStart(void) {
 /* Empty except for an unused buffer; the dead test keeps the delay slot filled. */
 void programFrame(void) {
     u8 unused[0x68];
-    s32 a = 1;
-    long long c = a;
+    s32 one = 1;
+    long long c = one;
 
     if (c) {
     }
@@ -152,9 +152,9 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
-    POLY_FT4 *p;
-    POLY_F4 *f;
-    DR_MOVE *m;
+    POLY_FT4 *polyTex;
+    POLY_F4 *polyFlat;
+    DR_MOVE *move;
     u32 *ot;
     s32 i;
 
@@ -166,68 +166,68 @@ void screenNegativeTask(s16 *task) {
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (POLY_FT4 *)gPacket;
+        polyTex = (POLY_FT4 *)gPacket;
         gPacket += sizeof(POLY_FT4);
-        SetPolyFT4(p);
-        p->r0 = 0x80;
-        p->g0 = 0x80;
-        p->b0 = 0x80;
-        p->code |= 2;
-        p->u0 = 0;
-        p->v0 = 0;
-        p->u1 = 64;
-        p->v1 = 0;
-        p->u2 = 0;
-        p->v2 = env.disp.h;
-        p->u3 = 64;
-        p->v3 = env.disp.h;
-        p->x0 = i * 64;
-        p->y0 = 0;
-        p->x1 = i * 64 + 64;
-        p->y1 = 0;
-        p->x2 = i * 64;
-        p->y2 = env.disp.h;
-        p->x3 = i * 64 + 64;
-        p->y3 = env.disp.h;
-        p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
-        AddPrim(ot, p);
-        f = (POLY_F4 *)gPacket;
+        SetPolyFT4(polyTex);
+        polyTex->r0 = 0x80;
+        polyTex->g0 = 0x80;
+        polyTex->b0 = 0x80;
+        polyTex->code |= 2;
+        polyTex->u0 = 0;
+        polyTex->v0 = 0;
+        polyTex->u1 = 64;
+        polyTex->v1 = 0;
+        polyTex->u2 = 0;
+        polyTex->v2 = env.disp.h;
+        polyTex->u3 = 64;
+        polyTex->v3 = env.disp.h;
+        polyTex->x0 = i * 64;
+        polyTex->y0 = 0;
+        polyTex->x1 = i * 64 + 64;
+        polyTex->y1 = 0;
+        polyTex->x2 = i * 64;
+        polyTex->y2 = env.disp.h;
+        polyTex->x3 = i * 64 + 64;
+        polyTex->y3 = env.disp.h;
+        polyTex->tpage = GetTPage(2, 2, 0x1C0, 0x100);
+        AddPrim(ot, polyTex);
+        polyFlat = (POLY_F4 *)gPacket;
         gPacket += sizeof(POLY_F4);
-        SetPolyF4(f);
-        f->r0 = 0xFF;
-        f->g0 = 0xFF;
-        f->b0 = 0xFF;
-        f->x0 = i * 64;
-        f->y0 = 0;
-        f->x1 = i * 64 + 64;
-        f->y1 = 0;
-        f->x2 = i * 64;
-        f->y2 = env.disp.h;
-        f->x3 = i * 64 + 64;
-        f->y3 = env.disp.h;
-        AddPrim(ot, f);
+        SetPolyF4(polyFlat);
+        polyFlat->r0 = 0xFF;
+        polyFlat->g0 = 0xFF;
+        polyFlat->b0 = 0xFF;
+        polyFlat->x0 = i * 64;
+        polyFlat->y0 = 0;
+        polyFlat->x1 = i * 64 + 64;
+        polyFlat->y1 = 0;
+        polyFlat->x2 = i * 64;
+        polyFlat->y2 = env.disp.h;
+        polyFlat->x3 = i * 64 + 64;
+        polyFlat->y3 = env.disp.h;
+        AddPrim(ot, polyFlat);
         {
-            DR_STP *s = (DR_STP *)gPacket;
+            DR_STP *stp = (DR_STP *)gPacket;
             gPacket += sizeof(DR_STP);
-            s->tag.len = 2;
-            s->code[0] = 0xE6000000;
-            s->code[1] = 0;
-            AddPrim(ot, s);
+            stp->tag.len = 2;
+            stp->code[0] = 0xE6000000;
+            stp->code[1] = 0;
+            AddPrim(ot, stp);
         }
         rect = env.disp;
         rect.w = 64;
         rect.x += i * 64;
-        m = (DR_MOVE *)gPacket;
+        move = (DR_MOVE *)gPacket;
         gPacket += 0x18;
-        SetDrawMove(m, &rect, 0x1C0, 0x100);
-        AddPrim(ot, m);
+        SetDrawMove(move, &rect, 0x1C0, 0x100);
+        AddPrim(ot, move);
         {
-            DR_STP *s = (DR_STP *)gPacket;
+            DR_STP *stp = (DR_STP *)gPacket;
             gPacket += sizeof(DR_STP);
-            s->tag.len = 2;
-            s->code[0] = 0xE6000001;
-            s->code[1] = 0;
-            AddPrim(ot, s);
+            stp->tag.len = 2;
+            stp->code[0] = 0xE6000001;
+            stp->code[1] = 0;
+            AddPrim(ot, stp);
         }
     }
 }

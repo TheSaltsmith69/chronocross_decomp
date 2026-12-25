@@ -23,7 +23,7 @@ void func_8031BCF8(void);
  * if gNoTestTools is 0. */
 int main(void) {
     char name[32];
-    u32 *p;
+    u32 *word;
 
     ResetCallback();
     ExitCriticalSection();
@@ -33,16 +33,16 @@ int main(void) {
             PCinit();
         }
         if (gNoTestTools == 0) {
-            s32 fd;
+            s32 pcFile;
             s32 size;
 
-            fd = PCopen("c:/work/cdrom/prog/debug.prg", 0, 0);
-            size = PClseek(fd, 0, 2) + 3;
+            pcFile = PCopen("c:/work/cdrom/prog/debug.prg", 0, 0);
+            size = PClseek(pcFile, 0, 2) + 3;
             size &= ~3;
-            PClseek(fd, 0, 0);
-            PCread(fd, (void *)0x80300000, size);
+            PClseek(pcFile, 0, 0);
+            PCread(pcFile, (void *)0x80300000, size);
             do { do { do { /* FAKE: the loops */
-                PCclose(fd);
+                PCclose(pcFile);
             } while (0); } while (0); } while (0);
         }
     }
@@ -59,21 +59,21 @@ int main(void) {
         gProgramState.now = PROGRAM_FIELD;
     }
     if (gDevMachine != 0) {
-        Program *e;
-        s32 fd;
+        Program *program;
+        s32 pcFile;
         s32 size;
 
         func_8031BCF8();
-        fd = PCopen("c:/work/cdrom/prog/title.prg", 0, 0);
-        size = PClseek(fd, 0, 2);
-        PClseek(fd, 0, 0);
+        pcFile = PCopen("c:/work/cdrom/prog/title.prg", 0, 0);
+        size = PClseek(pcFile, 0, 2);
+        PClseek(pcFile, 0, 0);
         memSetStart((u8 *)programPlace + size);
-        PCread(fd, programPlace, size);
-        PCclose(fd);
-        e = &gPrograms[gProgramState.now];
+        PCread(pcFile, programPlace, size);
+        PCclose(pcFile);
+        program = &gPrograms[gProgramState.now];
         instructionCacheClear();
         initActors();
-        e->run();
+        program->run();
     }
     filesInit();
     if (gNoTestTools != 0) {
@@ -87,10 +87,10 @@ int main(void) {
         PadStartCom();
         if (gFromDisc == 0) {
             /* fill the memory that only such a machine has with "break 7", to catch wrong jumps */
-            p = TEST_MEMORY;
+            word = TEST_MEMORY;
             do {
-                *p++ = 0x7000D;
-            } while ((u32)p <= TEST_MEMORY_END);
+                *word++ = 0x7000D;
+            } while ((u32)word <= TEST_MEMORY_END);
         }
     }
     programsRun();

@@ -97,32 +97,32 @@ void monsterMenuRun(void);
 
 /* The cursor: frame n of the animation. */
 void monsterDrawCursor(s32 x, s32 y, u32 *ot, s32 i, s32 n) {
-    POLY_FT4 *p;
+    POLY_FT4 *poly;
     POLY_FT4 *b = gMonsterCursor;
 
-    p = &b[i];
+    poly = &b[i];
     y += 4;
-    setXYWH(p, x, y, 8, 8);
-    p->u0 = 0x80;
-    p->v0 = n * 12 - 0x80;
-    p->u1 = 0x88;
-    p->v1 = n * 12 - 0x80;
-    p->u2 = 0x80;
-    p->v2 = n * 12 - 0x73;
-    p->u3 = 0x88;
-    p->v3 = n * 12 - 0x73;
-    addPrim(ot, p);
+    setXYWH(poly, x, y, 8, 8);
+    poly->u0 = 0x80;
+    poly->v0 = n * 12 - 0x80;
+    poly->u1 = 0x88;
+    poly->v1 = n * 12 - 0x80;
+    poly->u2 = 0x80;
+    poly->v2 = n * 12 - 0x73;
+    poly->u3 = 0x88;
+    poly->v3 = n * 12 - 0x73;
+    addPrim(ot, poly);
 }
 
 /* The packets of the cursor. */
 void monsterCursorMake(void) {
-    POLY_FT4 *p = gMonsterCursor;
+    POLY_FT4 *poly = gMonsterCursor;
 
-    SetPolyFT4(p);
-    setRGB0(p, 0x80, 0x80, 0x80);
-    p->clut = GetClut(0x100, 0xF4);
-    p->tpage = GetTPage(0, 0, 0x3A0, 0x80);
-    p[1] = p[0];
+    SetPolyFT4(poly);
+    setRGB0(poly, 0x80, 0x80, 0x80);
+    poly->clut = GetClut(0x100, 0xF4);
+    poly->tpage = GetTPage(0, 0, 0x3A0, 0x80);
+    poly[1] = poly[0];
 }
 
 /* Switch to the other packet memory and ordering table. */
@@ -134,10 +134,10 @@ void monsterPacketsSwap(void) {
 
 /* Memory for a packet of this size. */
 void *monsterPacketAlloc(s32 size) {
-    u32 *p = gMonsterNextPacket;
+    u32 *packet = gMonsterNextPacket;
 
-    gMonsterNextPacket = p + size / 4;
-    return p;
+    gMonsterNextPacket = packet + size / 4;
+    return packet;
 }
 
 /* Is this monster still free? */
@@ -285,9 +285,9 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     gMonsterBackLeft[0].sprite.h = 0xDC;
     gMonsterBackLeft[0].sprite.clut = GetClut(0x380, 0xC0);
     {
-        Background *p = &gMonsterBackLeft[1];
+        Background *background = &gMonsterBackLeft[1];
 
-        p->sprite = gMonsterBackLeft[0].sprite;
+        background->sprite = gMonsterBackLeft[0].sprite;
     }
     setRECT(&gMonsterBackLeft[0].tw, 0, 0x80, 0x40, 0x40);
     setRECT(&gMonsterBackLeft[1].tw, 0, 0x80, 0x40, 0x40);
@@ -306,9 +306,9 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     gMonsterBackList[0].sprite.h = gNameList->clip[0].h;
     gMonsterBackList[0].sprite.clut = GetClut(0x380, 0xC0);
     {
-        Background *p = &gMonsterBackList[1];
+        Background *background = &gMonsterBackList[1];
 
-        p->sprite = gMonsterBackList[0].sprite;
+        background->sprite = gMonsterBackList[0].sprite;
     }
     setRECT(&gMonsterBackList[0].tw, 0, 0x80, 0x40, 0x40);
     setRECT(&gMonsterBackList[1].tw, 0, 0x80, 0x40, 0x40);
@@ -556,18 +556,18 @@ void monsterMenuVblank(void) {
     DRAWENV env;
     RECT unused; /* FAKE: unused stack slot */
     RECT *r;
-    DVECTOR *o;
+    DVECTOR *origin;
     s32 buf;
     s32 ret;
     u32 *ot;
     s32 i, j, k, n, x, y, t, u;
-    DVECTOR *ob;
-    s32 m;
-    DR_AREA *q;
-    DR_ENV *e;
-    SPRT *a, *b;
-    DR_AREA *c;
-    DR_MODE *d;
+    DVECTOR *origins;
+    s32 monsterBuffer;
+    DR_AREA *area;
+    DR_ENV *drawEnv;
+    SPRT *sprite, *b;
+    DR_AREA *areaBack;
+    DR_MODE *mode;
 
     ret = BreakDraw();
     if (ret == -1) {
@@ -589,21 +589,21 @@ void monsterMenuVblank(void) {
     while (IsIdleGPU(1) == 1);
     GetDrawEnv(&env);
     SetDrawEnv(&gMonsterListEnvs[gMonsterBuffer], &env);
-    m = gMonsterBuffer;
-    q = &gMonsterListAreas[m];
-    e = &gMonsterListEnvs[m];
-    r = &gMonsterListRects[m];
-    ob = gMonsterListOrigins;
-    o = &ob[m];
-    addPrim(ot, e);
+    monsterBuffer = gMonsterBuffer;
+    area = &gMonsterListAreas[monsterBuffer];
+    drawEnv = &gMonsterListEnvs[monsterBuffer];
+    r = &gMonsterListRects[monsterBuffer];
+    origins = gMonsterListOrigins;
+    origin = &origins[monsterBuffer];
+    addPrim(ot, drawEnv);
     buf = 1 - gMonsterBufferShown;
     r->x = buf * 320;
     r->y = 0;
     r->w = 0x140;
     r->h = 0xE0;
-    o->vx = buf * 320;
-    o->vy = 0;
-    SetDrawArea(q, r);
+    origin->vx = buf * 320;
+    origin->vy = 0;
+    SetDrawArea(area, r);
     SetDrawOffset(&gMonsterListOffsets[gMonsterBuffer], (u16 *)&gMonsterListOrigins[gMonsterBuffer]);
     y = 100;
     if (gMonsterChoosing) {
@@ -616,62 +616,62 @@ void monsterMenuVblank(void) {
     }
     for (i = 0; i < 3; i++) {
         x = i * 96 + 0x16;
-        a = monsterPacketAlloc(0xF0);
+        sprite = monsterPacketAlloc(0xF0);
         b = monsterPacketAlloc(0xF0);
         if (gMonsterChosen[i] != 0xFF) {
-            s32 nn;
-            nn = gMonsterChosen[i] * 12;
-            *(NameRow *)a = *(NameRow *)&gNameList->letters[gMonsterChosen[i] * 12];
+            s32 letterAt;
+            letterAt = gMonsterChosen[i] * 12;
+            *(NameRow *)sprite = *(NameRow *)&gNameList->letters[gMonsterChosen[i] * 12];
             *(NameRow *)b = *(NameRow *)&gNameList->letters[gMonsterChosen[i] * 12];
             t = 0x2A - (gMonsterNameWidths[gMonsterChosen[i]] >> 1);
             u = t + 1;
             for (j = 0; j < 12; j++) {
-                a->x0 = x + t;
-                a->y0 = y;
+                sprite->x0 = x + t;
+                sprite->y0 = y;
                 b->x0 = x + u;
                 b->y0 = y + 1;
                 if (gMonsterSlot == i) {
-                    a->r0 = 0x80;
-                    a->g0 = 0x50;
-                    a->b0 = 0x28;
+                    sprite->r0 = 0x80;
+                    sprite->g0 = 0x50;
+                    sprite->b0 = 0x28;
                 }
-                addPrimMasked(ot, a);
-                a++;
+                addPrimMasked(ot, sprite);
+                sprite++;
                 b->r0 = 0;
                 b->g0 = 0;
                 b->b0 = 0;
                 addPrimMasked(ot, b);
                 b++;
                 {
-                    u8 w = gMonsterLetterWidths[nn];
+                    u8 w = gMonsterLetterWidths[letterAt];
                     x += w;
-                    nn++;
+                    letterAt++;
                 }
             }
         }
     }
-    c = monsterPacketAlloc(0xC);
-    SetDrawArea(c, &gNameList->screen[buf]);
-    addPrim(ot, c);
-    a = monsterPacketAlloc(0x13B0);
+    areaBack = monsterPacketAlloc(0xC);
+    SetDrawArea(areaBack, &gNameList->screen[buf]);
+    addPrim(ot, areaBack);
+    sprite = monsterPacketAlloc(0x13B0);
     b = monsterPacketAlloc(0x13B0);
-    *(NamePage *)a = *(NamePage *)&gNameList->letters[gMonsterTopRow * 3 * 12];
+    *(NamePage *)sprite = *(NamePage *)&gNameList->letters[gMonsterTopRow * 3 * 12];
     *(NamePage *)b = *(NamePage *)&gNameList->letters[gMonsterTopRow * 3 * 12];
     for (k = 0; k < 21; k++) {
         for (i = 0; i < 12; i++) {
-            a->y0 -= gMonsterTopRow * 13 + gMonsterScrolled;
+            sprite->y0 -= gMonsterTopRow * 13 + gMonsterScrolled;
             if (gMonsterList[gMonsterTopRow * 3 + k] & 0x8000) {
-                a->r0 = 0x80;
-                a->g0 = 0;
-                a->b0 = 0;
+                sprite->r0 = 0x80;
+                sprite->g0 = 0;
+                sprite->b0 = 0;
             }
             if (gMonsterChoosing && gMonsterColumn + gMonsterRow * 3 == k) {
-                a->r0 = 0x80;
-                a->g0 = 0x50;
-                a->b0 = 0x28;
+                sprite->r0 = 0x80;
+                sprite->g0 = 0x50;
+                sprite->b0 = 0x28;
             }
-            addPrim(ot, a);
-            a++;
+            addPrim(ot, sprite);
+            sprite++;
         }
     }
     for (k = 0; k < 252; k++) {
@@ -685,31 +685,31 @@ void monsterMenuVblank(void) {
         addPrim(ot, b);
         b++;
     }
-    d = monsterPacketAlloc(0xC);
-    *d = gNameList->mode0;
-    addPrim(ot, d);
-    c = monsterPacketAlloc(0xC);
-    SetDrawArea(c, &gNameList->clip[buf]);
-    addPrim(ot, c);
-    a = monsterPacketAlloc(0xC);
-    *(DR_MODE *)a = gNameList->mode1;
-    addPrim(ot, a);
+    mode = monsterPacketAlloc(0xC);
+    *mode = gNameList->mode0;
+    addPrim(ot, mode);
+    areaBack = monsterPacketAlloc(0xC);
+    SetDrawArea(areaBack, &gNameList->clip[buf]);
+    addPrim(ot, areaBack);
+    sprite = monsterPacketAlloc(0xC);
+    *(DR_MODE *)sprite = gNameList->mode1;
+    addPrim(ot, sprite);
     {
-        DR_TWIN *d = monsterPacketAlloc(0xC);
-        *d = *(DR_TWIN *)((u32)&gMonsterBackList->twin + buf * sizeof(Background));
-        addPrim(ot, d);
+        DR_TWIN *twin = monsterPacketAlloc(0xC);
+        *twin = *(DR_TWIN *)((u32)&gMonsterBackList->twin + buf * sizeof(Background));
+        addPrim(ot, twin);
     }
-    a = monsterPacketAlloc(0x14);
-    *a = *(SPRT *)((u32)&gMonsterBackList->sprite + buf * sizeof(Background));
-    addPrim(ot, a);
-    d = monsterPacketAlloc(0xC);
-    *d = gMonsterBackList[buf].mode;
-    addPrim(ot, d);
+    sprite = monsterPacketAlloc(0x14);
+    *sprite = *(SPRT *)((u32)&gMonsterBackList->sprite + buf * sizeof(Background));
+    addPrim(ot, sprite);
+    mode = monsterPacketAlloc(0xC);
+    *mode = gMonsterBackList[buf].mode;
+    addPrim(ot, mode);
     {
-        s32 m = gMonsterBuffer;
+        s32 monsterBuffer = gMonsterBuffer;
 
-        addPrim(ot, &gMonsterListOffsets[m]);
-        addPrim(ot, &gMonsterListAreas[m]);
+        addPrim(ot, &gMonsterListOffsets[monsterBuffer]);
+        addPrim(ot, &gMonsterListAreas[monsterBuffer]);
     }
     while (IsIdleGPU(1) == -1);
     ContinueDraw(ot, ret);
@@ -794,31 +794,31 @@ void monsterModelLoadChanged(void) {
 /* Draw the three monsters. */
 void monsterModelsDraw(void) {
     SVECTOR r;
-    MATRIX m;
-    VECTOR t, sc;
-    SVECTOR s, a, b, c;
+    MATRIX matrix;
+    VECTOR t, scale;
+    SVECTOR eye, target, b, upward;
     s32 i, z;
 
     gMonsterAngle += 0x10;
     RotMatrix_gte(&r, &gMonsterMatrix);
-    m.t[0] = m.t[1] = m.t[2] = 0;
-    sc.vx = 0x1000;
-    sc.vy = 0x1000;
-    sc.vz = 0x1000;
+    matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+    scale.vx = 0x1000;
+    scale.vy = 0x1000;
+    scale.vz = 0x1000;
     r.vx = 0x1000;
     r.vy = ((rsin(gMonsterAngle) << 7) >> 12) + 0x1000;
     r.vz = 0x1000;
     SetGeomOffset(0xA0, 0x70);
-    a.vx = 0;
-    a.vy = 0;
-    a.vz = 0;
+    target.vx = 0;
+    target.vy = 0;
+    target.vz = 0;
     b.vx = 0;
     b.vy = 0;
     b.vz = -0x1000;
-    c.vx = 0;
-    c.vy = 0x1000;
-    c.vz = 0;
-    cameraLookAt(&gMonsterMatrix, &b, &a, &c);
+    upward.vx = 0;
+    upward.vy = 0x1000;
+    upward.vz = 0;
+    cameraLookAt(&gMonsterMatrix, &b, &target, &upward);
     gActorCamera = &gMonsterMatrix;
     SetGeomScreen(0x100);
     SetRotMatrix(&gMonsterMatrix);
@@ -826,23 +826,23 @@ void monsterModelsDraw(void) {
     gFrames = 4;
     for (i = 0; i < 3; i++) {
         if (gMonsterModelReady[i] == 1) {
-            RotMatrix_gte(&r, &m);
-            sc.vx = gMonsterFiles[0][(gMonsterOfModel[i] * 2) | 1];
-            sc.vy = gMonsterFiles[0][(gMonsterOfModel[i] * 2) | 1];
-            sc.vz = gMonsterFiles[0][(gMonsterOfModel[i] * 2) | 1];
+            RotMatrix_gte(&r, &matrix);
+            scale.vx = gMonsterFiles[0][(gMonsterOfModel[i] * 2) | 1];
+            scale.vy = gMonsterFiles[0][(gMonsterOfModel[i] * 2) | 1];
+            scale.vz = gMonsterFiles[0][(gMonsterOfModel[i] * 2) | 1];
             gMonsterUnused1004 = 0;
-            ScaleMatrix(&m, &sc);
+            ScaleMatrix(&matrix, &scale);
             SetGeomOffset(i * 0x60 + 0x40, 0x70);
             actorSetMotionSpeed(gMonsterActors[i], (z = gFrames, z << 5));
-            s.vx = 0;
-            s.vy = 0;
-            s.vz = 0;
+            eye.vx = 0;
+            eye.vy = 0;
+            eye.vz = 0;
             t.vx = 0;
             t.vy = 0;
             t.vz = 0;
             actorSetPos(gMonsterActors[i], &t);
-            actorSetRot(gMonsterActors[i], &s);
-            gParentMatrix = &m;
+            actorSetRot(gMonsterActors[i], &eye);
+            gParentMatrix = &matrix;
             scriptRun(gMonsterActors[i]);
             actorUpdateMotion(gMonsterActors[i]);
             actorBoneMatrices(gMonsterActors[i]);

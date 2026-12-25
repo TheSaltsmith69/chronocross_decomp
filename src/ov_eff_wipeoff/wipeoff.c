@@ -209,9 +209,9 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
-    s32 cx, cz;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
+    s32 cellX, cellZ;
     GroundCell *cell;
     s32 n;
 
@@ -225,18 +225,18 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -248,15 +248,15 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
-    s32 ox;
-    s32 oz;
-    s32 cx;
-    s32 cz;
+    s32 paintX;
+    s32 paintZ;
+    s32 cellX;
+    s32 cellZ;
     GroundCell *cell;
     s32 n;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->i[0]];
         v[1] = verts[q->i[1]];
@@ -270,21 +270,21 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         v[2].vz -= 0x1400;
         v[3].vx += 0x1400;
         v[3].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        v[3].vx += ox;
-        v[3].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
-        cz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cx, cz, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cx, cz, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cx, cz, &v[3], cell, q->uv3, &q->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        v[3].vx += paintX;
+        v[3].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
         q->clut = cell->clut;
         q->tpage = cell->tpage;
     }
@@ -293,11 +293,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) {
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
-    s32 cx, cz;
+    s32 cellX, cellZ;
     s32 n;
     GroundCell *cell;
 
@@ -311,18 +311,18 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c[0]);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c[1]);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c[2]);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c[0]);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c[1]);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c[2]);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -334,13 +334,13 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid) {
     SVECTOR v0, v1, v2, v3;
     u8 unused[48];
-    s32 ox, oz;
+    s32 paintX, paintZ;
     s32 n;
-    s32 cx, cz;
+    s32 cellX, cellZ;
     GroundCell *cell;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[quad->i[0]];
@@ -355,21 +355,21 @@ void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid)
         v2.vz -= 0x1400;
         v3.vx += 0x1400;
         v3.vz -= 0x1400;
-        v0.vx += ox;
-        v0.vz += oz;
-        v1.vx += ox;
-        v1.vz += oz;
-        v2.vx += ox;
-        v2.vz += oz;
-        v3.vx += ox;
-        v3.vz += oz;
-        cx = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
-        cz = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v0, cell, quad->uv0, &quad->c[0]);
-        groundPaintVertex(cx, cz, &v1, cell, quad->uv1, &quad->c[1]);
-        groundPaintVertex(cx, cz, &v2, cell, quad->uv2, &quad->c[2]);
-        groundPaintVertex(cx, cz, &v3, cell, quad->uv3, &quad->c[3]);
+        v0.vx += paintX;
+        v0.vz += paintZ;
+        v1.vx += paintX;
+        v1.vz += paintZ;
+        v2.vx += paintX;
+        v2.vz += paintZ;
+        v3.vx += paintX;
+        v3.vz += paintZ;
+        cellX = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
+        cellZ = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v0, cell, quad->uv0, &quad->c[0]);
+        groundPaintVertex(cellX, cellZ, &v1, cell, quad->uv1, &quad->c[1]);
+        groundPaintVertex(cellX, cellZ, &v2, cell, quad->uv2, &quad->c[2]);
+        groundPaintVertex(cellX, cellZ, &v3, cell, quad->uv3, &quad->c[3]);
         n--;
         quad->clut = cell->clut;
         quad->tpage = cell->tpage;
@@ -402,22 +402,22 @@ void meshCenter(Model *mesh, s32 *out) {
    apply the camera matrix and load the result into the GTE. */
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     VECTOR v;
-    MATRIX m0 = gIdentity;
-    MATRIX m1 = gIdentity;
-    MATRIX m2 = gIdentity;
+    MATRIX before = gIdentity;
+    MATRIX turned = gIdentity;
+    MATRIX after = gIdentity;
     MATRIX out;
 
     v.vx = -pos->vx;
     v.vy = -pos->vy;
     v.vz = -pos->vz;
-    TransMatrix(&m0, &v);
-    RotMatrix(rot, &m1);
+    TransMatrix(&before, &v);
+    RotMatrix(rot, &turned);
     v.vx = pos->vx + ofs->vx;
     v.vy = pos->vy + ofs->vy;
     v.vz = pos->vz + ofs->vz;
-    TransMatrix(&m2, &v);
-    CompMatrix(&m1, &m0, &out);
-    CompMatrix(&m2, &out, &out);
+    TransMatrix(&after, &v);
+    CompMatrix(&turned, &before, &out);
+    CompMatrix(&after, &out, &out);
     CompMatrix(gCameraMatrix, &out, &out);
     SetRotMatrix(&out);
     SetTransMatrix(&out);
@@ -427,18 +427,18 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
 void groundPieceTask(GroundPiece *p) {
     SVECTOR r;
     VECTOR v;
-    s32 i, d;
+    s32 i, frames;
 
     memset(&r, 0, 8);
     v = gPieceCenter;
     p->time += gFrames;
     if (p->wait < p->time) {
         if (p->time < p->slideEnd) {
-            d = (s16)(u16)gFrames;
-            p->pos.vx += p->speedX * d;
-            p->pos.vy += p->speedY * d;
-            p->pos.vz += p->speedZ * d;
-            p->speedY += d * 32;
+            frames = (s16)(u16)gFrames;
+            p->pos.vx += p->speedX * frames;
+            p->pos.vy += p->speedY * frames;
+            p->pos.vz += p->speedZ * frames;
+            p->speedY += frames * 32;
             v.vx = p->pos.vx >> 4;
             v.vy = p->pos.vy >> 4;
             v.vz = p->pos.vz >> 4;
@@ -460,17 +460,17 @@ void groundPieceTask(GroundPiece *p) {
     modelDraw(p->model, gOt);
     if (p->time > p->duration) {
         for (i = 0; i < 5; i++) {
-            SVECTOR q = gShardSpeed;
+            SVECTOR shardSpeed = gShardSpeed;
             Model *model;
             s32 k = ((i + '0') << 24) + 0x3062;
             gFoundResource = resourceFind(0xE, ((p->number + '0') << 16) + k);
-            q.vx = 0x18 - rand() % 48;
-            q.vy = 0xF - rand() % 30;
-            q.vz = 0x1E - rand() % 60;
+            shardSpeed.vx = 0x18 - rand() % 48;
+            shardSpeed.vy = 0xF - rand() % 30;
+            shardSpeed.vz = 0x1E - rand() % 60;
             if (gFoundResource != 0) {
                 model = resourceData(gFoundResource);
                 groundPaintModel(model, gGround, 2, p->pos.vx >> 4, 0);
-                groundPieceStart(1, model, &q, &p->pos, 0, 0x78, rand() % 16, p->number);
+                groundPieceStart(1, model, &shardSpeed, &p->pos, 0, 0x78, rand() % 16, p->number);
             }
         }
         taskFree(p);
@@ -481,7 +481,7 @@ void groundPieceTask(GroundPiece *p) {
 void groundShardTask(GroundShard *o) {
     SVECTOR r = {0};
     VECTOR t = gPieceCenter;
-    u8 c[4];
+    u8 color[4];
 
     r = o->rot;
     t.vx = o->x >> 4;
@@ -506,14 +506,14 @@ void groundShardTask(GroundShard *o) {
             else o->color[1] = 0;
             if (o->color[2] > 0) o->color[2] -= gFrames * 13;
             else o->color[2] = 0;
-            c[0] = (u16)o->color[0] >> 4;
-            c[1] = (u16)o->color[1] >> 4;
-            c[2] = (u16)o->color[2] >> 4;
-            modelSetColor((s32)o->model, c);
+            color[0] = (u16)o->color[0] >> 4;
+            color[1] = (u16)o->color[1] >> 4;
+            color[2] = (u16)o->color[2] >> 4;
+            modelSetColor((s32)o->model, color);
             modelSetFlags((s32)o->model, 2);
             modelSetBlend((s32)o->model, 1);
             modelDraw(o->model, gOt);
-            modelSetColor((s32)o->model, c);
+            modelSetColor((s32)o->model, color);
             modelSetBlend((s32)o->model, 2);
             modelDraw(o->model, gOt);
         }
@@ -585,58 +585,58 @@ void commandCrack(EffectMsg *msg) {
 void programStart(void) {
     SVECTOR v = gPieceColorStart;
     VECTOR z;
-    GroundFileHead *p, *q;
+    GroundFileHead *groundFile, *copy;
     BattleChar *caster;
     s32 i, j, u;
     u32 sz, t;
 
     gEffectTime = 0;
-    p = 0;
-    while ((p = (GroundFileHead *)resourceFindNext((Resource *)p, 0x13, 0)) != 0) {
-        gGround = resourceData((Resource *)p);
+    groundFile = 0;
+    while ((groundFile = (GroundFileHead *)resourceFindNext((Resource *)groundFile, 0x13, 0)) != 0) {
+        gGround = resourceData((Resource *)groundFile);
         gGround->flags = 1;
         gGround->depth = 0x64;
     }
     memset(&z, 0, 0x10);
-    p = (GroundFileHead *)resourceFind(2, 0x65736162);
+    groundFile = (GroundFileHead *)resourceFind(2, 0x65736162);
     {
-        u32 n = ((p->flags >> 14) & 0x1FFFF) * 4;
-        modelFileToOffsets(resourceData((Resource *)p));
+        u32 n = ((groundFile->flags >> 14) & 0x1FFFF) * 4;
+        modelFileToOffsets(resourceData((Resource *)groundFile));
         sz = n + 0xC;
     }
     for (i = 0; i < 7; i++) {
-        q = memAlloc(sz, 1, 6);
-        memcpy(q, p, sz);
-        t = q->flags & 0x7FFFFFFF;
-        q->name = ((i + 0x31) << 24) + 0x736162;
-        q->next = 0;
+        copy = memAlloc(sz, 1, 6);
+        memcpy(copy, groundFile, sz);
+        t = copy->flags & 0x7FFFFFFF;
+        copy->name = ((i + 0x31) << 24) + 0x736162;
+        copy->next = 0;
         t &= ~0x80;
-        q->flags = t;
-        modelFileToPointers(&q->data);
-        resourceAdd((Resource *)q, 0);
-        resourceMake(q);
+        copy->flags = t;
+        modelFileToPointers(&copy->data);
+        resourceAdd((Resource *)copy, 0);
+        resourceMake(copy);
     }
-    modelFileToPointers(resourceData((Resource *)p));
+    modelFileToPointers(resourceData((Resource *)groundFile));
     for (j = 0; j < 5; j++) {
-        p = (GroundFileHead *)resourceFind(2, ((j + 0x30) << 24) + 0x303062);
+        groundFile = (GroundFileHead *)resourceFind(2, ((j + 0x30) << 24) + 0x303062);
         {
-            u32 n = ((p->flags >> 14) & 0x1FFFF) * 4;
-            modelFileToOffsets(resourceData((Resource *)p));
+            u32 n = ((groundFile->flags >> 14) & 0x1FFFF) * 4;
+            modelFileToOffsets(resourceData((Resource *)groundFile));
             sz = n + 0xC;
         }
         u = ((j + 0x30) << 24) + 0x3062;
         for (i = 0; i < 7; i++) {
-            q = memAlloc(sz, 1, 6);
-            memcpy(q, p, sz);
-            q->next = 0;
-            q->name = ((i + 0x31) << 16) + u;
-            q->flags = q->flags & 0x7FFFFFFF;
-            q->flags = q->flags & ~0x80;
-            modelFileToPointers(&q->data);
-            resourceAdd((Resource *)q, 0);
-            resourceMake(q);
+            copy = memAlloc(sz, 1, 6);
+            memcpy(copy, groundFile, sz);
+            copy->next = 0;
+            copy->name = ((i + 0x31) << 16) + u;
+            copy->flags = copy->flags & 0x7FFFFFFF;
+            copy->flags = copy->flags & ~0x80;
+            modelFileToPointers(&copy->data);
+            resourceAdd((Resource *)copy, 0);
+            resourceMake(copy);
         }
-        modelFileToPointers(resourceData((Resource *)p));
+        modelFileToPointers(resourceData((Resource *)groundFile));
     }
     gWho = lookupCaster(0);
     gCasterActor = gWho->actor;

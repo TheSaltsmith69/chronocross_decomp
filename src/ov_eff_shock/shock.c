@@ -18,12 +18,12 @@ void programEnd(void);
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    EffectMsg *e = msg;
+    EffectMsg *placeMatrix = msg;
     BattleChar *who;
     Actor *actor;
     Resource *res;
     s32 i, n;
-    s32 q;
+    s32 targetActor;
 
     switch (mode) {
     case EFC_CASTER_IGAI_OFF:
@@ -48,9 +48,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         }
         break;
     case EFC_ZETUEN_KILL_GENERATER:
-        q = e->w[2];
-        if (q != 0) {
-            n = q;
+        targetActor = placeMatrix->w[2];
+        if (targetActor != 0) {
+            n = targetActor;
             res = 0;
             while ((res = resourceFindNext(res, 0xA, n)) != 0) {
                 genParticlesEndFree(resourceData(res));

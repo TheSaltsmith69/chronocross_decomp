@@ -6,7 +6,7 @@
 /* Speed of the motions. On a ladder they stop, or run backwards, with the way up and down. */
 void objectsMotionSpeed(void) {
     s32 i, v;
-    s16 s;
+    s16 speed;
     s32 w;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
@@ -30,10 +30,10 @@ void objectsMotionSpeed(void) {
                     v = -(gFrames * (gFieldMap.objects[i].motionSpeed << 6)) / 4096;
                 }
             }
-            s = v;
-            actorSetMotionSpeed(gFieldMap.objects[i].actor, s);
+            speed = v;
+            actorSetMotionSpeed(gFieldMap.objects[i].actor, speed);
             if ((gFieldMap.objects[i].state.w >> 11) & 1) {
-                actorSetMotionSpeed(gFieldMap.objects[i].actor2, s);
+                actorSetMotionSpeed(gFieldMap.objects[i].actor2, speed);
             }
         }
     }
@@ -66,13 +66,13 @@ s32 stepSoundNumber(s32 kind, s32 who, s32 n) {
 
 /* Sound of a step, for the leader and those that are marked. The first argument of length3 is the place itself, not the distance to ear.vx: a mistake of the original. */
 void stepSoundPlay(s32 step, s32 ground, s32 object) {
-    s32 k, v, d, n, lo, hi;
+    s32 k, v, distance, n, lo, hi;
 
     if (object == gField.leader || (gMapObjects[object].state.b[3] & 1)) {
         if (step & 0x30) {
-            s32 t0 = (s16)gMapObjects[object].stepSounds[((step >> 4) - 1) & 1];
+            s32 stepSound = (s16)gMapObjects[object].stepSounds[((step >> 4) - 1) & 1];
 
-            if (t0 == 0xFF) {
+            if (stepSound == 0xFF) {
                 s32 t = gField.stepKind[ground & 3];
 
                 if (t == 0xFF) {
@@ -83,7 +83,7 @@ void stepSoundPlay(s32 step, s32 ground, s32 object) {
                 }
                 k = stepSoundNumber(t, gMapObjects[object].character & 0x3F, step & 1);
             } else {
-                k = t0;
+                k = stepSound;
             }
             v = ((gMapObjects[object].screenX * 0x6666) >> 16) + 0x40;
             if (v > 0xFF) {
@@ -92,21 +92,21 @@ void stepSoundPlay(s32 step, s32 ground, s32 object) {
             if (v < 0) {
                 v = 0;
             }
-            d = length3(gMapObjects[object].x.h.hi, gField.ear.vy - gMapObjects[object].y.h.hi, gField.ear.vz - gMapObjects[object].z.h.hi);
+            distance = length3(gMapObjects[object].x.h.hi, gField.ear.vy - gMapObjects[object].y.h.hi, gField.ear.vz - gMapObjects[object].z.h.hi);
             hi = gField.far;
             lo = gField.near;
             n = 0;
-            if (hi >= d) {
-                if (d < lo) {
+            if (hi >= distance) {
+                if (distance < lo) {
                     n = 0x7F;
                 } else {
                     s32 r = hi - lo;
-                    s32 e = d - lo;
+                    s32 beyond = distance - lo;
 
                     if (r == 0) {
                         r = 1;
                     }
-                    n = (e * (0x800000 / r)) >> 16;
+                    n = (beyond * (0x800000 / r)) >> 16;
                     if (n >= 0x80) {
                         n = 0x7F;
                     }
@@ -123,7 +123,7 @@ void stepSoundPlay(s32 step, s32 ground, s32 object) {
 /* Draw all objects, with ripples or dust at their feet. */
 void objectsDraw(u32 *ot) {
     VECTOR v;
-    s32 i, j, k, a, b, f, m;
+    s32 i, j, k, drawKind, drawKind2, inWater, rippleMask;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
         if (gFieldMap.objects[i].flags & 0x10C020) {
@@ -135,17 +135,17 @@ void objectsDraw(u32 *ot) {
             gFieldMap.objects[i].actor->waterColor.r = gField.waterColor.r;
             gFieldMap.objects[i].actor->waterColor.g = gField.waterColor.g;
             gFieldMap.objects[i].actor->waterColor.b = gField.waterColor.b;
-            f = 1;
-            a = 1;
-            b = 1;
+            inWater = 1;
+            drawKind = 1;
+            drawKind2 = 1;
             if (!gFieldMap.objects[i].state.bit.noRipples) {
                 if (gFieldMap.objects[i].motion == gFieldMap.objects[i].runMotion || gFieldMap.objects[i].motion == gFieldMap.objects[i].walkMotion) {
-                    m = 3;
+                    rippleMask = 3;
                 } else {
-                    m = 15;
+                    rippleMask = 15;
                 }
                 if (gFieldMap.objects[i].actor->water - gFieldMap.objects[i].y.h.hi < -40) {
-                    if (!(gFieldMap.objects[i].ripples & m)) {
+                    if (!(gFieldMap.objects[i].ripples & rippleMask)) {
                         groundParticleMake(gFieldMap.objects[i].x.h.hi, gFieldMap.objects[i].actor->water, gFieldMap.objects[i].z.h.hi, gFieldMap.objects[i].lookAngle, gRipples);
                     }
                 } else {
@@ -166,7 +166,7 @@ void objectsDraw(u32 *ot) {
         } else {
             gFieldMap.objects[i].actor->waterDepth = 0;
             gFieldMap.objects[i].actor->water = 0;
-            f = 0;
+            inWater = 0;
             if (gFieldMap.objects[i].state.bit.split) {
                 gFieldMap.objects[i].actor2->waterDepth = 0;
                 gFieldMap.objects[i].actor2->water = 0;
@@ -186,14 +186,14 @@ void objectsDraw(u32 *ot) {
                 actorClearFlags(gFieldMap.objects[i].actor2, 4);
                 actorClearFlags(gFieldMap.objects[i].actor2, 16);
                 actorSetFlags(gFieldMap.objects[i].actor2, gFieldMap.objects[i].surfaceAxis);
-                a = 0;
-                b = 3;
+                drawKind = 0;
+                drawKind2 = 3;
             } else {
-                b = 0;
-                a = 0;
+                drawKind2 = 0;
+                drawKind = 0;
             }
             if (gFieldMap.objects[i].state.bit.drawKind4) {
-                a = 4;
+                drawKind = 4;
             }
         }
         if (gFieldMap.objects[i].state.bit.drawKind5) {
@@ -205,10 +205,10 @@ void objectsDraw(u32 *ot) {
                 actorSetFlags(gFieldMap.objects[i].actor, 0x20);
                 break;
             }
-            a = 5;
+            drawKind = 5;
         }
         if (!(gFieldMap.objects[i].ground & 0xC000)) {
-            stepSoundPlay(gFieldMap.objects[i].actor->vars[1], f, i);
+            stepSoundPlay(gFieldMap.objects[i].actor->vars[1], inWater, i);
         }
         gFieldMap.objects[i].actor->vars[1] = 0;
         if (gFieldMap.objects[i].state2.bit.actorFlag8) {
@@ -219,12 +219,12 @@ void objectsDraw(u32 *ot) {
         }
         gte_SetRotMatrix(gActorCamera);
         gte_SetTransMatrix(gActorCamera);
-        actorSetDraw(gFieldMap.objects[i].actor, (void *)gModelDrawKinds[a]);
+        actorSetDraw(gFieldMap.objects[i].actor, (void *)gModelDrawKinds[drawKind]);
         actorDraw(gFieldMap.objects[i].actor, ot + gFieldMap.objects[i].depth);
         if (gFieldMap.objects[i].state.bit.split && !gFieldMap.objects[i].state.bit.actor2Hidden) {
             gte_SetRotMatrix(gActorCamera);
             gte_SetTransMatrix(gActorCamera);
-            actorSetDraw(gFieldMap.objects[i].actor2, (void *)gModelDrawKinds[b]);
+            actorSetDraw(gFieldMap.objects[i].actor2, (void *)gModelDrawKinds[drawKind2]);
             actorDraw(gFieldMap.objects[i].actor2, ot + gField.waterDepth + gFieldMap.objects[i].depth);
         }
     }
@@ -358,53 +358,53 @@ s32 objectHitsBox(s32 number) {
 
 /* Per frame: move everything. Running is 2.5 times as fast as walking. Whoever stands in the way of the leader is an obstacle; some are pushed, some let the leader through after 64 frames. */
 void objectsMove(void) {
-    VECTOR d, d2;
+    VECTOR step, squares;
     VECTOR unused[2]; /* FAKE: unused stack slot */
     VECTOR v;
-    s32 op, i, p, x, z, y, y2, xz, n, a0, a1, b, ang, s0;
-    u32 fl;
+    s32 op, i, leader, x, z, y, y2, point, n, ground, groundTurn, walkTurn, ang, speed;
+    u32 flags;
 
     gTouchedBox2 = -1;
     gTouchedBox1 = -1;
     gTouched1 = -1;
     gTouched3 = -1;
     gTouched2 = -1;
-    p = gField.leader;
+    leader = gField.leader;
     n = gFieldMap.nobjects;
     for (i = 0; i < n; i++) {
         gFieldMap.objects[i].nextTriangle = gFieldMap.objects[i].triangle;
         if (gFieldMap.objects[i].flags & 0x50) {
             continue;
         }
-        a0 = gFieldMap.objects[i].ground;
+        ground = gFieldMap.objects[i].ground;
         ang = gFieldMap.objects[i].walkAngle;
-        if ((a0 & 0x800) && !gFieldMap.objects[i].state.bit.toTrail && !(i == p && gField.bits.bit.leaderHeld == 1) && (!(gFieldMap.objects[i].flags & 0x40) || gFieldMap.objects[i].state.bit.groundInAir)) {
-            a1 = a0 & 0x700;
-            a1 <<= 1;
-            b = a1 & 0xFFF;
-            s0 = gField.carrySpeed * 12;
-            gFieldMap.objects[i].move.vx += rcos(b) * s0;
-            gFieldMap.objects[i].move.vz -= rsin(b) * s0;
-            ang = a1;
+        if ((ground & 0x800) && !gFieldMap.objects[i].state.bit.toTrail && !(i == leader && gField.bits.bit.leaderHeld == 1) && (!(gFieldMap.objects[i].flags & 0x40) || gFieldMap.objects[i].state.bit.groundInAir)) {
+            groundTurn = ground & 0x700;
+            groundTurn <<= 1;
+            walkTurn = groundTurn & 0xFFF;
+            speed = gField.carrySpeed * 12;
+            gFieldMap.objects[i].move.vx += rcos(walkTurn) * speed;
+            gFieldMap.objects[i].move.vz -= rsin(walkTurn) * speed;
+            ang = groundTurn;
             if (!(gFieldMap.objects[i].walkAngle & 0x8000)) {
                 if (!gFieldMap.objects[i].state.bit.running) {
-                    s0 = gFieldMap.objects[i].speed;
+                    speed = gFieldMap.objects[i].speed;
                 } else {
-                    s0 = gFieldMap.objects[i].speed * 2 + (gFieldMap.objects[i].speed >> 1);
+                    speed = gFieldMap.objects[i].speed * 2 + (gFieldMap.objects[i].speed >> 1);
                 }
-                gFieldMap.objects[i].move.vx += rcos(gFieldMap.objects[i].walkAngle & 0xFFF) * s0;
-                gFieldMap.objects[i].move.vz -= rsin(gFieldMap.objects[i].walkAngle & 0xFFF) * s0;
+                gFieldMap.objects[i].move.vx += rcos(gFieldMap.objects[i].walkAngle & 0xFFF) * speed;
+                gFieldMap.objects[i].move.vz -= rsin(gFieldMap.objects[i].walkAngle & 0xFFF) * speed;
                 gFieldMap.objects[i].angle = gFieldMap.objects[i].walkAngle;
             }
         } else if (!(ang & 0x8000)) {
-            a0 = ang & 0xFFF;
+            ground = ang & 0xFFF;
             if (!gFieldMap.objects[i].state.bit.running) {
-                s0 = gFieldMap.objects[i].speed;
+                speed = gFieldMap.objects[i].speed;
             } else {
-                s0 = gFieldMap.objects[i].speed * 2 + (gFieldMap.objects[i].speed >> 1);
+                speed = gFieldMap.objects[i].speed * 2 + (gFieldMap.objects[i].speed >> 1);
             }
-            gFieldMap.objects[i].move.vx += rcos(a0) * s0;
-            gFieldMap.objects[i].move.vz -= rsin(a0) * s0;
+            gFieldMap.objects[i].move.vx += rcos(ground) * speed;
+            gFieldMap.objects[i].move.vz -= rsin(ground) * speed;
             gFieldMap.objects[i].angle = ang;
         } else {
             ang = gFieldMap.objects[i].angle;
@@ -413,12 +413,12 @@ void objectsMove(void) {
             gFieldMap.objects[i].move.vx >>= 1;
             gFieldMap.objects[i].move.vz >>= 1;
         }
-        if (i == p) {
-            VECTOR *q = &OBJECT_AT(i)->move;
+        if (i == leader) {
+            VECTOR *moveBy = &OBJECT_AT(i)->move;
 
-            v.vx = q->vx;
-            v.vy = q->vy;
-            v.vz = q->vz;
+            v.vx = moveBy->vx;
+            v.vy = moveBy->vy;
+            v.vz = moveBy->vz;
         }
         if (gFieldMap.objects[i].move.vx != 0 || gFieldMap.objects[i].move.vy != 0 || gFieldMap.objects[i].move.vz != 0) {
             if (objectTryMove(&gFieldMap.objects[i], ang, i)) {
@@ -429,34 +429,34 @@ void objectsMove(void) {
         }
         gFieldMap.objects[i].walkAngle |= 0x8000;
     }
-    s0 = 0;
-    y = (gFieldMap.objects[p].y.w + gFieldMap.objects[p].move.vy) >> 16;
-    y2 = (y - gFieldMap.objects[p].height) << 16;
-    x = (gFieldMap.objects[p].x.w + gFieldMap.objects[p].move.vx) >> 16;
-    z = (gFieldMap.objects[p].z.w + gFieldMap.objects[p].move.vz) >> 16;
-    xz = (z << 16) + x;
+    speed = 0;
+    y = (gFieldMap.objects[leader].y.w + gFieldMap.objects[leader].move.vy) >> 16;
+    y2 = (y - gFieldMap.objects[leader].height) << 16;
+    x = (gFieldMap.objects[leader].x.w + gFieldMap.objects[leader].move.vx) >> 16;
+    z = (gFieldMap.objects[leader].z.w + gFieldMap.objects[leader].move.vz) >> 16;
+    point = (z << 16) + x;
     for (i = 0; i < n; i++) {
-        if (i == p) {
+        if (i == leader) {
             continue;
         }
-        fl = gFieldMap.objects[i].flags;
-        if (fl & 0x10) {
+        flags = gFieldMap.objects[i].flags;
+        if (flags & 0x10) {
             goto move;
         }
-        if (!(fl & 0x100)) {
+        if (!(flags & 0x100)) {
             goto move;
         }
         if (gFieldMap.objects[i].y.w >= y2 && (gFieldMap.objects[i].y.w >> 16) - gFieldMap.objects[i].height <= y) {
-            if (!(fl & 0x200)) {
-                d.vx = ((gFieldMap.objects[i].x.w + gFieldMap.objects[i].move.vx) >> 16) - x;
-                d.vz = ((gFieldMap.objects[i].z.w + gFieldMap.objects[i].move.vz) >> 16) - z;
-                d.vy = gFieldMap.objects[i].radius + gFieldMap.objects[gField.leader].radius;
-                gte_ldlvl(&d);
+            if (!(flags & 0x200)) {
+                step.vx = ((gFieldMap.objects[i].x.w + gFieldMap.objects[i].move.vx) >> 16) - x;
+                step.vz = ((gFieldMap.objects[i].z.w + gFieldMap.objects[i].move.vz) >> 16) - z;
+                step.vy = gFieldMap.objects[i].radius + gFieldMap.objects[gField.leader].radius;
+                gte_ldlvl(&step);
                 gte_sqr0();
-                gte_stlvnl(&d2);
-                if (d2.vx + d2.vz < d2.vy) {
+                gte_stlvnl(&squares);
+                if (squares.vx + squares.vz < squares.vy) {
                     if (!gFieldMap.objects[i].state.bit.pushable || gFieldMap.objects[i].bumped < 0x40) {
-                        s0++;
+                        speed++;
                     }
                     gTouched3 = i;
                     goto hit;
@@ -465,7 +465,7 @@ void objectsMove(void) {
                 if (((gFieldMap.objects[i].lookAngle + 0x400) & 0xFFF) != (gFieldMap.objects[i].angle & 0xFFF) || gFieldMap.objects[i].state.bit.moved) {
                     objectBoxCorners(i, gFieldMap.objects[i].width, gFieldMap.objects[i].length, gFieldMap.objects[i].lookAngle);
                 }
-                gte_ldsxy3(gFieldMap.objects[i].corners[0], gFieldMap.objects[i].corners[1], xz);
+                gte_ldsxy3(gFieldMap.objects[i].corners[0], gFieldMap.objects[i].corners[1], point);
                 gte_nclip();
                 gte_stopz(&op);
                 gte_ldsxy0(gFieldMap.objects[i].corners[1]);
@@ -494,7 +494,7 @@ void objectsMove(void) {
                 }
                 gTouchedBox1 = i;
                 if (!gFieldMap.objects[i].state.bit.pushable || gFieldMap.objects[i].bumped < 0x40) {
-                    s0++;
+                    speed++;
                 }
                 goto hit;
             }
@@ -505,7 +505,7 @@ void objectsMove(void) {
         gFieldMap.objects[i].x.w += gFieldMap.objects[i].move.vx;
         gFieldMap.objects[i].z.w += gFieldMap.objects[i].move.vz;
         gFieldMap.objects[i].y.w += gFieldMap.objects[i].move.vy;
-        if ((fl & 0xC0) != 0x40) {
+        if ((flags & 0xC0) != 0x40) {
             gFieldMap.objects[i].ground = gFieldMap.grounds[gFieldMap.triangles[gFieldMap.objects[i].triangle].ground];
         } else if (gFieldMap.objects[i].state.bit.groundInAir) {
             gFieldMap.objects[i].ground = gFieldMap.grounds[gFieldMap.triangles[gFieldMap.objects[i].triangle].ground];
@@ -528,14 +528,14 @@ void objectsMove(void) {
             vectorClear(&gFieldMap.objects[i].move);
         }
     }
-    if (s0 == 0) {
-        gFieldMap.objects[p].triangle = gFieldMap.objects[p].nextTriangle;
-        gFieldMap.objects[p].x.w += gFieldMap.objects[p].move.vx;
-        gFieldMap.objects[p].z.w += gFieldMap.objects[p].move.vz;
-        gFieldMap.objects[p].y.w += gFieldMap.objects[p].move.vy;
-        gFieldMap.objects[p].ground = gFieldMap.grounds[gFieldMap.triangles[gFieldMap.objects[p].nextTriangle].ground];
+    if (speed == 0) {
+        gFieldMap.objects[leader].triangle = gFieldMap.objects[leader].nextTriangle;
+        gFieldMap.objects[leader].x.w += gFieldMap.objects[leader].move.vx;
+        gFieldMap.objects[leader].z.w += gFieldMap.objects[leader].move.vz;
+        gFieldMap.objects[leader].y.w += gFieldMap.objects[leader].move.vy;
+        gFieldMap.objects[leader].ground = gFieldMap.grounds[gFieldMap.triangles[gFieldMap.objects[leader].nextTriangle].ground];
     }
-    vectorClear(&gFieldMap.objects[p].move);
+    vectorClear(&gFieldMap.objects[leader].move);
 }
 
 /* Per frame: turn every character towards its goal and pick its animation. */
@@ -635,36 +635,36 @@ void objectsTurn(void) {
 
 /* What the leader touches or talks to: starts its script. To talk, the leader must look at it. */
 void leaderTouch(s32 n) {
-    VECTOR d, d2, r, r2;
-    s32 op, ra, rb, y, y2, x, z, t, xz, i, j, k, st, dist, ang;
+    VECTOR delta, squares, r, r2;
+    s32 op, reachX, reachZ, y, y2, x, z, t, point, i, j, k, touch, dist, ang;
 
     y = gFieldMap.objects[n].y.h.hi;
     y2 = y - gFieldMap.objects[n].height;
-    ra = gFieldMap.objects[n].radius + 0x10;
-    rb = gFieldMap.objects[n].radius + 0x30;
+    reachX = gFieldMap.objects[n].radius + 0x10;
+    reachZ = gFieldMap.objects[n].radius + 0x30;
     z = gFieldMap.objects[n].z.h.hi;
     x = gFieldMap.objects[n].x.h.hi;
-    xz = (z << 16) + x;
+    point = (z << 16) + x;
     t = windowWaitsForPlayer();
-    st = 0;
+    touch = 0;
     for (i = 1; i < gFieldMap.nobjects; i++) {
         k = 0xFF;
         if (!(gFieldMap.objects[i].flags & 0x400012) && gFieldMap.objects[i].y.h.hi >= y2 && gFieldMap.objects[i].y.h.hi - gFieldMap.objects[i].height <= y) {
             if (!(gFieldMap.objects[i].flags & 0x200)) {
-                d.vx = gFieldMap.objects[i].x.h.hi - x;
-                d.vz = gFieldMap.objects[i].z.h.hi - z;
-                gte_ldlvl(&d);
+                delta.vx = gFieldMap.objects[i].x.h.hi - x;
+                delta.vz = gFieldMap.objects[i].z.h.hi - z;
+                gte_ldlvl(&delta);
                 gte_sqr0();
-                gte_stlvnl(&d2);
-                r.vx = ra + gFieldMap.objects[i].radius;
-                r.vz = rb + gFieldMap.objects[i].radius;
-                dist = d2.vx + d2.vz;
+                gte_stlvnl(&squares);
+                r.vx = reachX + gFieldMap.objects[i].radius;
+                r.vz = reachZ + gFieldMap.objects[i].radius;
+                dist = squares.vx + squares.vz;
                 gte_ldlvl(&r);
                 gte_sqr0();
                 gte_stlvnl(&r2);
                 if (dist < r2.vz && gFieldMap.objects[i].state.bit.takesKeyItem == 1 && gKeyItemUsed == 1) {
                     k = 4;
-                    st = 2;
+                    touch = 2;
                 } else {
                     if (dist < r2.vz) {
                         gTouched1 = i;
@@ -674,62 +674,62 @@ void leaderTouch(s32 n) {
                     }
                     if (dist < r2.vz && (gJustPressed & 0x20) && !((gFieldBits >> 1) & 1) && !(gFieldMap.objects[i].flags & 8)) {
                         if (t == 0) {
-                            ang = -ratan2(d.vz, d.vx);
+                            ang = -ratan2(delta.vz, delta.vx);
                             ang = ((gFieldMap.objects[n].angle & 0xFFF) - ((ang + 0x800) & 0xFFF)) & 0xFFF;
                             if (ang >= 0x545 && ang < 0xABC) {
                                 gJustPressed = 0;
                                 k = 2;
-                                st = 3;
+                                touch = 3;
                             }
                         }
                     } else if (dist < r2.vx) {
                         if (!(gFieldMap.objects[i].flags & 4)) {
                             k = 3;
-                            st = 4;
+                            touch = 4;
                         }
                     }
                 }
             } else {
-                gte_ldsxy3(gFieldMap.objects[i].outer[0], gFieldMap.objects[i].outer[1], xz);
+                gte_ldsxy3(gFieldMap.objects[i].outer[0], gFieldMap.objects[i].outer[1], point);
                 gte_nclip();
                 gte_stopz(&op);
                 if (op <= 0) {
-                    gte_ldsxy3(gFieldMap.objects[i].outer[1], gFieldMap.objects[i].outer[2], xz);
+                    gte_ldsxy3(gFieldMap.objects[i].outer[1], gFieldMap.objects[i].outer[2], point);
                     gte_nclip();
                     gte_stopz(&op);
                     if (op <= 0) {
-                        gte_ldsxy3(gFieldMap.objects[i].outer[2], gFieldMap.objects[i].outer[3], xz);
+                        gte_ldsxy3(gFieldMap.objects[i].outer[2], gFieldMap.objects[i].outer[3], point);
                         gte_nclip();
                         gte_stopz(&op);
                         if (op <= 0) {
-                            gte_ldsxy3(gFieldMap.objects[i].outer[3], gFieldMap.objects[i].outer[0], xz);
+                            gte_ldsxy3(gFieldMap.objects[i].outer[3], gFieldMap.objects[i].outer[0], point);
                             gte_nclip();
                             gte_stopz(&op);
                             if (op <= 0) {
                                 gTouchedBox2 = i;
                                 if (gFieldMap.objects[i].state.bit.takesKeyItem == 1 && gKeyItemUsed == 1) {
                                     k = 4;
-                                    st = 2;
+                                    touch = 2;
                                 } else if ((gJustPressed & 0x20) && !((gFieldBits >> 1) & 1) && !(gFieldMap.objects[i].flags & 8)) {
                                     if (t == 0) {
                                         if (!(gFieldMap.objects[i].flags & 0x1000)) {
                                             gJustPressed = 0;
                                             k = 2;
-                                            st = 3;
+                                            touch = 3;
                                         } else {
-                                            d.vx = gFieldMap.objects[i].x.h.hi - x;
-                                            d.vz = gFieldMap.objects[i].z.h.hi - z;
-                                            ang = -ratan2(d.vz, d.vx);
+                                            delta.vx = gFieldMap.objects[i].x.h.hi - x;
+                                            delta.vz = gFieldMap.objects[i].z.h.hi - z;
+                                            ang = -ratan2(delta.vz, delta.vx);
                                             ang = ((gFieldMap.objects[n].angle & 0xFFF) - ((ang + 0x800) & 0xFFF)) & 0xFFF;
                                             if (ang >= 0x545 && ang < 0xABC) {
                                                 k = 2;
-                                                st = 3;
+                                                touch = 3;
                                             }
                                         }
                                     }
                                 } else if (!(gFieldMap.objects[i].flags & 4)) {
                                     k = 3;
-                                    st = 4;
+                                    touch = 4;
                                 }
                             }
                         }
@@ -747,7 +747,7 @@ void leaderTouch(s32 n) {
                 for (j = 0; j < 8; j++) {
                     if (gFieldMap.objects[i].scripts[j].priority == 15 && gFieldMap.objects[i].scripts[j].awaited == 0) {
                         gFieldMap.objects[i].scripts[j].pc = scriptGetEntry(i, k);
-                        gFieldMap.objects[i].scripts[j].priority = st;
+                        gFieldMap.objects[i].scripts[j].priority = touch;
                         gFieldMap.objects[i].scripts[j].entry = k;
                         if (k == 2) {
                             gFieldMap.objects[i].state.bit.usesKeyItem = 1;

@@ -8,7 +8,7 @@ void cardPageInit(void) {
     u8 unused[0x20]; /* FAKE: unused stack slot */
     static const RECT r0 = { 0x220, 0, 0x20, 0x100 }; /* gcc must not share it: probably another source file in the original */
     RECT r = r0;
-    DRAWENV *d;
+    DRAWENV *draw;
 
     ResetGraph(1);
     packetBuffersFree();
@@ -37,8 +37,8 @@ void cardPageInit(void) {
         cardSetMessages(0);
         SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x280, 0x1C0);
         SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x280, 0x1C0);
-        d = &gDrawBuffers[1].draw;
-        SetDefDrawEnv(d, 0, 0, 0x280, 0x1C0);
+        draw = &gDrawBuffers[1].draw;
+        SetDefDrawEnv(draw, 0, 0, 0x280, 0x1C0);
         SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x280, 0x1C0);
         gDrawBuffers[1].disp.screen.w = gDrawBuffers[0].disp.screen.w = 0x100;
         gDrawBuffers[1].disp.screen.h = gDrawBuffers[0].disp.screen.h = 0xD8;
@@ -49,7 +49,7 @@ void cardPageInit(void) {
         gDrawBuffers[0].draw.r0 = 0;
         gDrawBuffers[0].draw.g0 = 0;
         gDrawBuffers[0].draw.b0 = 0;
-        setRGB0(d, 0, 0, 0);
+        setRGB0(draw, 0, 0, 0);
         gCardPageBack = 0;
     } else {
         if (gMenuKind == 3) {

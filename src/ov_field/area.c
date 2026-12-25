@@ -41,13 +41,13 @@ void func_803198FC(u32 *ot, u32 *ot2, s32 buffer);
 /* Start loading the third file of an area. */
 void areaThirdFileLoad(s32 area) {
     s32 n;
-    u8 *p;
+    u8 *place;
 
     fileSetDirectory(5);
     n = area * 3 + 0x85;
-    p = memAlloc(fileSize(n), 1, 2);
-    gAreaTextureFile = p;
-    fileLoad(n, p, 0);
+    place = memAlloc(fileSize(n), 1, 2);
+    gAreaTextureFile = place;
+    fileLoad(n, place, 0);
 }
 
 /* Is that file loaded? 0 if yes, -1 if not. */
@@ -62,14 +62,14 @@ s32 areaThirdFileReady(void) {
 /* Start loading the first two files of area n. */
 void areaTwoFilesLoad(s32 n) {
     s32 unused[2]; /* FAKE: unused stack slot */
-    s32 f;
+    s32 firstFile;
 
     fileSetDirectory(5);
-    f = n * 3;
-    gAreaLoads[0].file = f + 0x83;
-    gAreaLoads[0].dst = gAreaFile0 = memAlloc(fileSize(f + 0x83), 1, 2);
-    gAreaLoads[1].file = f + 0x84;
-    gAreaLoads[1].dst = gAreaFile1 = memAlloc(fileSize(f + 0x84), 1, 2);
+    firstFile = n * 3;
+    gAreaLoads[0].file = firstFile + 0x83;
+    gAreaLoads[0].dst = gAreaFile0 = memAlloc(fileSize(firstFile + 0x83), 1, 2);
+    gAreaLoads[1].file = firstFile + 0x84;
+    gAreaLoads[1].dst = gAreaFile1 = memAlloc(fileSize(firstFile + 0x84), 1, 2);
     gAreaLoads[2].file = 0;
     gAreaLoads[2].dst = 0;
     fileListLoad(gAreaLoads, 0);
@@ -100,13 +100,13 @@ void partyModelsLoad(void) {
 
     fileSetDirectory(5);
     for (i = 0; i < 3; i++) {
-        CharSlot *e = &gCharSlots[i];
+        CharSlot *slot = &gCharSlots[i];
 
-        e->model = memAlloc(0x8800, 0, 2);
-        e->x = gPartyTexturePlaces[i * 2];
-        e->y = gPartyTexturePlaces[i * 2 + 1];
-        e->clutX = 0;
-        e->clutY = i + 0xF0;
+        slot->model = memAlloc(0x8800, 0, 2);
+        slot->x = gPartyTexturePlaces[i * 2];
+        slot->y = gPartyTexturePlaces[i * 2 + 1];
+        slot->clutX = 0;
+        slot->clutY = i + 0xF0;
     }
     for (i = 0; i < 3; i++) {
         if (gParty[i] == 0xFF) {
@@ -212,11 +212,11 @@ BattleChar *fieldGetOther(s32 place) {
 /* Set up the area from its files: camera, limits, layers, script, dialogue, sounds and models. */
 void areaSetUp(void) {
     u8 unused[0x30]; /* FAKE: unused stack slot */
-    s32 *file, *part, *q, *t;
+    s32 *file, *part, *sounds, *t;
     s32 cnt, base, i, len;
-    void *a, *b, *src;
-    s32 m;
-    void *c;
+    void *unpacked, *b, *src;
+    s32 count;
+    void *tools;
 
     setTargetFinder(fieldGetMonster);
     setCasterFinder(fieldGetPartyMember);
@@ -226,9 +226,9 @@ void areaSetUp(void) {
     gOtShift = 2;
     gGteShift = 3;
     fileSetDirectory(5);
-    gAreaTools = c = memAlloc(fileSize(gArea * 3 + 0x84), 0, 1);
+    gAreaTools = tools = memAlloc(fileSize(gArea * 3 + 0x84), 0, 1);
     src = gAreaFile1;
-    memcpy(c, src, fileSize(gArea * 3 + 0x84));
+    memcpy(tools, src, fileSize(gArea * 3 + 0x84));
     memFree(gAreaFile1);
     toolsFileLoaded(gAreaTools, 5, gArea * 3 + 0x84);
     fileOpen(gAreaTools);
@@ -318,7 +318,7 @@ void areaSetUp(void) {
     __builtin_memcpy(gFieldMap.grounds, START, 0x400);
     part++;
     len = unpackedSize(START);
-    a = unpackNew(START, 1);
+    unpacked = unpackNew(START, 1);
     part++;
     gAreaTexts = (FieldText *)unpackNew(START, 0);
     part++;
@@ -333,12 +333,12 @@ void areaSetUp(void) {
         part++;
         n = *(s32 *)(*part + (s32)file + 4);
         if ((u32)n > 16) {
-            q = (s32 *)((u8 *)file + (*part + 8));
-            t = q;
-            m = *t;
-            for (i = 0; i < m; i++) {
+            sounds = (s32 *)((u8 *)file + (*part + 8));
+            t = sounds;
+            count = *t;
+            for (i = 0; i < count; i++) {
                 t++;
-                instrumentsLoad((u8 *)q + *t, 1);
+                instrumentsLoad((u8 *)sounds + *t, 1);
             }
         }
         base = 11;
@@ -385,8 +385,8 @@ void areaSetUp(void) {
     windowsInit();
     memFree(gAreaFile0);
     b = memAlloc(len, 1, 2);
-    memcpy(b, a, len);
-    memFree(a);
+    memcpy(b, unpacked, len);
+    memFree(unpacked);
     bgMake(b);
     memFree(b);
     cameraSetLens(gFieldMap.distance);
@@ -624,7 +624,7 @@ void fieldStateClear(void) {
 
 /* Show the message of a disc change: message = 0 or 1 is the disc wanted, 2 the message after a wrong disc. */
 void discMessageShow(s32 message) {
-    POLY_FT4 *q;
+    POLY_FT4 *poly;
 
     if (message == 2) {
         gDiscMessage[0].x0 = 0x6D;
@@ -666,14 +666,14 @@ void discMessageShow(s32 message) {
             vramMove(0x3A7, 0xD8, 3, 0x10, 0x3A8, 0xC8);
         }
     }
-    q = &gDiscMessage[1];
-    *q = q[-1]; /* FAKE: `gDiscMessage[1] = gDiscMessage[0]` */
+    poly = &gDiscMessage[1];
+    *poly = poly[-1]; /* FAKE: `gDiscMessage[1] = gDiscMessage[0]` */
 }
 
 /* Free everything that belongs to the area. */
 void areaFree(void) {
     s32 i;
-    u32 m;
+    u32 voicesKept;
 
     memFree(gFieldMap.triangles);
     memFree(gFieldMap.vertices);
@@ -688,7 +688,7 @@ void areaFree(void) {
     taskMemoryFree();
     drawAndVblankWait();
     packetBuffersFree();
-    gVoicesToStop = (gFieldVoicesKept ^ 0xFF00) | (m = (u32)gFieldVoices | 0xFF00FF);
+    gVoicesToStop = (gFieldVoicesKept ^ 0xFF00) | (voicesKept = (u32)gFieldVoices | 0xFF00FF);
     if (gBattleStarts == 1) {
         soundStop(0, 0xFFFFFE);
     } else {
@@ -800,18 +800,18 @@ void matrixCopyMove(MATRIX *matrix, MATRIX *from) {
 
 /* Only its rotation. */
 void matrixCopyTurn(MATRIX *matrix, MATRIX *from) {
-    u16 *d = (u16 *)matrix->m;
-    u16 *s = (u16 *)from->m;
+    u16 *dst = (u16 *)matrix->m;
+    u16 *src = (u16 *)from->m;
 
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
-    d[4] = s[4];
-    d[5] = s[5];
-    d[6] = s[6];
-    d[7] = s[7];
-    d[8] = s[8];
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    dst[4] = src[4];
+    dst[5] = src[5];
+    dst[6] = src[6];
+    dst[7] = src[7];
+    dst[8] = src[8];
 }
 
 /* Remember when the frame began. */
@@ -860,10 +860,10 @@ void screenFadeStep(s32 i) {
         return;
     }
     if (gField.fades[i].left <= 0) {
-        Fade *p = &gField.fades[i];
+        Fade *fade = &gField.fades[i];
 
         gField.fades[i].left = 0;
-        if (p == 0) {
+        if (fade == 0) {
             return;
         }
         if (gField.fades[i].color[0].h.hi == 0 && gField.fades[i].color[1].h.hi == 0 && gField.fades[i].color[2].h.hi == 0) {
@@ -921,8 +921,8 @@ s32 menuAllowed(void) {
 /* One field frame: scroll and menu checks, game logic (once per elapsed step), scene building, then wait for the vertical blank and show the frame. */
 s32 fieldFrame(void) {
     s32 x, y, z, i, j;
-    u8 *p;
-    u32 t, hh, mm, ss, fl;
+    u8 *ailment;
+    u32 t, hours, minutes, seconds, status;
 
     fileSetDirectory(10);
     gFieldInScene = variableGet(0x36);
@@ -1097,23 +1097,23 @@ s32 fieldFrame(void) {
         }
     }
     i = 3;
-    p = gAilmentsShown + i;
+    ailment = gAilmentsShown + i;
     for (; i >= 0; i--) {
-        *p-- = 0;
+        *ailment-- = 0;
     }
     for (j = 0; j < 3; j++) {
         if (gParty[j] != 0xFF) {
-            fl = gSave.chars[gParty[j]].itemStatus | gSave.chars[gParty[j]].status;
-            if (fl & 1) {
+            status = gSave.chars[gParty[j]].itemStatus | gSave.chars[gParty[j]].status;
+            if (status & 1) {
                 gAilmentsShown[3] = 1;
             }
-            if (fl & 0x10) {
+            if (status & 0x10) {
                 gAilmentsShown[2] = 1;
             }
-            if (fl & 8) {
+            if (status & 8) {
                 gAilmentsShown[1] = 1;
             }
-            if (fl & 0x20) {
+            if (status & 0x20) {
                 gAilmentsShown[0] = 1;
             }
         }
@@ -1130,14 +1130,14 @@ s32 fieldFrame(void) {
     gWorldNameAllowed = variableGet(0x50);
     variableSet(0x52, gShowsWorldName);
     t = gPlayTime;
-    hh = t / 216000;
-    t -= hh * 216000;
-    mm = t / 3600;
-    t -= mm * 3600;
-    ss = t / 60;
-    variableSet(0x2C, hh);
-    variableSet(0x2E, mm);
-    variableSet(0x30, ss);
+    hours = t / 216000;
+    t -= hours * 216000;
+    minutes = t / 3600;
+    t -= minutes * 3600;
+    seconds = t / 60;
+    variableSet(0x2C, hours);
+    variableSet(0x2E, minutes);
+    variableSet(0x30, seconds);
     if (gDevMachine != 0) {
         func_80317888("EVENT   ");
     }
@@ -1183,18 +1183,18 @@ s32 fieldFrame(void) {
             }
         }
         if (((gField.bits.w >> 10) & 1) && gMenuDelay == 0) {
-            SVECTOR *d = &gScreenCopies2[1].rot;
-            SVECTOR *s = &gField.rot;
-            VECTOR *d2 = &gScreenCopies2[1].scale;
-            Vec3 *s2 = &gField.scale;
+            SVECTOR *copyRot = &gScreenCopies2[1].rot;
+            SVECTOR *rot = &gField.rot;
+            VECTOR *copyScale = &gScreenCopies2[1].scale;
+            Vec3 *scale = &gField.scale;
 
             gScreenCopies2[1].stp = 1;
-            d->vx = s->vx;
-            d->vy = s->vy;
-            d->vz = s->vz;
-            d2->vx = s2->vx;
-            d2->vy = s2->vy;
-            d2->vz = s2->vz;
+            copyRot->vx = rot->vx;
+            copyRot->vy = rot->vy;
+            copyRot->vz = rot->vz;
+            copyScale->vx = scale->vx;
+            copyScale->vy = scale->vy;
+            copyScale->vz = scale->vz;
             screenCopyDraw(&gDrawBuffer->ot[gField.copyDepth], 1);
         }
         placeSoundsStep();
@@ -1294,10 +1294,10 @@ void fieldEffectsStop(void) {
 
 /* May the game be paused now? */
 void pauseAllow(void) {
-    s32 f = (gFieldBits >> 14) & 1;
+    s32 allowed = (gFieldBits >> 14) & 1;
 
-    if (f == 1 && gLoadingBits == 0 && busyAny() == 0 && gArea != 9 && gArea != 8 && gFieldInScene == 0) {
-        gPauseAllowed = f;
+    if (allowed == 1 && gLoadingBits == 0 && busyAny() == 0 && gArea != 9 && gArea != 8 && gFieldInScene == 0) {
+        gPauseAllowed = allowed;
     } else {
         gPauseAllowed = 0;
     }
@@ -1308,12 +1308,12 @@ void partyModelsReload(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        s32 c = gParty[i];
+        s32 party = gParty[i];
 
-        if (c == 0xFF) {
+        if (party == 0xFF) {
             return;
         }
-        if (gPortraitsBefore[i] != gSave.chars[c].portrait) {
+        if (gPortraitsBefore[i] != gSave.chars[party].portrait) {
             partyModelLoad(i, i);
             filesWait(0);
             partyActorsFree(i);
@@ -1329,14 +1329,14 @@ void partyModelsReload(void) {
 
 /* Load small program n to 0x801EE000. */
 void smallProgramLoad(s32 n) {
-    void *p;
+    void *place;
 
     loadingSet(3);
     fileSetDirectory(5);
     n += 0x719;
-    p = memAllocAt(fileSize(n), (void *)0x801EE000);
-    gSmallProgram = p;
-    fileLoad(n, p, 0);
+    place = memAllocAt(fileSize(n), (void *)0x801EE000);
+    gSmallProgram = place;
+    fileLoad(n, place, 0);
     filesWait(0);
     instructionCacheClear();
 }
@@ -1358,7 +1358,7 @@ void newGamePlusInit(void) {
 /* Open the main menu, or the menu, shop or other screen that the script asked for. */
 s32 fieldMenuOpen(void) {
     s32 mode, i;
-    void *a, *b;
+    void *savedVram, *b;
     s32 old;
     void *src, *dst;
     s32 k;
@@ -1428,13 +1428,13 @@ s32 fieldMenuOpen(void) {
             for (i = 0; i < 3; i++) {
                 gSave.party[i] = gParty[i];
             }
-            a = memAlloc(0x38000, 0, 2);
+            savedVram = memAlloc(0x38000, 0, 2);
             b = memAlloc(0x1000, 0, 2);
             if (gStartScreenWanted != 0 || gNewGamePlusWanted != 0) {
                 drawAndVblankWait();
-                vramStore(0x280, 0, 0x180, 0x100, a);
+                vramStore(0x280, 0, 0x180, 0x100, savedVram);
             } else {
-                vramStore(0, 0x100, 0x1C0, 0x100, a);
+                vramStore(0, 0x100, 0x1C0, 0x100, savedVram);
             }
             vramStore(0x1C0, 0x100, 0x40, 0x100, gVramKept);
             vramStore(0x200, 0xE0, 0x40, 0x20, b);
@@ -1495,11 +1495,11 @@ s32 fieldMenuOpen(void) {
             vramLoad(0x200, 0xE0, 0x40, 0x20, b);
             vramLoad(0x1C0, 0x100, 0x40, 0x100, gVramKept);
             if (gStartScreenWanted != 0 || gNewGamePlusWanted != 0) {
-                vramLoad(0x280, 0, 0x180, 0x100, a);
+                vramLoad(0x280, 0, 0x180, 0x100, savedVram);
             } else {
-                vramLoad(0, 0x100, 0x1C0, 0x100, a);
+                vramLoad(0, 0x100, 0x1C0, 0x100, savedVram);
             }
-            memFree(a);
+            memFree(savedVram);
             memFree(b);
             if (old != gWindowFrame) {
                 windowWhiteClutMake();
@@ -1870,7 +1870,7 @@ void areaShow(void) {
 /* Leave the area: 0: fade to black, 2: to white, 1, 3 and 4: the picture fades into the next one, 5 and 6: it slides away. -1 while it is not finished. */
 s32 areaLeave(void) {
     RECT r;
-    s32 a, b, c;
+    s32 how, b, frames;
 
     if (gAreaChangeWanted != 1) {
         return -1;
@@ -1906,28 +1906,28 @@ s32 areaLeave(void) {
         DrawSync(0);
         break;
     case 1:
-        a = 1;
+        how = 1;
         b = 1;
-        c = 0x60;
+        frames = 0x60;
         goto common;
     case 3:
     case 4:
-        a = 1;
+        how = 1;
         b = 1;
-        c = 0x20;
+        frames = 0x20;
         goto common;
     case 5:
     case 6:
-        a = 0;
+        how = 0;
         b = 0;
-        c = 0;
+        frames = 0;
     common:
         if (areaLoadAhead(gArea)) {
             return -1;
         }
         vramStore(0x380, 0, 0x40, 0x100, gVramKept);
         vramMove(0x140, 0, 0x140, 0xE0, 0x280, 0);
-        screenCopyFadeStart(a, b, c);
+        screenCopyFadeStart(how, b, frames);
         break;
     default:
         goto fail;
@@ -1978,7 +1978,7 @@ void fieldInit(void) {
 /* Main loop of the field: runs until the game leaves it. */
 void fieldMain(void) {
     s32 i, n;
-    void *a, *b;
+    void *saved, *b;
 
     soundStop(0, 0xFFFFFF);
     fileSetDirectory(5);
@@ -2044,8 +2044,8 @@ void fieldMain(void) {
         } else if (gBattleStarts != 1) {
             fileSetDirectory(5);
             n = fileSize(gArea * 3 + 0x83);
-            a = memAlloc(n, 0, 2);
-            memcpy(a, gAreaFile0, n);
+            saved = memAlloc(n, 0, 2);
+            memcpy(saved, gAreaFile0, n);
             memFree(gAreaFile0);
             n = fileSize(gArea * 3 + 0x84);
             b = memAlloc(n, 0, 2);
@@ -2055,8 +2055,8 @@ void fieldMain(void) {
             areaThirdFileLoad(gArea);
             n = fileSize(gArea * 3 + 0x83);
             gAreaFile0 = memAlloc(n, 1, 2);
-            memcpy(gAreaFile0, a, n);
-            memFree(a);
+            memcpy(gAreaFile0, saved, n);
+            memFree(saved);
             n = fileSize(gArea * 3 + 0x84);
             gAreaFile1 = memAlloc(n, 1, 2);
             memcpy(gAreaFile1, b, n);
@@ -2092,16 +2092,16 @@ void fieldMain(void) {
 
 /* Memory for tasks and for the drawing packets of the area; area 8 gets more. */
 void areaMemoryMake(void) {
-    s32 a;
+    s32 packetSize;
 
     if (gArea == 8) {
         taskMemoryMake(0xC000, 0);
-        a = 0x20000;
+        packetSize = 0x20000;
     } else {
         taskMemoryMake(0x4000, 0);
-        a = 0x1C000;
+        packetSize = 0x1C000;
     }
-    packetBuffersMake(a, 0);
+    packetBuffersMake(packetSize, 0);
     if (resourceFind(0x10, 0x706F6F6C) != 0) {
         timelineStartByName(0x706F6F6C);
     }
@@ -2110,22 +2110,22 @@ void areaMemoryMake(void) {
 
 /* Copy the textures of the area to the VRAM; some are packed. */
 void areaTexturesLoad(void) {
-    s32 *p = (s32 *)gAreaTextureFile;
-    s32 n = p[0];
-    s32 *q = p;
+    s32 *pack = (s32 *)gAreaTextureFile;
+    s32 n = pack[0];
+    s32 *offset = pack;
     s32 i;
 
     if (n != 0x1201) {
         for (i = 0; i < n; i++) {
-            s32 *e;
+            s32 *texture;
 
-            q++;
-            e = (s32 *)((u8 *)p + *q);
-            if (*e != 0x6C7A7373) {
-                timLoad(e);
+            offset++;
+            texture = (s32 *)((u8 *)pack + *offset);
+            if (*texture != 0x6C7A7373) {
+                timLoad(texture);
                 DrawSync(0);
             } else {
-                void *r = unpackNew(e, 0);
+                void *r = unpackNew(texture, 0);
 
                 timLoad(r);
                 DrawSync(0);
@@ -2141,25 +2141,25 @@ void areaTexturesLoad(void) {
 /* Unpack the images and the sounds that are always needed in the field. */
 void fieldFilesUnpack(void) {
     typedef struct { s32 w; } W1;
-    s32 *p = gFieldCommonFile;
-    s32 *file, q, r;
+    s32 *common = gFieldCommonFile;
+    s32 *file, tools, r;
 
-    imageClutLoad((void *)((s32)p + p[1]), 0x200, 0xE0, 0, 0xFB);
-    imageClutLoad((void *)((s32)p + p[2]), 0x390, 0xA0, 0x10, 0xFB);
-    imageClutLoad((void *)((s32)p + p[3]), 0x3A0, 0x80, 0x100, 0xF4);
+    imageClutLoad((void *)((s32)common + common[1]), 0x200, 0xE0, 0, 0xFB);
+    imageClutLoad((void *)((s32)common + common[2]), 0x390, 0xA0, 0x10, 0xFB);
+    imageClutLoad((void *)((s32)common + common[3]), 0x3A0, 0x80, 0x100, 0xF4);
     fileSetDirectory(5);
     file = (s32 *)&gFieldTools; /* FAKE: read both ways */
-    q = (((W1 *)&gFieldTools)->w = (s32)memAlloc(fileSize(0x714), 0, 2)); /* FAKE: stored as part of a struct */
-    r = (s32)p + p[4];
-    memcpy((void *)q, (void *)r, fileSize(0x714));
+    tools = (((W1 *)&gFieldTools)->w = (s32)memAlloc(fileSize(0x714), 0, 2)); /* FAKE: stored as part of a struct */
+    r = (s32)common + common[4];
+    memcpy((void *)tools, (void *)r, fileSize(0x714));
     fileOpen((Resource *)*file);
     fileUseAll(gFieldTools);
     fileDropAfterDraw((Resource *)*file);
     fileMakeAll(gFieldTools);
-    imageClutLoad((void *)((s32)p + p[5]), 0x380, 0x80, 0x380, 0xC0);
-    imageClutLoad((void *)((s32)p + p[6]), 0x380, 0xC8, 0x20, 0xFB);
-    imageClutLoad((void *)((s32)p + p[7]), 0x3A8, 0x80, 0x40, 0xFB);
-    imageClutLoad((void *)((s32)p + p[8]), 0x380, 0x70, 0x30, 0xFB);
+    imageClutLoad((void *)((s32)common + common[5]), 0x380, 0x80, 0x380, 0xC0);
+    imageClutLoad((void *)((s32)common + common[6]), 0x380, 0xC8, 0x20, 0xFB);
+    imageClutLoad((void *)((s32)common + common[7]), 0x3A8, 0x80, 0x40, 0xFB);
+    imageClutLoad((void *)((s32)common + common[8]), 0x380, 0x70, 0x30, 0xFB);
     memFree(gFieldCommonFile);
     imageClutLoad(gWindowPictureFile, 0x380, 0, 0x100, 0xFD);
     memFree(gWindowPictureFile);

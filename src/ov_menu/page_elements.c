@@ -25,12 +25,12 @@ void elemBeginLoad(void) {
 s32 elemLowestLevel(s32 character) {
     s32 n = 0;
     s32 i, k;
-    u16 *a = gSave.chars[character].gridOpen;
+    u16 *gridOpen = gSave.chars[character].gridOpen;
     u16 *b = &gSave.chars[character].grid[0];
 
     for (i = 0; i < 8; i++) {
         for (k = 0; k < 11; k++) {
-            if ((a[i] >> k) & 1) {
+            if ((gridOpen[i] >> k) & 1) {
                 if (!(b[n] & 0x4000)) {
                     return i;
                 }
@@ -43,7 +43,7 @@ s32 elemLowestLevel(s32 character) {
 /* Set up the element page. */
 void elemPageInit(void) {
     s32 unused[8]; /* FAKE: unused stack slot */
-    RECT a = gElementTextureArea;
+    RECT rect = gElementTextureArea;
     RECT b;
     Resource *res;
 
@@ -119,21 +119,21 @@ void elemLeave(void) {
 
 /* Element under the cursor in the stock, 0: none. */
 s32 elemUnderCursor(void) {
-    s32 a0 = gMenuElementList[gMenu.top + gMenu.line[0]];
+    s32 list = gMenuElementList[gMenu.top + gMenu.line[0]];
 
-    if (a0 != -1)
-        return gSave.elements[a0 & 0x3FFF];
+    if (list != -1)
+        return gSave.elements[list & 0x3FFF];
     return 0;
 }
 
 /* Element that is being placed or moved, 0: none. */
 s32 elemInHand(void) {
     if (gElemFromList != 0) {
-        s32 a0 = gMenuElementList[gMenu.top + gMenu.line[0]];
+        s32 list = gMenuElementList[gMenu.top + gMenu.line[0]];
 
-        if (a0 == -1)
+        if (list == -1)
             return 0;
-        return gSave.elements[a0 & 0x3FFF];
+        return gSave.elements[list & 0x3FFF];
     }
     if (gElemFromGrid != 0) {
         if (gElemSwapping != 0)
@@ -145,10 +145,10 @@ s32 elemInHand(void) {
 
 /* How many there are of the element under the cursor. */
 s32 elemCountUnderCursor(void) {
-    s32 a0 = gMenuElementList[gMenu.top + gMenu.line[0]];
+    s32 list = gMenuElementList[gMenu.top + gMenu.line[0]];
 
-    if (a0 != -1)
-        return gSave.elementCounts[a0 & 0x3FFF];
+    if (list != -1)
+        return gSave.elementCounts[list & 0x3FFF];
     return 0;
 }
 
@@ -193,12 +193,12 @@ void elemTakeAll(s32 character) {
     s32 t[6] = { 3, 6, 7, 2, 5, 4 };
     s32 i, j, n, id;
     u16 v;
-    u16 *f = gSave.chars[character].gridOpen;
+    u16 *gridOpen = gSave.chars[character].gridOpen;
     u16 *h = gSave.chars[character].grid;
 
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 11; j++) {
-            if ((f[i] >> j) & 1) {
+            if ((gridOpen[i] >> j) & 1) {
                 v = h[k];
                 if (!(v & 0x4000)) {
                     id = v & 0x3FFF;
@@ -226,18 +226,18 @@ void elemTakeAll(s32 character) {
  * where the element in hand can go are lit up. */
 void elemDrawSmallGrid(s32 x, s32 y, s32 lit, void *parts, u32 *ot) {
     s32 t[7] = { 3, 6, 7, 2, 5, 4, 9 };
-    u16 *p, *q;
+    u16 *gridOpen, *grid;
     s32 n = 0;
-    s32 u, v, i, j, k, m, f, id, col, w;
+    s32 u, v, i, j, k, elementColor, colorNumber, id, col, w;
 
-    p = gSave.chars[gSave.party[gMenu.member]].gridOpen;
-    q = gSave.chars[gSave.party[gMenu.member]].grid;
+    gridOpen = gSave.chars[gSave.party[gMenu.member]].gridOpen;
+    grid = gSave.chars[gSave.party[gMenu.member]].grid;
     u = elemLevel(elemInHand());
     v = elemLevelsUp(elemInHand());
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 11; j++) {
-            if ((p[i] >> j) & 1) {
-                w = q[n];
+            if ((gridOpen[i] >> j) & 1) {
+                w = grid[n];
                 if (!(w & 0x4000)) {
                     col = 0x303030;
                     id = w & 0x3FFF;
@@ -249,19 +249,19 @@ void elemDrawSmallGrid(s32 x, s32 y, s32 lit, void *parts, u32 *ot) {
                     }
                     if (id != 0) {
                         if (gElements[id].flags & 0x200) {
-                            m = gSave.chars[gSave.party[gMenu.member]].element;
+                            elementColor = gSave.chars[gSave.party[gMenu.member]].element;
                         } else {
-                            m = gElements[id].color;
+                            elementColor = gElements[id].color;
                         }
                         for (k = 2; k < 8; k++) {
-                            if ((m >> k) & 1) {
-                                f = k - 2;
+                            if ((elementColor >> k) & 1) {
+                                colorNumber = k - 2;
                             }
                         }
-                        if ((m & 0xFC) == 0xFC) {
-                            f = 6;
+                        if ((elementColor & 0xFC) == 0xFC) {
+                            colorNumber = 6;
                         }
-                        menuDrawPart(i * 18 + x, y + j * 9, parts, t[f], ot, 0, col);
+                        menuDrawPart(i * 18 + x, y + j * 9, parts, t[colorNumber], ot, 0, col);
                     } else {
                         menuDrawPart(i * 18 + x, y + j * 9, parts, 8, ot, 0, col);
                     }
@@ -277,14 +277,14 @@ void elemLockPlaces(s32 character) {
     s32 n = 0;
     s32 i, k;
     s32 z = character * 204;
-    u16 *p = gSave.chars[0].gridOpen;
+    u16 *gridOpen = gSave.chars[0].gridOpen;
     u16 *b = (u16 *)(z + (s32)&gSave.chars[0].grid[0]);
-    u16 *k0, *a;
+    u16 *openNow, *openBefore;
 
-    for (i = 0, k0 = &gSave.gridOpen[character * 8], a = (u16 *)(z + (s32)p); i < 8; k0++, i++, a++) {
+    for (i = 0, openNow = &gSave.gridOpen[character * 8], openBefore = (u16 *)(z + (s32)gridOpen); i < 8; openNow++, i++, openBefore++) {
         for (k = 0; k < 11; k++) {
-            if ((*a >> k) & 1) {
-                if (!((*k0 >> k) & 1)) {
+            if ((*openBefore >> k) & 1) {
+                if (!((*openNow >> k) & 1)) {
                     b[n] |= 0x4000;
                 }
                 n++;
@@ -298,12 +298,12 @@ s32 elemHighestLevel(s32 character) {
     s32 n = 0;
     s32 r = 0;
     s32 i, k;
-    u16 *a = &gSave.chars[character].gridOpen[0];
+    u16 *gridOpen = &gSave.chars[character].gridOpen[0];
     u16 *b = &gSave.chars[character].grid[0];
 
     for (i = 0; i < 8; i++) {
         for (k = 0; k < 11; k++) {
-            if ((a[i] >> k) & 1) {
+            if ((gridOpen[i] >> k) & 1) {
                 if (!(b[n] & 0x4000)) {
                     r = i;
                 }
@@ -331,10 +331,10 @@ s32 elemCanUse(s32 character, s32 element) {
 /* Can element i go in a slot of level n? The range has levels up in its low half, down in its high half. */
 s32 elemFitsLevel(s32 i, s32 n) {
     if (i != 0) {
-        s32 m = gElements[i].level;
+        s32 level = gElements[i].level;
         u8 v = gElements[i].range;
 
-        if (n + 1 < m - (v >> 4) || m + (v & 0xF) < n + 1) {
+        if (n + 1 < level - (v >> 4) || level + (v & 0xF) < n + 1) {
             return 0;
         }
     }
@@ -346,12 +346,12 @@ s32 elemCountInGrid(s16 character, s16 id) {
     s32 n = 0;
     s32 r = 0;
     s32 i, k;
-    u16 *a = &gSave.chars[character].gridOpen[0];
+    u16 *gridOpen = &gSave.chars[character].gridOpen[0];
     u16 *b = &gSave.chars[character].grid[0];
 
     for (i = 0; i < 8; i++) {
         for (k = 0; k < 11; k++) {
-            if ((a[i] >> k) & 1) {
+            if ((gridOpen[i] >> k) & 1) {
                 if (!(b[n] & 0x4000) && (b[n] & 0x3FFF) == id) {
                     r++;
                 }
@@ -484,8 +484,8 @@ void elemFillMakeLists(void) {
 
 /* Find an element that fits a slot of this level, searching neighbouring levels if otherLevels is set. */
 s16 elemFillFind(s16 character, s16 level, s16 otherLevels) {
-    s32 d = 0;
-    s32 n = d;
+    s32 side = 0;
+    s32 n = side;
     s32 idx = level;
     s32 i, k;
     s16 v;
@@ -507,16 +507,16 @@ s16 elemFillFind(s16 character, s16 level, s16 otherLevels) {
             break;
         }
         do {
-            if (d == 0) {
-                d = 1;
-                n += d;
-            } else if (d == 1) {
-                d = -1;
-            } else if (d == -1) {
-                d = 1;
-                n += d;
+            if (side == 0) {
+                side = 1;
+                n += side;
+            } else if (side == 1) {
+                side = -1;
+            } else if (side == -1) {
+                side = 1;
+                n += side;
             }
-            idx = level + d * n;
+            idx = level + side * n;
             if (idx >= 0 && idx < 8) {
                 break;
             }
@@ -533,20 +533,20 @@ s32 elemFillLevel(s16 character, s16 level, s16 otherLevels) {
     s32 n = 0;
     s32 i, j, k;
     s16 r;
-    u16 *p, *q;
+    u16 *gridOpen, *grid;
 
     elemLevel(r);
     elemLevelsUp(r);
-    p = gSave.chars[character].gridOpen;
-    q = gSave.chars[character].grid;
+    gridOpen = gSave.chars[character].gridOpen;
+    grid = gSave.chars[character].grid;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 11; j++) {
-            if ((p[i] >> j) & 1) {
-                if (!(q[n] & 0x4000) && i == level && !(q[n] & 0x3FFF)) {
+            if ((gridOpen[i] >> j) & 1) {
+                if (!(grid[n] & 0x4000) && i == level && !(grid[n] & 0x3FFF)) {
                     ((void (*)(s32, s32))elemFillSort)(character, i); /* called as if their arguments were s32 */
                     r = ((s16 (*)(s32, s32, s16))elemFillFind)(character, i, otherLevels);
                     if (r != 0) {
-                        q[n] |= r;
+                        grid[n] |= r;
                         if (!(gElements[r].flags & 0x30)) {
                             elementTakeOne(r);
                         } else {
@@ -595,34 +595,34 @@ void elemFillCharacter(s32 keep) {
 
 /* The same for the whole party: each level goes around all three members, so that they share. */
 void elemFillParty(s32 keep) {
-    s32 i, j, c;
+    s32 i, j, party;
 
     for (i = 0; i < 8; i++) {
         gElemFillLists[i] = memAlloc(0x100, 0, 6);
         gElemFillCounts[i] = 0;
     }
     for (i = 0; i < 3; i++) {
-        c = gSave.party[i];
-        if (keep == 0 && c != 0xFF) {
-            elemTakeAll(c);
+        party = gSave.party[i];
+        if (keep == 0 && party != 0xFF) {
+            elemTakeAll(party);
         }
     }
-    c = gSave.party[0];
-    gMenu.count = elementListMake(1, c, gMenuElementUses, gElements, gMenuElementList);
+    party = gSave.party[0];
+    gMenu.count = elementListMake(1, party, gMenuElementUses, gElements, gMenuElementList);
     elemFillMakeLists();
     for (i = 7; i >= 0; i--) {
         for (j = 0; j < 3; j++) {
-            c = gSave.party[j];
-            if (c != 0xFF) {
-                elemFillLevel(c, i, 0);
+            party = gSave.party[j];
+            if (party != 0xFF) {
+                elemFillLevel(party, i, 0);
             }
         }
     }
     for (i = 7; i >= 0; i--) {
         for (j = 0; j < 3; j++) {
-            c = gSave.party[j];
-            if (c != 0xFF) {
-                elemFillLevel(c, i, 1);
+            party = gSave.party[j];
+            if (party != 0xFF) {
+                elemFillLevel(party, i, 1);
             }
         }
     }
@@ -635,20 +635,20 @@ void elemFillParty(s32 keep) {
 /* Put the first three letters of Razzly's name before "-Star", "-Heart" or "-Flower", so these
  * elements follow the name that the player chose. */
 void elemRazzlyName(u8 *s) {
-    u8 a[8];
+    u8 letters[8];
     u8 b[0x18];
-    u8 c[0x20];
+    u8 name[0x20];
 
     do {
-        a[0] = 0x81;
-        a[1] = 0;
+        letters[0] = 0x81;
+        letters[1] = 0;
         strcpy(b, gSave.names[0xD].b);
         b[3] = 0;
-        strcpy(c, a);
+        strcpy(name, letters);
     } while (0);
-    strcat(c, b);
-    strcat(c, s);
-    strcpy(s, c);
+    strcat(name, b);
+    strcat(name, s);
+    strcpy(s, name);
 }
 
 /* Show the list on the right again: only that part is drawn for some frames. */
@@ -726,10 +726,10 @@ const u8 gFormatLevel[4] = "%d\0\n"; /* text goes on after the terminator */
 
 /* Draw the element list of the open character's grid column. */
 void elemDrawLevel(void) {
-    u8 lv[0x10];
+    u8 levelText[0x10];
     u8 name[0x70];
-    s32 i, j, kind, x, y, pos, x2, y2, col, id, w, diff, cx, n, tens, ones, flags, k, yo, lvl, c, r, kk;
-    Menu *p;
+    s32 i, j, kind, x, y, pos, x2, y2, col, id, w, diff, nameX, n, tens, ones, flags, k, lineY, lvl, textColor, r, page;
+    Menu *menu;
 
     if (gElemDrawsGrid == 0) {
         return;
@@ -745,22 +745,22 @@ void elemDrawLevel(void) {
             menuDrawPortrait(gMenu.member, 0x10, 0, gOt + 0xA, 0x404040);
         }
     }
-    formatText(lv, gFormatLevel, gElemLevel + 1);
+    formatText(levelText, gFormatLevel, gElemLevel + 1);
     menuDrawPart(gElemGridX, gElemGridY, gMenuWindowParts[0], 0x38, gOt + 5, 0, 0x808080);
-    menuDrawDigitsWhite(gElemGridX + 0x5C, gElemGridY - 2, lv, gOt + 5);
+    menuDrawDigitsWhite(gElemGridX + 0x5C, gElemGridY - 2, levelText, gOt + 5);
     elemDrawSmallGrid(gElemGridX + 0x28, gElemGridY + 0x12, gElemLevel, gElemSmallGrid, gOt + 5);
     for (i = 0; i < 11; i++) {
         kind = 0;
-        yo = i * 24 + 0xF;
+        lineY = i * 24 + 0xF;
         x = gElemGridX + 0xC + gElemSlide;
-        y = gElemGridY + yo + 0x6E;
-        y2 = gElemGridY + yo + 0x73;
+        y = gElemGridY + lineY + 0x6E;
+        y2 = gElemGridY + lineY + 0x73;
         r = gridPlaceIndex(gMenu.member, gElemLevel, i);
-        kk = gMenu.page;
+        page = gMenu.page;
         x2 = x + 0x18;
         col = 0x909090;
         pos = r;
-        if (i == gMenu.line[kk] && gElemGridCursorOff == 0) {
+        if (i == gMenu.line[page] && gElemGridCursorOff == 0) {
             col = 0x7A6AA5;
         }
         id = gElemLevelNow[i];
@@ -794,10 +794,10 @@ void elemDrawLevel(void) {
                         k = 2;
                     }
                     w += 0x10;
-                    cx = x2 + (0x80 - w) / 2;
-                    cx += w;
-                    menuDrawPart(cx - 0x10, y2, gMenuDigits, k, gOt + 5, 0, col);
-                    menuDrawPart(cx - 8, y2, gMenuDigits, (diff >= 0) ? (diff + 2) : (-diff + 2), gOt + 5, 0, col);
+                    nameX = x2 + (0x80 - w) / 2;
+                    nameX += w;
+                    menuDrawPart(nameX - 0x10, y2, gMenuDigits, k, gOt + 5, 0, col);
+                    menuDrawPart(nameX - 8, y2, gMenuDigits, (diff >= 0) ? (diff + 2) : (-diff + 2), gOt + 5, 0, col);
                 }
                 if ((gElements[id].flags & 0x30) == 0x10) {
                     n = gridUsesGet(gSave.party[gMenu.member], pos);
@@ -824,29 +824,29 @@ void elemDrawLevel(void) {
             if ((flags & 0xFC) == 0xFC) {
                 kind = 7;
             }
-            c = col;
-            if (c == 0x7A6AA5) { /* FAKE: both arms give the same color */
-                c = 0x808080;
+            textColor = col;
+            if (textColor == 0x7A6AA5) { /* FAKE: both arms give the same color */
+                textColor = 0x808080;
             } else {
-                c = 0x808080;
+                textColor = 0x808080;
             }
-            menuDrawPart(x, y, gMenuWindowParts[kind + 1], 3, gOt + 5, 0, c);
+            menuDrawPart(x, y, gMenuWindowParts[kind + 1], 3, gOt + 5, 0, textColor);
         }
     }
     if (gMenu.levelFrames < 11) {
         gMenu.levelFrames++;
     }
-    p = &gMenu;
+    menu = &gMenu;
     do { /* FAKE: scheduling barrier */
     } while (0);
-    if (p->page && gElemGridCursorOff == 0 && gElemSliding == 0) {
+    if (menu->page && gElemGridCursorOff == 0 && gElemSliding == 0) {
         if (gElemSwapping) {
-            menuDrawCursorLeft(gElemListX - 0x2A, gElemListY + p->line[1] * 24 + 0x7C, 1, gOt + 4);
+            menuDrawCursorLeft(gElemListX - 0x2A, gElemListY + menu->line[1] * 24 + 0x7C, 1, gOt + 4);
             if (gElemLevel == gElemSwapLevel) {
-                menuDrawCursorFaint(gElemListX - 0x30, gElemListY + p->line[2] * 24 + 0x82, 1, gOt + 4);
+                menuDrawCursorFaint(gElemListX - 0x30, gElemListY + menu->line[2] * 24 + 0x82, 1, gOt + 4);
             }
         } else {
-            menuDrawCursorLeft(gElemListX - 0x30, gElemListY + p->line[1] * 24 + 0x82, 1, gOt + 4);
+            menuDrawCursorLeft(gElemListX - 0x30, gElemListY + menu->line[1] * 24 + 0x82, 1, gOt + 4);
         }
     }
 }
@@ -862,8 +862,8 @@ void elemDraw(void) {
     u8 name[0x20];
     u8 num[0x20];
     u8 tmp[0x90];
-    s32 j2, c2, w2, w4, lvl, f2, f3, k2, i, j, kind, x, y, col, c, idx, y2, px, py, eid, id, n, lv, flags, k, d;
-    u8 *s3;
+    s32 bit, markColor, nameWidth, labelWidth, lvl, color, target, listFrames, i, j, kind, x, y, col, textColor, idx, arrowY, px, py, eid, id, n, colorNumber, flags, k, arrow;
+    u8 *colorName;
 
     if (gElemSideArrow > 0x40000) {
         gElemSideArrow = 0;
@@ -875,7 +875,7 @@ void elemDraw(void) {
         for (i = 0; i < 11; i++) {
             kind = 0;
             x = gElemListX + 0x30;
-            y2 = i * 24 + 0x16;
+            arrowY = i * 24 + 0x16;
             y = gElemListY + i * 24 + 0x14;
             col = 0x909090;
             if (gMenu.top + i >= gMenu.count) {
@@ -885,10 +885,10 @@ void elemDraw(void) {
                 col = 0x7A6AA5;
             }
             if (gMenu.top + i < 2) {
-                s32 ya = i * 24 + 0xF;
+                s32 lineY = i * 24 + 0xF;
 
                 idx = gMenu.top + i;
-                menuDrawLineFrame(gElemListX + 0x16, gElemListY + ya, gOt + 5);
+                menuDrawLineFrame(gElemListX + 0x16, gElemListY + lineY, gOt + 5);
                 if (gMenu.top + i == 0 || gElemAutoSide != 0) {
                     if (gElemListCursorOff != 0 || gElemFromGrid != 0) {
                         col = 0x404040;
@@ -903,13 +903,13 @@ void elemDraw(void) {
                     s32 h = gElemSideArrow >> 16;
 
                     if (gElemAutoSide != 0) {
-                        s32 o = h - 0x22;
+                        s32 offset = h - 0x22;
 
-                        menuDrawPart(gElemListX - o, gElemListY + y2, gMenuWindowParts[7], 3, gOt + 4, 0, 0x808080);
+                        menuDrawPart(gElemListX - offset, gElemListY + arrowY, gMenuWindowParts[7], 3, gOt + 4, 0, 0x808080);
                     } else {
-                        s32 o = h + 0xBE;
+                        s32 offset = h + 0xBE;
 
-                        menuDrawPart(gElemListX + o, gElemListY + y2, gMenuWindowParts[7], 1, gOt + 4, 0, 0x808080);
+                        menuDrawPart(gElemListX + offset, gElemListY + arrowY, gMenuWindowParts[7], 1, gOt + 4, 0, 0x808080);
                     }
                 }
             } else {
@@ -933,8 +933,8 @@ void elemDraw(void) {
                     if (id >= 0xC7 && id <= 0xC9) {
                         elemRazzlyName(name);
                     }
-                    w2 = menuNameWidth(name);
-                    menuDrawName(name, x + (0x80 - w2) / 2, y, col);
+                    nameWidth = menuNameWidth(name);
+                    menuDrawName(name, x + (0x80 - nameWidth) / 2, y, col);
                     flags = gElements[id].color;
                     for (j = 2; j < 8; j++) {
                         if ((flags >> j) & 1) {
@@ -944,16 +944,16 @@ void elemDraw(void) {
                     if ((flags & 0xFC) == 0xFC) {
                         kind = 7;
                     }
-                    c = col;
-                    if (c == 0x7A6AA5) { /* FAKE: both arms give the same color */
-                        c = 0x808080;
+                    textColor = col;
+                    if (textColor == 0x7A6AA5) { /* FAKE: both arms give the same color */
+                        textColor = 0x808080;
                     } else {
-                        c = 0x808080;
+                        textColor = 0x808080;
                     }
                     {
-                        s32 yb = i * 24 + 0xF;
+                        s32 lineY = i * 24 + 0xF;
 
-                        menuDrawPart(gElemListX + 0x16, gElemListY + yb, gMenuWindowParts[kind + 1], 3, gOt + 5, 0, c);
+                        menuDrawPart(gElemListX + 0x16, gElemListY + lineY, gMenuWindowParts[kind + 1], 3, gOt + 5, 0, textColor);
                     }
                 }
             }
@@ -984,10 +984,10 @@ void elemDraw(void) {
                         menuDrawText(gLynxName, px + 0x14, py, 0x808080);
                         menuDrawText(menuMessage(gMenuTexts, 0x4B), px + wd(menuTextWidth(gLynxName)), py, 0x808080);
                     } else {
-                        u8 *nm = gSave.names[gSave.party[gMenu.member]].b;
+                        u8 *ownName = gSave.names[gSave.party[gMenu.member]].b;
 
-                        menuDrawName(nm, px + 0x14, py, 0x808080);
-                        menuDrawText(menuMessage(gMenuTexts, 0x4B), px + wd(menuNameWidth(nm)), py, 0x808080);
+                        menuDrawName(ownName, px + 0x14, py, 0x808080);
+                        menuDrawText(menuMessage(gMenuTexts, 0x4B), px + wd(menuNameWidth(ownName)), py, 0x808080);
                     }
                     if (menuFirstMember() != -1) {
                         menuDrawText(menuMessage(gMenuTexts, 0x4C), px + 0x14, py + 0x24, 0x404040);
@@ -1002,19 +1002,19 @@ void elemDraw(void) {
             menuDrawName(menuArchiveText(2, eid * 3 + 1), px, py + 0x24, 0x808080);
             menuDrawName(menuArchiveText(2, eid * 3 + 2), px, py + 0x36, 0x808080);
             if (gElements[eid].flags < 0) {
-                f2 = gElements[eid].color;
-                for (j2 = 2; j2 < 8; j2++) {
-                    if ((f2 >> j2) & 1) {
-                        lv = j2 - 2;
+                color = gElements[eid].color;
+                for (bit = 2; bit < 8; bit++) {
+                    if ((color >> bit) & 1) {
+                        colorNumber = bit - 2;
                     }
                 }
-                if ((f2 & 0xFC) == 0xFC) {
-                    lv = 7;
+                if ((color & 0xFC) == 0xFC) {
+                    colorNumber = 7;
                 }
                 menuDrawText(menuMessage(gMenuTexts, 0xA4), px, py + 0x12, 0x808080);
-                s3 = menuMessage(gMenuTexts, lv + 0xA5);
-                w4 = menuTextWidth(menuMessage(gMenuTexts, 0xA4));
-                menuDrawText(s3, px + w4, py + 0x12, 0x808080);
+                colorName = menuMessage(gMenuTexts, colorNumber + 0xA5);
+                labelWidth = menuTextWidth(menuMessage(gMenuTexts, 0xA4));
+                menuDrawText(colorName, px + labelWidth, py + 0x12, 0x808080);
             } else if (gElements[eid].flags & 0x10) {
                 menuDrawText(menuMessage(gMenuTexts, 0xA3), px, py + 0x12, 0x808080);
             }
@@ -1031,23 +1031,23 @@ void elemDraw(void) {
             formatText(num, gFormat1, gElements[eid].range & 0xF);
             menuDrawFontDigits(px + 0x3C, py, num, (s32)(gOt + 5), 0x808080);
             px = gElemInfoX + 0x5C;
-            f3 = gElements[eid].target;
-            if (f3 & 4) {
+            target = gElements[eid].target;
+            if (target & 4) {
                 menuDrawText(menuMessage(gMenuTexts, 0xA1), px, py, 0x808080);
-            } else if ((f3 & 0xC0) == 0xC0) {
-                if (f3 & 0x10) {
+            } else if ((target & 0xC0) == 0xC0) {
+                if (target & 0x10) {
                     menuDrawText(menuMessage(gMenuTexts, 0x9F), px, py, 0x808080);
                 } else {
                     menuDrawText(menuMessage(gMenuTexts, 0xA0), px, py, 0x808080);
                 }
-            } else if (f3 & 0x80) {
-                if (f3 & 0x10) {
+            } else if (target & 0x80) {
+                if (target & 0x10) {
                     menuDrawText(menuMessage(gMenuTexts, 0x9B), px, py, 0x808080);
                 } else {
                     menuDrawText(menuMessage(gMenuTexts, 0x9D), px, py, 0x808080);
                 }
             } else {
-                if (f3 & 0x10) {
+                if (target & 0x10) {
                     menuDrawText(menuMessage(gMenuTexts, 0x9C), px, py, 0x808080);
                 } else {
                     menuDrawText(menuMessage(gMenuTexts, 0x9E), px, py, 0x808080);
@@ -1058,18 +1058,18 @@ void elemDraw(void) {
         if (n < 11) {
             n = 11;
         }
-        d = gElemScrollArrow >> 16;
+        arrow = gElemScrollArrow >> 16;
         if (gMenu.top > 0) {
-            s32 yb = gElemListY;
-            s32 o = d - 8;
+            s32 elemListY = gElemListY;
+            s32 offset = arrow - 8;
 
-            menuDrawPart(gElemListX + 0xE8, yb - o, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
+            menuDrawPart(gElemListX + 0xE8, elemListY - offset, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
         }
         if (gMenu.top < n - 11) {
-            s32 yb = gElemListY;
-            s32 o = d + 0x11C;
+            s32 elemListY = gElemListY;
+            s32 offset = arrow + 0x11C;
 
-            menuDrawPart(gElemListX + 0xE8, yb + o, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
+            menuDrawPart(gElemListX + 0xE8, elemListY + offset, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
         }
         if (gElemScrollArrow > 0x40000) {
             gElemScrollArrow = 0;
@@ -1077,14 +1077,14 @@ void elemDraw(void) {
             gElemScrollArrow += 0x3000;
         }
         if (gMenu.listFrames < 11) {
-            k2 = gMenu.listFrames;
+            listFrames = gMenu.listFrames;
             if (lineListChange() == 1) {
-                k2 = 0;
+                listFrames = 0;
             }
             if (lineListChange() == 2) {
-                k2 = 10;
+                listFrames = 10;
             }
-            elemOnLine(gMenu.top + k2);
+            elemOnLine(gMenu.top + listFrames);
             if (lineListNext(tmp) == 0) {
                 gMenu.listFrames = 11;
             } else {
@@ -1119,12 +1119,12 @@ void elemDraw(void) {
         }
         menuDrawPart(gElemInfoX, gElemInfoY, gMenuWindowParts[0], 0x36, gOt + 5, 0, 0x808080);
     }
-    c2 = 0x808080;
+    markColor = 0x808080;
     if (gMenu.page != 0 || gElemListCursorOff != 0 || gElemSliding != 0 || gMenu.pageChanges != 0) {
-        c2 = 0x404040;
+        markColor = 0x404040;
     }
-    menuDrawPart(gElemListX + 0x84, gElemListY + 0x11C, gMenuWindowParts[0], buttonForAction(0, 3) + 0x7C, gOt + 5, 0, c2);
-    menuDrawPart(gElemListX, gElemListY, gMenuWindowParts[0], 0x68, gOt + 5, 0, c2);
+    menuDrawPart(gElemListX + 0x84, gElemListY + 0x11C, gMenuWindowParts[0], buttonForAction(0, 3) + 0x7C, gOt + 5, 0, markColor);
+    menuDrawPart(gElemListX, gElemListY, gMenuWindowParts[0], 0x68, gOt + 5, 0, markColor);
 }
 
 /* Draw the side column of the element page. */
@@ -1134,8 +1134,8 @@ void elemDrawColumn(void) {
 
 /* Element allocation page: grid and list cursors, page turning, placing, swapping and removing Elements. */
 s32 elemPage(void) {
-    s32 i, j, n, k, a, b, item, id, lo, hi, tmp, cnt;
-    u16 *p;
+    s32 i, j, n, k, place, b, item, id, lo, hi, tmp, cnt;
+    u16 *grid;
 
     gMenu.frames++;
     elemShowListCount();
@@ -1716,10 +1716,10 @@ s32 elemPage(void) {
                 break;
             }
             {
-                s32 e = gridPlaceIndex(gMenu.member, gElemLevel, gMenu.line[1]);
+                s32 placeHere = gridPlaceIndex(gMenu.member, gElemLevel, gMenu.line[1]);
 
                 gridPlaceIndex(gMenu.member, gElemSwapLevel, gMenu.line[2]);
-                if (gElements[gSave.chars[gSave.party[gMenu.member]].grid[e] & 0x3FFF].flags & 0x200) {
+                if (gElements[gSave.chars[gSave.party[gMenu.member]].grid[placeHere] & 0x3FFF].flags & 0x200) {
                     menuPlaySound(24);
                     goto draw;
                 }
@@ -1739,20 +1739,20 @@ s32 elemPage(void) {
         goto draw;
     put:
         menuPlaySound(23);
-        a = gridPlaceIndex(gMenu.member, gElemLevel, gMenu.line[1]);
+        place = gridPlaceIndex(gMenu.member, gElemLevel, gMenu.line[1]);
         if (gElemSwapping != 0) {
             b = gridPlaceIndex(gMenu.member, gElemSwapLevel, gMenu.line[2]);
-            p = gSave.chars[gSave.party[gMenu.member]].grid;
-            if (elemFitsLevel(p[a] & 0x3FFF, gElemSwapLevel) == 0) {
+            grid = gSave.chars[gSave.party[gMenu.member]].grid;
+            if (elemFitsLevel(grid[place] & 0x3FFF, gElemSwapLevel) == 0) {
                 menuPlaySound(24);
                 goto draw;
             }
-            item = p[a];
-            tmp = gridUsesGet(gSave.party[gMenu.member], a);
+            item = grid[place];
+            tmp = gridUsesGet(gSave.party[gMenu.member], place);
             cnt = gridUsesGet(gSave.party[gMenu.member], b);
-            p[a] = p[b];
-            gridUsesSet(gSave.party[gMenu.member], a, cnt);
-            p[b] = item;
+            grid[place] = grid[b];
+            gridUsesSet(gSave.party[gMenu.member], place, cnt);
+            grid[b] = item;
             gridUsesSet(gSave.party[gMenu.member], b, tmp);
             gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
             gMenu.levelFrames = 0;
@@ -1760,22 +1760,22 @@ s32 elemPage(void) {
             gElemFromGrid = 0;
             gElemFromList = 0;
         } else if (gMenu.top + gMenu.line[0] == 1) {
-            p = gSave.chars[gSave.party[gMenu.member]].grid;
-            item = p[a];
+            grid = gSave.chars[gSave.party[gMenu.member]].grid;
+            item = grid[place];
             if (gElements[item & 0x3FFF].flags & 0x200) {
                 gElemFromGrid = 0;
                 menuPlaySound(24);
                 goto draw;
             }
-            p[a] = item & 0xC000;
+            grid[place] = item & 0xC000;
             item &= 0x3FFF;
             if (!(gElements[item].flags & 0x30)) {
                 elementAddOne(item);
             } else {
-                for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], a); i++) {
+                for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], place); i++) {
                     elementAddOne(item);
                 }
-                gridUsesSet(gSave.party[gMenu.member], a, 0);
+                gridUsesSet(gSave.party[gMenu.member], place, 0);
             }
             gElemFromGrid = 0;
             gElemFromList = 0;
@@ -1801,14 +1801,14 @@ s32 elemPage(void) {
                 goto draw;
             }
             if (gElements[n].level - (gElements[n].range >> 4) <= gElemLevel + 1 && gElements[n].level + (gElements[n].range & 0xF) >= gElemLevel + 1 && elemCanUse(gSave.party[gMenu.member], n) != 0) {
-                p = gSave.chars[gSave.party[gMenu.member]].grid;
-                item = p[a];
+                grid = gSave.chars[gSave.party[gMenu.member]].grid;
+                item = grid[place];
                 if (gElements[item & 0x3FFF].flags & 0x200) {
                     gElemFromGrid = 0;
                     menuPlaySound(24);
                     goto draw;
                 }
-                p[a] = (item & 0xC000) | (n & 0x3FFF);
+                grid[place] = (item & 0xC000) | (n & 0x3FFF);
                 item &= 0x3FFF;
                 if (!(gElements[n].flags & 0x30)) {
                     elementTakeOne(n);
@@ -1818,11 +1818,11 @@ s32 elemPage(void) {
                         }
                     } else {
                         if (item != 0) {
-                            for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], a); i++) {
+                            for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], place); i++) {
                                 elementAddOne(item);
                             }
                         }
-                        gridUsesSet(gSave.party[gMenu.member], a, 0);
+                        gridUsesSet(gSave.party[gMenu.member], place, 0);
                     }
                 } else {
                     for (cnt = 0; cnt < 5; cnt++) {
@@ -1834,14 +1834,14 @@ s32 elemPage(void) {
                         if (item != 0) {
                             elementAddOne(item);
                         }
-                        gridUsesSet(gSave.party[gMenu.member], a, cnt);
+                        gridUsesSet(gSave.party[gMenu.member], place, cnt);
                     } else {
                         if (item != 0) {
-                            for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], a); i++) {
+                            for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], place); i++) {
                                 elementAddOne(item);
                             }
                         }
-                        gridUsesSet(gSave.party[gMenu.member], a, cnt);
+                        gridUsesSet(gSave.party[gMenu.member], place, cnt);
                     }
                 }
                 gElemFromGrid = 0;

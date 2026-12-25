@@ -209,13 +209,13 @@ u16 resultHasBit(u16 bits, u8 n) {
 
 /* Digits of a number for gResultDigits, 0xFF for those in front that are not shown. */
 void resultSplitDigits(u32 number) {
-    u32 d = 100000000;
+    u32 power = 100000000;
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        gResultDigits[i] = number / d;
-        number %= d;
-        d /= 10;
+        gResultDigits[i] = number / power;
+        number %= power;
+        power /= 10;
     }
     for (i = 1; i < 9; i++) {
         if (gResultDigits[i] != 0) {
@@ -298,12 +298,12 @@ void resultReadButtons(s32 unused) {
             }
         }
     } else {
-        u8 *p;
+        u8 *button;
 
         i = 1;
-        p = gResultButtons + i;
+        button = gResultButtons + i;
         for (; i >= 0; i--) {
-            *p-- = 0;
+            *button-- = 0;
         }
     }
     if (gResultButtonBefore == gResultButtons[0]) {
@@ -330,22 +330,22 @@ u8 *resultArchiveText(s32 kind, s32 n) {
 /* One letter of the small font, from bits to 4 bits per dot. */
 void resultSmallLetter(s32 letter, s32 shift, u16 *out) {
     u8 *buf;
-    u8 *p;
-    u16 *s;
+    u8 *dot;
+    u16 *line;
     s32 i;
     s32 j;
     s32 k;
 
     k = letter * 11;
     buf = (u8 *)memAlloc(0x100, 0, 3);
-    p = buf;
-    s = (u16 *)(gSmallFont + k * 2);
-    for (i = 0; i < 16; i++, s++) {
+    dot = buf;
+    line = (u16 *)(gSmallFont + k * 2);
+    for (i = 0; i < 16; i++, line++) {
         for (j = 15; j >= 8; j--) {
-            *p++ = (*s >> j) & 1;
+            *dot++ = (*line >> j) & 1;
         }
         for (j = 7; j >= 0; j--) {
-            *p++ = (*s >> j) & 1;
+            *dot++ = (*line >> j) & 1;
         }
     }
     for (i = 0; i < 11; i++) {
@@ -360,23 +360,23 @@ void resultSmallLetter(s32 letter, s32 shift, u16 *out) {
 u8 resultTextToVram(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode, u16 *p3, u16 *p4) {
     RECT r;
     u8 buf[0x18];
-    s32 i, j, n, m, c;
+    s32 i, j, n, length, letter;
     s32 w = 0;
-    u8 *s;
-    u8 ok, f, k;
-    u8 *q;
+    u8 *text;
+    u8 ok, other, k;
+    u8 *src;
 
     switch (mode) {
     case 0:
         n = 5;
-        s = gResultTexts + number * 8;
-        s = gResultTexts + *(u16 *)s;
+        text = gResultTexts + number * 8;
+        text = gResultTexts + *(u16 *)text;
         k = 0;
         break;
     case 1:
     case 4:
         n = 3;
-        s = resultArchiveText(4, number);
+        text = resultArchiveText(4, number);
         k = 1;
         if (mode == 4) {
             k = 3;
@@ -384,51 +384,51 @@ u8 resultTextToVram(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8
         break;
     case 2:
         n = 5;
-        s = resultArchiveText(0, number);
+        text = resultArchiveText(0, number);
         k = 1;
         break;
     case 3:
         n = 2;
-        s = gSaveNames[gResultParty[number]];
-        for (m = 0, q = s; m < 12; q++) {
-            buf[m++] = *q;
+        text = gSaveNames[gResultParty[number]];
+        for (length = 0, src = text; length < 12; src++) {
+            buf[length++] = *src;
         }
         if (gResultFighters[number].c.portrait == 0x31 || gResultFighters[number].c.portrait == 0x33) {
-            s = resultArchiveText(1, 0x31);
+            text = resultArchiveText(1, 0x31);
         }
         if (gEncounter == 0x186 && gResultParty[number] == 1) {
             for (j = 0; j < 12; j++) {
                 buf[j] = gGirlName[j];
             }
-            s = buf;
+            text = buf;
         }
         k = 2;
         break;
     }
-    f = flag ^ 1;
+    other = flag ^ 1;
     for (i = 0; i < n; i++) {
         j = 0;
         ok = 1;
         while (ok && j < 4) {
-            if (*s >= 0x20) {
-                c = *s - 0x20;
-                w += gLetterWidths[c];
-                s++;
+            if (*text >= 0x20) {
+                letter = *text - 0x20;
+                w += gLetterWidths[letter];
+                text++;
                 switch (i) {
                 case 0:
-                    resultSmallLetter(c, j, p0);
+                    resultSmallLetter(letter, j, p0);
                     break;
                 case 1:
-                    resultSmallLetter(c, j, p1);
+                    resultSmallLetter(letter, j, p1);
                     break;
                 case 2:
-                    resultSmallLetter(c, j, p2);
+                    resultSmallLetter(letter, j, p2);
                     break;
                 case 3:
-                    resultSmallLetter(c, j, p3);
+                    resultSmallLetter(letter, j, p3);
                     break;
                 case 4:
-                    resultSmallLetter(c, j, p4);
+                    resultSmallLetter(letter, j, p4);
                     break;
                 }
                 j++;
@@ -438,7 +438,7 @@ u8 resultTextToVram(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8
         }
         r.w = 4;
         r.h = 12;
-        r.x = k * 64 + (s32)((u32)(i * 4) + 0x200u) + f * 32 + slot / 20 * 32; /* FAKE: the unsigned cast fixes the order of the adds */
+        r.x = k * 64 + (s32)((u32)(i * 4) + 0x200u) + other * 32 + slot / 20 * 32; /* FAKE: the unsigned cast fixes the order of the adds */
         r.y = slot % 20 * 12 + 0x100;
         switch (i) {
         case 0:
@@ -473,68 +473,68 @@ s32 resultTextToVram3(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, 
 
 /* Draw a line, with a shadow. kind: which kind of text, number: which one, for the width of the letters. */
 u16 resultDrawText(s16 x, s16 y, u8 line, u8 kind, u8 number) {
-    u8 *s;
+    u8 *text;
     s32 n, i, w;
     s32 t = line;
-    SPRT *p, *q;
-    DR_TPAGE *d;
+    SPRT *sprite, *shadow;
+    DR_TPAGE *tpage;
 
     switch (kind) {
     case 0:
         n = 20;
-        s = gResultTexts + line * 8;
-        s = gResultTexts + *(u16 *)s;
+        text = gResultTexts + line * 8;
+        text = gResultTexts + *(u16 *)text;
         break;
     case 3:
         n = 12;
-        s = resultArchiveText(4, number);
+        text = resultArchiveText(4, number);
         break;
     case 1:
         n = 20;
-        s = resultArchiveText(0, number);
+        text = resultArchiveText(0, number);
         break;
     case 4:
         n = 12;
-        s = resultArchiveText(4, number);
+        text = resultArchiveText(4, number);
         kind = 1;
         break;
     case 2:
         n = 6;
         if (gResultFighters[number].c.portrait == 0x31 || gResultFighters[line].c.portrait == 0x33) {
-            s = resultArchiveText(1, 0x31);
+            text = resultArchiveText(1, 0x31);
         } else {
-            s = gSaveNames[gResultParty[number]];
+            text = gSaveNames[gResultParty[number]];
         }
         break;
     }
-    for (i = 0, w = 0; i < n; i++, s++) {
-        p = (SPRT *)gPacket;
+    for (i = 0, w = 0; i < n; i++, text++) {
+        sprite = (SPRT *)gPacket;
         gPacket += sizeof(SPRT);
-        setSprt(p);
-        setRGB0(p, 0x80, 0x80, 0x80);
-        p->x0 = x + w;
-        p->y0 = y;
-        p->w = 12;
-        p->h = 12;
-        p->u0 = i / 4 * 16 + t / 20 * 0x80;
-        p->v0 = t % 20 * 12;
-        p->clut = GetClut(i % 4 * 16 + 0x100, 0xFF);
-        AddPrim(gDrawBuffer->ot, p);
-        q = (SPRT *)gPacket;
+        setSprt(sprite);
+        setRGB0(sprite, 0x80, 0x80, 0x80);
+        sprite->x0 = x + w;
+        sprite->y0 = y;
+        sprite->w = 12;
+        sprite->h = 12;
+        sprite->u0 = i / 4 * 16 + t / 20 * 0x80;
+        sprite->v0 = t % 20 * 12;
+        sprite->clut = GetClut(i % 4 * 16 + 0x100, 0xFF);
+        AddPrim(gDrawBuffer->ot, sprite);
+        shadow = (SPRT *)gPacket;
         gPacket += sizeof(SPRT);
-        memmove(q, p, sizeof(SPRT));
-        q->x0 = x + w + 1;
-        q->y0 = y + 1;
-        q->clut = GetClut(i % 4 * 16 + 0x140, 0xFF);
-        AddPrim(gDrawBuffer->ot, q);
-        if (*s != 0) {
-            w += gLetterWidths[*s - 0x20];
+        memmove(shadow, sprite, sizeof(SPRT));
+        shadow->x0 = x + w + 1;
+        shadow->y0 = y + 1;
+        shadow->clut = GetClut(i % 4 * 16 + 0x140, 0xFF);
+        AddPrim(gDrawBuffer->ot, shadow);
+        if (*text != 0) {
+            w += gLetterWidths[*text - 0x20];
         }
     }
-    d = (DR_TPAGE *)gPacket;
+    tpage = (DR_TPAGE *)gPacket;
     gPacket += sizeof(DR_TPAGE);
-    setDrawTPage(d, 0, 0, GetTPage(0, 0, kind * 64 + 0x200, 0x100));
-    AddPrim(gDrawBuffer->ot, d);
+    setDrawTPage(tpage, 0, 0, GetTPage(0, 0, kind * 64 + 0x200, 0x100));
+    AddPrim(gDrawBuffer->ot, tpage);
     return w;
 }
 
@@ -923,37 +923,37 @@ void resultDrawBackground(void) {
     s32 i, j;
 
     for (i = 0; i < 8; i++) {
-        s32 ya, xb;
+        s32 top, right;
 
         j = 0;
-        ya = i << 5;
-        xb = 0x20;
+        top = i << 5;
+        right = 0x20;
         for (; j < 10; j++) {
-            POLY_FT4 *p = (POLY_FT4 *)gPacket;
+            POLY_FT4 *poly = (POLY_FT4 *)gPacket;
 
-            gPacket = (u8 *)(p + 1);
-            setPolyFT4(p);
-            setRGB0(p, 0x80, 0x80, 0x80);
-            p->clut = GetClut(0x1D0, 0xF1);
-            p->tpage = GetTPage(0, 0, 0x380, 0x110);
-            p->x1 = xb;
-            p->x3 = xb;
-            p->v2 = 0x30;
-            p->v3 = 0x30;
-            p->u0 = 0;
-            p->v0 = 0x10;
-            p->u1 = 0x20;
-            p->v1 = 0x10;
-            p->u2 = 0;
-            p->u3 = 0x20;
-            p->x0 = j << 5;
-            p->y0 = ya;
-            p->y1 = ya;
-            p->x2 = j << 5;
-            p->y2 = (i + 1) << 5;
-            p->y3 = (i + 1) << 5;
-            AddPrim(gDrawBuffer->ot, p);
-            xb += 0x20;
+            gPacket = (u8 *)(poly + 1);
+            setPolyFT4(poly);
+            setRGB0(poly, 0x80, 0x80, 0x80);
+            poly->clut = GetClut(0x1D0, 0xF1);
+            poly->tpage = GetTPage(0, 0, 0x380, 0x110);
+            poly->x1 = right;
+            poly->x3 = right;
+            poly->v2 = 0x30;
+            poly->v3 = 0x30;
+            poly->u0 = 0;
+            poly->v0 = 0x10;
+            poly->u1 = 0x20;
+            poly->v1 = 0x10;
+            poly->u2 = 0;
+            poly->u3 = 0x20;
+            poly->x0 = j << 5;
+            poly->y0 = top;
+            poly->y1 = top;
+            poly->x2 = j << 5;
+            poly->y2 = (i + 1) << 5;
+            poly->y3 = (i + 1) << 5;
+            AddPrim(gDrawBuffer->ot, poly);
+            right += 0x20;
         }
     }
 }
@@ -961,36 +961,36 @@ void resultDrawBackground(void) {
 /* The portraits of the party, half transparent. */
 void resultDrawPortraits(void) {
     s32 i;
-    POLY_FT4 *p;
+    POLY_FT4 *poly;
 
     for (i = 0; i < 3; i++) {
         if (gResultParty[i] != 0xFF) {
             s32 h = 0xE0;
 
-            p = (POLY_FT4 *)gPacket;
-            gPacket = (u8 *)(p + 1);
-            setPolyFT4(p);
-            setRGB0(p, 0x80, 0x80, 0x80);
-            SetSemiTrans(p, 1);
-            p->clut = GetClut(0x100, i + 0xED);
-            p->tpage = GetTPage(1, 0, 0x1C0, 0x100) | 0x10;
-            p->x0 = i * 40 + 0x10;
-            p->y0 = 0;
-            p->x1 = i * 40 + 0x30;
-            p->y1 = 0;
-            p->x2 = i * 40 + 0x10;
-            p->y2 = h;
-            p->x3 = i * 40 + 0x30;
-            p->y3 = h;
-            p->u0 = i * 32;
-            p->v0 = 0;
-            p->u1 = i * 32 + 0x20;
-            p->v1 = 0;
-            p->u2 = i * 32;
-            p->v2 = h;
-            p->u3 = i * 32 + 0x20;
-            p->v3 = h;
-            AddPrim(gDrawBuffer->ot, p);
+            poly = (POLY_FT4 *)gPacket;
+            gPacket = (u8 *)(poly + 1);
+            setPolyFT4(poly);
+            setRGB0(poly, 0x80, 0x80, 0x80);
+            SetSemiTrans(poly, 1);
+            poly->clut = GetClut(0x100, i + 0xED);
+            poly->tpage = GetTPage(1, 0, 0x1C0, 0x100) | 0x10;
+            poly->x0 = i * 40 + 0x10;
+            poly->y0 = 0;
+            poly->x1 = i * 40 + 0x30;
+            poly->y1 = 0;
+            poly->x2 = i * 40 + 0x10;
+            poly->y2 = h;
+            poly->x3 = i * 40 + 0x30;
+            poly->y3 = h;
+            poly->u0 = i * 32;
+            poly->v0 = 0;
+            poly->u1 = i * 32 + 0x20;
+            poly->v1 = 0;
+            poly->u2 = i * 32;
+            poly->v2 = h;
+            poly->u3 = i * 32 + 0x20;
+            poly->v3 = h;
+            AddPrim(gDrawBuffer->ot, poly);
         }
     }
 }
@@ -1005,9 +1005,9 @@ void resultDrawCornerSign(void) {
 
 /* Draw the party's status columns on the result screen. */
 void resultDrawParty(void) {
-    s32 k, i, j, m, c, w, f;
-    s32 xa, ya, yb, xc, xd, wx;
-    u8 *p;
+    s32 k, i, j, stat, font, w, shown;
+    s32 digitX, digitY, rowY, hpX, maxX, letterX;
+    u8 *strength;
 
     /* FAKE: the ({ }) sums below keep each offset apart from gResultX */
     for (k = 0; k < 3; k++) {
@@ -1021,63 +1021,63 @@ void resultDrawParty(void) {
                 }
             }
             resultFontSelect(0x18);
-            c = 3;
+            font = 3;
             if ((gResultFrames & 0x1F) >= 0x11) {
-                c = 2;
+                font = 2;
             }
             for (i = 0; i < 8; i++) {
-                xa = i * 4 + 0x66;
+                digitX = i * 4 + 0x66;
                 for (j = 0; j < 10; j++) {
-                    ya = j * 2 + 0x26;
+                    digitY = j * 2 + 0x26;
                     if ((gGrowth[k].learned[i] >> j) & 1) {
-                        resultFontDraw(gResultX + xa, k * 0x3C + ya, (u16)c, 1, -1);
+                        resultFontDraw(gResultX + digitX, k * 0x3C + digitY, (u16)font, 1, -1);
                     }
                 }
             }
         }
         resultFontSelect(0x18);
         for (i = 0; i < 8; i++) {
-            c = 2;
+            font = 2;
             if (gResultFighters[k].s.gridRow >= i) {
-                c = 3;
+                font = 3;
             }
             for (j = 0; j < 10; j++) {
-                yb = j * 2 + 0x26;
+                rowY = j * 2 + 0x26;
                 if (gResultFighters[k].grid[i * 10 + j]) {
-                    resultFontDraw(gResultX + ({ i * 4 + 0x66; }), k * 0x3C + yb, (u16)c, 1, -1);
+                    resultFontDraw(gResultX + ({ i * 4 + 0x66; }), k * 0x3C + rowY, (u16)font, 1, -1);
                 }
             }
         }
         resultFontSelect(0x20);
         w = 0;
         for (i = 0; i < 6; i++) {
-            wx = w + 0xC;
-            resultFontDrawPlain(gResultX + wx, k * 0x3C + 0x28, gResultFighters[k].nameGlyphs[i]);
+            letterX = w + 0xC;
+            resultFontDrawPlain(gResultX + letterX, k * 0x3C + 0x28, gResultFighters[k].nameGlyphs[i]);
             w += gLetterWidths[gResultFighters[k].name[i] - 0x20];
         }
         resultSplitDigits(gResultFighters[k].c.hp);
-        for (i = 0, f = 0; i < 3; i++) {
-            xc = i * 8 + 0x20;
-            if (gResultDigits[i + 6] != 0 || f != 0 || i == 2) {
-                resultFontDrawPlain(gResultX + xc, k * 0x3C + 0x34, gResultDigits[i + 6] + 0x65);
-                f++;
+        for (i = 0, shown = 0; i < 3; i++) {
+            hpX = i * 8 + 0x20;
+            if (gResultDigits[i + 6] != 0 || shown != 0 || i == 2) {
+                resultFontDrawPlain(gResultX + hpX, k * 0x3C + 0x34, gResultDigits[i + 6] + 0x65);
+                shown++;
             }
         }
         resultSplitDigits(gResultFighters[k].c.maxHp);
-        for (i = 0, f = 0; i < 3; i++) {
-            xd = i * 8 + 0x40;
-            if (gResultDigits[i + 6] != 0xFF || f != 0) {
-                resultFontDrawPlain(gResultX + xd, k * 0x3C + 0x34, gResultDigits[i + 6] + 0x65);
-                f++;
+        for (i = 0, shown = 0; i < 3; i++) {
+            maxX = i * 8 + 0x40;
+            if (gResultDigits[i + 6] != 0xFF || shown != 0) {
+                resultFontDrawPlain(gResultX + maxX, k * 0x3C + 0x34, gResultDigits[i + 6] + 0x65);
+                shown++;
             }
         }
-        p = &gResultFighters[k].c.strength;
-        for (m = 0; m < 6; m++) {
-            resultSplitDigits(p[m]);
-            for (i = 0, f = 0; i < 2; i++) {
-                if (gResultDigits[i + 7] != 0 || f != 0 || i == 1) {
-                    resultFontDrawPlain(gResultX + ({ gGainPlacesX[m] - 8; }) + i * 8 + 2, k * 0x3C + (gGainPlacesY[m] + 0x20), gResultDigits[i + 7] + 0x65);
-                    f++;
+        strength = &gResultFighters[k].c.strength;
+        for (stat = 0; stat < 6; stat++) {
+            resultSplitDigits(strength[stat]);
+            for (i = 0, shown = 0; i < 2; i++) {
+                if (gResultDigits[i + 7] != 0 || shown != 0 || i == 1) {
+                    resultFontDrawPlain(gResultX + ({ gGainPlacesX[stat] - 8; }) + i * 8 + 2, k * 0x3C + (gGainPlacesY[stat] + 0x20), gResultDigits[i + 7] + 0x65);
+                    shown++;
                 }
             }
         }
@@ -1136,13 +1136,13 @@ void resultDrawGains(void) {
 /* The menu for healing. */
 void resultDrawHealMenu(void) {
     s32 i;
-    s32 f = (gResultFrames >> 4) & 1;
+    s32 blink = (gResultFrames >> 4) & 1;
 
     for (i = 0; i < 8; i++) {
         resultDrawText(gHealTextsX[i] + 0xA8, gHealTextsY[i] + 0x32, i + 0x12, 0, 0);
     }
     resultFontSelect(0x1C);
-    resultFontDrawPlain(0xA8, gHealLinesY[gHealLine] * 16 + 0x72, f + 1);
+    resultFontDrawPlain(0xA8, gHealLinesY[gHealLine] * 16 + 0x72, blink + 1);
 }
 
 /* What was found. */
@@ -1223,8 +1223,8 @@ void resultDrawHealUsed(void) {
     s32 i;
     s32 n;
     s32 k;
-    s32 o;
-    u16 *q;
+    s32 offset;
+    u16 *usedCount;
 
     resultDrawText(0xC0, 0x3E, 0x22, 0, 0);
     n = (i = 0);
@@ -1232,14 +1232,14 @@ void resultDrawHealUsed(void) {
         if (gHealGrid[i] == 0) {
             continue;
         }
-        o = i * 2;
-        q = (u16 *)(((u8 *)gHealGridCounts) + o);
-        if ((*q) != 0) {
+        offset = i * 2;
+        usedCount = (u16 *)(((u8 *)gHealGridCounts) + offset);
+        if ((*usedCount) != 0) {
             resultDrawText(gHealWidths[n] + 0xB8, (n * 0x12) + 0x50, n, 3, (u8)gHealGrid[i]);
             resultFontSelect(0x38);
             resultFontDrawPlain(0x118, (n * 0x12) + 0x52, 0xA);
             k = 0;
-            resultSplitDigits(*q);
+            resultSplitDigits(*usedCount);
             if (gResultDigits[7] != 0xFF) {
                 resultFontDrawPlain(0x11E, (n * 0x12) + 0x52, gResultDigits[7] + 0xB);
                 if (1) {
@@ -1257,15 +1257,15 @@ void resultDrawHealUsed(void) {
             if (gHealStock[i] == 0) {
                 continue;
             }
-            o = 2;
-            o = i * o;
-            q = (u16 *)(((u8 *)gHealStockUsed) + o);
-            if ((*q) != 0) {
+            offset = 2;
+            offset = i * offset;
+            usedCount = (u16 *)(((u8 *)gHealStockUsed) + offset);
+            if ((*usedCount) != 0) {
                 resultDrawText(gHealWidths[n] + 0xB8, (n * 0x12) + 0x50, n, 3, (u8)gHealStock[i]);
                 resultFontSelect(0x38);
                 resultFontDrawPlain(0x118, (n * 0x12) + 0x52, 0xA);
                 k = 0;
-                resultSplitDigits(*q);
+                resultSplitDigits(*usedCount);
                 if (gResultDigits[7] != 0xFF) {
                     resultFontDrawPlain(0x11E, (n * 0x12) + 0x52, gResultDigits[7] + 0xB);
                     k = 1;
@@ -1342,27 +1342,27 @@ void resultMoveWindows(void) {
 #define SCRATCH_PRIM (((struct { u8 pad[0x14]; u8 *prim; } *)0x1F800000)->prim)
 /* The screen gets darker behind a sign, probably "PAUSE". Nothing sets gResultPaused, so it is never seen. */
 void resultDrawPause(void) {
-    POLY_F4 *p;
+    POLY_F4 *poly;
     DR_TPAGE *t;
 
     resultFontSelect(0x34);
     resultFontDrawPlain(0xA0, 0x70, 1);
-    p = (POLY_F4 *)SCRATCH_PRIM;
-    SCRATCH_PRIM = (u8 *)(p + 1);
-    SetPolyF4(p);
-    p->x0 = 0;
-    p->y0 = 0;
-    p->x1 = 0x140;
-    p->y1 = 0;
-    p->x2 = 0;
-    p->y2 = 0xE0;
-    p->x3 = 0x140;
-    p->y3 = 0xE0;
-    p->r0 = 0x50;
-    p->g0 = 0x50;
-    p->b0 = 0x50;
-    SetSemiTrans(p, 1);
-    AddPrim(gDrawBuffer->ot, p);
+    poly = (POLY_F4 *)SCRATCH_PRIM;
+    SCRATCH_PRIM = (u8 *)(poly + 1);
+    SetPolyF4(poly);
+    poly->x0 = 0;
+    poly->y0 = 0;
+    poly->x1 = 0x140;
+    poly->y1 = 0;
+    poly->x2 = 0;
+    poly->y2 = 0xE0;
+    poly->x3 = 0x140;
+    poly->y3 = 0xE0;
+    poly->r0 = 0x50;
+    poly->g0 = 0x50;
+    poly->b0 = 0x50;
+    SetSemiTrans(poly, 1);
+    AddPrim(gDrawBuffer->ot, poly);
     t = (DR_TPAGE *)SCRATCH_PRIM;
     SCRATCH_PRIM = (u8 *)(t + 1);
     SetDrawTPage(t, 0, 0, 0x40);
@@ -1373,52 +1373,52 @@ void resultDrawPause(void) {
  * Otherwise by chance: c.b2C / 20 percent for the seldom thing, c.b2C / 2 for either.
  * The test for 0x25 is never true: the number would have to have bit 15. */
 void resultDrops(void) {
-    u16 m = 0;
+    u16 colorBits = 0;
     s32 i, j, n;
-    u8 f;
+    u8 isFirst;
     s32 g;
 
     i = 0;
     g = gFormationStar;
     g &= 0x80;
-    f = g == 0;
+    isFirst = g == 0;
     for (; i < 6; i++) {
-        m |= gBeatenByColor[i];
+        colorBits |= gBeatenByColor[i];
     }
     for (i = 3, n = 0; i < 9; i++) {
         if ((u16)resultHasBit(gMonstersBeaten, (u8)i) != 0) {
             if (gNothingDropped == 0) {
-                u16 a = gDropBits[i];
+                u16 dropBit = gDropBits[i];
                 u8 r = 1;
-                u16 it;
+                u16 dropped;
 
-                if (f && (m & a)) {
+                if (isFirst && (colorBits & dropBit)) {
                     for (j = 0; j < 6; j++) {
-                        if (gBeatenByColor[j] & a) {
+                        if (gBeatenByColor[j] & dropBit) {
                             break;
                         }
                     }
-                    it = gColorDrops[j];
+                    dropped = gColorDrops[j];
                     r = 0;
                 }
                 if (r) {
-                    u16 q = randomRange(0, 0x63);
-                    s32 l = gResultFighters[i].c.dropChance;
+                    u16 luck = randomRange(0, 0x63);
+                    s32 dropChance = gResultFighters[i].c.dropChance;
                     u16 w = gResultFighters[i].c.loot * 4;
 
-                    it = 0;
-                    if (q < l / 20) {
-                        it = gDropTable[w + 1];
-                    } else if (q < l / 2) {
-                        it = gDropTable[w];
+                    dropped = 0;
+                    if (luck < dropChance / 20) {
+                        dropped = gDropTable[w + 1];
+                    } else if (luck < dropChance / 2) {
+                        dropped = gDropTable[w];
                     }
                 }
-                if (it != 0) {
-                    if ((it & 0x8000) && it == 0x25) {
+                if (dropped != 0) {
+                    if ((dropped & 0x8000) && dropped == 0x25) {
                         gSave.story[0x1E9] &= 0xFFDF;
                     }
-                    gFound[n] = it & 0x7FFF;
-                    gFoundFonts[n] = it & 0x8000;
+                    gFound[n] = dropped & 0x7FFF;
+                    gFoundFonts[n] = dropped & 0x8000;
                     n++;
                 }
             }
@@ -1429,9 +1429,9 @@ void resultDrops(void) {
 
 /* The names of what was found, into the video memory. */
 void resultNameDrops(void) {
-    s32 i, n, md, k;
-    ElementUse *pa;
-    ItemInfo *pb;
+    s32 i, n, textKind, k;
+    ElementUse *elementUse;
+    ItemInfo *info;
 
     i = 0;
     n = i;
@@ -1439,13 +1439,13 @@ void resultNameDrops(void) {
         if (gFound[i] != 0) {
             k = gFoundFonts[i];
             if (k & 0x8000) {
-                md = 1;
-                pa = &gElementUses[gFound[i]];
-                gFoundFonts[i] = (gIconFonts[pa->icon & 0x3F] - 1) | k;
+                textKind = 1;
+                elementUse = &gElementUses[gFound[i]];
+                gFoundFonts[i] = (gIconFonts[elementUse->icon & 0x3F] - 1) | k;
             } else {
-                md = 2;
-                pb = &gItemInfos[gFound[i]];
-                gFoundFonts[i] = (pb->icon & 0xF) | k;
+                textKind = 2;
+                info = &gItemInfos[gFound[i]];
+                gFoundFonts[i] = (info->icon & 0xF) | k;
             }
             gResultMemory1[n] = memAlloc(0x100, 0, 3);
             gResultMemory2[n] = memAlloc(0x100, 0, 3);
@@ -1457,7 +1457,7 @@ void resultNameDrops(void) {
             bzero(gResultMemory3[n], 0x100);
             bzero(gResultMemory4[n], 0x100);
             bzero(gResultMemory5[n], 0x100);
-            gFoundWidths[i] = resultTextToVram3(gFound[i], gResultMemory1[n], gResultMemory2[n], n, 1, gResultMemory3[n], md, gResultMemory4[i], gResultMemory5[i]);
+            gFoundWidths[i] = resultTextToVram3(gFound[i], gResultMemory1[n], gResultMemory2[n], n, 1, gResultMemory3[n], textKind, gResultMemory4[i], gResultMemory5[i]);
             gFoundWidths[i] = (0x60 - gFoundWidths[i]) / 2;
             n++;
         }
@@ -1474,7 +1474,7 @@ void resultNameDrops(void) {
 
 /* The names of the elements for healing: first those of the grids, then those of the stock. */
 void resultNameHealElements(void) {
-    s32 i, n, m;
+    s32 i, n, firstEmpty;
 
     for (i = 0, n = 0; i < 0x90; i++) {
         if (gHealGrid[i] != 0) {
@@ -1499,7 +1499,7 @@ void resultNameHealElements(void) {
         memFree(gResultMemory2[i]);
         memFree(gResultMemory3[i]);
     }
-    m = n;
+    firstEmpty = n;
     for (i = 0; i < 0x90; i++) {
         if (gHealStock[i] != 0) {
             ElementUse *t = gElementUses;
@@ -1518,7 +1518,7 @@ void resultNameHealElements(void) {
         }
     }
     DrawSync(0);
-    for (i = m; i < n; i++) {
+    for (i = firstEmpty; i < n; i++) {
         memFree(gResultMemory1[i]);
         memFree(gResultMemory2[i]);
         memFree(gResultMemory3[i]);
@@ -1531,13 +1531,13 @@ void gridOpenPlaces(u8 id) {
     u32 v;
     u8 r;
     Character *character = &gSave.chars[id];
-    u16 *q = &gSave.gridOpen[id * 8];
+    u16 *gridOpen = &gSave.gridOpen[id * 8];
 
     for (i = 0; i < gSave.stars; i++) {
         v = gStarPlaces[i * 8 + character->gridKind];
         if (v != 0xFF) {
             r = v / 10;
-            q[r] |= 1 << (v % 10);
+            gridOpen[r] |= 1 << (v % 10);
         }
     }
     for (i = 0; i < 0x30; i++) {
@@ -1546,7 +1546,7 @@ void gridOpenPlaces(u8 id) {
     for (i = 0, k = 0; i < 8; i++) {
         for (j = 0; j < 10; j++) {
             if ((character->gridOpen[i] >> j) & 1) {
-                if ((q[i] >> j) & 1) {
+                if ((gridOpen[i] >> j) & 1) {
                     character->grid[k] &= 0xBFFF;
                 } else {
                     character->grid[k] |= 0x4000;
@@ -1562,26 +1562,26 @@ void gridRebuildAll(void) {
     s32 i, j, k, n;
     u8 v;
     Character *character;
-    u16 *q;
+    u16 *gridOpen;
     Fighter *fighter;
 
     for (i = 0; i < 3; i++) {
         if (gResultParty[i] != 0xFF) {
             character = &gSave.chars[gResultParty[i]];
-            q = &gSave.gridOpen[gResultParty[i] * 8];
+            gridOpen = &gSave.gridOpen[gResultParty[i] * 8];
             fighter = &gResultFighters[i];
-            memmove(gGrowth[i].learned, q, 0x10);
+            memmove(gGrowth[i].learned, gridOpen, 0x10);
             for (j = 0; j < gSave.stars + 1; j++) {
                 v = gStarPlaces[j * 8 + character->gridKind];
                 if (v != 0xFF) {
                     if ((character->gridOpen[(u8)(v / 10U)] >> (u8)(v % 10U)) & 1) {
-                        q[(u8)(v / 10U)] |= 1 << (u8)(v % 10U);
+                        gridOpen[(u8)(v / 10U)] |= 1 << (u8)(v % 10U);
                     }
                 }
             }
             for (j = 0; j < 8; j++) {
                 gGrowth[i].learned[j] = ~gGrowth[i].learned[j];
-                gGrowth[i].learned[j] &= q[j];
+                gGrowth[i].learned[j] &= gridOpen[j];
             }
             for (j = 0; j < 0x30; j++) {
                 character->grid[j] |= 0x4000;
@@ -1590,7 +1590,7 @@ void gridRebuildAll(void) {
             for (j = 0, k = 0; j < 8; j++) {
                 for (n = 0; n < 10; n++) {
                     if ((character->gridOpen[j] >> n) & 1) {
-                        if ((q[j] >> n) & 1) {
+                        if ((gridOpen[j] >> n) & 1) {
                             character->grid[k] &= 0xBFFF;
                             fighter->c.grid[k] &= 0xBFFF;
                         } else {
@@ -1606,12 +1606,12 @@ void gridRebuildAll(void) {
     for (i = 0; i < 0x2C; i++) {
         if (gResultParty[0] != i && gResultParty[1] != i && gResultParty[2] != i) {
             character = &gSave.chars[i];
-            q = &gSave.gridOpen[i * 8];
+            gridOpen = &gSave.gridOpen[i * 8];
             for (j = 0; j < gSave.stars + 1; j++) {
                 v = gStarPlaces[j * 8 + character->gridKind];
                 if (v != 0xFF) {
                     if ((character->gridOpen[(u8)(v / 10U)] >> (u8)(v % 10U)) & 1) {
-                        q[(u8)(v / 10U)] |= 1 << (u8)(v % 10U);
+                        gridOpen[(u8)(v / 10U)] |= 1 << (u8)(v % 10U);
                     }
                 }
             }
@@ -1621,7 +1621,7 @@ void gridRebuildAll(void) {
             for (j = 0, k = 0; j < 8; j++) {
                 for (n = 0; n < 10; n++) {
                     if ((character->gridOpen[j] >> n) & 1) {
-                        if ((q[j] >> n) & 1) {
+                        if ((gridOpen[j] >> n) & 1) {
                             character->grid[k] &= 0xBFFF;
                         } else {
                             character->grid[k] |= 0x4000;
@@ -1654,7 +1654,7 @@ u32 growthRandom(s32 missing) {
  * then the growth for the next star is chosen, for everybody. So it is known, and saved, one star ahead. */
 void growthNextStar(s32 id) {
     Character *character = &gSave.chars[id];
-    MostStats *q = &gMostStats[id];
+    MostStats *stats = &gMostStats[id];
 
     if (gResultParty[0] != id && gResultParty[1] != id && gResultParty[2] != id) {
         character->maxHp += character->hpGrowth;
@@ -1675,46 +1675,46 @@ void growthNextStar(s32 id) {
     character->agilityBefore = character->agility;
     character->magicBefore = character->magic;
     character->magicResistanceBefore = character->magicResistance;
-    if (q->hp > character->maxHp) {
-        character->hpGrowth = growthRandom(q->hp - character->maxHp) + 2;
-        if (q->hp < character->maxHp + character->hpGrowth) {
-            character->hpGrowth = q->hp - character->maxHp;
+    if (stats->hp > character->maxHp) {
+        character->hpGrowth = growthRandom(stats->hp - character->maxHp) + 2;
+        if (stats->hp < character->maxHp + character->hpGrowth) {
+            character->hpGrowth = stats->hp - character->maxHp;
         }
     }
-    if (q->strength > character->strength) {
-        character->strengthGrowth = growthRandom(q->strength - character->strength);
-        if (q->strength < character->strength + character->strengthGrowth) {
-            character->strengthGrowth = q->strength - character->strength;
+    if (stats->strength > character->strength) {
+        character->strengthGrowth = growthRandom(stats->strength - character->strength);
+        if (stats->strength < character->strength + character->strengthGrowth) {
+            character->strengthGrowth = stats->strength - character->strength;
         }
     }
-    if (q->accuracy > character->accuracy) {
-        character->accuracyGrowth = growthRandom(q->accuracy - character->accuracy);
-        if (q->accuracy < character->accuracy + character->accuracyGrowth) {
-            character->accuracyGrowth = q->accuracy - character->accuracy;
+    if (stats->accuracy > character->accuracy) {
+        character->accuracyGrowth = growthRandom(stats->accuracy - character->accuracy);
+        if (stats->accuracy < character->accuracy + character->accuracyGrowth) {
+            character->accuracyGrowth = stats->accuracy - character->accuracy;
         }
     }
-    if (q->resistance > character->resistance) {
-        character->resistanceGrowth = growthRandom(q->resistance - character->resistance);
-        if (q->resistance < character->resistance + character->resistanceGrowth) {
-            character->resistanceGrowth = q->resistance - character->resistance;
+    if (stats->resistance > character->resistance) {
+        character->resistanceGrowth = growthRandom(stats->resistance - character->resistance);
+        if (stats->resistance < character->resistance + character->resistanceGrowth) {
+            character->resistanceGrowth = stats->resistance - character->resistance;
         }
     }
-    if (q->agility > character->agility) {
-        character->agilityGrowth = growthRandom(q->agility - character->agility);
-        if (q->agility < character->agility + character->agilityGrowth) {
-            character->agilityGrowth = q->agility - character->agility;
+    if (stats->agility > character->agility) {
+        character->agilityGrowth = growthRandom(stats->agility - character->agility);
+        if (stats->agility < character->agility + character->agilityGrowth) {
+            character->agilityGrowth = stats->agility - character->agility;
         }
     }
-    if (q->magic > character->magic) {
-        character->magicGrowth = growthRandom(q->magic - character->magic);
-        if (q->magic < character->magic + character->magicGrowth) {
-            character->magicGrowth = q->magic - character->magic;
+    if (stats->magic > character->magic) {
+        character->magicGrowth = growthRandom(stats->magic - character->magic);
+        if (stats->magic < character->magic + character->magicGrowth) {
+            character->magicGrowth = stats->magic - character->magic;
         }
     }
-    if (q->magicResistance > character->magicResistance) {
-        character->magicResistanceGrowth = growthRandom(q->magicResistance - character->magicResistance);
-        if (q->magicResistance < character->magicResistance + character->magicResistanceGrowth) {
-            character->magicResistanceGrowth = q->magicResistance - character->magicResistance;
+    if (stats->magicResistance > character->magicResistance) {
+        character->magicResistanceGrowth = growthRandom(stats->magicResistance - character->magicResistance);
+        if (stats->magicResistance < character->magicResistance + character->magicResistanceGrowth) {
+            character->magicResistanceGrowth = stats->magicResistance - character->magicResistance;
         }
     }
 }
@@ -1726,18 +1726,18 @@ double growthOfBattles(s16 growth) {
     double v;
     double r;
     double w;
-    double d;
+    double tenths;
     s32 i;
 
-    short s;
+    short tenthsNow;
     v = __floatsidf(growth);
-    s = gGrowthTenths;
+    tenthsNow = gGrowthTenths;
     w = 1.0;
-    d = __floatsidf(s);
-    if (s < 0) {
-        d = __adddf3(d, 256.0);
+    tenths = __floatsidf(tenthsNow);
+    if (tenthsNow < 0) {
+        tenths = __adddf3(tenths, 256.0);
     }
-    r = __muldf3(v, __divdf3(d, 10.0));
+    r = __muldf3(v, __divdf3(tenths, 10.0));
     for (i = 0; i < 6; i++) {
         b[i] = 0;
         if (__gedf2(r, w) >= 0) {
@@ -1753,25 +1753,25 @@ double growthOfBattles(s16 growth) {
             b[i - 1]++;
         }
     }
-    s = (s8)b[0];
-    d = __floatsidf(s);
-    if (s < 0) {
-        d = __adddf3(d, 256.0);
+    tenthsNow = (s8)b[0];
+    tenths = __floatsidf(tenthsNow);
+    if (tenthsNow < 0) {
+        tenths = __adddf3(tenths, 256.0);
     }
-    return d;
+    return tenths;
 }
 
 /* the double operators call this build's own copies of the libgcc routines */
 /* What a battle without a star brings. atStar: the stat at the last star, most: what the battles can add until the
  * next one, now: the stat now. Half of what is missing, times the square root of points / all points, rounded. */
 u16 growthOfBattle(s16 atStar, double most, s16 now) {
-    double da, dc, du, de, d, r, x;
-    da = atStar;
-    dc = now;
+    double base, current, du, growthPoints, missing, r, x;
+    base = atStar;
+    current = now;
     du = gSaveGrowthPoints;
-    de = gGrowthPoints;
-    d = (da + most) - dc;
-    r = d * sqrt(du / de) * 0.5;
+    growthPoints = gGrowthPoints;
+    missing = (base + most) - current;
+    r = missing * sqrt(du / growthPoints) * 0.5;
     x = r;
     if (x >= 1.0) {
         do {
@@ -1787,28 +1787,28 @@ u16 growthOfBattle(s16 atStar, double most, s16 now) {
 /* Not over the value for 99 stars. */
 void growthLimit(s32 member) {
     Fighter *fighter = &gResultFighters[member];
-    MostStats *e = &gMostStats[gResultParty[member]];
+    MostStats *stats = &gMostStats[gResultParty[member]];
 
-    if (gGains[member * 7] != 0 && e->hp < fighter->c.maxHp + gGains[member * 7]) {
-        gGains[member * 7] = e->hp - (u16)fighter->c.maxHp;
+    if (gGains[member * 7] != 0 && stats->hp < fighter->c.maxHp + gGains[member * 7]) {
+        gGains[member * 7] = stats->hp - (u16)fighter->c.maxHp;
     }
-    if (gGains[member * 7 + 1] != 0 && e->strength < fighter->c.strength + gGains[member * 7 + 1]) {
-        gGains[member * 7 + 1] = e->strength - fighter->c.strength;
+    if (gGains[member * 7 + 1] != 0 && stats->strength < fighter->c.strength + gGains[member * 7 + 1]) {
+        gGains[member * 7 + 1] = stats->strength - fighter->c.strength;
     }
-    if (gGains[member * 7 + 2] != 0 && e->resistance < fighter->c.resistance + gGains[member * 7 + 2]) {
-        gGains[member * 7 + 2] = e->resistance - fighter->c.resistance;
+    if (gGains[member * 7 + 2] != 0 && stats->resistance < fighter->c.resistance + gGains[member * 7 + 2]) {
+        gGains[member * 7 + 2] = stats->resistance - fighter->c.resistance;
     }
-    if (gGains[member * 7 + 3] != 0 && e->accuracy < fighter->c.accuracy + gGains[member * 7 + 3]) {
-        gGains[member * 7 + 3] = e->accuracy - fighter->c.accuracy;
+    if (gGains[member * 7 + 3] != 0 && stats->accuracy < fighter->c.accuracy + gGains[member * 7 + 3]) {
+        gGains[member * 7 + 3] = stats->accuracy - fighter->c.accuracy;
     }
-    if (gGains[member * 7 + 4] != 0 && e->agility < fighter->c.agility + gGains[member * 7 + 4]) {
-        gGains[member * 7 + 4] = e->agility - fighter->c.agility;
+    if (gGains[member * 7 + 4] != 0 && stats->agility < fighter->c.agility + gGains[member * 7 + 4]) {
+        gGains[member * 7 + 4] = stats->agility - fighter->c.agility;
     }
-    if (gGains[member * 7 + 5] != 0 && e->magic < fighter->c.magic + gGains[member * 7 + 5]) {
-        gGains[member * 7 + 5] = e->magic - fighter->c.magic;
+    if (gGains[member * 7 + 5] != 0 && stats->magic < fighter->c.magic + gGains[member * 7 + 5]) {
+        gGains[member * 7 + 5] = stats->magic - fighter->c.magic;
     }
-    if (gGains[member * 7 + 6] != 0 && e->magicResistance < fighter->c.magicResistance + gGains[member * 7 + 6]) {
-        gGains[member * 7 + 6] = e->magicResistance - fighter->c.magicResistance;
+    if (gGains[member * 7 + 6] != 0 && stats->magicResistance < fighter->c.magicResistance + gGains[member * 7 + 6]) {
+        gGains[member * 7 + 6] = stats->magicResistance - fighter->c.magicResistance;
     }
 }
 
@@ -1822,11 +1822,11 @@ void growthWorkOut(void) {
 
     if (!(gFormationStar & 0x80)) {
         if (gSaveStars < 99) {
-            GrowthStep *e = &gGrowthSteps[gSaveStars];
+            GrowthStep *step = &gGrowthSteps[gSaveStars];
 
-            gGrowthPoints = e->points * e->battles;
-            gain = e->points;
-            gGrowthTenths = e->tenths;
+            gGrowthPoints = step->points * step->battles;
+            gain = step->points;
+            gGrowthTenths = step->tenths;
             for (i = 0, min = 0.0; i < 3; i++) {
                 if (gResultParty[i] != 0xFF) {
                     fighter = &gResultFighters[i];
@@ -1981,20 +1981,20 @@ void healSortElements(u16 *elements, u16 *counts) {
     for (i = 0; i < gHealGridCount; i++) {
         u16 v = elements[i];
         ElementUse *g = &gElementUses[v];
-        u8 f = g->heals;
+        u8 heals = g->heals;
 
-        k = f & 3;
-        if ((f & 0x80) != 0) {
+        k = heals & 3;
+        if ((heals & 0x80) != 0) {
             gHealFound[k * 0x30 + cnt[k * 2]] = v;
             gHealFoundCounts[k * 0x30 + cnt[k * 2]] = counts[i];
             cnt[k * 2]++;
         } else {
             {
-                s32 o = k * 2;
-                s32 m = (o + k) * 0x10;
-                s32 h = cnt[o + 1] + 0x18;
+                s32 column = k * 2;
+                s32 start = (column + k) * 0x10;
+                s32 h = cnt[column + 1] + 0x18;
 
-                gHealFound[m + h] = v;
+                gHealFound[start + h] = v;
             }
             {
                 s32 h = cnt[k * 2 + 1] + 0x18;
@@ -2100,36 +2100,36 @@ s32 healFindElements(void) {
     if (r == 0) {
         for (i = 0; i < 3; i++) {
             Fighter *fighter = &gResultFighters[i];
-            s32 o = i * sizeof(Fighter);
+            s32 offset = i * sizeof(Fighter);
 
             if (gResultParty[i] != 0xFF && (fighter->c.status & 0x80) == 0 && fighter->s.gridRow >= 0) {
                 j = (fighter->s.gridRow + 1) * 10 - 1;
                 if (j >= 0) {
                     do {
-                        if ((((Fighter *)((u8 *)gResultFighters + (j * 2 + o)))->gridState[0] & 0xC1) == 0 && fighter->grid[j] < 0x80) {
+                        if ((((Fighter *)((u8 *)gResultFighters + (j * 2 + offset)))->gridState[0] & 0xC1) == 0 && fighter->grid[j] < 0x80) {
                             s32 h = fighter->grid[j];
-                            ElementUse *e = gElementUses;
+                            ElementUse *use = gElementUses;
 
-                            e += h;
-                            if (e->icon & 0x40) {
-                                if ((e->heals & 0x40) == 0) {
+                            use += h;
+                            if (use->icon & 0x40) {
+                                if ((use->heals & 0x40) == 0) {
                                     gHealFound[gHealGridCount] = h;
                                     gHealGridCount++;
                                 } else {
-                                    u32 m = ((Fighter *)((u8 *)gResultFighters + (j * 2 + o)))->gridSave[0];
+                                    u32 save = ((Fighter *)((u8 *)gResultFighters + (j * 2 + offset)))->gridSave[0];
 
-                                    if (m != 0xFFFF) {
-                                        if ((m & 1) == 0) {
+                                    if (save != 0xFFFF) {
+                                        if ((save & 1) == 0) {
                                             s32 z = healStockLine(h);
 
-                                            gSave.elementCounts[z] += gSave.gridUses[m >> 1] & 7;
-                                            gSave.gridUses[(u16)(m >> 1)] &= 0xF0;
+                                            gSave.elementCounts[z] += gSave.gridUses[save >> 1] & 7;
+                                            gSave.gridUses[(u16)(save >> 1)] &= 0xF0;
                                         } else {
                                             s32 z = healStockLine(h);
-                                            s32 q = m >> 1;
+                                            s32 saveByte = save >> 1;
 
-                                            gSave.elementCounts[z] += (gSave.gridUses[q] & 0x70) >> 4;
-                                            gSave.gridUses[(u16)q] &= 0xF;
+                                            gSave.elementCounts[z] += (gSave.gridUses[saveByte] & 0x70) >> 4;
+                                            gSave.gridUses[(u16)saveByte] &= 0xF;
                                         }
                                     }
                                 }
@@ -2142,10 +2142,10 @@ s32 healFindElements(void) {
         for (i = 0; i < 0xC0; i++) {
             if (gSave.elements[i] != 0 && gSave.elementCounts[i] != 0) {
                 s32 h = gSave.elements[i];
-                ElementUse *e = &gElementUses[h];
+                ElementUse *elementUse = &gElementUses[h];
 
-                if (e->icon & 0x40) {
-                    if (e->heals & 0x40) {
+                if (elementUse->icon & 0x40) {
+                    if (elementUse->heals & 0x40) {
                         gHealStock[gHealStockCount] = h;
                         gHealStockLines[gHealStockCount] = i;
                         gHealStockCount++;
@@ -2183,13 +2183,13 @@ u8 healOne(s32 points, u8 member) {
 
 /* Use one element. */
 void healUseElement(u16 element) {
-    ElementUse *p;
+    ElementUse *elementUse;
     u8 b;
     s16 v;
     s32 i;
 
-    p = &gElementUses[element];
-    b = p->heals;
+    elementUse = &gElementUses[element];
+    b = elementUse->heals;
     v = gHealAmounts[b & 3];
     if (b & 0x80) {
         for (i = 0; i < 3; i++)
@@ -2207,16 +2207,16 @@ void healParty(u8 onlyGrids) {
     u8 r = 0;
     s32 i;
     u8 n;
-    u8 m;
+    u8 usesLeft;
 
     if (((gBattleResult != 1) && (gBattleResult != 3)) && (gBattleResult != 4)) {
         gHealTried = 1;
         for (i = 0; i < gHealGridCount; i++) {
             if (gHealGrid[i] != 0) {
-                m = gHealGridCounts[i];
-                while (m != 0) {
+                usesLeft = gHealGridCounts[i];
+                while (usesLeft != 0) {
                     healUseElement(gHealGrid[i]);
-                    m--;
+                    usesLeft--;
                     if (1) {
                         r = healNobodyHurt();
                         if (r) {
@@ -2224,7 +2224,7 @@ void healParty(u8 onlyGrids) {
                         }
                     }
                 }
-                gHealGridCounts[i] -= m;
+                gHealGridCounts[i] -= usesLeft;
                 r = healNobodyHurt();
                 if (r) {
                     break;
@@ -2238,7 +2238,7 @@ void healParty(u8 onlyGrids) {
             for (i = 0; i < gHealStockCount; i++) {
                 if (gHealStock[i] != 0) {
                     n = gSave.elementCounts[gHealStockLines[i]];
-                    m = n;
+                    usesLeft = n;
                     while (n != 0) {
                         healUseElement(gHealStock[i]);
                         n--;
@@ -2249,7 +2249,7 @@ void healParty(u8 onlyGrids) {
                             break;
                         }
                     }
-                    gHealStockUsed[i] = m - n;
+                    gHealStockUsed[i] = usesLeft - n;
                     if (healNobodyHurt()) {
                         break;
                     }
@@ -2527,9 +2527,9 @@ u8 itemTake(u16 id, s16 n) {
 
     for (i = 0; i < 0xC0; i++) {
         if (gSave.elements[i] == id) {
-            s16 c = gSave.elementCounts[i];
+            s16 elementCount = gSave.elementCounts[i];
 
-            r = c;
+            r = elementCount;
             if (r - n <= 0) {
                 gSave.elementCounts[i] = 0;
                 gSave.elements[i] = 0;
@@ -2543,7 +2543,7 @@ u8 itemTake(u16 id, s16 n) {
                                         do {
                                             do {
                                                 if (r)
-                                                    c = 1;
+                                                    elementCount = 1;
                                             } while (0);
                                         } while (0);
                                     } while (0);
@@ -2554,7 +2554,7 @@ u8 itemTake(u16 id, s16 n) {
                 } while (0);
             } else {
                 r = n;
-                gSave.elementCounts[i] = c - n;
+                gSave.elementCounts[i] = elementCount - n;
             }
         }
     }
@@ -2567,70 +2567,70 @@ s32 resultSave(void) {
     s32 i, j;
     u32 v;
     u32 n;
-    u8 f;
-    s32 o, r;
-    SaveData *g, *s;
-    Fighter *e, *row;
-    u32 m;
+    u8 isUsed;
+    s32 offset, r;
+    SaveData *g, *data;
+    Fighter *fighter, *row;
+    u32 low;
 
     DrawSync(0);
     VSync(0);
     for (i = 0, g = &gSave; i < 3; i++) {
         row = &gResultFighters[i];
-        o = i * sizeof(Fighter);
+        offset = i * sizeof(Fighter);
         if ((gPartyKind & 1) == 0 && gResultParty[i] != 0xFF) {
             ok[i] = 1;
             row->c.status2 = 0;
             row->c.status &= 0x39;
             if (gEncounter == 0x1D8 && gBattleResult != 2) {
                 row->c.status = 0;
-                e = row;
+                fighter = row;
             } else {
-                e = row;
+                fighter = row;
             }
-            if (e->c.hp > e->c.maxHp) {
-                e->c.hp = e->c.maxHp;
+            if (fighter->c.hp > fighter->c.maxHp) {
+                fighter->c.hp = fighter->c.maxHp;
             }
-            if (e->c.status & 0x80) {
+            if (fighter->c.status & 0x80) {
                 ok[i] = 0;
             }
-            if (e->c.hp == 0) {
-                e->c.hp = 1;
+            if (fighter->c.hp == 0) {
+                fighter->c.hp = 1;
             }
             for (j = 0; j < 0x50; j++) {
-                ElementUse *q = &gElementUses[e->grid[j]];
+                ElementUse *elementUse = &gElementUses[fighter->grid[j]];
 
-                if (q->heals & 0x40) {
-                    v = ((Fighter *)((u8 *)gResultFighters + (j * 2 + o)))->gridSave[0];
+                if (elementUse->heals & 0x40) {
+                    v = ((Fighter *)((u8 *)gResultFighters + (j * 2 + offset)))->gridSave[0];
                     if (v != 0xFFFF) {
                         /* top up the stack from the inventory, to at most 5 */
                         if ((v & 1) == 0) {
-                            s = (SaveData *)((v >> 1) + (s32)g);
-                            m = s->gridUses[0] & 7;
-                            n = (u8)m;
-                            if (m)
-                                m = 1; /* FAKE: leaves no code, keeps m alive */
+                            data = (SaveData *)((v >> 1) + (s32)g);
+                            low = data->gridUses[0] & 7;
+                            n = (u8)low;
+                            if (low)
+                                low = 1; /* FAKE: leaves no code, keeps low alive */
                             if (n < 5) {
                                 r = 5;
                                 r -= n;
-                                r = ((s32 (*)(u16, s16))itemTake)(e->grid[j], r); /* FAKE: its result is a byte */
-                                s->gridUses[0] = (s->gridUses[0] & 0x70) | (n + r);
+                                r = ((s32 (*)(u16, s16))itemTake)(fighter->grid[j], r); /* FAKE: its result is a byte */
+                                data->gridUses[0] = (data->gridUses[0] & 0x70) | (n + r);
                             }
                         } else {
-                            s = (SaveData *)((v >> 1) + (s32)g);
-                            m = s->gridUses[0] & 0x70;
-                            n = (u8)m >> 4;
+                            data = (SaveData *)((v >> 1) + (s32)g);
+                            low = data->gridUses[0] & 0x70;
+                            n = (u8)low >> 4;
                             if (n < 5) {
                                 r = 5;
                                 r -= n;
-                                r = ((s32 (*)(u16, s16))itemTake)(e->grid[j], r); /* FAKE: its result is a byte */
-                                s->gridUses[0] = (s->gridUses[0] & 7) | ((n + r) << 4);
+                                r = ((s32 (*)(u16, s16))itemTake)(fighter->grid[j], r); /* FAKE: its result is a byte */
+                                data->gridUses[0] = (data->gridUses[0] & 7) | ((n + r) << 4);
                             }
                         }
                     }
                 }
             }
-            memmove((u8 *)(gResultParty[i] * sizeof(Character) + (s32)g), e, sizeof(Character));
+            memmove((u8 *)(gResultParty[i] * sizeof(Character) + (s32)g), fighter, sizeof(Character));
         }
     }
     if (gStarGained != 0 && gSaveStars < 99) {
@@ -2644,18 +2644,18 @@ s32 resultSave(void) {
     }
     for (i = 0; i < 6; i++) {
         if (gFoundFonts[i] & 0x8000) {
-            f = 1;
+            isUsed = 1;
             for (j = 0; j < 0xC0; j++) {
                 if (gFound[i] != 0 && gFound[i] == gSave.elements[j]) {
                     gSave.elementCounts[j]++;
                     if (gSave.elementCounts[j] >= 100) {
                         gSave.elementCounts[j] = 99;
                     }
-                    f = 0;
+                    isUsed = 0;
                     break;
                 }
             }
-            if (f) {
+            if (isUsed) {
                 for (j = 0; j < 0xC0; j++) {
                     if (gFound[i] != 0 && gSave.elements[j] == 0) {
                         gSave.elements[j] = gFound[i];
@@ -2665,18 +2665,18 @@ s32 resultSave(void) {
                 }
             }
         } else {
-            f = 1;
+            isUsed = 1;
             for (j = 0; j < 0x180; j++) {
                 if (gFound[i] != 0 && gFound[i] == gSave.items[j]) {
                     gSave.itemCounts[j]++;
                     if (gSave.itemCounts[j] >= 100) {
                         gSave.itemCounts[j] = 99;
                     }
-                    f = 0;
+                    isUsed = 0;
                     break;
                 }
             }
-            if (f) {
+            if (isUsed) {
                 for (j = 0; j < 0x180; j++) {
                     if (gFound[i] != 0 && gSave.items[j] == 0) {
                         gSave.items[j] = gFound[i];

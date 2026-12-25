@@ -377,8 +377,8 @@ void evIfStickStill(void) {
 
 /* Command 0A: Each frame for the party. The leader goes where the player wants: a sprain (0x10) keeps it from running, the flu (0x20) leads it astray. The others follow on its trail; on ladders exactly. */
 void evPartyControl(void) {
-    VECTOR a, b;
-    s32 i, sprained, flu, trail, point, angle, x, y, z, d, d2, speed, locked, triangle;
+    VECTOR way, b;
+    s32 i, sprained, flu, trail, point, angle, x, y, z, distance, distance2, speed, locked, triangle;
 
     sprained = 0;
     flu = 0;
@@ -386,12 +386,12 @@ void evPartyControl(void) {
         s32 id = gParty[i];
 
         if (id != 0xFF) {
-            s32 f = gSave.chars[id].itemStatus | (s32)gSave.chars[id].status;
+            s32 status = gSave.chars[id].itemStatus | (s32)gSave.chars[id].status;
 
-            if (f & 0x10) {
+            if (status & 0x10) {
                 sprained++;
             }
-            if (f & 0x20) {
+            if (status & 0x20) {
                 flu++;
             }
         }
@@ -500,13 +500,13 @@ void evPartyControl(void) {
             x = gScriptObject->x.w >> 16;
             z = gScriptObject->z.w >> 16;
             y = gScriptObject->y.w >> 16;
-            d = length3(x - (gFieldMap.objects[gField.leader].x.w >> 16), y - (gFieldMap.objects[gField.leader].y.w >> 16), z - (gFieldMap.objects[gField.leader].z.w >> 16));
+            distance = length3(x - (gFieldMap.objects[gField.leader].x.w >> 16), y - (gFieldMap.objects[gField.leader].y.w >> 16), z - (gFieldMap.objects[gField.leader].z.w >> 16));
             if (gPartyObject1 == gScriptObjectIndex) {
-                d2 = d;
+                distance2 = distance;
                 trail = 0;
             } else {
                 trail = 1;
-                d2 = length3(x - (gFieldMap.objects[gPartyObject1].x.w >> 16), y - (gFieldMap.objects[gPartyObject1].y.w >> 16), z - (gFieldMap.objects[gPartyObject1].z.w >> 16));
+                distance2 = length3(x - (gFieldMap.objects[gPartyObject1].x.w >> 16), y - (gFieldMap.objects[gPartyObject1].y.w >> 16), z - (gFieldMap.objects[gPartyObject1].z.w >> 16));
             }
             if (gScriptObject->state.bit.toTrail == 1) {
                 point = gScriptObject->trailPoint;
@@ -525,7 +525,7 @@ void evPartyControl(void) {
                     gScriptObject->trailPoint = (gScriptObject->trailPoint + 1) & 0x7F;
                 }
                 goto done;
-            } else if (d < 0x50 && gGathering == 0) {
+            } else if (distance < 0x50 && gGathering == 0) {
                 speed = gScriptObject->speed;
                 x = gFieldMap.objects[gField.leader].x.w;
                 z = gFieldMap.objects[gField.leader].z.w;
@@ -542,10 +542,10 @@ void evPartyControl(void) {
                 x += gFieldMap.objects[gField.leader].x.w;
                 y = gFieldMap.objects[gField.leader].y.w;
                 z = gFieldMap.objects[gField.leader].z.w - z;
-                a.vx = (x >> 16) - (gScriptObject->x.w >> 16);
-                a.vy = (y >> 16) - (gScriptObject->y.w >> 16);
-                a.vz = (z >> 16) - (gScriptObject->z.w >> 16);
-                VectorNormal(&a, &b);
+                way.vx = (x >> 16) - (gScriptObject->x.w >> 16);
+                way.vy = (y >> 16) - (gScriptObject->y.w >> 16);
+                way.vz = (z >> 16) - (gScriptObject->z.w >> 16);
+                VectorNormal(&way, &b);
                 gScriptObject->x.w += b.vx * speed;
                 gScriptObject->y.w += b.vy * speed;
                 gScriptObject->z.w += b.vz * speed;
@@ -558,17 +558,17 @@ void evPartyControl(void) {
                 if (trail == 0) {
                     trailAdd(gScriptObjectIndex, 1);
                 }
-            } else if (d2 > 0xC8) {
+            } else if (distance2 > 0xC8) {
                 point = (gField.trailEnd[trail] - 1) & 0x7F;
                 angle = 0x64;
                 if (!(gFieldMap.grounds[gFieldMap.triangles[gTrails[trail][point].triangle].ground] & 0xC800) && !(gScriptObject->ground & 0xC800)) {
                     angle = 0x32;
                 }
                 for (i = 0; i < 0x80; i++) {
-                    a.vx = x - gTrails[trail][point].x;
-                    a.vy = y - gTrails[trail][point].y;
-                    a.vz = z - gTrails[trail][point].z;
-                    gte_ldlvl(&a);
+                    way.vx = x - gTrails[trail][point].x;
+                    way.vy = y - gTrails[trail][point].y;
+                    way.vz = z - gTrails[trail][point].z;
+                    gte_ldlvl(&way);
                     gte_sqr0();
                     gte_stlvnl(&b);
                     if (SquareRoot0(b.vx + b.vy + b.vz) < angle) {
@@ -579,17 +579,17 @@ void evPartyControl(void) {
             found:
                 gField.trailPoint[trail] = point;
                 speed = gScriptObject->speed - ((trail + 1) << 4);
-                if (d2 > 0xE6) {
+                if (distance2 > 0xE6) {
                     speed += gScriptObject->speed >> 1;
                     speed += 0x20;
                     gScriptObject->motion = gScriptObject->runMotion;
                     gScriptObject->state2.w |= 0x100;
                 }
-                if (d2 > 0x15E) {
+                if (distance2 > 0x15E) {
                     speed = gScriptObject->speed * 3;
                     gScriptObject->motion = gScriptObject->runMotion;
                     gScriptObject->state2.w |= 0x100;
-                } else if (d2 < 0xFA) {
+                } else if (distance2 < 0xFA) {
                     gScriptObject->motion = gScriptObject->walkMotion;
                     gScriptObject->state2.w |= 0x100;
                 }
@@ -600,15 +600,15 @@ void evPartyControl(void) {
                         gScriptObject->state.w |= 0x40000;
                     }
                 } else {
-                    d2 = length3(gTrails[trail][point].x - (gScriptObject->x.w >> 16), gTrails[trail][point].y - (gScriptObject->y.w >> 16), gTrails[trail][point].z - (gScriptObject->z.w >> 16));
-                    if ((d2 << 4) <= speed * 2) {
+                    distance2 = length3(gTrails[trail][point].x - (gScriptObject->x.w >> 16), gTrails[trail][point].y - (gScriptObject->y.w >> 16), gTrails[trail][point].z - (gScriptObject->z.w >> 16));
+                    if ((distance2 << 4) <= speed * 2) {
                         gScriptObject->state.w &= ~0x40000;
                     }
                 }
-                a.vx = gTrails[trail][point].x - (gScriptObject->x.w >> 16);
-                a.vy = gTrails[trail][point].y - (gScriptObject->y.w >> 16);
-                a.vz = gTrails[trail][point].z - (gScriptObject->z.w >> 16);
-                VectorNormal(&a, &b);
+                way.vx = gTrails[trail][point].x - (gScriptObject->x.w >> 16);
+                way.vy = gTrails[trail][point].y - (gScriptObject->y.w >> 16);
+                way.vz = gTrails[trail][point].z - (gScriptObject->z.w >> 16);
+                VectorNormal(&way, &b);
                 gScriptObject->x.w += b.vx * speed;
                 gScriptObject->y.w += b.vy * speed;
                 gScriptObject->z.w += b.vz * speed;
@@ -689,93 +689,93 @@ __asm__(".section .rodata\n.align 3\n.section .text"); /* the next jump table st
 
 /* Command 02: If: two values (byte 5, upper half: which of them are variables), the comparison (lower half), where to go on if it is not true. */
 void evIf(void) {
-    s32 b = 0;
-    s32 a = b;
+    s32 right = 0;
+    s32 left = right;
     s32 yes;
 
     switch (COMMAND[5] & 0xF0) {
     case 0:
-        a = variableGet(scriptArgU16(1));
-        b = variableGet(scriptArgU16(3));
+        left = variableGet(scriptArgU16(1));
+        right = variableGet(scriptArgU16(3));
         if (variableIsUnsigned(scriptArgU16(1)) != 0) {
-            b &= 0xFFFF;
+            right &= 0xFFFF;
         } else {
-            b = (s16)b;
+            right = (s16)right;
         }
         break;
     case 0x40:
-        a = variableGet(scriptArgU16(1));
-        b = scriptArgS16(3);
+        left = variableGet(scriptArgU16(1));
+        right = scriptArgS16(3);
         if (variableIsUnsigned(scriptArgU16(1)) != 0) {
-            b &= 0xFFFF;
+            right &= 0xFFFF;
         }
         break;
     case 0x80:
-        a = scriptArgS16(1);
-        b = variableGet(scriptArgU16(3));
+        left = scriptArgS16(1);
+        right = variableGet(scriptArgU16(3));
         if (variableIsUnsigned(scriptArgU16(3)) != 0) {
-            a &= 0xFFFF;
+            left &= 0xFFFF;
         }
         break;
     case 0xC0:
-        a = scriptArgS16(1);
-        b = scriptArgS16(3);
+        left = scriptArgS16(1);
+        right = scriptArgS16(3);
         break;
     }
     yes = 0;
     switch (COMMAND[5] & 0xF) {
     case 0:
-        if (a == b) {
+        if (left == right) {
             yes++;
         }
         break;
     case 1:
-        if (a != b) {
+        if (left != right) {
             yes++;
         }
         break;
     case 2:
-        if (a > b) {
+        if (left > right) {
             yes++;
         }
         break;
     case 3:
-        if (a < b) {
+        if (left < right) {
             yes++;
         }
         break;
     case 4:
-        if (a >= b) {
+        if (left >= right) {
             yes++;
         }
         break;
     case 5:
-        if (a <= b) {
+        if (left <= right) {
             yes++;
         }
         break;
     case 6:
-        if (a & b) {
+        if (left & right) {
             yes++;
         }
         break;
     case 7:
-        if (a != b) {
+        if (left != right) {
             yes++;
         }
         break;
     case 8:
-        if (a | b) {
+        if (left | right) {
             yes++;
         }
         break;
     case 9:
-        if (a & b) {
+        if (left & right) {
             yes++;
         }
         break;
     case 10:
-        if (~a & b) {
+        if (~left & right) {
             yes++;
         }
         break;
@@ -804,20 +804,20 @@ void evCall(void) {
 
 /* Command 0D: Return from it; or the end of the script. */
 void evReturn(void) {
-    FieldObject *c = gScriptObject;
-    u8 n = c->ncalls;
+    FieldObject *self = gScriptObject;
+    u8 n = self->ncalls;
 
     if (n == 0) {
         gScriptStops = 1;
-        c->scripts[c->slot].priority = 0xF;
+        self->scripts[self->slot].priority = 0xF;
         gScriptWaits = 1;
-        c->scripts[c->slot].entry = 0xFF;
+        self->scripts[self->slot].entry = 0xFF;
     } else {
-        FieldObject *d;
+        FieldObject *caller;
 
-        c->ncalls = n - 1;
-        d = gScriptObject;
-        d->pc = d->calls[d->ncalls];
+        self->ncalls = n - 1;
+        caller = gScriptObject;
+        caller->pc = caller->calls[caller->ncalls];
     }
 }
 
@@ -849,7 +849,7 @@ void evRestart(void) {
 /* Command 04: End all scripts of the object. What should end its calls as well (ncalls) hits object 8 of the area instead, whoever that is: a bug of the original. */
 s32 evEndAll(void) {
     s32 i;
-    FieldObject *q, *c, **pp;
+    FieldObject *object, *self, **objects;
 
     for (i = 0; i < 8; i++) {
         gScriptObject->scripts[i].awaited = 0;
@@ -862,15 +862,15 @@ s32 evEndAll(void) {
         gScriptObject->scripts[i].entry = 0xFF;
         gScriptObject->scripts[i].calledSlot = 0;
     }
-    c = gScriptObject;
-    pp = &gMapObjects;
-    q = (FieldObject *)(i * sizeof(FieldObject) + (s32)*pp); /* one behind the last: i is 8 here; FAKE: written so that the order stays */
-    q->ncalls = 0;
+    self = gScriptObject;
+    objects = &gMapObjects;
+    object = (FieldObject *)(i * sizeof(FieldObject) + (s32)*objects); /* one behind the last: i is 8 here; FAKE: written so that the order stays */
+    object->ncalls = 0;
     gScriptWaits = 1;
-    q->state.w &= ~0x80;
-    c->slot = 0;
-    c->pc = 0;
-    c->state.w &= ~1;
+    object->state.w &= ~0x80;
+    self->slot = 0;
+    self->pc = 0;
+    self->state.w &= ~1;
 }
 
 /* Argument of a script command that means an object. 0xFF, 0xFE, 0xFD: the first, second, third of the party, 0xFB: itself, from 0x80 on: a character. Returns 0xFF if there is none. */

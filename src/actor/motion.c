@@ -98,57 +98,57 @@ void actorStartMotion(Actor *actor, s32 number, s32 how) {
 
 /* Change two rotations so that it is the short way from one to the other. */
 void rotShortestWay(SVECTOR *a, SVECTOR *b) {
-    KeyVec d;
+    KeyVec way;
 
-    d.vx = b->vx - a->vx;
-    d.vy = b->vy - a->vy;
-    d.vz = b->vz - a->vz;
-    if (__builtin_abs(d.vx) >= 0x1000) {
+    way.vx = b->vx - a->vx;
+    way.vy = b->vy - a->vy;
+    way.vz = b->vz - a->vz;
+    if (__builtin_abs(way.vx) >= 0x1000) {
         LESS_THAN_A_TURN(b->vx)
         LESS_THAN_A_TURN(a->vx)
     }
-    if (__builtin_abs(d.vy) >= 0x1000) {
+    if (__builtin_abs(way.vy) >= 0x1000) {
         LESS_THAN_A_TURN(b->vy)
         LESS_THAN_A_TURN(a->vy)
     }
-    if (__builtin_abs(d.vz) >= 0x1000) {
+    if (__builtin_abs(way.vz) >= 0x1000) {
         LESS_THAN_A_TURN(b->vz)
         LESS_THAN_A_TURN(a->vz)
     }
-    d.vx = b->vx - a->vx;
-    d.vy = b->vy - a->vy;
-    d.vz = b->vz - a->vz;
-    SHORT_WAY(a->vx, b->vx, d.vx)
-    SHORT_WAY(a->vy, b->vy, d.vy)
-    SHORT_WAY(a->vz, b->vz, d.vz)
+    way.vx = b->vx - a->vx;
+    way.vy = b->vy - a->vy;
+    way.vz = b->vz - a->vz;
+    SHORT_WAY(a->vx, b->vx, way.vx)
+    SHORT_WAY(a->vy, b->vy, way.vy)
+    SHORT_WAY(a->vz, b->vz, way.vz)
 }
 
 /* The time in a motion goes on; at the end it begins again (Actor.loop) or stops. */
 void motionAdvance(Actor *actor, s16 *time, s16 *length, s16 *speed) {
-    s16 l = *length;
-    s16 s = *speed;
-    s16 d = s;
+    s16 framesLeft = *length;
+    s16 step = *speed;
+    s16 moved = step;
 
-    if (l < __builtin_abs(s)) {
-        if (s > 0) {
-            d = l;
+    if (framesLeft < __builtin_abs(step)) {
+        if (step > 0) {
+            moved = framesLeft;
         } else {
-            d = -l;
+            moved = -framesLeft;
         }
     }
-    *time += d;
+    *time += moved;
     if (actor->loop != 0) {
         if (*time < 0) {
-            *time += l;
-        } else if (*time >= l) {
-            *time -= l;
+            *time += framesLeft;
+        } else if (*time >= framesLeft) {
+            *time -= framesLeft;
         }
     } else {
         if (*time < 0) {
             *time = 0;
             *speed = 0;
-        } else if (*time >= l - 0x100) {
-            *time = l - 0x100;
+        } else if (*time >= framesLeft - 0x100) {
+            *time = framesLeft - 0x100;
             *speed = 0;
         }
     }
@@ -184,7 +184,7 @@ void actorUpdateMotion(Actor *actor) {
     SVECTOR rot, lastRot;
     VECTOR pos, lastPos;
     Bone *bone;
-    s32 n, i, m, dt;
+    s32 n, i, nwords, dt;
     s32 *keys, *lastKeys;
     s32 k, lastK;
     s32 time, length, lastTime, lastLength;
@@ -195,8 +195,8 @@ void actorUpdateMotion(Actor *actor) {
     n = actor->nbones;
     keys = actor->motion;
     lastKeys = actor->lastMotion;
-    m = BITS_WORDS(n);
-    for (i = 0; i < m; i++) {
+    nwords = BITS_WORDS(n);
+    for (i = 0; i < nwords; i++) {
         bits[i] = *keys++;
         lastBits[i] = *lastKeys++;
     }
@@ -276,70 +276,70 @@ void actorUpdateMotion(Actor *actor) {
 
 /* Turn and place of a bone: for a time that is a key frame. n: how many vectors of the frame are for the bones before it. */
 void motionKeyBone(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n) {
-    s16 *s;
+    s16 *values;
 
     time >>= 8;
     if (time == 0) {
-        s = (s16 *)&((KeyBone *)keys[0])[bone];
+        values = (s16 *)&((KeyBone *)keys[0])[bone];
         if (!p->info->flags.b.own) {
-            p->rot.vx = s[0];
-            p->rot.vy = s[1];
-            p->rot.vz = s[2];
+            p->rot.vx = values[0];
+            p->rot.vy = values[1];
+            p->rot.vz = values[2];
         }
-        p->pos.vx = s[3];
-        p->pos.vy = s[4];
-        p->pos.vz = s[5];
+        p->pos.vx = values[3];
+        p->pos.vy = values[4];
+        p->pos.vz = values[5];
         return;
     }
     if (bits[(bone * 2) >> 5] & 1) {
         if (!p->info->flags.b.own) {
-            s = (s16 *)&keys[time][n];
-            p->rot.vx = s[0];
-            p->rot.vy = s[1];
-            p->rot.vz = s[2];
+            values = (s16 *)&keys[time][n];
+            p->rot.vx = values[0];
+            p->rot.vy = values[1];
+            p->rot.vz = values[2];
         }
         n++;
     }
     if (bits[(bone * 2) >> 5] & 2) {
-        s = (s16 *)&keys[time][n];
-        p->pos.vx = s[0];
-        p->pos.vy = s[1];
-        p->pos.vz = s[2];
+        values = (s16 *)&keys[time][n];
+        p->pos.vx = values[0];
+        p->pos.vy = values[1];
+        p->pos.vz = values[2];
     }
 }
 
 /* The same to rot and pos. */
 void motionKeyPose(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos) {
-    s32 f = time >> 8;
-    KeyVec *s;
+    s32 key = time >> 8;
+    KeyVec *from;
 
-    if (f == 0) {
-        s = &((KeyBone *)keys[0])[bone].rot;
-        rot->vx = s[0].vx;
-        rot->vy = s[0].vy;
-        rot->vz = s[0].vz;
-        pos->vx = s[1].vx;
-        pos->vy = s[1].vy;
-        pos->vz = s[1].vz;
+    if (key == 0) {
+        from = &((KeyBone *)keys[0])[bone].rot;
+        rot->vx = from[0].vx;
+        rot->vy = from[0].vy;
+        rot->vz = from[0].vz;
+        pos->vx = from[1].vx;
+        pos->vy = from[1].vy;
+        pos->vz = from[1].vz;
         return;
     }
     if (bits[(bone * 2) >> 5] & 1) {
-        s = &keys[f][n];
+        from = &keys[key][n];
         n++;
     } else {
-        s = &((KeyBone *)keys[0])[bone].rot;
+        from = &((KeyBone *)keys[0])[bone].rot;
     }
-    rot->vx = s->vx;
-    rot->vy = s->vy;
-    rot->vz = s->vz;
+    rot->vx = from->vx;
+    rot->vy = from->vy;
+    rot->vz = from->vz;
     if (bits[(bone * 2) >> 5] & 2) {
-        s = &keys[f][n];
+        from = &keys[key][n];
     } else {
-        s = &((KeyBone *)keys[0])[bone].pos;
+        from = &((KeyBone *)keys[0])[bone].pos;
     }
-    pos->vx = s->vx;
-    pos->vy = s->vy;
-    pos->vz = s->vz;
+    pos->vx = from->vx;
+    pos->vy = from->vy;
+    pos->vz = from->vz;
 }
 
 /* The two key frames around the time; after the last one comes the first again. */
@@ -443,10 +443,10 @@ s32 boneCountChildren(ActorFile *file, s32 bone) {
 
 /* A point of the character (POINT_...) and the matrix of its bone, ... */
 void actorGetPoint(Actor *actor, s32 point, s32 *v, MATRIX **m) {
-    SVECTOR *p = &actor->model->places->points[point];
+    SVECTOR *place = &actor->model->places->points[point];
 
-    *v = (s32)p;
-    *m = &actor->bones[p->pad].world;
+    *v = (s32)place;
+    *m = &actor->bones[place->pad].world;
 }
 
 /* ... where it is in the world. */
@@ -464,8 +464,8 @@ void actorGetPointPos(Actor *actor, s32 point, VECTOR *pos) {
 /* The box around it, as it is now, but not turned: from the places of its bones. */
 void actorGetBox(Actor *actor, SVECTOR *min, SVECTOR *max) {
     SVECTOR lo, hi, r, v;
-    VECTOR o;
-    MATRIX m;
+    VECTOR turned;
+    MATRIX matrix;
     s32 unused[16]; /* FAKE: unused */
     s32 i;
 
@@ -474,36 +474,36 @@ void actorGetBox(Actor *actor, SVECTOR *min, SVECTOR *max) {
     r.vx = -actor->rot.vx;
     r.vy = -actor->rot.vy;
     r.vz = -actor->rot.vz;
-    RotMatrix(&r, &m);
-    m.t[0] = -actor->bones->local.t[0];
-    m.t[1] = 0;
-    m.t[2] = -actor->bones->local.t[2];
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    RotMatrix(&r, &matrix);
+    matrix.t[0] = -actor->bones->local.t[0];
+    matrix.t[1] = 0;
+    matrix.t[2] = -actor->bones->local.t[2];
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     for (i = 0; i < actor->nbones; i++) {
         v.vx = actor->bones[i].world.t[0] - (actor->pos.vx >> 12);
         v.vy = actor->bones[i].world.t[1] - (actor->pos.vy >> 12);
         v.vz = actor->bones[i].world.t[2] - (actor->pos.vz >> 12);
         gte_ldv0(&v);
         gte_rt();
-        gte_stlvnl(&o);
-        if (o.vx < lo.vx) {
-            lo.vx = o.vx;
+        gte_stlvnl(&turned);
+        if (turned.vx < lo.vx) {
+            lo.vx = turned.vx;
         }
-        if (o.vx > hi.vx) {
-            hi.vx = o.vx;
+        if (turned.vx > hi.vx) {
+            hi.vx = turned.vx;
         }
-        if (o.vy < lo.vy) {
-            lo.vy = o.vy;
+        if (turned.vy < lo.vy) {
+            lo.vy = turned.vy;
         }
-        if (o.vy > hi.vy) {
-            hi.vy = o.vy;
+        if (turned.vy > hi.vy) {
+            hi.vy = turned.vy;
         }
-        if (o.vz < lo.vz) {
-            lo.vz = o.vz;
+        if (turned.vz < lo.vz) {
+            lo.vz = turned.vz;
         }
-        if (o.vz > hi.vz) {
-            hi.vz = o.vz;
+        if (turned.vz > hi.vz) {
+            hi.vz = turned.vz;
         }
     }
     *min = lo;
@@ -534,8 +534,8 @@ void boneRestWorldMatrix(Actor *actor, s32 bone, MATRIX *matrix) {
 /* From now on its head turns to Actor.look. matrix: turns it before its own rotation, or 0. slow: up to 0xFFF, 0: as before. */
 void actorStartLook(Actor *actor, MATRIX *matrix, s32 slow) {
     s32 unused[2]; /* FAKE: unused */
-    VECTOR s, r, v;
-    MATRIX c, d;
+    VECTOR scale, r, v;
+    MATRIX restMatrix, inverse;
     s32 i;
 
     if ((u16)(slow - 1) < 0xFFF) {
@@ -543,21 +543,21 @@ void actorStartLook(Actor *actor, MATRIX *matrix, s32 slow) {
     }
     i = actor->model->places->points[POINT_HEAD].pad;
     if (!actor->bones[i].info->flags.b.own) {
-        boneRestWorldMatrix(actor, i, &c);
+        boneRestWorldMatrix(actor, i, &restMatrix);
         v.vx = 0;
         v.vy = 0;
         v.vz = 0x1000;
-        RotMatrix(&actor->rot, &d);
+        RotMatrix(&actor->rot, &inverse);
         if (matrix != NULL) {
-            MulMatrix2(matrix, &d);
+            MulMatrix2(matrix, &inverse);
         }
-        ApplyMatrixLV(&d, &v, &v);
-        s.vx = 0x1000000 / actor->scale.vx;
-        s.vy = 0x1000000 / actor->scale.vy;
-        s.vz = 0x1000000 / actor->scale.vz;
-        ScaleMatrix(&c, &s);
-        TransposeMatrix(&c, &d);
-        ApplyMatrixLV(&d, &v, &r);
+        ApplyMatrixLV(&inverse, &v, &v);
+        scale.vx = 0x1000000 / actor->scale.vx;
+        scale.vy = 0x1000000 / actor->scale.vy;
+        scale.vz = 0x1000000 / actor->scale.vz;
+        ScaleMatrix(&restMatrix, &scale);
+        TransposeMatrix(&restMatrix, &inverse);
+        ApplyMatrixLV(&inverse, &v, &r);
         VectorNormal(&r, &r);
         actor->headDir = r;
         actor->bones[i].info->flags.b.own = 1;
@@ -568,12 +568,12 @@ void actorStartLook(Actor *actor, MATRIX *matrix, s32 slow) {
 
 /* It looks straight ahead again, then the head moves with the motion as before. */
 void actorStopLook(Actor *actor, MATRIX *matrix) {
-    VECTOR p, v;
+    VECTOR headPos, v;
     MATRIX r;
     s32 i = actor->model->places->points[POINT_HEAD].pad;
 
     if (actor->bones[i].info->flags.b.own == 1) {
-        actorGetPointPos(actor, POINT_HEAD, &p);
+        actorGetPointPos(actor, POINT_HEAD, &headPos);
         v.vx = 0;
         v.vy = 0;
         v.vz = -0x1000;
@@ -582,23 +582,23 @@ void actorStopLook(Actor *actor, MATRIX *matrix) {
             MulMatrix2(matrix, &r);
         }
         ApplyMatrixLV(&r, &v, &v);
-        actor->look.vx = p.vx + v.vx;
-        actor->look.vy = p.vy + v.vy;
-        actor->look.vz = p.vz + v.vz;
+        actor->look.vx = headPos.vx + v.vx;
+        actor->look.vy = headPos.vy + v.vy;
+        actor->look.vz = headPos.vz + v.vz;
         actor->bones[i].info->flags.b.stop = 1;
     }
 }
 
 /* The rotation (x and z) that turns the y axis to v. */
 void rotToDirection(VECTOR *v, SVECTOR *rot) {
-    MATRIX m;
+    MATRIX matrix;
     VECTOR r;
 
     rot->vx = -ratan2(v->vz, v->vy);
     rot->vy = 0;
     rot->vz = 0;
-    RotMatrix(rot, &m);
-    ApplyMatrixLV(&m, v, &r);
+    RotMatrix(rot, &matrix);
+    ApplyMatrixLV(&matrix, v, &r);
     rot->vx = -rot->vx;
     rot->vz = -ratan2(r.vx, r.vy);
 }
@@ -606,23 +606,23 @@ void rotToDirection(VECTOR *v, SVECTOR *rot) {
 #define ABS(n) ((n) < 0 ? -(n) : (n))
 /* Bone.move of a head that looks at Actor.look: some of the way each frame, and not farther than a neck can. */
 void headLookMove(Actor *actor, Bone *unused, s32 bone) {
-    MATRIX m, r;
-    VECTOR d, v, u;
+    MATRIX matrix, r;
+    VECTOR scale, v, u;
     SVECTOR now, goal;
     s32 slow = actor->headSlow;
     s32 lo, hi, n;
 
-    boneRestWorldMatrix(actor, bone, &m);
+    boneRestWorldMatrix(actor, bone, &matrix);
     actorGetPointPos(actor, POINT_HEAD, &u);
     u.vx -= actor->look.vx;
     u.vy -= actor->look.vy;
     u.vz -= actor->look.vz;
     VectorNormal(&u, &u);
-    d.vx = 0x1000000 / actor->scale.vx;
-    d.vy = 0x1000000 / actor->scale.vy;
-    d.vz = 0x1000000 / actor->scale.vz;
-    ScaleMatrix(&m, &d);
-    TransposeMatrix(&m, &r);
+    scale.vx = 0x1000000 / actor->scale.vx;
+    scale.vy = 0x1000000 / actor->scale.vy;
+    scale.vz = 0x1000000 / actor->scale.vz;
+    ScaleMatrix(&matrix, &scale);
+    TransposeMatrix(&matrix, &r);
     ApplyMatrixLV(&r, &u, &v);
     VectorNormal(&v, &v);
     rotToDirection(&v, &goal);
@@ -642,9 +642,9 @@ void headLookMove(Actor *actor, Bone *unused, s32 bone) {
     }
     n = gFrames;
     u = actor->headDir;
-    d = v;
+    scale = v;
     for (; n != 0; n--) {
-        v = d;
+        v = scale;
         LoadAverage12(&actor->headDir, &v, slow, 0x1000 - slow, &v);
         VectorNormal(&v, &v);
         rotToDirection(&v, &now);
@@ -669,13 +669,13 @@ void headLookMove(Actor *actor, Bone *unused, s32 bone) {
     r.t[0] = actor->bones[bone].info->tx;
     r.t[1] = actor->bones[bone].info->ty;
     r.t[2] = actor->bones[bone].info->tz;
-    boneRestMatrix(actor, bone, &m);
-    MulMatrix(&r, &m);
+    boneRestMatrix(actor, bone, &matrix);
+    MulMatrix(&r, &matrix);
     actor->bones[bone].local = r;
-    d.vx = v.vx - u.vx;
-    d.vy = v.vy - u.vy;
-    d.vz = v.vz - u.vz;
-    if (ABS(d.vx) < 0x40 && ABS(d.vz) < 0x40) {
+    scale.vx = v.vx - u.vx;
+    scale.vy = v.vy - u.vy;
+    scale.vz = v.vz - u.vz;
+    if (ABS(scale.vx) < 0x40 && ABS(scale.vz) < 0x40) {
         actor->bones[bone].info->flags.b.turns = 0;
         if (actor->bones[bone].info->flags.b.stop) {
             actor->bones[bone].info->flags.b.stop = 0;

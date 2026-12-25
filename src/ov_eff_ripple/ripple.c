@@ -196,9 +196,9 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
-    s32 cx, cz;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
+    s32 cellX, cellZ;
     GroundCell *cell;
     s32 n;
 
@@ -212,18 +212,18 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -235,15 +235,15 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
-    s32 ox;
-    s32 oz;
-    s32 cx;
-    s32 cz;
+    s32 paintX;
+    s32 paintZ;
+    s32 cellX;
+    s32 cellZ;
     GroundCell *cell;
     s32 n;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->i[0]];
         v[1] = verts[q->i[1]];
@@ -257,21 +257,21 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         v[2].vz -= 0x1400;
         v[3].vx += 0x1400;
         v[3].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        v[3].vx += ox;
-        v[3].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
-        cz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cx, cz, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cx, cz, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cx, cz, &v[3], cell, q->uv3, &q->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        v[3].vx += paintX;
+        v[3].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
         q->clut = cell->clut;
         q->tpage = cell->tpage;
     }
@@ -280,11 +280,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) {
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
-    s32 cx, cz;
+    s32 cellX, cellZ;
     s32 n;
     GroundCell *cell;
 
@@ -298,18 +298,18 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c[0]);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c[1]);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c[2]);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c[0]);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c[1]);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c[2]);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -321,13 +321,13 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid) {
     SVECTOR v0, v1, v2, v3;
     u8 unused[48];
-    s32 ox, oz;
+    s32 paintX, paintZ;
     s32 n;
-    s32 cx, cz;
+    s32 cellX, cellZ;
     GroundCell *cell;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[quad->i[0]];
@@ -342,21 +342,21 @@ void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid)
         v2.vz -= 0x1400;
         v3.vx += 0x1400;
         v3.vz -= 0x1400;
-        v0.vx += ox;
-        v0.vz += oz;
-        v1.vx += ox;
-        v1.vz += oz;
-        v2.vx += ox;
-        v2.vz += oz;
-        v3.vx += ox;
-        v3.vz += oz;
-        cx = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
-        cz = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v0, cell, quad->uv0, &quad->c[0]);
-        groundPaintVertex(cx, cz, &v1, cell, quad->uv1, &quad->c[1]);
-        groundPaintVertex(cx, cz, &v2, cell, quad->uv2, &quad->c[2]);
-        groundPaintVertex(cx, cz, &v3, cell, quad->uv3, &quad->c[3]);
+        v0.vx += paintX;
+        v0.vz += paintZ;
+        v1.vx += paintX;
+        v1.vz += paintZ;
+        v2.vx += paintX;
+        v2.vz += paintZ;
+        v3.vx += paintX;
+        v3.vz += paintZ;
+        cellX = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
+        cellZ = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v0, cell, quad->uv0, &quad->c[0]);
+        groundPaintVertex(cellX, cellZ, &v1, cell, quad->uv1, &quad->c[1]);
+        groundPaintVertex(cellX, cellZ, &v2, cell, quad->uv2, &quad->c[2]);
+        groundPaintVertex(cellX, cellZ, &v3, cell, quad->uv3, &quad->c[3]);
         n--;
         quad->clut = cell->clut;
         quad->tpage = cell->tpage;
@@ -389,22 +389,22 @@ void meshCenter(Model *mesh, s32 *out) {
    apply the camera matrix and load the result into the GTE. */
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     VECTOR v;
-    MATRIX m0 = gIdentity;
-    MATRIX m1 = gIdentity;
-    MATRIX m2 = gIdentity;
+    MATRIX before = gIdentity;
+    MATRIX turned = gIdentity;
+    MATRIX after = gIdentity;
     MATRIX out;
 
     v.vx = -pos->vx;
     v.vy = -pos->vy;
     v.vz = -pos->vz;
-    TransMatrix(&m0, &v);
-    RotMatrix(rot, &m1);
+    TransMatrix(&before, &v);
+    RotMatrix(rot, &turned);
     v.vx = pos->vx + ofs->vx;
     v.vy = pos->vy + ofs->vy;
     v.vz = pos->vz + ofs->vz;
-    TransMatrix(&m2, &v);
-    CompMatrix(&m1, &m0, &out);
-    CompMatrix(&m2, &out, &out);
+    TransMatrix(&after, &v);
+    CompMatrix(&turned, &before, &out);
+    CompMatrix(&after, &out, &out);
     CompMatrix(gCameraMatrix, &out, &out);
     SetRotMatrix(&out);
     SetTransMatrix(&out);
@@ -413,23 +413,23 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
 /* Let model pb use the polygons of model pa: only its vertices are its own. */
 void modelCopyPrims(Model *pa, Model *pb) {
     s32 unused[2];
-    s32 *a = pa->prims;
+    s32 *words = pa->prims;
     s32 *b = pb->prims;
-    s32 n = *a++;
+    s32 n = *words++;
 
     b++;
     while (n != 0) {
-        switch (*(u16 *)a) {
+        switch (*(u16 *)words) {
         case 0x24:
         case 0x2C:
-            b[1] = a[1];
+            b[1] = words[1];
             break;
         case 0x34:
         case 0x3C:
-            b[1] = a[1];
+            b[1] = words[1];
             break;
         }
-        a += 2;
+        words += 2;
         n--;
         b += 2;
     }
@@ -439,7 +439,7 @@ void modelCopyPrims(Model *pa, Model *pb) {
  * it. */
 void commandNextStep(s32 arg) {
     s32 k, r;
-    s32 pr;
+    s32 bonePoint;
     MATRIX *matrix;
 
     gPoseTime = 0;
@@ -458,7 +458,7 @@ void commandNextStep(s32 arg) {
     case 3:
         gWho = lookupTarget(0);
         if (gWho != 0) {
-            actorGetPoint(gWho->actor, 0, &pr, &matrix);
+            actorGetPoint(gWho->actor, 0, &bonePoint, &matrix);
             gHandGoal.vx = matrix->t[0] - 0x200;
             gHandGoal.vy = matrix->t[1] - 0x400;
             gHandGoal.vz = matrix->t[2] + 0x200;
@@ -493,14 +493,14 @@ const s32 jtbl_801C8934_pad = 0;
 /* Put the effect and the water in the middle of the ground. */
 void rippleCenterSet(void) {
     BattleChar *caster = lookupCaster(0);
-    s32 a;
+    s32 viewAngle;
     gWho = caster;
     if (caster != 0) {
-        a = caster->actor->rot.vy;
-        rsin(a);
-        rcos(a);
-        rcos(a);
-        rsin(a);
+        viewAngle = caster->actor->rot.vy;
+        rsin(viewAngle);
+        rcos(viewAngle);
+        rcos(viewAngle);
+        rsin(viewAngle);
         gEffectPos.vx = 0;
         gEffectPos.vy = 0;
         gWaterPlace = gEffectPos;
@@ -581,12 +581,12 @@ typedef struct { u8 pad0[8]; s16 size, height; } RippleArg;
 /* Command RIPPLE: raise a square of the water to begin a wave. */
 void commandRipple(void *arg) {
     s32 i, j, x, y;
-    RippleArg *a = arg;
+    RippleArg *args = arg;
 
     gRippleRow = 0xC;
     gRippleColumn = 0xC;
-    gRippleSize = a->size;
-    gRippleHeight = a->height;
+    gRippleSize = args->size;
+    gRippleHeight = args->height;
     for (i = 0; i < gRippleSize; i++) {
         for (j = 0; j < gRippleSize; j++) {
             y = gRippleRow + (i - gRippleStart);
@@ -889,20 +889,20 @@ void rippleStep(void) {
 void pictureKeep(u32 *ot) {
     RECT rect;
     DISPENV env;
-    DR_MOVE *p;
-    DR_STP *q;
+    DR_MOVE *move;
+    DR_STP *stp;
     GetDispEnv(&env);
-    p = (DR_MOVE *)gPacket;
+    move = (DR_MOVE *)gPacket;
     rect = env.disp;
-    gPacket = (u8 *)(p + 1);
-    SetDrawMove(p, &rect, 0x1C0, 0x100);
-    AddPrim(ot, p);
-    q = (DR_STP *)gPacket;
-    gPacket = (u8 *)(q + 1);
-    setlen(q, 2);
-    q->code[0] = 0xE6000001;
-    q->code[1] = 0;
-    AddPrim(ot + 1, q);
+    gPacket = (u8 *)(move + 1);
+    SetDrawMove(move, &rect, 0x1C0, 0x100);
+    AddPrim(ot, move);
+    stp = (DR_STP *)gPacket;
+    gPacket = (u8 *)(stp + 1);
+    setlen(stp, 2);
+    stp->code[0] = 0xE6000001;
+    stp->code[1] = 0;
+    AddPrim(ot + 1, stp);
 }
 
 const s32 gHandPose1Space = 0;
@@ -934,16 +934,16 @@ s32 gUnusedADC8[14] RODATA = {0};
  * is moved in depth and shaded by its height in the ripple grid. */
 void rippleDrawGrid(s32 a, u32 *ot) {
     SVECTOR v[4];
-    MATRIX m = gGridMatrix;
-    POLY_GT4 *p;
+    MATRIX matrix = gGridMatrix;
+    POLY_GT4 *poly;
     s32 i, j, row, col, x, y, sx, sy;
     s32 w, h;
 
     w = 10;
     h = 7;
-    m.t[2] = ReadGeomScreen();
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    matrix.t[2] = ReadGeomScreen();
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     for (i = 0; i < 32; i++) {
         for (j = 0; j < 32; j++) {
             x = j * w;
@@ -970,38 +970,38 @@ void rippleDrawGrid(s32 a, u32 *ot) {
             col = j + 1;
             row = i + 1;
             v[3].vz = gWaterHeights[gGridOld][col][row];
-            p = (POLY_GT4 *)gPacket;
-            gPacket = (u8 *)(p + 1);
+            poly = (POLY_GT4 *)gPacket;
+            gPacket = (u8 *)(poly + 1);
             gte_ldv3(&v[0], &v[1], &v[2]);
             gte_rtpt();
-            gte_stsxy3_gt3(p);
+            gte_stsxy3_gt3(poly);
             gte_ldv0(&v[3]);
             gte_rtps();
-            gte_stsxy(&p->x3);
-            p->u0 = x & 0x3F;
-            p->v0 = y;
-            p->u1 = (x & 0x3F) + w;
-            p->v1 = y;
-            p->u2 = x & 0x3F;
-            p->v2 = y + h;
-            p->u3 = (x & 0x3F) + w;
-            p->v3 = y + h;
-            p->r0 = 0x80 - ((v[0].vz << 4) >> 8);
-            p->g0 = 0x80 - ((v[0].vz << 4) >> 8);
-            p->b0 = 0x80 - ((v[0].vz << 4) >> 8);
-            p->r1 = 0x80 - ((v[1].vz << 4) >> 8);
-            p->g1 = 0x80 - ((v[1].vz << 4) >> 8);
-            p->b1 = 0x80 - ((v[1].vz << 4) >> 8);
-            p->r2 = 0x80 - ((v[2].vz << 4) >> 8);
-            p->g2 = 0x80 - ((v[2].vz << 4) >> 8);
-            p->b2 = 0x80 - ((v[2].vz << 4) >> 8);
-            p->r3 = 0x80 - ((v[3].vz << 4) >> 8);
-            p->g3 = 0x80 - ((v[3].vz << 4) >> 8);
-            p->b3 = 0x80 - ((v[3].vz << 4) >> 8);
-            p->tpage = (((x & 0xFFF0) + 0x1C0) & 0x3FF) >> 6 | 0x130;
-            setlen(p, 12);
-            p->code = 0x3C;
-            AddPrim(ot + 4, p);
+            gte_stsxy(&poly->x3);
+            poly->u0 = x & 0x3F;
+            poly->v0 = y;
+            poly->u1 = (x & 0x3F) + w;
+            poly->v1 = y;
+            poly->u2 = x & 0x3F;
+            poly->v2 = y + h;
+            poly->u3 = (x & 0x3F) + w;
+            poly->v3 = y + h;
+            poly->r0 = 0x80 - ((v[0].vz << 4) >> 8);
+            poly->g0 = 0x80 - ((v[0].vz << 4) >> 8);
+            poly->b0 = 0x80 - ((v[0].vz << 4) >> 8);
+            poly->r1 = 0x80 - ((v[1].vz << 4) >> 8);
+            poly->g1 = 0x80 - ((v[1].vz << 4) >> 8);
+            poly->b1 = 0x80 - ((v[1].vz << 4) >> 8);
+            poly->r2 = 0x80 - ((v[2].vz << 4) >> 8);
+            poly->g2 = 0x80 - ((v[2].vz << 4) >> 8);
+            poly->b2 = 0x80 - ((v[2].vz << 4) >> 8);
+            poly->r3 = 0x80 - ((v[3].vz << 4) >> 8);
+            poly->g3 = 0x80 - ((v[3].vz << 4) >> 8);
+            poly->b3 = 0x80 - ((v[3].vz << 4) >> 8);
+            poly->tpage = (((x & 0xFFF0) + 0x1C0) & 0x3FF) >> 6 | 0x130;
+            setlen(poly, 12);
+            poly->code = 0x3C;
+            AddPrim(ot + 4, poly);
         }
     }
     pictureKeep(ot + 7);

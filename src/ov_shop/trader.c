@@ -43,7 +43,7 @@ void traderDrawDone(void) {
 void traderLoop(s32 mode) {
     s32 unused[2]; /* FAKE: unused stack slot */
     static const MATRIX m0 = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0x1F4, 0x200 } }; /* own copy: this was a separate source file */
-    MATRIX m = m0;
+    MATRIX matrix = m0;
 
     void (*cb)(void);
     s32 n = 0;
@@ -77,7 +77,7 @@ void traderLoop(s32 mode) {
         gOt = gTraderBuffer->ot;
         gOtFront = gTraderBuffer->ot;
         dbgSetOt(gTraderBuffer->ot + 2);
-        cameraUse(&m);
+        cameraUse(&matrix);
         frameUpdate();
         shopDrawBackground(gOt + 0xFF);
         if (k != 6) {
@@ -235,12 +235,12 @@ s32 traderPrice(s32 n) {
 
 /* As shopFillUsed; not used. */
 void traderFillUsed(s32 item, Element *element) {
-    s32 i, *p;
+    s32 i, *usedBy;
 
     i = 0;
-    p = gTraderUsedBy;
+    usedBy = gTraderUsedBy;
     do {
-        *p++ = traderCountInGrid(i, item, element);
+        *usedBy++ = traderCountInGrid(i, item, element);
         i++;
     } while (i < 0x2C);
 }
@@ -259,17 +259,17 @@ s32 traderColorNumber(u8 color) {
 
 /* As shopSumUsed; not used. */
 s32 traderSumUsed(void) {
-    s32 i, sum, *p;
+    s32 i, sum, *usedBy;
 
     sum = 0;
     i = 0;
-    p = gTraderUsedBy;
+    usedBy = gTraderUsedBy;
     do {
         if (charIsAvailable(i) != 0) {
-            sum += *p;
+            sum += *usedBy;
         }
         i++;
-        p++;
+        usedBy++;
     } while (i < 0x2C);
     gTraderUsedCount = sum;
     return sum;
@@ -290,12 +290,12 @@ void traderTakeElements(u8 *counts) {
 
 /* Make the list of what this trader has. */
 void traderMakeItemList(Trade *trades, s16 *list) {
-    s32 i, m;
+    s32 i, nothing;
 
     gTraderListLength = 0;
-    m = -1;
+    nothing = -1;
     for (i = 0xBF; i >= 0; i--)
-        list[i] = m;
+        list[i] = nothing;
     for (i = 0; i < 0x10; i++) {
         if (trades->item == 0)
             return;
@@ -312,12 +312,12 @@ void traderMakeItemList(Trade *trades, s16 *list) {
 
 /* Make the list of the elements that can be given. */
 void traderMakeElementList(s16 *list) {
-    s32 i, m;
+    s32 i, nothing;
 
     gTraderListLength = 0;
-    m = -1;
+    nothing = -1;
     for (i = 0xBF; i >= 0; i--)
-        list[i] = m;
+        list[i] = nothing;
     for (i = 0; i < 0xC0; i++) {
         if (gSave.elements[i] != 0) {
             s32 v = gSave.elements[i];
@@ -335,12 +335,12 @@ void traderMakeElementList(s16 *list) {
 /* No elements given. */
 void traderClearGiven(u8 *counts) {
     s32 i = 0xBF;
-    u8 *p = counts + i;
+    u8 *given = counts + i;
 
     do {
-        *p = 0;
+        *given = 0;
         i--;
-        p--;
+        given--;
     } while (i >= 0);
 }
 
@@ -389,8 +389,8 @@ void traderDrawInfo(void) {
     u8 num[0x10];
     u8 num2[8];
     s32 x1, y1, x2, y2, r, k;
-    u8 *a;
-    Trade *p;
+    u8 *label;
+    Trade *trade;
 
     x1 = 0x12C;
     y1 = 0x46;
@@ -401,20 +401,20 @@ void traderDrawInfo(void) {
     shopDrawText(shopMessage(gMenuTexts, 0x88), 0x134, 0xA6, 0x808080);
     formatText(num, "%9d", traderCountItem(traderChosenItem()));
     shopDrawFontDigits(0x17C, 0xA7, num, gOt + 5, 0x808080);
-    p = gTraderTable;
-    p += gTraderItem;
-    r = traderColorNumber(p->color);
+    trade = gTraderTable;
+    trade += gTraderItem;
+    r = traderColorNumber(trade->color);
     if (r != 0) {
         shopDrawText(shopMessage(gMenuTexts, r + 0xAA), 0x14E, 0xD2, 0x808080);
-        a = shopMessage(gMenuTexts, 0x89);
-        shopDrawText(a, shopTextWidth(shopMessage(gMenuTexts, r + 0xAA)) + 0x14E, 0xD2, 0x808080);
+        label = shopMessage(gMenuTexts, 0x89);
+        shopDrawText(label, shopTextWidth(shopMessage(gMenuTexts, r + 0xAA)) + 0x14E, 0xD2, 0x808080);
     } else {
         shopDrawText(shopMessage(gMenuTexts, 0x8A), 0x14E, 0xD2, 0x808080);
     }
     shopDrawText(shopMessage(gMenuTexts, 0x8B), x2 + 0x30, y2 + 0x1C, 0x808080);
-    p = gTraderTable;
-    p += gTraderItem;
-    formatText(num2, gFormatTraderCount, p->levels);
+    trade = gTraderTable;
+    trade += gTraderItem;
+    formatText(num2, gFormatTraderCount, trade->levels);
     shopDrawFontDigits(x2, y2 + 0x1C, num2, gOt + 5, 0x808080);
     k = traderChosenItem() * 3;
     shopDrawName(shopMessage(gTraderTexts, k), x1 + 8, y1 + 0x18, 0x808080);
@@ -426,8 +426,8 @@ void traderDrawInfo(void) {
 s32 traderDrawElements(s32 sel, s32 a) {
     u8 unused[0x18]; /* FAKE: unused stack slot */
     u8 buf[0x20];
-    u8 s[0x38];
-    s32 i, k2, j, k, y, t, id, col;
+    u8 text[0x38];
+    s32 i, lineY, j, k, y, t, id, col;
     u16 x = 0xA;
     u16 x2 = 0x5A;
     u16 y0 = 0x20;
@@ -441,7 +441,7 @@ s32 traderDrawElements(s32 sel, s32 a) {
     }
     for (i = 0; i < 0xB; i++) {
         y = y0 + i * 0x18;
-        k2 = i * 0x18 + 0xF;
+        lineY = i * 0x18 + 0xF;
         t = y + 0x18;
         k = 0;
         if (gTraderListTop + i >= gTraderListLength) {
@@ -467,14 +467,14 @@ s32 traderDrawElements(s32 sel, s32 a) {
                     k = j - 2;
                 }
             }
-            shopDrawPart(x + 0x36, y0 + k2 + 4, gShopWindowParts[k + 1], 3, gOt + 5, 0, col);
+            shopDrawPart(x + 0x36, y0 + lineY + 4, gShopWindowParts[k + 1], 3, gOt + 5, 0, col);
         }
     }
     if (gTraderNamesDrawn < 0xB) {
         lineListChange();
         lineListChange();
-        s[0] = 0;
-        if (lineListNextShop(s) == 0) {
+        text[0] = 0;
+        if (lineListNextShop(text) == 0) {
             gTraderNamesDrawn = 0xB;
         } else {
             gTraderNamesDrawn = gTraderNamesDrawn + 1;
@@ -492,7 +492,7 @@ const u8 gTimesSign[4] = ":\0\xAD\xD9";
 s32 traderDrawItems(s32 sel, s32 unused) {
     u8 num[0x10];
     u8 buf[0x38];
-    u8 s[0x70];
+    u8 text[0x70];
     s32 x;
     s32 y0 = 0x20;
     s32 y, t, i, id, r, w, col;
@@ -526,8 +526,8 @@ s32 traderDrawItems(s32 sel, s32 unused) {
         shopDrawFontDigits(x + 0x90, t, num, gOt + 5, col);
     }
     if (gTraderNamesDrawn < 0x10) {
-        s[0] = 0;
-        if (lineListNextShop(s) == 0) {
+        text[0] = 0;
+        if (lineListNextShop(text) == 0) {
             gTraderNamesDrawn = 0x10;
         } else {
             gTraderNamesDrawn = gTraderNamesDrawn + 1;
@@ -541,7 +541,7 @@ s32 traderDrawItems(s32 sel, s32 unused) {
 void traderGive(void) {
     u8 buf[8];
     s32 n, id, v;
-    u8 *p;
+    u8 *traderGiven;
     s32 x = 0x14;
     s32 y = 0x20;
 
@@ -594,9 +594,9 @@ void traderGive(void) {
             if (TRADE(gTraderItem)[0].color == 0 || (TRADE(gTraderItem)[0].color & gTraderElements[traderChosenElement()].color)) {
                 if (n < TRADE(gTraderItem)[0].levels) {
                     id = traderCountFree(traderChosenElement());
-                    p = &gTraderGiven[gTraderListTop + gTraderLine];
-                    if (id != *p) {
-                        (*p)++;
+                    traderGiven = &gTraderGiven[gTraderListTop + gTraderLine];
+                    if (id != *traderGiven) {
+                        (*traderGiven)++;
                     }
                     if (traderSumLevels(gTraderGiven) >= TRADE(gTraderItem)[0].levels) {
                         gTraderFrames = 0;
@@ -684,7 +684,7 @@ void traderChoose(void) {
 
 /* One frame of the trader; 1: leave. */
 s32 traderFrame(s32 unused) {
-    u8 *s;
+    u8 *question;
 
     switch (gTraderPage) {
     case 2:
@@ -695,8 +695,8 @@ s32 traderFrame(s32 unused) {
         break;
     case 0:
         shopDrawPart(0x114, 0x84, gShopWindowParts[0], 0x77, gOt + 5, 0, 0x808080);
-        s = shopMessage(gMenuTexts, 0x99);
-        shopDrawText(s, (0xB8 - shopTextWidth(shopMessage(gMenuTexts, 0x92))) / 2 + 0x114, 0x92, 0x808080);
+        question = shopMessage(gMenuTexts, 0x99);
+        shopDrawText(question, (0xB8 - shopTextWidth(shopMessage(gMenuTexts, 0x92))) / 2 + 0x114, 0x92, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 8), gTraderMessageX, gTraderMessageY, 0x808080);
         if (PAD.pressed & PAD_OK) {
             shopSound(8);

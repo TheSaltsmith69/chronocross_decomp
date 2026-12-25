@@ -95,24 +95,24 @@ void programFrame(void) {
 
 /* Task: fade the color of an actor to another one. */
 void colorFadeTask(ColorFade *fade) {
-    CVECTOR c;
+    CVECTOR color;
     Actor *actor;
 
     if (gFrames != 0) {
         actor = fade->target->actor;
         if (fade->duration != 0) {
-            c.r = fade->from.r + (fade->to.r - fade->from.r) * fade->time / fade->duration;
-            c.g = fade->from.g + (fade->to.g - fade->from.g) * fade->time / fade->duration;
-            c.b = fade->from.b + (fade->to.b - fade->from.b) * fade->time / fade->duration;
+            color.r = fade->from.r + (fade->to.r - fade->from.r) * fade->time / fade->duration;
+            color.g = fade->from.g + (fade->to.g - fade->from.g) * fade->time / fade->duration;
+            color.b = fade->from.b + (fade->to.b - fade->from.b) * fade->time / fade->duration;
         }
         fade->time += gFrames;
         if (fade->duration < fade->time) {
-            c = fade->to;
+            color = fade->to;
             taskFree(fade);
         }
-        actor->color.r = c.r;
-        actor->color.g = c.g;
-        actor->color.b = c.b;
+        actor->color.r = color.r;
+        actor->color.g = color.g;
+        actor->color.b = color.b;
     }
 }
 

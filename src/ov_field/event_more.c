@@ -78,42 +78,42 @@ end:
 
 /* Command FE 03: Something of the object is behind a surface (in water, for example): which axis, where. That part becomes an actor of its own. */
 void evSurface(void) {
-    s32 s; /* FAKE: an object, a number and a CharSlot, one after the other in the same register */
+    s32 self; /* FAKE: an object, a number and a CharSlot, one after the other in the same register */
     s32 r;
 
-    s = (s32)gScriptObject;
-    if (!((FieldObject *)s)->state.bit.split) {
-        if (((FieldObject *)s)->flags & 0x400000) {
-            s = objectPartyPlace(gScriptObjectIndex);
-            if (s == -1) {
+    self = (s32)gScriptObject;
+    if (!((FieldObject *)self)->state.bit.split) {
+        if (((FieldObject *)self)->flags & 0x400000) {
+            self = objectPartyPlace(gScriptObjectIndex);
+            if (self == -1) {
                 goto end;
             }
             {
                 s32 t = (s32)gCharSlots;
 
                 do { /* FAKE: only steers register allocation */
-                    s = s * 16;
+                    self = self * 16;
                 } while (0);
-                s = s + t;
+                self = self + t;
             }
-            r = (s32)actorMakeFixed(((CharSlot *)s)->model, 0);
+            r = (s32)actorMakeFixed(((CharSlot *)self)->model, 0);
             gScriptObject->actor2 = (Actor *)r;
             actorClearFlags((Actor *)r, ACTOR_SHADOW);
-            actorSetTexture(gScriptObject->actor2, 1, 0, ((CharSlot *)s)->x, ((CharSlot *)s)->y);
-            actorSetClut(gScriptObject->actor2, ((CharSlot *)s)->clutX, ((CharSlot *)s)->clutY);
+            actorSetTexture(gScriptObject->actor2, 1, 0, ((CharSlot *)self)->x, ((CharSlot *)self)->y);
+            actorSetClut(gScriptObject->actor2, ((CharSlot *)self)->clutX, ((CharSlot *)self)->clutY);
         } else {
-            s = ((FieldObject *)s)->model;
+            self = ((FieldObject *)self)->model;
             {
                 s32 t = (s32)gAreaModels;
 
-                s = s * 16;
-                s = s + t;
+                self = self * 16;
+                self = self + t;
             }
-            r = (s32)actorCreate(((CharSlot *)s)->model, 0);
+            r = (s32)actorCreate(((CharSlot *)self)->model, 0);
             gScriptObject->actor2 = (Actor *)r;
             actorClearFlags((Actor *)r, ACTOR_SHADOW);
-            actorSetTexture(gScriptObject->actor2, 1, 0, ((CharSlot *)s)->x, ((CharSlot *)s)->y);
-            actorSetClut(gScriptObject->actor2, ((CharSlot *)s)->clutX, ((CharSlot *)s)->clutY);
+            actorSetTexture(gScriptObject->actor2, 1, 0, ((CharSlot *)self)->x, ((CharSlot *)self)->y);
+            actorSetClut(gScriptObject->actor2, ((CharSlot *)self)->clutX, ((CharSlot *)self)->clutY);
         }
         gScriptObject->state.bit.split = 1;
         switch (gScriptCode[gScriptObject->pc + 1]) {
@@ -200,13 +200,13 @@ void evObjectTurnSteps(void) {
 
 /* Nothing waits for other colors. */
 void whiteListClear(void) {
-    s16 m;
+    s16 nobody;
     s32 i;
 
     gWhiteListNext = 0;
-    m = -1;
+    nobody = -1;
     for (i = 15; i >= 0; i--) {
-        gWhiteList[i].object = m;
+        gWhiteList[i].object = nobody;
     }
 }
 
@@ -628,15 +628,15 @@ void evVoiceKeep(void) {
 /* Command FE 34: From where the steps are heard: x, z, y, and how far. */
 void evStepsEar(void) {
     SVECTOR *v;
-    FieldState *s;
+    FieldState *state;
 
     gFieldEar.vx = scriptArgFlag(1, COMMAND[0xB], 0x80);
     v = &gFieldEar;
     v->vy = scriptArgFlag(5, COMMAND[0xB], 0x20);
     v->vz = scriptArgFlag(3, COMMAND[0xB], 0x40);
-    s = (FieldState *)((u8 *)v - 0x6A8); /* FAKE: &gField */
-    s->near = scriptArgFlag(7, COMMAND[0xB], 0x10);
-    s->far = scriptArgFlag(9, COMMAND[0xB], 8);
+    state = (FieldState *)((u8 *)v - 0x6A8); /* FAKE: &gField */
+    state->near = scriptArgFlag(7, COMMAND[0xB], 0x10);
+    state->far = scriptArgFlag(9, COMMAND[0xB], 8);
     gScriptObject->pc += 0xC;
 }
 
@@ -970,17 +970,17 @@ void evHeal(void) {
 
     switch (who) {
     case 0xF9: {
-        u32 a = gSave.recruited[0];
+        u32 recruitedBits = gSave.recruited[0];
         u32 b = gSave.recruited[1];
 
         for (i = 0; i < 0x20; i++) {
-            if (a & 1) {
+            if (recruitedBits & 1) {
                 gSave.chars[i].hp = gSave.chars[i].maxHp;
             }
             if ((b & 1) && i + 0x20 < 0x2C) {
                 gSave.chars[i + 0x20].hp = gSave.chars[i + 0x20].maxHp;
             }
-            a >>= 1;
+            recruitedBits >>= 1;
             b >>= 1;
         }
         break;
@@ -1034,17 +1034,17 @@ void evMakeIll(void) {
 
     switch (who) {
     case 0xF9: {
-        u32 a = gSave.recruited[0];
+        u32 recruitedBits = gSave.recruited[0];
         u32 b = gSave.recruited[1];
 
         for (i = 0; i < 0x20; i++) {
-            if (a & 1) {
+            if (recruitedBits & 1) {
                 gSave.chars[i].status |= ailments;
             }
             if ((b & 1) && i + 0x20 < 0x2C) {
                 gSave.chars[i + 0x20].status |= ailments;
             }
-            a >>= 1;
+            recruitedBits >>= 1;
             b >>= 1;
         }
         break;
@@ -1080,17 +1080,17 @@ void evCure(void) {
 
     switch (who) {
     case 0xF9: {
-        u32 a = gSave.recruited[0];
+        u32 recruitedBits = gSave.recruited[0];
         u32 b = gSave.recruited[1];
 
         for (i = 0; i < 0x20; i++) {
-            if (a & 1) {
+            if (recruitedBits & 1) {
                 gSave.chars[i].status &= (ailments ^ 0xFF) | ~0xFF;
             }
             if ((b & 1) && i + 0x20 < 0x2C) {
                 gSave.chars[i + 0x20].status &= (ailments ^ 0xFF) | ~0xFF;
             }
-            a >>= 1;
+            recruitedBits >>= 1;
             b >>= 1;
         }
         break;
@@ -1135,15 +1135,15 @@ void evHpSet(void) {
     s32 character = scriptCharNumber(scriptArg(3));
 
     if (character != 0xFF) {
-        s32 hp = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80);
+        s32 newHp = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80);
 
-        if (hp <= 0) {
-            hp = 1;
+        if (newHp <= 0) {
+            newHp = 1;
         }
-        if (gSave.chars[character].maxHp < hp) {
-            hp = gSave.chars[character].maxHp;
+        if (gSave.chars[character].maxHp < newHp) {
+            newHp = gSave.chars[character].maxHp;
         }
-        gSave.chars[character].hp = hp;
+        gSave.chars[character].hp = newHp;
     }
     gScriptObject->pc += 6;
 }
@@ -1153,12 +1153,12 @@ void evHpAdd(void) {
     s32 character = scriptCharNumber(scriptArg(3));
 
     if (character != 0xFF) {
-        s32 hp = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80) + gSave.chars[character].hp;
+        s32 newHp = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80) + gSave.chars[character].hp;
 
-        if (gSave.chars[character].maxHp < hp) {
-            hp = gSave.chars[character].maxHp;
+        if (gSave.chars[character].maxHp < newHp) {
+            newHp = gSave.chars[character].maxHp;
         }
-        gSave.chars[character].hp = hp;
+        gSave.chars[character].hp = newHp;
     }
     gScriptObject->pc += 6;
 }
@@ -1166,18 +1166,18 @@ void evHpAdd(void) {
 /* Command FE 3A: Less HP for a character, at least 1 is left; twice as much with burns (8). */
 void evHpSub(void) {
     s32 character = scriptCharNumber(scriptArg(3));
-    s32 hp;
+    s32 newHp;
 
     if (character != 0xFF) {
         if (((s32)gSave.chars[character].itemStatus | gSave.chars[character].status) & 8) {
-            hp = gSave.chars[character].hp - scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80) * 2;
+            newHp = gSave.chars[character].hp - scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80) * 2;
         } else {
-            hp = gSave.chars[character].hp - scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80);
+            newHp = gSave.chars[character].hp - scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80);
         }
-        if (hp <= 0) {
-            hp = 1;
+        if (newHp <= 0) {
+            newHp = 1;
         }
-        gSave.chars[character].hp = hp;
+        gSave.chars[character].hp = newHp;
     }
     gScriptObject->pc += 6;
 }
@@ -1364,7 +1364,7 @@ void evPartyBreakUp(void) {
     s32 i, j;
 
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
-        u32 a, b;
+        u32 recruited, b;
 
         for (i = 0; i < 0x2C; i++) {
             if ((u32)gSave.recruited[i >> 5] & (1 << (i & 0x1F))) {
@@ -1377,7 +1377,7 @@ void evPartyBreakUp(void) {
                 }
             }
         }
-        a = gSave.recruited[0];
+        recruited = gSave.recruited[0];
         b = gSave.recruited[1];
         gSave.recruited[0] = 1;
         gSave.recruited[1] = 0;
@@ -1385,7 +1385,7 @@ void evPartyBreakUp(void) {
         gSave.gone[0] = 0;
         gSave.gone[1] = 0;
         gSave.pinned[0] = 1;
-        gSave.oldFriends[0] = a;
+        gSave.oldFriends[0] = recruited;
         gSave.oldFriends[1] = b;
     } else {
         gSave.recruited[0] |= gSave.oldFriends[0];
@@ -1683,14 +1683,14 @@ void evSaveAtEnd(void) {
 /* Command FE 84: New Game+: keep the save data and choose a saved game. */
 void evNewGamePlus(void) {
     if (scriptNotNow() == 0) {
-        SaveData *p;
+        SaveData *data;
         FieldObject *object;
         s32 t;
 
         gNewGamePlusStarting = 1;
-        p = memTake(0x37D0, 0);
-        gOldSave = p;
-        *p = gSave;
+        data = memTake(0x37D0, 0);
+        gOldSave = data;
+        *data = gSave;
         menuProgramLoad(3);
         object = gScriptObject;
         t = object->pc;
@@ -1991,15 +1991,15 @@ void scriptRunCommands(s32 n) {
     busyTellScripts();
     for (i = 0; i < gCommandsLeft; i++) {
         FieldObject *object = gScriptObject;
-        u8 *p = gScriptCode;
+        u8 *code = gScriptCode;
 
-        p += object->pc;
-        if (*p == 0) {
+        code += object->pc;
+        if (*code == 0) {
             object->scripts[object->slot].priority = 0xF;
             object->scripts[object->slot].entry = 0xFF;
             return;
         }
-        gScriptCommands[*p]();
+        gScriptCommands[*code]();
         if (gScriptStops == 0) {
             i = 0;
             gCommandsLeft = 0xFFFF;

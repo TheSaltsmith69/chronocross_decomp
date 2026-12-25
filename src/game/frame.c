@@ -60,30 +60,30 @@ void blurMaskPicture(void) {
             for (j = 0; j < h / tileH; j++) {
                 s32 x = i * tileW;
                 s32 y = j * tileH;
-                POLY_FT4 *p = (POLY_FT4 *)gPacket;
+                POLY_FT4 *poly = (POLY_FT4 *)gPacket;
 
-                gPacket = (u8 *)(p + 1);
-                SetPolyFT4(p);
-                SetShadeTex(p, 1);
-                p->code |= 2;
-                p->u0 = (r.x + x) & 0x3F;
-                p->v0 = r.y + y;
-                p->u1 = ((r.x + x) & 0x3F) + tileW;
-                p->v1 = r.y + y;
-                p->u2 = (r.x + x) & 0x3F;
-                p->v2 = r.y + y + tileH;
-                p->u3 = ((r.x + x) & 0x3F) + tileW;
-                p->v3 = r.y + y + tileH;
-                p->x0 = x;
-                p->y0 = y;
-                p->x1 = x + tileW;
-                p->y1 = y;
-                p->x2 = x;
-                p->y2 = y + tileH;
-                p->x3 = x + tileW;
-                p->y3 = y + tileH;
-                p->tpage = GetTPage(2, 0, r.x + x, r.y);
-                AddPrim(gOtFront, p);
+                gPacket = (u8 *)(poly + 1);
+                SetPolyFT4(poly);
+                SetShadeTex(poly, 1);
+                poly->code |= 2;
+                poly->u0 = (r.x + x) & 0x3F;
+                poly->v0 = r.y + y;
+                poly->u1 = ((r.x + x) & 0x3F) + tileW;
+                poly->v1 = r.y + y;
+                poly->u2 = (r.x + x) & 0x3F;
+                poly->v2 = r.y + y + tileH;
+                poly->u3 = ((r.x + x) & 0x3F) + tileW;
+                poly->v3 = r.y + y + tileH;
+                poly->x0 = x;
+                poly->y0 = y;
+                poly->x1 = x + tileW;
+                poly->y1 = y;
+                poly->x2 = x;
+                poly->y2 = y + tileH;
+                poly->x3 = x + tileW;
+                poly->y3 = y + tileH;
+                poly->tpage = GetTPage(2, 0, r.x + x, r.y);
+                AddPrim(gOtFront, poly);
             }
         }
         stp = (DR_STP *)gPacket;
@@ -99,12 +99,12 @@ void blurMaskPicture(void) {
 void blurDraw(void) {
     DRAWENV env;
     RECT r;
-    MATRIX m;
+    MATRIX matrix;
     VECTOR t;
     SVECTOR v0, v1, v2, v3;
-    s32 dp, flg;
+    s32 depthPart, flg;
     s32 oldH, i, j, w, h, tileW, tileH;
-    POLY_FT4 *p;
+    POLY_FT4 *poly;
 
     GetDrawEnv(&env);
     r = env.clip;
@@ -114,33 +114,33 @@ void blurDraw(void) {
     oldH = ReadGeomScreen();
     tileW = 0x50;
     SetGeomScreen(0x400);
-    RotMatrixZYX(&gBlurRotation, &m);
+    RotMatrixZYX(&gBlurRotation, &matrix);
     t.vx = gBlurMove.vx;
     t.vy = gBlurMove.vy;
     t.vz = gBlurMove.vz + 0x1000;
-    TransMatrix(&m, &t);
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    TransMatrix(&matrix, &t);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     tileH = h;
     if (gPacket + w * sizeof(POLY_FT4) / tileW * h / tileH < gPacketEnd) {
         for (i = 0; i < w / tileW; i++) {
             for (j = 0; j < h / tileH; j++) {
-                p = (POLY_FT4 *)gPacket;
+                poly = (POLY_FT4 *)gPacket;
                 gPacket += sizeof(POLY_FT4);
-                SetPolyFT4(p);
-                SetShadeTex(p, 0);
-                p->code |= 2;
-                p->r0 = gBlurColor.r;
-                p->g0 = gBlurColor.g;
-                p->b0 = gBlurColor.b;
-                p->u0 = (r.x + i * tileW) & 0x3F;
-                p->v0 = r.y + j * tileH;
-                p->u1 = ((r.x + i * tileW) & 0x3F) + tileW;
-                p->v1 = r.y + j * tileH;
-                p->u2 = (r.x + i * tileW) & 0x3F;
-                p->v2 = r.y + j * tileH + tileH;
-                p->u3 = ((r.x + i * tileW) & 0x3F) + tileW;
-                p->v3 = r.y + j * tileH + tileH;
+                SetPolyFT4(poly);
+                SetShadeTex(poly, 0);
+                poly->code |= 2;
+                poly->r0 = gBlurColor.r;
+                poly->g0 = gBlurColor.g;
+                poly->b0 = gBlurColor.b;
+                poly->u0 = (r.x + i * tileW) & 0x3F;
+                poly->v0 = r.y + j * tileH;
+                poly->u1 = ((r.x + i * tileW) & 0x3F) + tileW;
+                poly->v1 = r.y + j * tileH;
+                poly->u2 = (r.x + i * tileW) & 0x3F;
+                poly->v2 = r.y + j * tileH + tileH;
+                poly->u3 = ((r.x + i * tileW) & 0x3F) + tileW;
+                poly->v3 = r.y + j * tileH + tileH;
                 v0.vx = (i * tileW - gScreenMiddleX) * 4;
                 v0.vy = (j * tileH - gScreenMiddleY) * 4;
                 v0.vz = 0;
@@ -153,9 +153,9 @@ void blurDraw(void) {
                 v3.vx = (i * tileW - gScreenMiddleX + tileW) * 4;
                 v3.vy = (j * tileH - gScreenMiddleY + tileH) * 4;
                 v3.vz = 0;
-                RotTransPers4(&v0, &v1, &v2, &v3, (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3, &dp, &flg);
-                p->tpage = GetTPage(2, gBlurBlend, r.x + i * tileW, r.y);
-                AddPrim(gOtFront + 1, p);
+                RotTransPers4(&v0, &v1, &v2, &v3, (s32 *)&poly->x0, (s32 *)&poly->x1, (s32 *)&poly->x2, (s32 *)&poly->x3, &depthPart, &flg);
+                poly->tpage = GetTPage(2, gBlurBlend, r.x + i * tileW, r.y);
+                AddPrim(gOtFront + 1, poly);
             }
         }
         /* bug: when there is no room for the packets these are not set back */
@@ -208,7 +208,7 @@ extern MemBlock *gMemFirst;
 /* Everything that the field, battles and menus have in common, once per frame. */
 void frameUpdate(void) {
     s16 count[8];
-    s32 i, d, total, largest, size;
+    s32 i, framesLeft, total, largest, size;
     MemBlock *block;
 
     if (PadChkVsync != 0) {    /* bug: () is missing, so this is always true */
@@ -243,12 +243,12 @@ void frameUpdate(void) {
         if (gSlowMotion >= 2) {
             slowMotion(gSlowMotion);
         } else if (gFrameVblanks != 0) {
-            d = gFrames - gFrameVblanks;
-            if (d <= 0) {
+            framesLeft = gFrames - gFrameVblanks;
+            if (framesLeft <= 0) {
                 gFrames = 1;
-                gFrameVblanksLeft = -d + 1;
+                gFrameVblanksLeft = -framesLeft + 1;
             } else {
-                gFrames = d + 1;
+                gFrames = framesLeft + 1;
                 gFrameVblanksLeft = 0;
             }
         }
@@ -417,7 +417,7 @@ extern MATRIX gNoRotation;             /* no rotation */
 /* Draw the characters that can be seen: twelve points of the box around each are tried. */
 void fightersDraw(void) {
     Actor *list[16];
-    MATRIX m;
+    MATRIX matrix;
     s32 unused[4];
     SVECTOR v[3];
     s32 unused2[18];
@@ -438,15 +438,15 @@ void fightersDraw(void) {
         gNoRotation.t[0] = actor->bones->local.t[0];
         gNoRotation.t[1] = 0;
         gNoRotation.t[2] = actor->bones->local.t[2];
-        RotMatrix(&actor->rot, &m);
-        m.t[0] = actor->pos.vx >> 12;
-        m.t[1] = actor->pos.vy >> 12;
-        m.t[2] = actor->pos.vz >> 12;
-        CompMatrix(&m, &gNoRotation, &m);
-        CompMatrix(gActorCamera, &m, &m);
+        RotMatrix(&actor->rot, &matrix);
+        matrix.t[0] = actor->pos.vx >> 12;
+        matrix.t[1] = actor->pos.vy >> 12;
+        matrix.t[2] = actor->pos.vz >> 12;
+        CompMatrix(&matrix, &gNoRotation, &matrix);
+        CompMatrix(gActorCamera, &matrix, &matrix);
         do { do { /* FAKE: the loops decide registers */
-            SetRotMatrix(&m);
-            SetTransMatrix(&m);
+            SetRotMatrix(&matrix);
+            SetTransMatrix(&matrix);
         } while (0); } while (0);
         for (j = 0; j != 4; j++) {
             switch (j) {
@@ -770,12 +770,12 @@ void instructionCacheFill(void);      /* 1,024 times nop, then the return */
 /* Empty the instruction cache: run a function that is as large as it and does nothing. The unpacker uses its
  * place as a window, so it is written again first. */
 void instructionCacheClear(void) {
-    s32 *p = (s32 *)instructionCacheFill;
+    s32 *word = (s32 *)instructionCacheFill;
     s32 i;
 
     EnterCriticalSection();
     for (i = 0; i != 0x400; i++) {
-        *p++ = 0;
+        *word++ = 0;
     }
     instructionCacheFill();
     ExitCriticalSection();

@@ -130,17 +130,17 @@ void evMoviePlayFlags(void) {
 
 /* Command 82: Size of an object. 1: x, 2: y, 4: z. */
 void evObjectScale(void) {
-    s32 a = scriptArgObject(2);
+    s32 number = scriptArgObject(2);
 
-    if (a != 0xFF) {
+    if (number != 0xFF) {
         if (gScriptCode[gScriptObject->pc + 1] & 1) {
-            gMapObjects[a].scale.vx = scriptArg(3);
+            gMapObjects[number].scale.vx = scriptArg(3);
         }
         if (gScriptCode[gScriptObject->pc + 1] & 2) {
-            gMapObjects[a].scale.vy = scriptArg(3);
+            gMapObjects[number].scale.vy = scriptArg(3);
         }
         if (gScriptCode[gScriptObject->pc + 1] & 4) {
-            gMapObjects[a].scale.vz = scriptArg(3);
+            gMapObjects[number].scale.vz = scriptArg(3);
         }
     }
     gScriptObject->pc += 5;
@@ -180,7 +180,7 @@ void evWindowPlace(void) {
 
 /* Command 61: Move the picture so that an object is in the middle, in some frames. */
 void evScrollToObject(void) {
-    s32 x, y, i, n, a, b;
+    s32 x, y, i, n, fromX, fromY;
 
     gField.bits.w |= 1;
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
@@ -211,16 +211,16 @@ void evScrollToObject(void) {
                 gField.scrollY.w = y;
                 gScriptObject->pc += 7;
             } else {
-                a = gLayerScroll[0] << 16;
-                b = gLayerScroll[1] << 16;
-                gField.scrollX.w = a;
-                gField.scrollY.w = b;
+                fromX = gLayerScroll[0] << 16;
+                fromY = gLayerScroll[1] << 16;
+                gField.scrollX.w = fromX;
+                gField.scrollY.w = fromY;
                 if (n == 0x7FFF) {
-                    n = length2((x - a) >> 16, (y - b) >> 16);
+                    n = length2((x - fromX) >> 16, (y - fromY) >> 16);
                 }
                 gField.scrollLeft = n;
-                gField.scrollStepX = (x - a) / n + 1;
-                gField.scrollStepY = (y - b) / n + 1;
+                gField.scrollStepX = (x - fromX) / n + 1;
+                gField.scrollStepY = (y - fromY) / n + 1;
                 gScriptObject->pc += 5;
             }
         } else {
@@ -240,15 +240,15 @@ void evScrollToObject(void) {
 
 /* Command 5E: Move the picture back to the leader, in some frames. */
 void evScrollToLeader(void) {
-    s32 x, y, a, b, tx, ty, n;
+    s32 x, y, fromX, fromY, toX, toY, n;
 
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
-        gField.scrollX.w = a = gLayerScroll[0] << 16;
-        gField.scrollY.w = b = gLayerScroll[1] << 16;
+        gField.scrollX.w = fromX = gLayerScroll[0] << 16;
+        gField.scrollY.w = fromY = gLayerScroll[1] << 16;
         gField.bits.w |= 1;
         objectToScreen(gField.leader, &x, &y, gField.followDy);
-        tx = (0xA0 - x) << 16;
-        ty = (0x78 - y) << 16;
+        toX = (0xA0 - x) << 16;
+        toY = (0x78 - y) << 16;
         n = scriptArg(2);
         if (n == 0) {
             gScriptObject->pc += 6;
@@ -258,11 +258,11 @@ void evScrollToLeader(void) {
             scrollStep(0);
         } else {
             if (n == 0x7FFF) {
-                n = length2((tx - a) >> 16, (ty - b) >> 16);
+                n = length2((toX - fromX) >> 16, (toY - fromY) >> 16);
             }
             gField.scrollLeft = n;
-            gField.scrollStepX = (tx - a) / n + 1;
-            gField.scrollStepY = (ty - b) / n + 1;
+            gField.scrollStepX = (toX - fromX) / n + 1;
+            gField.scrollStepY = (toY - fromY) / n + 1;
             gScriptObject->pc += 4;
         }
     } else if (gField.scrollLeft < 0) {
@@ -480,8 +480,8 @@ void evKeepAngle(void) {
 
 /* Command 46: Walk in a direction for some frames. */
 void evWalkAngle(void) {
-    VECTOR v, o;
-    s32 speed, x, z, d, k, angle, r;
+    VECTOR v, unit;
+    s32 speed, x, z, distance, k, angle, r;
 
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
         gScriptObject->scripts[gScriptObject->slot].left = scriptArg(4);
@@ -504,8 +504,8 @@ void evWalkAngle(void) {
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
     gScriptObject->state2.w |= 0x100;
-    d = length2(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
-    if (!(speed * 2 < d)) {
+    distance = length2(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
+    if (!(speed * 2 < distance)) {
         gScriptObject->motion = gScriptObject->standMotion;
         gScriptObject->state2.w |= 0x100;
         gScriptObject->pc += 2;
@@ -524,9 +524,9 @@ void evWalkAngle(void) {
             v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
             v.vy = 0;
             v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
-            VectorNormal(&v, &o);
-            gScriptObject->move.vx = o.vx * speed;
-            gScriptObject->move.vz = o.vz * speed;
+            VectorNormal(&v, &unit);
+            gScriptObject->move.vx = unit.vx * speed;
+            gScriptObject->move.vz = unit.vz * speed;
         }
         gScriptWaits++;
         if (gScriptObject->scripts[gScriptObject->slot].left == 0) {
@@ -540,8 +540,8 @@ void evWalkAngle(void) {
 
 /* Command BA: Fly in a direction for some frames: angle, angle up. (n << 13 should be n * 2, as for x and z: the goal is 4096 times too high.) */
 void evFlyAngle(void) {
-    VECTOR v, o;
-    s32 m, speed, x, y, z, d, angle, n;
+    VECTOR v, unit;
+    s32 distanceNow, speed, x, y, z, distance, angle, n;
 
     n = 1;
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
@@ -551,8 +551,8 @@ void evFlyAngle(void) {
     gScriptObject->flags |= 0x40;
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
         angle = scriptArg(2);
-        x = (((rcos(angle) * speed) / 16) * (m = n * 2)) / 0x1000 + gScriptObject->x.h.hi;
-        z = -(((rsin(angle) * speed) / 16) * m) / 0x1000 + gScriptObject->z.h.hi;
+        x = (((rcos(angle) * speed) / 16) * (distanceNow = n * 2)) / 0x1000 + gScriptObject->x.h.hi;
+        z = -(((rsin(angle) * speed) / 16) * distanceNow) / 0x1000 + gScriptObject->z.h.hi;
         y = (((rsin(scriptArg(4)) * speed) / 16) * (n << 13)) / 0x1000 + gScriptObject->y.h.hi;
         (gScriptObject->goals + gScriptObject->slot)->vx = x;
         (gScriptObject->goals + gScriptObject->slot)->vy = y;
@@ -571,8 +571,8 @@ void evFlyAngle(void) {
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
     gScriptObject->state2.w |= 0x100;
-    d = length3(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
-    if (!(speed * 2 < d)) {
+    distance = length3(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
+    if (!(speed * 2 < distance)) {
         gScriptObject->motion = gScriptObject->standMotion;
         gScriptObject->state2.w |= 0x100;
         gScriptObject->pc += 2;
@@ -583,10 +583,10 @@ void evFlyAngle(void) {
         v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
         v.vy = gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi;
         v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
-        VectorNormal(&v, &o);
-        gScriptObject->x.w += o.vx * speed;
-        gScriptObject->y.w += o.vy * speed;
-        gScriptObject->z.w += o.vz * speed;
+        VectorNormal(&v, &unit);
+        gScriptObject->x.w += unit.vx * speed;
+        gScriptObject->y.w += unit.vy * speed;
+        gScriptObject->z.w += unit.vz * speed;
         if (gScriptObject->state.bit.groundInAir) {
             objectFindFloor(gScriptObjectIndex, 0);
         }
@@ -602,8 +602,8 @@ void evFlyAngle(void) {
 
 /* Walk to x, z (kind 2: that far from here). */
 void objectWalkTo(s32 length) {
-    VECTOR v, o;
-    s32 speed, x, z, d, k, angle, r;
+    VECTOR v, unit;
+    s32 speed, x, z, distance, k, angle, r;
 
     speed = objectGetSpeed(gScriptObject);
     gScriptObject->state.bit.moved = 1;
@@ -628,8 +628,8 @@ void objectWalkTo(s32 length) {
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
     gScriptObject->state2.w |= 0x100;
-    d = length2(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
-    if (!(speed * 2 < d)) {
+    distance = length2(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
+    if (!(speed * 2 < distance)) {
         gScriptObject->x.w = gScriptObject->goals[gScriptObject->slot].vx << 16;
         gScriptObject->z.w = gScriptObject->goals[gScriptObject->slot].vz << 16;
         vectorClear(&gScriptObject->move);
@@ -651,9 +651,9 @@ void objectWalkTo(s32 length) {
             v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
             v.vy = 0;
             v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
-            VectorNormal(&v, &o);
-            gScriptObject->move.vx = o.vx * speed;
-            gScriptObject->move.vz = o.vz * speed;
+            VectorNormal(&v, &unit);
+            gScriptObject->move.vx = unit.vx * speed;
+            gScriptObject->move.vz = unit.vz * speed;
         }
         gScriptWaits++;
         if (gScriptObject->scripts[gScriptObject->slot].left == 0) {
@@ -667,8 +667,8 @@ void objectWalkTo(s32 length) {
 
 /* Walk to an object, until the two circles touch. */
 void objectWalkToObject(s32 length) {
-    VECTOR v, o;
-    s32 speed, n, d, dx, dz, angle, t;
+    VECTOR v, unit;
+    s32 speed, n, distance, dx, dz, angle, t;
 
     speed = objectGetSpeed(gScriptObject);
     n = scriptArgObject(2);
@@ -689,8 +689,8 @@ void objectWalkToObject(s32 length) {
         if (gScriptObject->scripts[gScriptObject->slot].keepAngle == 0 && gScriptObject->turnSpeed != 0) {
             gScriptObject->angle = (-ratan2(dz, dx) & 0xFFF) | 0x8000;
         }
-        d = length2(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
-        if (!(speed * 2 + (gMapObjects[n].radius + gScriptObject->radius * 16) < d)) {
+        distance = length2(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
+        if (!(speed * 2 + (gMapObjects[n].radius + gScriptObject->radius * 16) < distance)) {
             gScriptObject->motion = gScriptObject->standMotion;
             gScriptObject->state2.w |= 0x100;
             gScriptObject->pc += 3;
@@ -708,9 +708,9 @@ void objectWalkToObject(s32 length) {
                 v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
                 v.vy = 0;
                 v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
-                VectorNormal(&v, &o);
-                gScriptObject->move.vx = o.vx * speed;
-                gScriptObject->move.vz = o.vz * speed;
+                VectorNormal(&v, &unit);
+                gScriptObject->move.vx = unit.vx * speed;
+                gScriptObject->move.vz = unit.vz * speed;
             }
             gScriptWaits++;
             if (gScriptObject->scripts[gScriptObject->slot].left == 0) {

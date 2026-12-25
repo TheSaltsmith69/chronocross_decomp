@@ -64,8 +64,8 @@ void suckInPointSet(Particle *particle) {
 /* Start: add the commands, start the scripts and let the particles "spot" say where the target is sucked in. */
 void programStart(void) {
     s32 i;
-    u32 f;
-    u16 *p;
+    u32 pointSetter;
+    u16 *command;
     BattleChar *caster;
 
     toolsAddCommands(gEffectCommands);
@@ -80,11 +80,11 @@ void programStart(void) {
             i++;
         }
     }
-    f = (u32)suckInPointSet;
-    p = particleFindCommand(((ParticleGen *)resourceData(resourceFind(10, 0x746F7073)))->script, 0x48);
-    if (p != 0) {
-        p[2] = f;
-        p[3] = f >> 16;
+    pointSetter = (u32)suckInPointSet;
+    command = particleFindCommand(((ParticleGen *)resourceData(resourceFind(10, 0x746F7073)))->script, 0x48);
+    if (command != 0) {
+        command[2] = pointSetter;
+        command[3] = pointSetter >> 16;
     }
 }
 
@@ -107,13 +107,13 @@ void suckIn(s32 mode, EffectMsg *msg) {
 
 /* Suck a character into the point gSuckInPoint: a wave runs along the body and pulls the vertices it has passed. */
 void suckInTask(SuckIn *suck) {
-    VECTOR sq0, d0, vec;
-    SVECTOR sv;
-    VECTOR sq, d;
-    s32 n0, n1, lim, k;
+    VECTOR squares0, delta0, vec;
+    SVECTOR place;
+    VECTOR squares, delta;
+    s32 nverts, nverts2, lim, k;
     Actor *actor = suck->obj;
     SVECTOR *v;
-    s32 i, r, amp, a, w, ang, c;
+    s32 i, r, amp, part, w, ang, timeLeft;
 
     if (suck->t == 0) {
         s32 min = 0x7FFF;
@@ -125,14 +125,14 @@ void suckInTask(SuckIn *suck) {
         actorWorldMatrices(actor);
         gVertsOut = gVertsDrawn = gVertBuffer;
         gDepthsOut = gDepthsDrawn = gDepthBuffer;
-        actorCountVerts(actor, &n0);
+        actorCountVerts(actor, &nverts);
         v = gVertBuffer;
-        for (i = 0; i != n0; i++, v++) {
-            d0.vx = v->vx - gSuckInPoint.vx;
-            d0.vy = v->vy - gSuckInPoint.vy;
-            d0.vz = v->vz - gSuckInPoint.vz;
-            Square0(&d0, &sq0);
-            r = SquareRoot0(sq0.vx + sq0.vy + sq0.vz);
+        for (i = 0; i != nverts; i++, v++) {
+            delta0.vx = v->vx - gSuckInPoint.vx;
+            delta0.vy = v->vy - gSuckInPoint.vy;
+            delta0.vz = v->vz - gSuckInPoint.vz;
+            Square0(&delta0, &squares0);
+            r = SquareRoot0(squares0.vx + squares0.vy + squares0.vz);
             if (r < min) {
                 min = r;
             }
@@ -158,48 +158,48 @@ void suckInTask(SuckIn *suck) {
     gVertsOut = gVertsDrawn = gVertBuffer;
     gDepthsOut = gDepthsDrawn = gDepthBuffer;
     actorGetPointPos(actor, 9, &vec);
-    sv.vx = vec.vx;
-    sv.vy = vec.vy;
-    sv.vz = vec.vz;
-    lightsApply(&sv, 0);
+    place.vx = vec.vx;
+    place.vy = vec.vy;
+    place.vz = vec.vz;
+    lightsApply(&place, 0);
     if (actor->flags & 0x160) {
         actorSkin(actor, gVertsOut, gDepthsOut);
     } else {
-        s16 f;
+        s16 codes;
         s32 cnt = actorFileCountMeshes(actor->model);
 
-        f = 0;
+        codes = 0;
 
-        for (a = 0; a < cnt; a++) {
-            f |= (&actor->colors[0].cd)[a * 4];
+        for (part = 0; part < cnt; part++) {
+            codes |= (&actor->colors[0].cd)[part * 4];
         }
-        if (f & 0x60) {
+        if (codes & 0x60) {
             actorSkin(actor, gVertsOut, gDepthsOut);
         } else {
             actorTransformVerts(actor, &gVertsOut);
         }
     }
     actorGetBox(actor, &actor->min, &actor->max);
-    actorCountVerts(actor, &n1);
+    actorCountVerts(actor, &nverts2);
     amp = suck->amp;
     v = gVertBuffer;
     lim = (amp + amp / 2) * suck->t / suck->dur - (amp + amp / 2) + (actor->pos.vy >> 12) + amp / 2;
     k = suck->k;
-    for (i = 0; i != n1; i++, v++) {
-        d.vx = v->vx - gSuckInPoint.vx;
-        d.vy = v->vy - gSuckInPoint.vy;
-        d.vz = v->vz - gSuckInPoint.vz;
-        Square0(&d, &sq);
-        SquareRoot0(sq.vx + sq.vy + sq.vz);
+    for (i = 0; i != nverts2; i++, v++) {
+        delta.vx = v->vx - gSuckInPoint.vx;
+        delta.vy = v->vy - gSuckInPoint.vy;
+        delta.vz = v->vz - gSuckInPoint.vz;
+        Square0(&delta, &squares);
+        SquareRoot0(squares.vx + squares.vy + squares.vz);
         if (v->vy < lim) {
-            a = (v->vy + amp + (actor->pos.vy >> 12)) * suck->dur / (amp + amp / 2);
-            w = suck->t - a;
-            c = suck->dur - a;
-            w = (w << 10) / c;
+            part = (v->vy + amp + (actor->pos.vy >> 12)) * suck->dur / (amp + amp / 2);
+            w = suck->t - part;
+            timeLeft = suck->dur - part;
+            w = (w << 10) / timeLeft;
             ang = w + 0x400;
-            v->vx += d.vx * rcos(ang) / 4096;
-            v->vy += d.vy * rcos(ang) / 4096 + rcos(w * 2 + 0x400) * k / 4096;
-            v->vz += d.vz * rcos(ang) / 4096;
+            v->vx += delta.vx * rcos(ang) / 4096;
+            v->vy += delta.vy * rcos(ang) / 4096 + rcos(w * 2 + 0x400) * k / 4096;
+            v->vz += delta.vz * rcos(ang) / 4096;
         }
     }
     SetRotMatrix(gActorCamera);
@@ -218,9 +218,9 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
-    POLY_FT4 *p;
-    POLY_F4 *f;
-    DR_MOVE *m;
+    POLY_FT4 *polyTex;
+    POLY_F4 *polyFlat;
+    DR_MOVE *move;
     u32 *ot;
     s32 i;
 
@@ -232,68 +232,68 @@ void screenNegativeTask(s16 *task) {
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (POLY_FT4 *)gPacket;
+        polyTex = (POLY_FT4 *)gPacket;
         gPacket += sizeof(POLY_FT4);
-        SetPolyFT4(p);
-        p->r0 = 0x80;
-        p->g0 = 0x80;
-        p->b0 = 0x80;
-        p->code |= 2;
-        p->u0 = 0;
-        p->v0 = 0;
-        p->u1 = 64;
-        p->v1 = 0;
-        p->u2 = 0;
-        p->v2 = env.disp.h;
-        p->u3 = 64;
-        p->v3 = env.disp.h;
-        p->x0 = i * 64;
-        p->y0 = 0;
-        p->x1 = i * 64 + 64;
-        p->y1 = 0;
-        p->x2 = i * 64;
-        p->y2 = env.disp.h;
-        p->x3 = i * 64 + 64;
-        p->y3 = env.disp.h;
-        p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
-        AddPrim(ot, p);
-        f = (POLY_F4 *)gPacket;
+        SetPolyFT4(polyTex);
+        polyTex->r0 = 0x80;
+        polyTex->g0 = 0x80;
+        polyTex->b0 = 0x80;
+        polyTex->code |= 2;
+        polyTex->u0 = 0;
+        polyTex->v0 = 0;
+        polyTex->u1 = 64;
+        polyTex->v1 = 0;
+        polyTex->u2 = 0;
+        polyTex->v2 = env.disp.h;
+        polyTex->u3 = 64;
+        polyTex->v3 = env.disp.h;
+        polyTex->x0 = i * 64;
+        polyTex->y0 = 0;
+        polyTex->x1 = i * 64 + 64;
+        polyTex->y1 = 0;
+        polyTex->x2 = i * 64;
+        polyTex->y2 = env.disp.h;
+        polyTex->x3 = i * 64 + 64;
+        polyTex->y3 = env.disp.h;
+        polyTex->tpage = GetTPage(2, 2, 0x1C0, 0x100);
+        AddPrim(ot, polyTex);
+        polyFlat = (POLY_F4 *)gPacket;
         gPacket += sizeof(POLY_F4);
-        SetPolyF4(f);
-        f->r0 = 0xFF;
-        f->g0 = 0xFF;
-        f->b0 = 0xFF;
-        f->x0 = i * 64;
-        f->y0 = 0;
-        f->x1 = i * 64 + 64;
-        f->y1 = 0;
-        f->x2 = i * 64;
-        f->y2 = env.disp.h;
-        f->x3 = i * 64 + 64;
-        f->y3 = env.disp.h;
-        AddPrim(ot, f);
+        SetPolyF4(polyFlat);
+        polyFlat->r0 = 0xFF;
+        polyFlat->g0 = 0xFF;
+        polyFlat->b0 = 0xFF;
+        polyFlat->x0 = i * 64;
+        polyFlat->y0 = 0;
+        polyFlat->x1 = i * 64 + 64;
+        polyFlat->y1 = 0;
+        polyFlat->x2 = i * 64;
+        polyFlat->y2 = env.disp.h;
+        polyFlat->x3 = i * 64 + 64;
+        polyFlat->y3 = env.disp.h;
+        AddPrim(ot, polyFlat);
         {
-            DR_STP *s = (DR_STP *)gPacket;
+            DR_STP *stp = (DR_STP *)gPacket;
             gPacket += sizeof(DR_STP);
-            s->tag.len = 2;
-            s->code[0] = 0xE6000000;
-            s->code[1] = 0;
-            AddPrim(ot, s);
+            stp->tag.len = 2;
+            stp->code[0] = 0xE6000000;
+            stp->code[1] = 0;
+            AddPrim(ot, stp);
         }
         rect = env.disp;
         rect.w = 64;
         rect.x += i * 64;
-        m = (DR_MOVE *)gPacket;
+        move = (DR_MOVE *)gPacket;
         gPacket += 0x18;
-        SetDrawMove(m, &rect, 0x1C0, 0x100);
-        AddPrim(ot, m);
+        SetDrawMove(move, &rect, 0x1C0, 0x100);
+        AddPrim(ot, move);
         {
-            DR_STP *s = (DR_STP *)gPacket;
+            DR_STP *stp = (DR_STP *)gPacket;
             gPacket += sizeof(DR_STP);
-            s->tag.len = 2;
-            s->code[0] = 0xE6000001;
-            s->code[1] = 0;
-            AddPrim(ot, s);
+            stp->tag.len = 2;
+            stp->code[0] = 0xE6000001;
+            stp->code[1] = 0;
+            AddPrim(ot, stp);
         }
     }
 }

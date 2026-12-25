@@ -25,17 +25,17 @@
 /* Draw the ground of the battle, for a task with the ordering table as its argument. */
 void groundDraw(Ground *g, u32 *ot) {
     s16 box[4];
-    CVECTOR c;
+    CVECTOR color;
 
     memset(box, 0, 8);
     if (!(g->flags & 1)) {
         gGroundTranslucent = g->flags & 2;
         gGroundHow = 0;
-        c.r = g->color.r;
-        c.g = g->color.g;
-        c.b = g->color.b;
+        color.r = g->color.r;
+        color.g = g->color.g;
+        color.b = g->color.b;
         gGroundDepth = gGroundDepthNext;
-        gGroundColor = *(s32 *)&c;
+        gGroundColor = *(s32 *)&color;
         if (gFogOn != 0) {
             groundDrawFlatFog(g->verts, g->nprims4, g->prims4, ot);
             if (g->flags & 0x8000) {
@@ -58,15 +58,15 @@ void groundDraw(Ground *g, u32 *ot) {
 
 /* The same with a hole, for effects that draw a part of the ground themselves. */
 void groundDrawWithHole(Ground *g, u32 *ot, s16 *box) {
-    CVECTOR c;
+    CVECTOR color;
 
     gGroundHow = 0;
     gGroundTranslucent = g->flags & 2;
-    c.r = g->color.r;
-    c.g = g->color.g;
-    c.b = g->color.b;
+    color.r = g->color.r;
+    color.g = g->color.g;
+    color.b = g->color.b;
     gGroundDepth = gGroundDepthNext;
-    gGroundColor = *(s32 *)&c;
+    gGroundColor = *(s32 *)&color;
     if (gFogOn != 0) {
         groundDrawFlatFog(g->verts, g->nprims4, g->prims4, ot);
         if (g->flags & 0x8000) {
@@ -88,17 +88,17 @@ void groundDrawWithHole(Ground *g, u32 *ot, s16 *box) {
 
 /* Draw the triangles of one color each that are not in the grid. */
 void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
-    CVECTOR o[2];
+    CVECTOR mixed[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col;
-    POLY_FT3 *p = (POLY_FT3 *)gPacket;
+    POLY_FT3 *poly = (POLY_FT3 *)gPacket;
     s32 i;
-    s16 d, h1, h2;
+    s16 groundDepth, translucent, groundHow;
 
-    d = gGroundDepth;
+    groundDepth = gGroundDepth;
     col = gGroundColor;
-    h1 = gGroundTranslucent;
-    h2 = gGroundHow;
+    translucent = gGroundTranslucent;
+    groundHow = gGroundHow;
     for (i = n; i != 0; i--, f++) {
         gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
         gte_rtpt();
@@ -112,47 +112,47 @@ void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
         if (flg < 0) {
             continue;
         }
-        gte_stsxy3_ft3(p);
+        gte_stsxy3_ft3(poly);
         gte_avsz3();
-        p->tag.len = 7;
+        poly->tag.len = 7;
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) {
             continue;
         }
-        copyUV3(p, f);
-        colorMul(&o[0], (CVECTOR *)&col, &f->c);
-        *(CVECTOR *)&p->r0 = o[0];
-        setPolyFT3(p);
-        if (h1 & 0xFFFF) {
-            SetSemiTrans(p, 1);
+        copyUV3(poly, f);
+        colorMul(&mixed[0], (CVECTOR *)&col, &f->c);
+        *(CVECTOR *)&poly->r0 = mixed[0];
+        setPolyFT3(poly);
+        if (translucent & 0xFFFF) {
+            SetSemiTrans(poly, 1);
         }
-        setABR(p, h2);
+        setABR(poly, groundHow);
         {
-            u32 *q = (u32 *)((d << 2) + ((otz << 2) + (u32)ot));
+            u32 *otEntry = (u32 *)((groundDepth << 2) + ((otz << 2) + (u32)ot));
 
-            *(u32 *)p->tag.addr = (*q & 0xFFFFFF) | 0x7000000;
-            *q = (u32)p & 0xFFFFFF;
+            *(u32 *)poly->tag.addr = (*otEntry & 0xFFFFFF) | 0x7000000;
+            *otEntry = (u32)poly & 0xFFFFFF;
         }
-        p++;
+        poly++;
     }
-    gPacket = (u8 *)p;
+    gPacket = (u8 *)poly;
 }
 
 /* Draw the shaded triangles that are not in the grid. */
 void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
-    CVECTOR o0[2], o1[2], o2[2];
+    CVECTOR color0[2], color1[2], color2[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col;
-    POLY_GT3 *p = (POLY_GT3 *)gPacket;
+    POLY_GT3 *poly = (POLY_GT3 *)gPacket;
     s32 i;
-    s16 d;
-    u16 h1, h2;
+    s16 groundDepth;
+    u16 translucent, groundHow;
 
-    d = gGroundDepth;
+    groundDepth = gGroundDepth;
     col = gGroundColor;
-    h1 = gGroundTranslucent;
-    h2 = gGroundHow;
+    translucent = gGroundTranslucent;
+    groundHow = gGroundHow;
     for (i = n; i != 0; i--, f++) {
         gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
         gte_rtpt();
@@ -165,44 +165,44 @@ void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
         if (flg < 0) {
             continue;
         }
-        gte_stsxy3_gt3(p);
+        gte_stsxy3_gt3(poly);
         gte_avsz3();
-        p->tag.len = 7;
+        poly->tag.len = 7;
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) {
             continue;
         }
-        copyUV3(p, f);
-        colorMul(&o0[0], (CVECTOR *)&col, &f->c[0]);
-        colorMul(&o1[0], (CVECTOR *)&col, &f->c[1]);
-        colorMul(&o2[0], (CVECTOR *)&col, &f->c[2]);
-        setColor3(p, o0[0], o1[0], o2[0]);
-        setPolyGT3(p);
-        AddPrim(&ot[otz] + d, p);
-        if (h1) {
-            SetSemiTrans(p, 1);
+        copyUV3(poly, f);
+        colorMul(&color0[0], (CVECTOR *)&col, &f->c[0]);
+        colorMul(&color1[0], (CVECTOR *)&col, &f->c[1]);
+        colorMul(&color2[0], (CVECTOR *)&col, &f->c[2]);
+        setColor3(poly, color0[0], color1[0], color2[0]);
+        setPolyGT3(poly);
+        AddPrim(&ot[otz] + groundDepth, poly);
+        if (translucent) {
+            SetSemiTrans(poly, 1);
         }
-        setABR(p, h2);
-        p++;
+        setABR(poly, groundHow);
+        poly++;
     }
-    gPacket = (u8 *)p;
+    gPacket = (u8 *)poly;
 }
 
 /* As groundDrawShaded, with fog. */
 void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
-    CVECTOR o0[2], o1[2], o2[2];
+    CVECTOR color0[2], color1[2], color2[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
-    s32 flg, otz, col, dp;
-    POLY_GT3 *p = (POLY_GT3 *)gPacket;
+    s32 flg, otz, col, depthPart;
+    POLY_GT3 *poly = (POLY_GT3 *)gPacket;
     s32 i;
-    s16 d;
-    u16 h1, h2;
+    s16 groundDepth;
+    u16 translucent, groundHow;
 
-    d = gGroundDepth;
+    groundDepth = gGroundDepth;
     col = gGroundColor;
-    h1 = gGroundTranslucent;
-    h2 = gGroundHow;
+    translucent = gGroundTranslucent;
+    groundHow = gGroundHow;
     for (i = n; i != 0; i--, f++) {
         gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
         gte_rtpt();
@@ -216,47 +216,47 @@ void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
         if (flg < 0) {
             continue;
         }
-        gte_stsxy3_gt3(p);
+        gte_stsxy3_gt3(poly);
         gte_avsz3();
-        p->tag.len = 7;
+        poly->tag.len = 7;
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) {
             continue;
         }
-        copyUV3(p, f);
-        colorMul(&o0[0], (CVECTOR *)&col, &f->c[0]);
-        colorMul(&o1[0], (CVECTOR *)&col, &f->c[1]);
-        colorMul(&o2[0], (CVECTOR *)&col, &f->c[2]);
-        gte_stdp(&dp);
-        DpqColor(&o0[0], dp, (CVECTOR *)&p->r0);
-        DpqColor(&o1[0], dp, (CVECTOR *)&p->r1);
-        DpqColor(&o2[0], dp, (CVECTOR *)&p->r2);
-        setPolyGT3(p);
-        AddPrim(&ot[otz] + d, p);
-        if (h1) {
-            SetSemiTrans(p, 1);
+        copyUV3(poly, f);
+        colorMul(&color0[0], (CVECTOR *)&col, &f->c[0]);
+        colorMul(&color1[0], (CVECTOR *)&col, &f->c[1]);
+        colorMul(&color2[0], (CVECTOR *)&col, &f->c[2]);
+        gte_stdp(&depthPart);
+        DpqColor(&color0[0], depthPart, (CVECTOR *)&poly->r0);
+        DpqColor(&color1[0], depthPart, (CVECTOR *)&poly->r1);
+        DpqColor(&color2[0], depthPart, (CVECTOR *)&poly->r2);
+        setPolyGT3(poly);
+        AddPrim(&ot[otz] + groundDepth, poly);
+        if (translucent) {
+            SetSemiTrans(poly, 1);
         }
-        setABR(p, h2);
-        p++;
+        setABR(poly, groundHow);
+        poly++;
     }
-    gPacket = (u8 *)p;
+    gPacket = (u8 *)poly;
 }
 
 /* As groundDrawFlat, with fog: each corner has its own then. */
 void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
-    CVECTOR o0[2];
+    CVECTOR mixed[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
-    s32 flg, otz, col, dp;
-    POLY_GT3 *p = (POLY_GT3 *)gPacket;
+    s32 flg, otz, col, depthPart;
+    POLY_GT3 *poly = (POLY_GT3 *)gPacket;
     s32 i;
-    s16 d;
-    u16 h1, h2;
+    s16 groundDepth;
+    u16 translucent, groundHow;
 
-    d = gGroundDepth;
+    groundDepth = gGroundDepth;
     col = gGroundColor;
-    h1 = gGroundTranslucent;
-    h2 = gGroundHow;
+    translucent = gGroundTranslucent;
+    groundHow = gGroundHow;
     for (i = n; i != 0; i--, f++) {
         gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
         gte_rtpt();
@@ -270,29 +270,29 @@ void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
         if (flg < 0) {
             continue;
         }
-        gte_stsxy3_gt3(p);
+        gte_stsxy3_gt3(poly);
         gte_avsz3();
-        p->tag.len = 7;
+        poly->tag.len = 7;
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) {
             continue;
         }
-        colorMul(&o0[0], (CVECTOR *)&col, &f->c);
-        gte_stdp(&dp);
-        DpqColor(&o0[0], dp, (CVECTOR *)&p->r0);
-        DpqColor(&o0[0], dp, (CVECTOR *)&p->r1);
-        DpqColor(&o0[0], dp, (CVECTOR *)&p->r2);
-        copyUV3(p, f);
-        setPolyGT3(p);
-        AddPrim(&ot[otz] + d, p);
-        if (h1) {
-            SetSemiTrans(p, 1);
+        colorMul(&mixed[0], (CVECTOR *)&col, &f->c);
+        gte_stdp(&depthPart);
+        DpqColor(&mixed[0], depthPart, (CVECTOR *)&poly->r0);
+        DpqColor(&mixed[0], depthPart, (CVECTOR *)&poly->r1);
+        DpqColor(&mixed[0], depthPart, (CVECTOR *)&poly->r2);
+        copyUV3(poly, f);
+        setPolyGT3(poly);
+        AddPrim(&ot[otz] + groundDepth, poly);
+        if (translucent) {
+            SetSemiTrans(poly, 1);
         }
-        setABR(p, h2);
-        p++;
+        setABR(poly, groundHow);
+        poly++;
     }
-    gPacket = (u8 *)p;
+    gPacket = (u8 *)poly;
 }
 
 /* Draw the cells of the grid, but not those inside box (left, front, right, back). Cells close to the camera
@@ -300,21 +300,21 @@ void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
  * hide the gaps to the neighbors, which may not be cut. */
 void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
     SVECTOR v[4];
-    CVECTOR k0[1], k1[1], k2[1], k3[1];
+    CVECTOR color0[1], color1[1], color2[1], color3[1];
     s32 sz[4];
     GroundCell cell;
     s32 sxy[9];
-    CVECTOR m[5];
+    CVECTOR middle[5];
     s32 z, col, y, n;
     u16 semi = gGroundTranslucent;
     s16 abr = gGroundHow;
-    u8 ua, va, ub, vb, uc, vc, ud, vd, ue, ve;
+    u8 uTop, vTop, uLeft, vLeft, uRight, vRight, uBottom, vBottom, uMiddle, vMiddle;
     s16 pri = gGroundDepth;
     s32 x, i, j, k;
-    POLY_GT4 *p;
+    POLY_GT4 *poly;
 
     n = 0;
-    p = (POLY_GT4 *)gPacket;
+    poly = (POLY_GT4 *)gPacket;
     col = gGroundColor;
     v[0].vy = 0;
     v[1].vy = 0;
@@ -339,14 +339,14 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                     continue;
                 }
                 gte_stsz3c(sz);
-                gte_stsxy3(&p->x0, &p->x1, &p->x2);
+                gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
                 gte_ldv0(&v[3]);
                 gte_rtps();
-                gte_stsxy(&p->x3);
-                if (isLeftOfScreen(p)) {
+                gte_stsxy(&poly->x3);
+                if (isLeftOfScreen(poly)) {
                     continue;
                 }
-                if (isAboveScreen(p)) {
+                if (isAboveScreen(poly)) {
                     continue;
                 }
                 gte_stsz(&sz[3]);
@@ -374,21 +374,21 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                     colorMul(&cell.c[1], (CVECTOR *)&col, &cell.c[1]);
                     colorMul(&cell.c[2], (CVECTOR *)&col, &cell.c[2]);
                     colorMul(&cell.c[3], (CVECTOR *)&col, &cell.c[3]);
-                    ua = (u32)(cell.uv0[0] + cell.uv1[0]) >> 1;
-                    va = (u32)(cell.uv0[1] + cell.uv1[1]) >> 1;
-                    ub = (u32)(cell.uv0[0] + cell.uv2[0]) >> 1;
-                    vb = (u32)(cell.uv0[1] + cell.uv2[1]) >> 1;
-                    uc = (u32)(cell.uv1[0] + cell.uv3[0]) >> 1;
-                    vc = (u32)(cell.uv1[1] + cell.uv3[1]) >> 1;
-                    ud = (u32)(cell.uv2[0] + cell.uv3[0]) >> 1;
-                    vd = (u32)(cell.uv2[1] + cell.uv3[1]) >> 1;
-                    ue = (u32)(ub + uc) >> 1;
-                    ve = (u32)(vb + vc) >> 1;
-                    middleColor(m[0], cell.c[0], cell.c[1]);
-                    middleColor(m[1], cell.c[0], cell.c[2]);
-                    middleColor(m[2], cell.c[1], cell.c[3]);
-                    middleColor(m[3], cell.c[2], cell.c[3]);
-                    middleColor(m[4], m[1], m[2]);
+                    uTop = (u32)(cell.uv0[0] + cell.uv1[0]) >> 1;
+                    vTop = (u32)(cell.uv0[1] + cell.uv1[1]) >> 1;
+                    uLeft = (u32)(cell.uv0[0] + cell.uv2[0]) >> 1;
+                    vLeft = (u32)(cell.uv0[1] + cell.uv2[1]) >> 1;
+                    uRight = (u32)(cell.uv1[0] + cell.uv3[0]) >> 1;
+                    vRight = (u32)(cell.uv1[1] + cell.uv3[1]) >> 1;
+                    uBottom = (u32)(cell.uv2[0] + cell.uv3[0]) >> 1;
+                    vBottom = (u32)(cell.uv2[1] + cell.uv3[1]) >> 1;
+                    uMiddle = (u32)(uLeft + uRight) >> 1;
+                    vMiddle = (u32)(vLeft + vRight) >> 1;
+                    middleColor(middle[0], cell.c[0], cell.c[1]);
+                    middleColor(middle[1], cell.c[0], cell.c[2]);
+                    middleColor(middle[2], cell.c[1], cell.c[3]);
+                    middleColor(middle[3], cell.c[2], cell.c[3]);
+                    middleColor(middle[4], middle[1], middle[2]);
                     k = 0;
                     for (i = 0; i < 3; i++) {
                         for (j = 0; j < 3; j++, k++) {
@@ -399,71 +399,71 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                             gte_stsxy(&sxy[k]);
                         }
                     }
-                    setSXY4(p, sxy[0], sxy[1], sxy[3], sxy[4]);
-                    if (!isLeftOfScreen(p) && !isAboveScreen(p)) {
-                        setUV4(p, cell.uv0[0], cell.uv0[1], ua, va, ub, vb, ue, ve);
-                        p->clut = cell.clut;
-                        p->tpage = cell.tpage;
-                        setColor4(p, cell.c[0], m[0], m[1], m[4]);
-                        setPolyGT4(p);
-                        AddPrim(ot + z + pri, p);
-                        setABR(p, abr);
+                    setSXY4(poly, sxy[0], sxy[1], sxy[3], sxy[4]);
+                    if (!isLeftOfScreen(poly) && !isAboveScreen(poly)) {
+                        setUV4(poly, cell.uv0[0], cell.uv0[1], uTop, vTop, uLeft, vLeft, uMiddle, vMiddle);
+                        poly->clut = cell.clut;
+                        poly->tpage = cell.tpage;
+                        setColor4(poly, cell.c[0], middle[0], middle[1], middle[4]);
+                        setPolyGT4(poly);
+                        AddPrim(ot + z + pri, poly);
+                        setABR(poly, abr);
                         if (semi) {
-                            SetSemiTrans(p, 1);
+                            SetSemiTrans(poly, 1);
                         }
-                        p++;
+                        poly++;
                     }
-                    setSXY4(p, sxy[1], sxy[2], sxy[4], sxy[5]);
-                    if (!isLeftOfScreen(p) && !isAboveScreen(p)) {
-                        setUV4(p, ua, va, cell.uv1[0], cell.uv1[1], ue, ve, uc, vc);
-                        p->clut = cell.clut;
-                        p->tpage = cell.tpage;
-                        setColor4(p, m[0], cell.c[1], m[4], m[2]);
-                        setPolyGT4(p);
-                        AddPrim(ot + z + pri, p);
-                        setABR(p, abr);
+                    setSXY4(poly, sxy[1], sxy[2], sxy[4], sxy[5]);
+                    if (!isLeftOfScreen(poly) && !isAboveScreen(poly)) {
+                        setUV4(poly, uTop, vTop, cell.uv1[0], cell.uv1[1], uMiddle, vMiddle, uRight, vRight);
+                        poly->clut = cell.clut;
+                        poly->tpage = cell.tpage;
+                        setColor4(poly, middle[0], cell.c[1], middle[4], middle[2]);
+                        setPolyGT4(poly);
+                        AddPrim(ot + z + pri, poly);
+                        setABR(poly, abr);
                         if (semi) {
-                            SetSemiTrans(p, 1);
+                            SetSemiTrans(poly, 1);
                         }
-                        p++;
+                        poly++;
                     }
-                    setSXY4(p, sxy[3], sxy[4], sxy[6], sxy[7]);
-                    if (!isLeftOfScreen(p) && !isAboveScreen(p)) {
-                        setUV4(p, ub, vb, ue, ve, cell.uv2[0], cell.uv2[1], ud, vd);
-                        p->clut = cell.clut;
-                        p->tpage = cell.tpage;
-                        setColor4(p, m[1], m[4], cell.c[2], m[3]);
-                        setPolyGT4(p);
-                        AddPrim(ot + z + pri, p);
-                        setABR(p, abr);
+                    setSXY4(poly, sxy[3], sxy[4], sxy[6], sxy[7]);
+                    if (!isLeftOfScreen(poly) && !isAboveScreen(poly)) {
+                        setUV4(poly, uLeft, vLeft, uMiddle, vMiddle, cell.uv2[0], cell.uv2[1], uBottom, vBottom);
+                        poly->clut = cell.clut;
+                        poly->tpage = cell.tpage;
+                        setColor4(poly, middle[1], middle[4], cell.c[2], middle[3]);
+                        setPolyGT4(poly);
+                        AddPrim(ot + z + pri, poly);
+                        setABR(poly, abr);
                         if (semi) {
-                            SetSemiTrans(p, 1);
+                            SetSemiTrans(poly, 1);
                         }
-                        p++;
+                        poly++;
                     }
-                    setSXY4(p, sxy[4], sxy[5], sxy[7], sxy[8]);
-                    if (!isLeftOfScreen(p) && !isAboveScreen(p)) {
-                        setUV4(p, ue, ve, uc, vc, ud, vd, cell.uv3[0], cell.uv3[1]);
-                        p->clut = cell.clut;
-                        p->tpage = cell.tpage;
-                        setColor4(p, m[4], m[2], m[3], cell.c[3]);
-                        setPolyGT4(p);
-                        AddPrim(ot + z + pri, p);
+                    setSXY4(poly, sxy[4], sxy[5], sxy[7], sxy[8]);
+                    if (!isLeftOfScreen(poly) && !isAboveScreen(poly)) {
+                        setUV4(poly, uMiddle, vMiddle, uRight, vRight, uBottom, vBottom, cell.uv3[0], cell.uv3[1]);
+                        poly->clut = cell.clut;
+                        poly->tpage = cell.tpage;
+                        setColor4(poly, middle[4], middle[2], middle[3], cell.c[3]);
+                        setPolyGT4(poly);
+                        AddPrim(ot + z + pri, poly);
                         if (semi) {
-                            SetSemiTrans(p, 1);
+                            SetSemiTrans(poly, 1);
                         }
-                        setABR(p, abr);
-                        p++;
+                        setABR(poly, abr);
+                        poly++;
                     }
                     {
-                        POLY_GT3 *t = (POLY_GT3 *)p;
+                        POLY_GT3 *t = (POLY_GT3 *)poly;
 
-                        p = (POLY_GT4 *)(t + 1);
+                        poly = (POLY_GT4 *)(t + 1);
                         setSXY3(t, sxy[0], sxy[3], sxy[6]);
-                        setUV3(t, cell.uv0[0], cell.uv0[1], ub, vb, cell.uv2[0], cell.uv2[1]);
+                        setUV3(t, cell.uv0[0], cell.uv0[1], uLeft, vLeft, cell.uv2[0], cell.uv2[1]);
                         t->clut = cell.clut;
                         t->tpage = cell.tpage;
-                        setColor3(t, cell.c[0], m[1], cell.c[2]);
+                        setColor3(t, cell.c[0], middle[1], cell.c[2]);
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
@@ -472,14 +472,14 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         setABR(t, abr);
                     }
                     {
-                        POLY_GT3 *t = (POLY_GT3 *)p;
+                        POLY_GT3 *t = (POLY_GT3 *)poly;
 
-                        p = (POLY_GT4 *)(t + 1);
+                        poly = (POLY_GT4 *)(t + 1);
                         setSXY3(t, sxy[2], sxy[8], sxy[5]);
-                        setUV3(t, cell.uv1[0], cell.uv1[1], cell.uv3[0], cell.uv3[1], uc, vc);
+                        setUV3(t, cell.uv1[0], cell.uv1[1], cell.uv3[0], cell.uv3[1], uRight, vRight);
                         t->clut = cell.clut;
                         t->tpage = cell.tpage;
-                        setColor3(t, cell.c[1], cell.c[3], m[2]);
+                        setColor3(t, cell.c[1], cell.c[3], middle[2]);
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
@@ -488,14 +488,14 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         setABR(t, abr);
                     }
                     {
-                        POLY_GT3 *t = (POLY_GT3 *)p;
+                        POLY_GT3 *t = (POLY_GT3 *)poly;
 
-                        p = (POLY_GT4 *)(t + 1);
+                        poly = (POLY_GT4 *)(t + 1);
                         setSXY3(t, sxy[0], sxy[2], sxy[1]);
-                        setUV3(t, cell.uv0[0], cell.uv0[1], cell.uv1[0], cell.uv1[1], ua, va);
+                        setUV3(t, cell.uv0[0], cell.uv0[1], cell.uv1[0], cell.uv1[1], uTop, vTop);
                         t->clut = cell.clut;
                         t->tpage = cell.tpage;
-                        setColor3(t, cell.c[0], cell.c[1], m[0]);
+                        setColor3(t, cell.c[0], cell.c[1], middle[0]);
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
@@ -504,14 +504,14 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         setABR(t, abr);
                     }
                     {
-                        POLY_GT3 *t = (POLY_GT3 *)p;
+                        POLY_GT3 *t = (POLY_GT3 *)poly;
 
-                        p = (POLY_GT4 *)(t + 1);
+                        poly = (POLY_GT4 *)(t + 1);
                         setSXY3(t, sxy[6], sxy[7], sxy[8]);
-                        setUV3(t, cell.uv2[0], cell.uv2[1], ud, vd, cell.uv3[0], cell.uv3[1]);
+                        setUV3(t, cell.uv2[0], cell.uv2[1], uBottom, vBottom, cell.uv3[0], cell.uv3[1]);
                         t->clut = cell.clut;
                         t->tpage = cell.tpage;
-                        setColor3(t, cell.c[2], m[3], cell.c[3]);
+                        setColor3(t, cell.c[2], middle[3], cell.c[3]);
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
@@ -520,49 +520,49 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         setABR(t, abr);
                     }
                 } else {
-                    copyUV4(p, cells[n]);
-                    colorMul(k0, (CVECTOR *)&col, &cells[n].c[0]);
-                    colorMul(k1, (CVECTOR *)&col, &cells[n].c[1]);
-                    colorMul(k2, (CVECTOR *)&col, &cells[n].c[2]);
-                    colorMul(k3, (CVECTOR *)&col, &cells[n].c[3]);
-                    setColor4(p, k0[0], k1[0], k2[0], k3[0]);
-                    setPolyGT4(p);
-                    AddPrim(ot + z + pri, p);
+                    copyUV4(poly, cells[n]);
+                    colorMul(color0, (CVECTOR *)&col, &cells[n].c[0]);
+                    colorMul(color1, (CVECTOR *)&col, &cells[n].c[1]);
+                    colorMul(color2, (CVECTOR *)&col, &cells[n].c[2]);
+                    colorMul(color3, (CVECTOR *)&col, &cells[n].c[3]);
+                    setColor4(poly, color0[0], color1[0], color2[0], color3[0]);
+                    setPolyGT4(poly);
+                    AddPrim(ot + z + pri, poly);
                     if (semi) {
-                        SetSemiTrans(p, 1);
+                        SetSemiTrans(poly, 1);
                     }
-                    setABR(p, abr);
-                    p++;
+                    setABR(poly, abr);
+                    poly++;
                 }
             }
         }
     }
     {
-        POLY_GT4 **pp = (POLY_GT4 **)&gPacket;
+        POLY_GT4 **packet = (POLY_GT4 **)&gPacket;
 
         UNUSED_SLOT();
-        *pp = p;
+        *packet = poly;
     }
 }
 
 /* As groundDrawCells, with fog. */
 void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
     SVECTOR v[4];
-    CVECTOR k0[1], k1[1], k2[1], k3[1];
+    CVECTOR color0[1], color1[1], color2[1], color3[1];
     s32 sz[4];
     GroundCell cell;
     s32 sxy[9];
     CVECTOR g[0x10];
-    s32 d0, d1, d2, z, d3, col, x, y, n;
+    s32 depth0, depth1, depth2, z, depth3, col, x, y, n;
     u16 semi = gGroundTranslucent;
     s16 abr = gGroundHow;
-    u8 ua, va, ub, vb, uc, vc, ud, vd, ue, ve;
+    u8 uTop, vTop, uLeft, vLeft, uRight, vRight, uBottom, vBottom, uMiddle, vMiddle;
     s16 pri = gGroundDepth;
     s32 i, j, k;
-    POLY_GT4 *p;
+    POLY_GT4 *poly;
 
     n = 0;
-    p = (POLY_GT4 *)gPacket;
+    poly = (POLY_GT4 *)gPacket;
     col = gGroundColor;
     v[0].vy = 0;
     v[1].vy = 0;
@@ -581,28 +581,28 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                 v[3].vz = y - 0x400;
                 gte_ldv0(&v[0]);
                 gte_rtps();
-                gte_stdp(&d0);
+                gte_stdp(&depth0);
                 gte_ldv0(&v[1]);
                 gte_rtps();
-                gte_stdp(&d1);
+                gte_stdp(&depth1);
                 gte_ldv0(&v[2]);
                 gte_rtps();
-                gte_stdp(&d2);
+                gte_stdp(&depth2);
                 gte_nclip();
                 gte_stopz(&z);
                 if (z <= 0) {
                     continue;
                 }
                 gte_stsz3c(sz);
-                gte_stsxy3(&p->x0, &p->x1, &p->x2);
+                gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
                 gte_ldv0(&v[3]);
                 gte_rtps();
-                gte_stdp(&d3);
-                gte_stsxy(&p->x3);
-                if (isLeftOfScreen(p)) {
+                gte_stdp(&depth3);
+                gte_stsxy(&poly->x3);
+                if (isLeftOfScreen(poly)) {
                     continue;
                 }
-                if (isAboveScreen(p)) {
+                if (isAboveScreen(poly)) {
                     continue;
                 }
                 gte_stsz(&sz[3]);
@@ -630,16 +630,16 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                     colorMul(&cell.c[1], (CVECTOR *)&col, &cell.c[1]);
                     colorMul(&cell.c[2], (CVECTOR *)&col, &cell.c[2]);
                     colorMul(&cell.c[3], (CVECTOR *)&col, &cell.c[3]);
-                    ua = (u32)(cell.uv0[0] + cell.uv1[0]) >> 1;
-                    va = (u32)(cell.uv0[1] + cell.uv1[1]) >> 1;
-                    ub = (u32)(cell.uv0[0] + cell.uv2[0]) >> 1;
-                    vb = (u32)(cell.uv0[1] + cell.uv2[1]) >> 1;
-                    uc = (u32)(cell.uv1[0] + cell.uv3[0]) >> 1;
-                    vc = (u32)(cell.uv1[1] + cell.uv3[1]) >> 1;
-                    ud = (u32)(cell.uv2[0] + cell.uv3[0]) >> 1;
-                    vd = (u32)(cell.uv2[1] + cell.uv3[1]) >> 1;
-                    ue = (u32)(ub + uc) >> 1;
-                    ve = (u32)(vb + vc) >> 1;
+                    uTop = (u32)(cell.uv0[0] + cell.uv1[0]) >> 1;
+                    vTop = (u32)(cell.uv0[1] + cell.uv1[1]) >> 1;
+                    uLeft = (u32)(cell.uv0[0] + cell.uv2[0]) >> 1;
+                    vLeft = (u32)(cell.uv0[1] + cell.uv2[1]) >> 1;
+                    uRight = (u32)(cell.uv1[0] + cell.uv3[0]) >> 1;
+                    vRight = (u32)(cell.uv1[1] + cell.uv3[1]) >> 1;
+                    uBottom = (u32)(cell.uv2[0] + cell.uv3[0]) >> 1;
+                    vBottom = (u32)(cell.uv2[1] + cell.uv3[1]) >> 1;
+                    uMiddle = (u32)(uLeft + uRight) >> 1;
+                    vMiddle = (u32)(vLeft + vRight) >> 1;
                     g[0] = cell.c[0];
                     g[2] = cell.c[1];
                     g[6] = cell.c[2];
@@ -657,72 +657,72 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                             gte_ldv0(&v[0]);
                             gte_rtps();
                             gte_stsxy(&sxy[k]);
-                            gte_stdp(&d0);
-                            DpqColor(&g[k], d0, &g[k]);
+                            gte_stdp(&depth0);
+                            DpqColor(&g[k], depth0, &g[k]);
                         }
                     }
-                    setSXY4(p, sxy[0], sxy[1], sxy[3], sxy[4]);
-                    if (!isLeftOfScreen(p) && !isAboveScreen(p)) {
-                        setUV4(p, cell.uv0[0], cell.uv0[1], ua, va, ub, vb, ue, ve);
-                        p->clut = cell.clut;
-                        p->tpage = cell.tpage;
-                        setColor4(p, g[0], g[1], g[3], g[4]);
-                        setPolyGT4(p);
-                        AddPrim(ot + z + pri, p);
+                    setSXY4(poly, sxy[0], sxy[1], sxy[3], sxy[4]);
+                    if (!isLeftOfScreen(poly) && !isAboveScreen(poly)) {
+                        setUV4(poly, cell.uv0[0], cell.uv0[1], uTop, vTop, uLeft, vLeft, uMiddle, vMiddle);
+                        poly->clut = cell.clut;
+                        poly->tpage = cell.tpage;
+                        setColor4(poly, g[0], g[1], g[3], g[4]);
+                        setPolyGT4(poly);
+                        AddPrim(ot + z + pri, poly);
                         if (semi) {
-                            SetSemiTrans(p, 1);
+                            SetSemiTrans(poly, 1);
                         }
-                        setABR(p, abr);
-                        p++;
+                        setABR(poly, abr);
+                        poly++;
                     }
-                    setSXY4(p, sxy[1], sxy[2], sxy[4], sxy[5]);
-                    if (!isLeftOfScreen(p) && !isAboveScreen(p)) {
-                        setUV4(p, ua, va, cell.uv1[0], cell.uv1[1], ue, ve, uc, vc);
-                        p->clut = cell.clut;
-                        p->tpage = cell.tpage;
-                        setColor4(p, g[1], g[2], g[4], g[5]);
-                        setPolyGT4(p);
-                        AddPrim(ot + z + pri, p);
+                    setSXY4(poly, sxy[1], sxy[2], sxy[4], sxy[5]);
+                    if (!isLeftOfScreen(poly) && !isAboveScreen(poly)) {
+                        setUV4(poly, uTop, vTop, cell.uv1[0], cell.uv1[1], uMiddle, vMiddle, uRight, vRight);
+                        poly->clut = cell.clut;
+                        poly->tpage = cell.tpage;
+                        setColor4(poly, g[1], g[2], g[4], g[5]);
+                        setPolyGT4(poly);
+                        AddPrim(ot + z + pri, poly);
                         if (semi) {
-                            SetSemiTrans(p, 1);
+                            SetSemiTrans(poly, 1);
                         }
-                        setABR(p, abr);
-                        p++;
+                        setABR(poly, abr);
+                        poly++;
                     }
-                    setSXY4(p, sxy[3], sxy[4], sxy[6], sxy[7]);
-                    if (!isLeftOfScreen(p) && !isAboveScreen(p)) {
-                        setUV4(p, ub, vb, ue, ve, cell.uv2[0], cell.uv2[1], ud, vd);
-                        p->clut = cell.clut;
-                        p->tpage = cell.tpage;
-                        setColor4(p, g[3], g[4], g[6], g[7]);
-                        setPolyGT4(p);
-                        AddPrim(ot + z + pri, p);
+                    setSXY4(poly, sxy[3], sxy[4], sxy[6], sxy[7]);
+                    if (!isLeftOfScreen(poly) && !isAboveScreen(poly)) {
+                        setUV4(poly, uLeft, vLeft, uMiddle, vMiddle, cell.uv2[0], cell.uv2[1], uBottom, vBottom);
+                        poly->clut = cell.clut;
+                        poly->tpage = cell.tpage;
+                        setColor4(poly, g[3], g[4], g[6], g[7]);
+                        setPolyGT4(poly);
+                        AddPrim(ot + z + pri, poly);
                         if (semi) {
-                            SetSemiTrans(p, 1);
+                            SetSemiTrans(poly, 1);
                         }
-                        setABR(p, abr);
-                        p++;
+                        setABR(poly, abr);
+                        poly++;
                     }
-                    setSXY4(p, sxy[4], sxy[5], sxy[7], sxy[8]);
-                    if (!isLeftOfScreen(p) && !isAboveScreen(p)) {
-                        setUV4(p, ue, ve, uc, vc, ud, vd, cell.uv3[0], cell.uv3[1]);
-                        p->clut = cell.clut;
-                        p->tpage = cell.tpage;
-                        setColor4(p, g[4], g[5], g[7], g[8]);
-                        setPolyGT4(p);
-                        AddPrim(ot + z + pri, p);
+                    setSXY4(poly, sxy[4], sxy[5], sxy[7], sxy[8]);
+                    if (!isLeftOfScreen(poly) && !isAboveScreen(poly)) {
+                        setUV4(poly, uMiddle, vMiddle, uRight, vRight, uBottom, vBottom, cell.uv3[0], cell.uv3[1]);
+                        poly->clut = cell.clut;
+                        poly->tpage = cell.tpage;
+                        setColor4(poly, g[4], g[5], g[7], g[8]);
+                        setPolyGT4(poly);
+                        AddPrim(ot + z + pri, poly);
                         if (semi) {
-                            SetSemiTrans(p, 1);
+                            SetSemiTrans(poly, 1);
                         }
-                        setABR(p, abr);
-                        p++;
+                        setABR(poly, abr);
+                        poly++;
                     }
                     {
-                        POLY_GT3 *t = (POLY_GT3 *)p;
+                        POLY_GT3 *t = (POLY_GT3 *)poly;
 
-                        p = (POLY_GT4 *)(t + 1);
+                        poly = (POLY_GT4 *)(t + 1);
                         setSXY3(t, sxy[0], sxy[3], sxy[6]);
-                        setUV3(t, cell.uv0[0], cell.uv0[1], ub, vb, cell.uv2[0], cell.uv2[1]);
+                        setUV3(t, cell.uv0[0], cell.uv0[1], uLeft, vLeft, cell.uv2[0], cell.uv2[1]);
                         t->clut = cell.clut;
                         t->tpage = cell.tpage;
                         setColor3(t, g[0], g[3], g[6]);
@@ -734,11 +734,11 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setABR(t, abr);
                     }
                     {
-                        POLY_GT3 *t = (POLY_GT3 *)p;
+                        POLY_GT3 *t = (POLY_GT3 *)poly;
 
-                        p = (POLY_GT4 *)(t + 1);
+                        poly = (POLY_GT4 *)(t + 1);
                         setSXY3(t, sxy[2], sxy[8], sxy[5]);
-                        setUV3(t, cell.uv1[0], cell.uv1[1], cell.uv3[0], cell.uv3[1], uc, vc);
+                        setUV3(t, cell.uv1[0], cell.uv1[1], cell.uv3[0], cell.uv3[1], uRight, vRight);
                         t->clut = cell.clut;
                         t->tpage = cell.tpage;
                         setColor3(t, g[2], g[8], g[5]);
@@ -750,11 +750,11 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setABR(t, abr);
                     }
                     {
-                        POLY_GT3 *t = (POLY_GT3 *)p;
+                        POLY_GT3 *t = (POLY_GT3 *)poly;
 
-                        p = (POLY_GT4 *)(t + 1);
+                        poly = (POLY_GT4 *)(t + 1);
                         setSXY3(t, sxy[0], sxy[2], sxy[1]);
-                        setUV3(t, cell.uv0[0], cell.uv0[1], cell.uv1[0], cell.uv1[1], ua, va);
+                        setUV3(t, cell.uv0[0], cell.uv0[1], cell.uv1[0], cell.uv1[1], uTop, vTop);
                         t->clut = cell.clut;
                         t->tpage = cell.tpage;
                         setColor3(t, g[0], g[2], g[1]);
@@ -766,11 +766,11 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setABR(t, abr);
                     }
                     {
-                        POLY_GT3 *t = (POLY_GT3 *)p;
+                        POLY_GT3 *t = (POLY_GT3 *)poly;
 
-                        p = (POLY_GT4 *)(t + 1);
+                        poly = (POLY_GT4 *)(t + 1);
                         setSXY3(t, sxy[6], sxy[7], sxy[8]);
-                        setUV3(t, cell.uv2[0], cell.uv2[1], ud, vd, cell.uv3[0], cell.uv3[1]);
+                        setUV3(t, cell.uv2[0], cell.uv2[1], uBottom, vBottom, cell.uv3[0], cell.uv3[1]);
                         t->clut = cell.clut;
                         t->tpage = cell.tpage;
                         setColor3(t, g[6], g[7], g[8]);
@@ -782,57 +782,57 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setABR(t, abr);
                     }
                 } else {
-                    colorMul(k0, (CVECTOR *)&col, &cells[n].c[0]);
-                    colorMul(k1, (CVECTOR *)&col, &cells[n].c[1]);
-                    colorMul(k2, (CVECTOR *)&col, &cells[n].c[2]);
-                    colorMul(k3, (CVECTOR *)&col, &cells[n].c[3]);
-                    DpqColor(k0, d0, &p->r0);
-                    DpqColor(k1, d1, (CVECTOR *)&p->r1);
-                    DpqColor(k2, d2, (CVECTOR *)&p->r2);
-                    DpqColor(k3, d3, (CVECTOR *)&p->r3);
-                    copyUV4(p, cells[n]);
-                    p->tpage = cells[n].tpage;
-                    p->clut = cells[n].clut;
-                    setPolyGT4(p);
-                    AddPrim(ot + z + pri, p);
+                    colorMul(color0, (CVECTOR *)&col, &cells[n].c[0]);
+                    colorMul(color1, (CVECTOR *)&col, &cells[n].c[1]);
+                    colorMul(color2, (CVECTOR *)&col, &cells[n].c[2]);
+                    colorMul(color3, (CVECTOR *)&col, &cells[n].c[3]);
+                    DpqColor(color0, depth0, &poly->r0);
+                    DpqColor(color1, depth1, (CVECTOR *)&poly->r1);
+                    DpqColor(color2, depth2, (CVECTOR *)&poly->r2);
+                    DpqColor(color3, depth3, (CVECTOR *)&poly->r3);
+                    copyUV4(poly, cells[n]);
+                    poly->tpage = cells[n].tpage;
+                    poly->clut = cells[n].clut;
+                    setPolyGT4(poly);
+                    AddPrim(ot + z + pri, poly);
                     if (semi) {
-                        SetSemiTrans(p, 1);
+                        SetSemiTrans(poly, 1);
                     }
-                    setABR(p, abr);
-                    p++;
+                    setABR(poly, abr);
+                    poly++;
                 }
             }
         }
     }
     {
-        POLY_GT4 **pp = (POLY_GT4 **)&gPacket;
+        POLY_GT4 **packet = (POLY_GT4 **)&gPacket;
 
         UNUSED_SLOT();
-        *pp = p;
+        *packet = poly;
     }
 }
 
 /* As groundDrawCells, but every cell is cut into four strips. */
 void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box) {
     SVECTOR v[4];
-    CVECTOR k0[1], k1[1], k2[1], k3[1];
-    s32 ua[5];
-    s32 va[5];
-    s32 ub[5];
-    s32 vb[5];
-    CVECTOR ca[5];
-    CVECTOR cb[5];
+    CVECTOR color0[1], color1[1], color2[1], color3[1];
+    s32 uLeft[5];
+    s32 vLeft[5];
+    s32 uRight[5];
+    s32 vRight[5];
+    CVECTOR colorsLeft[5];
+    CVECTOR colorsRight[5];
     s32 col, flg, z, y;
-    GroundCell *c;
+    GroundCell *cell;
     s32 n;
     s16 pri = gGroundDepth;
     u16 semi = gGroundTranslucent;
     s16 abr = gGroundHow;
     s32 x, i, w;
-    POLY_GT4 *p;
+    POLY_GT4 *poly;
 
     n = 0;
-    p = (POLY_GT4 *)gPacket;
+    poly = (POLY_GT4 *)gPacket;
     col = gGroundColor;
     v[0].vy = 0;
     v[1].vy = 0;
@@ -842,41 +842,41 @@ void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box) {
         for (x = -0x1400; x < 0x1400; x += 0x400, n++) {
             w = 0x400;
             if (x < box[0] || x >= box[2] || y > box[1] || y <= box[3]) {
-                c = &cells[n];
-                ua[0] = c->uv0[0];
-                va[0] = c->uv0[1];
-                ub[0] = c->uv1[0];
-                vb[0] = c->uv1[1];
-                ua[4] = c->uv2[0];
-                va[4] = c->uv2[1];
-                ub[4] = c->uv3[0];
-                vb[4] = c->uv3[1];
-                ua[1] = (u32)(ua[4] + ua[0] * 3) >> 2;
-                va[1] = (u32)(va[4] + va[0] * 3) >> 2;
-                ub[1] = (u32)(ub[4] + ub[0] * 3) >> 2;
-                vb[1] = (u32)(vb[4] + vb[0] * 3) >> 2;
-                ua[2] = (u32)(ua[4] + ua[0]) >> 1;
-                va[2] = (u32)(va[4] + va[0]) >> 1;
-                ub[2] = (u32)(ub[4] + ub[0]) >> 1;
-                vb[2] = (u32)(vb[4] + vb[0]) >> 1;
-                ua[3] = (u32)(ua[4] * 3 + ua[0]) >> 2;
-                va[3] = (u32)(va[4] * 3 + va[0]) >> 2;
-                ub[3] = (u32)(ub[4] * 3 + ub[0]) >> 2;
-                vb[3] = (u32)(vb[4] * 3 + vb[0]) >> 2;
-                colorMul(k0, (CVECTOR *)&col, &c->c[0]);
-                colorMul(k1, (CVECTOR *)&col, &c->c[1]);
-                colorMul(k2, (CVECTOR *)&col, &c->c[2]);
-                colorMul(k3, (CVECTOR *)&col, &c->c[3]);
-                ca[0] = k0[0];
-                cb[0] = k1[0];
-                ca[4] = k2[0];
-                cb[4] = k3[0];
-                quarterColor(ca[1], ca[4], ca[0]);
-                quarterColor(cb[1], cb[4], cb[0]);
-                middleColorU(ca[2], ca[4], ca[0]);
-                middleColorU(cb[2], cb[4], cb[0]);
-                quarterColor(ca[3], ca[0], ca[4]);
-                quarterColor(cb[3], cb[0], cb[4]);
+                cell = &cells[n];
+                uLeft[0] = cell->uv0[0];
+                vLeft[0] = cell->uv0[1];
+                uRight[0] = cell->uv1[0];
+                vRight[0] = cell->uv1[1];
+                uLeft[4] = cell->uv2[0];
+                vLeft[4] = cell->uv2[1];
+                uRight[4] = cell->uv3[0];
+                vRight[4] = cell->uv3[1];
+                uLeft[1] = (u32)(uLeft[4] + uLeft[0] * 3) >> 2;
+                vLeft[1] = (u32)(vLeft[4] + vLeft[0] * 3) >> 2;
+                uRight[1] = (u32)(uRight[4] + uRight[0] * 3) >> 2;
+                vRight[1] = (u32)(vRight[4] + vRight[0] * 3) >> 2;
+                uLeft[2] = (u32)(uLeft[4] + uLeft[0]) >> 1;
+                vLeft[2] = (u32)(vLeft[4] + vLeft[0]) >> 1;
+                uRight[2] = (u32)(uRight[4] + uRight[0]) >> 1;
+                vRight[2] = (u32)(vRight[4] + vRight[0]) >> 1;
+                uLeft[3] = (u32)(uLeft[4] * 3 + uLeft[0]) >> 2;
+                vLeft[3] = (u32)(vLeft[4] * 3 + vLeft[0]) >> 2;
+                uRight[3] = (u32)(uRight[4] * 3 + uRight[0]) >> 2;
+                vRight[3] = (u32)(vRight[4] * 3 + vRight[0]) >> 2;
+                colorMul(color0, (CVECTOR *)&col, &cell->c[0]);
+                colorMul(color1, (CVECTOR *)&col, &cell->c[1]);
+                colorMul(color2, (CVECTOR *)&col, &cell->c[2]);
+                colorMul(color3, (CVECTOR *)&col, &cell->c[3]);
+                colorsLeft[0] = color0[0];
+                colorsRight[0] = color1[0];
+                colorsLeft[4] = color2[0];
+                colorsRight[4] = color3[0];
+                quarterColor(colorsLeft[1], colorsLeft[4], colorsLeft[0]);
+                quarterColor(colorsRight[1], colorsRight[4], colorsRight[0]);
+                middleColorU(colorsLeft[2], colorsLeft[4], colorsLeft[0]);
+                middleColorU(colorsRight[2], colorsRight[4], colorsRight[0]);
+                quarterColor(colorsLeft[3], colorsLeft[0], colorsLeft[4]);
+                quarterColor(colorsRight[3], colorsRight[0], colorsRight[4]);
                 for (i = 0; i < 4; i++) {
                     v[0].vx = x;
                     v[0].vz = y - i * 0x100;
@@ -897,14 +897,14 @@ void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box) {
                     if (z <= 0) {
                         continue;
                     }
-                    gte_stsxy3(&p->x0, &p->x1, &p->x2);
+                    gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
                     gte_ldv0(&v[3]);
                     gte_rtps();
-                    gte_stsxy(&p->x3);
-                    if (isLeftOfScreen(p)) {
+                    gte_stsxy(&poly->x3);
+                    if (isLeftOfScreen(poly)) {
                         continue;
                     }
-                    if (isAboveScreen(p)) {
+                    if (isAboveScreen(poly)) {
                         continue;
                     }
                     gte_avsz3();
@@ -913,53 +913,53 @@ void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box) {
                     if (z >> (0xE - gDepthShift)) {
                         continue;
                     }
-                    setUV4(p, ua[i], va[i], ub[i], vb[i], ua[i + 1], va[i + 1], ub[i + 1], vb[i + 1]);
-                    p->tpage = c->tpage;
-                    p->clut = c->clut;
-                    *(CVECTOR *)&p->r0 = ca[i];
-                    *(CVECTOR *)&p->r1 = cb[i];
-                    *(CVECTOR *)&p->r2 = ca[i + 1];
-                    *(CVECTOR *)&p->r3 = cb[i + 1];
-                    setPolyGT4(p);
-                    AddPrim(ot + z + pri, p);
+                    setUV4(poly, uLeft[i], vLeft[i], uRight[i], vRight[i], uLeft[i + 1], vLeft[i + 1], uRight[i + 1], vRight[i + 1]);
+                    poly->tpage = cell->tpage;
+                    poly->clut = cell->clut;
+                    *(CVECTOR *)&poly->r0 = colorsLeft[i];
+                    *(CVECTOR *)&poly->r1 = colorsRight[i];
+                    *(CVECTOR *)&poly->r2 = colorsLeft[i + 1];
+                    *(CVECTOR *)&poly->r3 = colorsRight[i + 1];
+                    setPolyGT4(poly);
+                    AddPrim(ot + z + pri, poly);
                     if (semi) {
-                        SetSemiTrans(p, 1);
+                        SetSemiTrans(poly, 1);
                     }
-                    setABR(p, abr);
-                    p++;
+                    setABR(poly, abr);
+                    poly++;
                 }
             }
         }
     }
     {
-        POLY_GT4 **pp = (POLY_GT4 **)&gPacket;
+        POLY_GT4 **packet = (POLY_GT4 **)&gPacket;
 
         UNUSED_SLOT();
-        *pp = p;
+        *packet = poly;
     }
 }
 
 /* As groundDrawCellsFine, with fog. */
 void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
     SVECTOR v[4];
-    CVECTOR k0[1], k1[1], k2[1], k3[1];
-    s32 ua[5];
-    s32 va[5];
-    s32 ub[5];
-    s32 vb[5];
-    CVECTOR ca[5];
-    CVECTOR cb[5];
+    CVECTOR color0[1], color1[1], color2[1], color3[1];
+    s32 uLeft[5];
+    s32 vLeft[5];
+    s32 uRight[5];
+    s32 vRight[5];
+    CVECTOR colorsLeft[5];
+    CVECTOR colorsRight[5];
     s32 col, flg, dp0, dp1, dp2, z, dp3, y;
-    GroundCell *c;
+    GroundCell *cell;
     s32 n;
     s16 pri = gGroundDepth;
     u16 semi = gGroundTranslucent;
     s16 abr = gGroundHow;
     s32 x, i;
-    POLY_GT4 *p;
+    POLY_GT4 *poly;
 
     n = 0;
-    p = (POLY_GT4 *)gPacket;
+    poly = (POLY_GT4 *)gPacket;
     col = gGroundColor;
     v[0].vy = 0;
     v[1].vy = 0;
@@ -968,41 +968,41 @@ void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
     for (y = 0x1400; y > -0x1400; y -= 0x400) {
         for (x = -0x1400; x < 0x1400; x += 0x400, n++) {
             if (x < box[0] || x >= box[2] || y > box[1] || y <= box[3]) {
-                c = &cells[n];
-                ua[0] = c->uv0[0];
-                va[0] = c->uv0[1];
-                ub[0] = c->uv1[0];
-                vb[0] = c->uv1[1];
-                ua[4] = c->uv2[0];
-                va[4] = c->uv2[1];
-                ub[4] = c->uv3[0];
-                vb[4] = c->uv3[1];
-                ua[1] = (u32)(ua[4] + ua[0] * 3) >> 2;
-                va[1] = (u32)(va[4] + va[0] * 3) >> 2;
-                ub[1] = (u32)(ub[4] + ub[0] * 3) >> 2;
-                vb[1] = (u32)(vb[4] + vb[0] * 3) >> 2;
-                ua[2] = (u32)(ua[4] + ua[0]) >> 1;
-                va[2] = (u32)(va[4] + va[0]) >> 1;
-                ub[2] = (u32)(ub[4] + ub[0]) >> 1;
-                vb[2] = (u32)(vb[4] + vb[0]) >> 1;
-                ua[3] = (u32)(ua[4] * 3 + ua[0]) >> 2;
-                va[3] = (u32)(va[4] * 3 + va[0]) >> 2;
-                ub[3] = (u32)(ub[4] * 3 + ub[0]) >> 2;
-                vb[3] = (u32)(vb[4] * 3 + vb[0]) >> 2;
-                colorMul(k0, (CVECTOR *)&col, &c->c[0]);
-                colorMul(k1, (CVECTOR *)&col, &c->c[1]);
-                colorMul(k2, (CVECTOR *)&col, &c->c[2]);
-                colorMul(k3, (CVECTOR *)&col, &c->c[3]);
-                ca[0] = k0[0];
-                cb[0] = k1[0];
-                ca[4] = k2[0];
-                cb[4] = k3[0];
-                quarterColor(ca[1], ca[4], ca[0]);
-                quarterColor(cb[1], cb[4], cb[0]);
-                middleColorU(ca[2], ca[4], ca[0]);
-                middleColorU(cb[2], cb[4], cb[0]);
-                quarterColor(ca[3], ca[0], ca[4]);
-                quarterColor(cb[3], cb[0], cb[4]);
+                cell = &cells[n];
+                uLeft[0] = cell->uv0[0];
+                vLeft[0] = cell->uv0[1];
+                uRight[0] = cell->uv1[0];
+                vRight[0] = cell->uv1[1];
+                uLeft[4] = cell->uv2[0];
+                vLeft[4] = cell->uv2[1];
+                uRight[4] = cell->uv3[0];
+                vRight[4] = cell->uv3[1];
+                uLeft[1] = (u32)(uLeft[4] + uLeft[0] * 3) >> 2;
+                vLeft[1] = (u32)(vLeft[4] + vLeft[0] * 3) >> 2;
+                uRight[1] = (u32)(uRight[4] + uRight[0] * 3) >> 2;
+                vRight[1] = (u32)(vRight[4] + vRight[0] * 3) >> 2;
+                uLeft[2] = (u32)(uLeft[4] + uLeft[0]) >> 1;
+                vLeft[2] = (u32)(vLeft[4] + vLeft[0]) >> 1;
+                uRight[2] = (u32)(uRight[4] + uRight[0]) >> 1;
+                vRight[2] = (u32)(vRight[4] + vRight[0]) >> 1;
+                uLeft[3] = (u32)(uLeft[4] * 3 + uLeft[0]) >> 2;
+                vLeft[3] = (u32)(vLeft[4] * 3 + vLeft[0]) >> 2;
+                uRight[3] = (u32)(uRight[4] * 3 + uRight[0]) >> 2;
+                vRight[3] = (u32)(vRight[4] * 3 + vRight[0]) >> 2;
+                colorMul(color0, (CVECTOR *)&col, &cell->c[0]);
+                colorMul(color1, (CVECTOR *)&col, &cell->c[1]);
+                colorMul(color2, (CVECTOR *)&col, &cell->c[2]);
+                colorMul(color3, (CVECTOR *)&col, &cell->c[3]);
+                colorsLeft[0] = color0[0];
+                colorsRight[0] = color1[0];
+                colorsLeft[4] = color2[0];
+                colorsRight[4] = color3[0];
+                quarterColor(colorsLeft[1], colorsLeft[4], colorsLeft[0]);
+                quarterColor(colorsRight[1], colorsRight[4], colorsRight[0]);
+                middleColorU(colorsLeft[2], colorsLeft[4], colorsLeft[0]);
+                middleColorU(colorsRight[2], colorsRight[4], colorsRight[0]);
+                quarterColor(colorsLeft[3], colorsLeft[0], colorsLeft[4]);
+                quarterColor(colorsRight[3], colorsRight[0], colorsRight[4]);
                 for (i = 0; i < 4; i++) {
                     v[0].vx = x;
                     v[0].vz = y - i * 0x100;
@@ -1038,15 +1038,15 @@ void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
                     if (z <= 0) {
                         continue;
                     }
-                    gte_stsxy3(&p->x0, &p->x1, &p->x2);
+                    gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
                     gte_ldv0(&v[3]);
                     gte_rtps();
                     gte_stdp(&dp3);
-                    gte_stsxy(&p->x3);
-                    if (isLeftOfScreen(p)) {
+                    gte_stsxy(&poly->x3);
+                    if (isLeftOfScreen(poly)) {
                         continue;
                     }
-                    if (isAboveScreen(p)) {
+                    if (isAboveScreen(poly)) {
                         continue;
                     }
                     gte_avsz3();
@@ -1055,29 +1055,29 @@ void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
                     if (z >> (0xE - gDepthShift)) {
                         continue;
                     }
-                    setUV4(p, ua[i], va[i], ub[i], vb[i], ua[i + 1], va[i + 1], ub[i + 1], vb[i + 1]);
-                    p->tpage = c->tpage;
-                    p->clut = c->clut;
-                    DpqColor(&ca[i], dp0, &p->r0);
-                    DpqColor(&cb[i], dp1, (CVECTOR *)&p->r1);
-                    DpqColor(&ca[i + 1], dp2, (CVECTOR *)&p->r2);
-                    DpqColor(&cb[i + 1], dp3, (CVECTOR *)&p->r3);
-                    setPolyGT4(p);
-                    AddPrim(ot + z + pri, p);
+                    setUV4(poly, uLeft[i], vLeft[i], uRight[i], vRight[i], uLeft[i + 1], vLeft[i + 1], uRight[i + 1], vRight[i + 1]);
+                    poly->tpage = cell->tpage;
+                    poly->clut = cell->clut;
+                    DpqColor(&colorsLeft[i], dp0, &poly->r0);
+                    DpqColor(&colorsRight[i], dp1, (CVECTOR *)&poly->r1);
+                    DpqColor(&colorsLeft[i + 1], dp2, (CVECTOR *)&poly->r2);
+                    DpqColor(&colorsRight[i + 1], dp3, (CVECTOR *)&poly->r3);
+                    setPolyGT4(poly);
+                    AddPrim(ot + z + pri, poly);
                     if (semi) {
-                        SetSemiTrans(p, 1);
+                        SetSemiTrans(poly, 1);
                     }
-                    setABR(p, abr);
-                    p++;
+                    setABR(poly, abr);
+                    poly++;
                 }
             }
         }
     }
     {
-        POLY_GT4 **pp = (POLY_GT4 **)&gPacket;
+        POLY_GT4 **packet = (POLY_GT4 **)&gPacket;
 
         UNUSED_SLOT();
-        *pp = p;
+        *packet = poly;
     }
 }
 
@@ -1096,78 +1096,78 @@ void groundFree(Ground *g) {
 
 /* Make a ground out of a model: quads go into the grid, triangles stay as they are. */
 Ground *groundMake(Model *model, s32 top) {
-    s32 *l = model->prims;
+    s32 *list = model->prims;
     SVECTOR *v = model->verts;
-    Ground *o = memAlloc(sizeof(Ground), top, 6);
+    Ground *ground = memAlloc(sizeof(Ground), top, 6);
     s32 n;
 
-    o->verts = memAlloc(model->nverts * sizeof(SVECTOR), top, 6);
-    memcpy(o->verts, v, model->nverts * sizeof(SVECTOR));
-    o->nverts = model->nverts;
-    o->nfaces = model->nfaces;
-    o->flags = model->flags;
-    o->color = model->color;
-    o->cells = memAlloc(100 * sizeof(GroundCell), top, 6);
-    o->nprims20 = 0;
-    o->prims20 = 0;
-    o->nprims4 = 0;
-    o->prims4 = 0;
-    n = *l++;
+    ground->verts = memAlloc(model->nverts * sizeof(SVECTOR), top, 6);
+    memcpy(ground->verts, v, model->nverts * sizeof(SVECTOR));
+    ground->nverts = model->nverts;
+    ground->nfaces = model->nfaces;
+    ground->flags = model->flags;
+    ground->color = model->color;
+    ground->cells = memAlloc(100 * sizeof(GroundCell), top, 6);
+    ground->nprims20 = 0;
+    ground->prims20 = 0;
+    ground->nprims4 = 0;
+    ground->prims4 = 0;
+    n = *list++;
     while (n != 0) {
-        switch (((PrimList *)l)->type) {
+        switch (((PrimList *)list)->type) {
         case 0x24:
-            o->nprims4 = ((PrimList *)l)->count;
-            o->prims4 = memAlloc(((PrimList *)l)->count * sizeof(ModelFT3), top, 6);
-            memcpy(o->prims4, ((PrimList *)l)->data, ((PrimList *)l)->count * sizeof(ModelFT3));
+            ground->nprims4 = ((PrimList *)list)->count;
+            ground->prims4 = memAlloc(((PrimList *)list)->count * sizeof(ModelFT3), top, 6);
+            memcpy(ground->prims4, ((PrimList *)list)->data, ((PrimList *)list)->count * sizeof(ModelFT3));
             break;
         case 0x2C:
-            groundSortFlat(v, ((PrimList *)l)->count, ((PrimList *)l)->data, o->cells);
+            groundSortFlat(v, ((PrimList *)list)->count, ((PrimList *)list)->data, ground->cells);
             break;
         case 0x34:
-            o->nprims20 = ((PrimList *)l)->count;
-            o->prims20 = memAlloc(((PrimList *)l)->count * sizeof(ModelGT3), top, 6);
-            memcpy(o->prims20, ((PrimList *)l)->data, ((PrimList *)l)->count * sizeof(ModelGT3));
+            ground->nprims20 = ((PrimList *)list)->count;
+            ground->prims20 = memAlloc(((PrimList *)list)->count * sizeof(ModelGT3), top, 6);
+            memcpy(ground->prims20, ((PrimList *)list)->data, ((PrimList *)list)->count * sizeof(ModelGT3));
             break;
         case 0x3C:
-            groundSortShaded(v, ((PrimList *)l)->count, ((PrimList *)l)->data, o->cells);
+            groundSortShaded(v, ((PrimList *)list)->count, ((PrimList *)list)->data, ground->cells);
             break;
         }
-        l += 2;
+        list += 2;
         n--;
     }
-    return o;
+    return ground;
 }
 
 /* Sort flat quads of the ground into the grid, 10 cells wide. */
 void groundSortFlat(SVECTOR *v, u16 n, ModelFT4 *f, GroundCell *o) {
-    SVECTOR a, b, c, d;
+    SVECTOR corner0, corner1, corner2, corner3;
     s32 x, z, k, i;
-    GroundCell *q;
+    GroundCell *cell;
 
     k = n;
     while (k != 0) {
-        a = v[f->i[0]];
-        b = v[f->i[1]];
-        c = v[f->i[2]];
-        d = v[f->i[3]];
-        a.vx += 0x1400;
-        a.vz -= 0x1400;
-        b.vx += 0x1400;
-        b.vz -= 0x1400;
-        c.vx += 0x1400;
-        c.vz -= 0x1400;
-        d.vx += 0x1400;
-        d.vz -= 0x1400;
-        x = ((a.vx + b.vx + c.vx + d.vx) >> 2) / 1024;
-        z = -(((a.vz + b.vz + c.vz + d.vz) >> 2) / 1024);
-        q = &o[x + z * 10];
-        *(s32 *)q->uv0 = *(s32 *)f->uv0;
-        *(s32 *)q->uv1 = *(s32 *)f->uv1;
-        *(s32 *)q->uv2 = *(s32 *)f->uv2;
-        q->c[0] = f->c;
-        q->c[1] = f->c;
-        q->c[2] = f->c;
-        q->c[3] = f->c;
+        corner0 = v[f->i[0]];
+        corner1 = v[f->i[1]];
+        corner2 = v[f->i[2]];
+        corner3 = v[f->i[3]];
+        corner0.vx += 0x1400;
+        corner0.vz -= 0x1400;
+        corner1.vx += 0x1400;
+        corner1.vz -= 0x1400;
+        corner2.vx += 0x1400;
+        corner2.vz -= 0x1400;
+        corner3.vx += 0x1400;
+        corner3.vz -= 0x1400;
+        x = ((corner0.vx + corner1.vx + corner2.vx + corner3.vx) >> 2) / 1024;
+        z = -(((corner0.vz + corner1.vz + corner2.vz + corner3.vz) >> 2) / 1024);
+        cell = &o[x + z * 10];
+        *(s32 *)cell->uv0 = *(s32 *)f->uv0;
+        *(s32 *)cell->uv1 = *(s32 *)f->uv1;
+        *(s32 *)cell->uv2 = *(s32 *)f->uv2;
+        cell->c[0] = f->c;
+        cell->c[1] = f->c;
+        cell->c[2] = f->c;
+        cell->c[3] = f->c;
         f++;
         k--;
     }
@@ -1175,33 +1175,33 @@ void groundSortFlat(SVECTOR *v, u16 n, ModelFT4 *f, GroundCell *o) {
 
 /* Sort shaded quads of the ground into the grid. */
 void groundSortShaded(SVECTOR *v, u16 n, ModelGT4 *f, GroundCell *o) {
-    SVECTOR a, b, c, d;
+    SVECTOR corner0, corner1, corner2, corner3;
     s32 x, z, k, i;
-    GroundCell *q;
+    GroundCell *cell;
 
     for (k = n; k != 0; k--, f++) {
-        a = v[f->i[0]];
-        b = v[f->i[1]];
-        c = v[f->i[2]];
-        d = v[f->i[3]];
-        a.vx += 0x1400;
-        a.vz -= 0x1400;
-        b.vx += 0x1400;
-        b.vz -= 0x1400;
-        c.vx += 0x1400;
-        c.vz -= 0x1400;
-        d.vx += 0x1400;
-        d.vz -= 0x1400;
-        x = ((a.vx + b.vx + c.vx + d.vx) >> 2) / 1024;
-        z = -(((a.vz + b.vz + c.vz + d.vz) >> 2) / 1024);
-        q = &o[x + z * 10];
-        *(s32 *)q->uv0 = *(s32 *)f->uv0;
-        *(s32 *)q->uv1 = *(s32 *)f->uv1;
-        *(s32 *)q->uv2 = *(s32 *)f->uv2;
-        q->c[0] = f->c[0];
-        q->c[1] = f->c[1];
-        q->c[2] = f->c[2];
-        q->c[3] = f->c[3];
+        corner0 = v[f->i[0]];
+        corner1 = v[f->i[1]];
+        corner2 = v[f->i[2]];
+        corner3 = v[f->i[3]];
+        corner0.vx += 0x1400;
+        corner0.vz -= 0x1400;
+        corner1.vx += 0x1400;
+        corner1.vz -= 0x1400;
+        corner2.vx += 0x1400;
+        corner2.vz -= 0x1400;
+        corner3.vx += 0x1400;
+        corner3.vz -= 0x1400;
+        x = ((corner0.vx + corner1.vx + corner2.vx + corner3.vx) >> 2) / 1024;
+        z = -(((corner0.vz + corner1.vz + corner2.vz + corner3.vz) >> 2) / 1024);
+        cell = &o[x + z * 10];
+        *(s32 *)cell->uv0 = *(s32 *)f->uv0;
+        *(s32 *)cell->uv1 = *(s32 *)f->uv1;
+        *(s32 *)cell->uv2 = *(s32 *)f->uv2;
+        cell->c[0] = f->c[0];
+        cell->c[1] = f->c[1];
+        cell->c[2] = f->c[2];
+        cell->c[3] = f->c[3];
     }
 }
 

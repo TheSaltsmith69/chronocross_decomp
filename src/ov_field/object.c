@@ -8,78 +8,78 @@
 
 /* Try to move an object. A wall makes it slide along; on a slope the way over the ground stays as long as on a plane. -1: it cannot move. */
 s32 objectTryMove(FieldObject *p, s32 angle, s32 object) {
-    VECTOR d, w;
-    SVECTOR sv;
+    VECTOR moveBy, w;
+    SVECTOR goal;
     VECTOR v, n;
     s16 res = angle;
-    VECTOR *wp = &w;
-    s32 r, k, m;
+    VECTOR *wall = &w;
+    s32 r, k, pushed;
     s32 ang = (s16)angle;
-    SVECTOR *vt;
+    SVECTOR *vertices;
     Triangle *t;
 
     k = ang - 0x200;
     k &= 0xFFF;
-    d.vx = p->move.vx + (rcos(k) << 7);
-    d.vz = p->move.vz - (rsin(k) << 7);
-    if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&d, (SVECTOR *)&w) == -1) {
+    moveBy.vx = p->move.vx + (rcos(k) << 7);
+    moveBy.vz = p->move.vz - (rsin(k) << 7);
+    if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&moveBy, (SVECTOR *)&w) == -1) {
         goto hit;
     }
     k = ang + 0x200;
     k &= 0xFFF;
-    d.vx = p->move.vx + (rcos(k) << 7);
-    d.vz = p->move.vz - (rsin(k) << 7);
-    if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&d, (SVECTOR *)&w) == -1) {
+    moveBy.vx = p->move.vx + (rcos(k) << 7);
+    moveBy.vz = p->move.vz - (rsin(k) << 7);
+    if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&moveBy, (SVECTOR *)&w) == -1) {
         goto hit;
     }
     do {
         k = angle & 0xFFF;
     } while (0);
-    d.vx = p->move.vx + (rcos(k) << 7);
-    d.vz = p->move.vz - (rsin(k) << 7);
-    if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&d, (SVECTOR *)&w) == -1) {
+    moveBy.vx = p->move.vx + (rcos(k) << 7);
+    moveBy.vz = p->move.vz - (rsin(k) << 7);
+    if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&moveBy, (SVECTOR *)&w) == -1) {
     hit:
-        d.vx = p->move.vx;
-        d.vy = p->move.vy;
-        d.vz = p->move.vz;
-        res = wallSlide(ang, (SVECTOR *)wp, &d);
+        moveBy.vx = p->move.vx;
+        moveBy.vy = p->move.vy;
+        moveBy.vz = p->move.vz;
+        res = wallSlide(ang, (SVECTOR *)wall, &moveBy);
     } else {
-        d.vx = p->move.vx;
-        d.vy = p->move.vy;
-        d.vz = p->move.vz;
+        moveBy.vx = p->move.vx;
+        moveBy.vy = p->move.vy;
+        moveBy.vz = p->move.vz;
     }
-    if (d.vx == 0 && d.vy == 0 && d.vz == 0) {
+    if (moveBy.vx == 0 && moveBy.vy == 0 && moveBy.vz == 0) {
         return -1;
     }
-    r = floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&d, (SVECTOR *)&w);
+    r = floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&moveBy, (SVECTOR *)&w);
     if (r == -1) {
         return -1;
     }
-    sv.vx = (p->x.w + d.vx) >> 16;
-    sv.vy = 0;
-    sv.vz = (p->z.w + d.vz) >> 16;
+    goal.vx = (p->x.w + moveBy.vx) >> 16;
+    goal.vy = 0;
+    goal.vz = (p->z.w + moveBy.vz) >> 16;
     t = gFieldMap.triangles;
-    vt = gFieldMap.vertices;
-    planeHeight(&vt[t[r].v[0]], &vt[t[r].v[1]], &vt[t[r].v[2]], &sv, &p->normal);
-    v.vx = -d.vx / 256;
-    v.vy = ((sv.vy << 16) - p->y.w) / 256;
-    v.vz = -d.vz / 256;
+    vertices = gFieldMap.vertices;
+    planeHeight(&vertices[t[r].v[0]], &vertices[t[r].v[1]], &vertices[t[r].v[2]], &goal, &p->normal);
+    v.vx = -moveBy.vx / 256;
+    v.vy = ((goal.vy << 16) - p->y.w) / 256;
+    v.vz = -moveBy.vz / 256;
     VectorNormal(&v, &n);
-    m = length2(d.vx / 4096, d.vz / 4096);
-    d.vx = -(m * n.vx);
-    d.vy = m * n.vy;
-    d.vz = -(m * n.vz);
-    r = floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&d, (SVECTOR *)&w);
+    pushed = length2(moveBy.vx / 4096, moveBy.vz / 4096);
+    moveBy.vx = -(pushed * n.vx);
+    moveBy.vy = pushed * n.vy;
+    moveBy.vz = -(pushed * n.vz);
+    r = floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&moveBy, (SVECTOR *)&w);
     if (r == -1) {
         return -1;
     }
-    sv.vx = (p->x.w + d.vx) >> 16;
-    sv.vy = 0;
-    sv.vz = (p->z.w + d.vz) >> 16;
-    planeHeight(&vt[t[r].v[0]], &vt[t[r].v[1]], &vt[t[r].v[2]], &sv, &p->normal);
-    p->move.vx = d.vx;
-    p->move.vz = d.vz;
-    p->move.vy = (sv.vy << 16) - p->y.w;
+    goal.vx = (p->x.w + moveBy.vx) >> 16;
+    goal.vy = 0;
+    goal.vz = (p->z.w + moveBy.vz) >> 16;
+    planeHeight(&vertices[t[r].v[0]], &vertices[t[r].v[1]], &vertices[t[r].v[2]], &goal, &p->normal);
+    p->move.vx = moveBy.vx;
+    p->move.vz = moveBy.vz;
+    p->move.vy = (goal.vy << 16) - p->y.w;
     p->nextTriangle = r;
     if (!((s32)p->ground & 0x800) && !p->state.bit.toTrail) {
         do {
@@ -211,16 +211,16 @@ void objectsAlloc(void) {
 void objectBoxCorners(s32 object, s32 width, s32 length, s32 angle) {
     SVECTOR v[8];
     VECTOR r;
-    MATRIX m;
+    MATRIX matrix;
     s32 flg, i, x, z;
 
     v[0].vx = 0;
     v[0].vy = angle + 0x400;
     v[0].vz = 0;
-    RotMatrix_gte(&v[0], &m);
-    m.t[0] = m.t[1] = m.t[2] = 0;
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    RotMatrix_gte(&v[0], &matrix);
+    matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     v[0].vx = -width;
     v[0].vy = 0;
     v[0].vz = length;
@@ -325,16 +325,16 @@ void objectsFree(void) {
 
 /* Speed to turn from one angle to another in some frames. -1: it is less than 28 degrees. */
 s32 objectTurnSpeed(s32 from, s32 to, s32 frames, s16 *speed) {
-    s32 d;
+    s32 turnLeft;
     s32 t = (from - to) & 0xFFF;
 
     if (t < 0x800) {
-        d = t;
+        turnLeft = t;
     } else {
-        d = (to - from) & 0xFFF;
+        turnLeft = (to - from) & 0xFFF;
     }
-    *speed = d / frames;
-    if (d < 0x140) {
+    *speed = turnLeft / frames;
+    if (turnLeft < 0x140) {
         return -1;
     }
     return 1;
@@ -377,79 +377,79 @@ s32 numberStep(s32 from, s32 to, s32 step) {
 
 /* Draw the shadows, as they lie on the floor. They vanish on water and ladders. */
 void shadowsDraw(u32 *ot) {
-    VECTOR nx, nz, up, tv;
-    MATRIX m, m2;
+    VECTOR axisX, axisZ, up, cross;
+    MATRIX matrix, product;
     s32 otz, z, i;
-    FieldObject *c, *e;
-    ObjectFloor *q;
+    FieldObject *object, *object2;
+    ObjectFloor *floor;
 
     up.vx = 0;
     up.vy = 0;
     up.vz = 0x1000;
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        c = OBJECT_AT(i);
-        if (!(c->flags & 0x10C420)) {
-            e = &gFieldMap.objects[i];
-            q = &gFieldMap.floors[i];
-            if (!(c->ground & 0x6E000)) {
-                c->shadowColor = numberStep(c->shadowColor, (c->r + c->g + c->b) / 6, 4);
+        object = OBJECT_AT(i);
+        if (!(object->flags & 0x10C420)) {
+            object2 = &gFieldMap.objects[i];
+            floor = &gFieldMap.floors[i];
+            if (!(object->ground & 0x6E000)) {
+                object->shadowColor = numberStep(object->shadowColor, (object->r + object->g + object->b) / 6, 4);
             } else {
-                c->shadowColor = numberStep(c->shadowColor, 0, 4);
+                object->shadowColor = numberStep(object->shadowColor, 0, 4);
             }
-            gFieldMap.floors[i].shadow.poly[gBufferIndex].r0 = gFieldMap.floors[i].shadow.poly[gBufferIndex].g0 = gFieldMap.floors[i].shadow.poly[gBufferIndex].b0 = e->shadowColor;
+            gFieldMap.floors[i].shadow.poly[gBufferIndex].r0 = gFieldMap.floors[i].shadow.poly[gBufferIndex].g0 = gFieldMap.floors[i].shadow.poly[gBufferIndex].b0 = object2->shadowColor;
             gte_ldopv1(&up);
-            gte_ldopv2(&e->normal);
+            gte_ldopv2(&object2->normal);
             gte_op12();
-            gte_stlvnl(&tv);
-            VectorNormal(&tv, &nz);
-            gte_ldopv1(&nz);
-            gte_ldopv2(&e->normal);
+            gte_stlvnl(&cross);
+            VectorNormal(&cross, &axisZ);
+            gte_ldopv1(&axisZ);
+            gte_ldopv2(&object2->normal);
             gte_op12();
-            gte_stlvnl(&tv);
-            VectorNormal(&tv, &nx);
-            m.m[0][0] = nz.vx;
-            m.m[0][1] = nz.vy;
-            m.m[0][2] = nz.vz;
-            m.m[1][0] = e->normal.vx;
-            m.m[1][1] = e->normal.vy;
-            m.m[1][2] = e->normal.vz;
-            m.m[2][0] = nx.vx;
-            m.m[2][1] = nx.vy;
-            m.m[2][2] = nx.vz;
-            m.t[0] = e->x.h.hi;
-            m.t[1] = e->shadowY;
-            m.t[2] = e->z.h.hi;
+            gte_stlvnl(&cross);
+            VectorNormal(&cross, &axisX);
+            matrix.m[0][0] = axisZ.vx;
+            matrix.m[0][1] = axisZ.vy;
+            matrix.m[0][2] = axisZ.vz;
+            matrix.m[1][0] = object2->normal.vx;
+            matrix.m[1][1] = object2->normal.vy;
+            matrix.m[1][2] = object2->normal.vz;
+            matrix.m[2][0] = axisX.vx;
+            matrix.m[2][1] = axisX.vy;
+            matrix.m[2][2] = axisX.vz;
+            matrix.t[0] = object2->x.h.hi;
+            matrix.t[1] = object2->shadowY;
+            matrix.t[2] = object2->z.h.hi;
             gte_SetRotMatrix(&gFieldCamera);
-            gte_ldclmv(&m.m[0][0]);
+            gte_ldclmv(&matrix.m[0][0]);
             gte_rtir();
-            gte_stclmv(&m2.m[0][0]);
-            gte_ldclmv(&m.m[0][1]);
+            gte_stclmv(&product.m[0][0]);
+            gte_ldclmv(&matrix.m[0][1]);
             gte_rtir();
-            gte_stclmv(&m2.m[0][1]);
-            gte_ldclmv(&m.m[0][2]);
+            gte_stclmv(&product.m[0][1]);
+            gte_ldclmv(&matrix.m[0][2]);
             gte_rtir();
-            gte_stclmv(&m2.m[0][2]);
+            gte_stclmv(&product.m[0][2]);
             gte_SetTransMatrix(&gFieldCamera);
-            gte_ldlv0(&m.t[0]);
+            gte_ldlv0(&matrix.t[0]);
             gte_rt();
-            gte_stlvnl(&m2.t[0]);
-            ScaleMatrix(&m2, &gFieldMap.objects[i].scale);
-            gte_SetRotMatrix(&m2);
-            gte_SetTransMatrix(&m2);
-            gte_ldv3(&q->shadow.v[0], &q->shadow.v[1], &q->shadow.v[2]);
+            gte_stlvnl(&product.t[0]);
+            ScaleMatrix(&product, &gFieldMap.objects[i].scale);
+            gte_SetRotMatrix(&product);
+            gte_SetTransMatrix(&product);
+            gte_ldv3(&floor->shadow.v[0], &floor->shadow.v[1], &floor->shadow.v[2]);
             gte_rtpt();
-            gte_ldv0(&q->shadow.v[3]);
-            gte_stsxy3(&q->shadow.poly[gBufferIndex].x0, &q->shadow.poly[gBufferIndex].x1, &q->shadow.poly[gBufferIndex].x2);
+            gte_ldv0(&floor->shadow.v[3]);
+            gte_stsxy3(&floor->shadow.poly[gBufferIndex].x0, &floor->shadow.poly[gBufferIndex].x1, &floor->shadow.poly[gBufferIndex].x2);
             gte_stszotz(&otz);
             gte_rtps();
-            gte_stsxy(&q->shadow.poly[gBufferIndex].x3);
+            gte_stsxy(&floor->shadow.poly[gBufferIndex].x3);
             otz >>= gDepthShift;
             if (!gDevView) {
-                ((OT_TAG *)&q->shadow.poly[gBufferIndex])->addr = ((OT_TAG *)(gFieldMap.objects[i].depth * 4 + ((u32)ot + otz * 4)))->addr;
-                ((OT_TAG *)(gFieldMap.objects[i].depth * 4 + ((u32)ot + otz * 4)))->addr = (u32)&q->shadow.poly[gBufferIndex];
+                ((OT_TAG *)&floor->shadow.poly[gBufferIndex])->addr = ((OT_TAG *)(gFieldMap.objects[i].depth * 4 + ((u32)ot + otz * 4)))->addr;
+                ((OT_TAG *)(gFieldMap.objects[i].depth * 4 + ((u32)ot + otz * 4)))->addr = (u32)&floor->shadow.poly[gBufferIndex];
             }
         } else {
-            c->shadowColor = 0;
+            object->shadowColor = 0;
         }
     }
 }
@@ -457,39 +457,39 @@ void shadowsDraw(u32 *ot) {
 /* For the developers: the frame around an object. */
 void dbgObjectFrame(s16 x0, s16 x1, s32 y0, s32 y1) {
     TilePair *r;
-    s32 a = x0 + gLayerScroll[0];
-    s32 b = x1 + gLayerScroll[0];
-    s32 c = (y0 >> 16) + gLayerScroll[1];
-    s32 d = (y1 >> 16) + gLayerScroll[1];
+    s32 left = x0 + gLayerScroll[0];
+    s32 right = x1 + gLayerScroll[0];
+    s32 top = (y0 >> 16) + gLayerScroll[1];
+    s32 bottom = (y1 >> 16) + gLayerScroll[1];
     s32 w;
 
-    if (a < b) {
+    if (left < right) {
         r = &gDevFrameTiles;
-        w = b - a;
-        r->p[0].x0 = a;
+        w = right - left;
+        r->p[0].x0 = left;
         r->p[0].w = w;
-        r->p[1].x0 = a;
+        r->p[1].x0 = left;
     } else {
         r = &gDevFrameTiles;
-        w = a - b;
-        r->p[0].x0 = b;
+        w = left - right;
+        r->p[0].x0 = right;
         r->p[0].w = w;
-        r->p[1].x0 = b;
+        r->p[1].x0 = right;
     }
     r->p[1].w = w;
-    if (c < d) {
+    if (top < bottom) {
         r = &gDevFrameTiles;
-        w = d - c;
-        r->p[0].y0 = c;
+        w = bottom - top;
+        r->p[0].y0 = top;
         r->p[0].h = w;
-        r->p[1].y0 = c;
+        r->p[1].y0 = top;
         r->p[1].h = w;
     } else {
         r = &gDevFrameTiles;
-        w = c - d;
-        r->p[0].y0 = d;
+        w = top - bottom;
+        r->p[0].y0 = bottom;
         r->p[0].h = w;
-        r->p[1].y0 = d;
+        r->p[1].y0 = bottom;
         r->p[1].h = w;
     }
 }
@@ -510,9 +510,9 @@ void vectorClear(VECTOR *v) {
 
 /* Which objects are on the screen (the others are not drawn), and the light that the floor gives them. */
 void objectsCheckVisible(void) {
-    MATRIX m2, m;
+    MATRIX whole, matrix;
     SVECTOR v[4];
-    SVECTOR s;
+    SVECTOR angle;
     DVECTOR xy[4];
     s32 i, x0, x1;
 
@@ -526,30 +526,30 @@ void objectsCheckVisible(void) {
             continue;
         }
         if ((gFieldMap.objects[i].state.bit.alwaysDrawn != 1 && gFirstFrames == 0) || ((gFieldMap.objects[i].state.w >> 24) & 1)) {
-            m.t[0] = gFieldMap.objects[i].x.h.hi;
-            m.t[1] = gFieldMap.objects[i].y.h.hi + gFieldMap.objects[i].dy;
-            m.t[2] = gFieldMap.objects[i].z.h.hi;
-            s.vx = gFieldMap.objects[i].rot.vx;
-            s.vy = 0;
-            s.vz = gFieldMap.objects[i].rot.vz;
-            RotMatrix_gte(&s, &m);
-            ScaleMatrix(&m, &gFieldMap.objects[i].scale);
+            matrix.t[0] = gFieldMap.objects[i].x.h.hi;
+            matrix.t[1] = gFieldMap.objects[i].y.h.hi + gFieldMap.objects[i].dy;
+            matrix.t[2] = gFieldMap.objects[i].z.h.hi;
+            angle.vx = gFieldMap.objects[i].rot.vx;
+            angle.vy = 0;
+            angle.vz = gFieldMap.objects[i].rot.vz;
+            RotMatrix_gte(&angle, &matrix);
+            ScaleMatrix(&matrix, &gFieldMap.objects[i].scale);
             gte_SetRotMatrix(&gFieldCamera);
-            gte_ldclmv(&m.m[0][0]);
+            gte_ldclmv(&matrix.m[0][0]);
             gte_rtir();
-            gte_stclmv(&m2.m[0][0]);
-            gte_ldclmv(&m.m[0][1]);
+            gte_stclmv(&whole.m[0][0]);
+            gte_ldclmv(&matrix.m[0][1]);
             gte_rtir();
-            gte_stclmv(&m2.m[0][1]);
-            gte_ldclmv(&m.m[0][2]);
+            gte_stclmv(&whole.m[0][1]);
+            gte_ldclmv(&matrix.m[0][2]);
             gte_rtir();
-            gte_stclmv(&m2.m[0][2]);
+            gte_stclmv(&whole.m[0][2]);
             gte_SetTransMatrix(&gFieldCamera);
-            gte_ldlv0(&m.t[0]);
+            gte_ldlv0(&matrix.t[0]);
             gte_rt();
-            gte_stlvnl(&m2.t[0]);
-            gte_SetRotMatrix(&m2);
-            gte_SetTransMatrix(&m2);
+            gte_stlvnl(&whole.t[0]);
+            gte_SetRotMatrix(&whole);
+            gte_SetTransMatrix(&whole);
             v[0].vx = v[2].vz = -(gFieldMap.objects[i].modelWidth / 2);
             v[1].vx = v[3].vz = gFieldMap.objects[i].modelWidth / 2;
             v[3].vy = -gFieldMap.objects[i].modelHeight;
@@ -610,10 +610,10 @@ void objectsHeldBones(void) {
     s32 i;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        s32 f = gFieldMap.objects[i].flags;
+        s32 flags = gFieldMap.objects[i].flags;
 
-        if (!(f & 0x3C020)) {
-            if (f & 0x800000) {
+        if (!(flags & 0x3C020)) {
+            if (flags & 0x800000) {
                 actorBoneMatrices(gFieldMap.objects[i].actor);
                 if ((gFieldMap.objects[i].state.w >> 11) & 1) {
                     actorBoneMatrices(gFieldMap.objects[i].actor2);
@@ -643,10 +643,10 @@ void objectsHeldWorldBones(void) {
     s32 i;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        s32 f = gFieldMap.objects[i].flags;
+        s32 flags = gFieldMap.objects[i].flags;
 
-        if (!(f & 0x1C020)) {
-            if (f & 0x800000) {
+        if (!(flags & 0x1C020)) {
+            if (flags & 0x800000) {
                 gParentMatrix = (MATRIX *)&gFieldMap.objects[i];
                 actorWorldMatrices(gFieldMap.objects[i].actor);
                 if ((gFieldMap.objects[i].state.w >> 11) & 1) {
@@ -659,11 +659,11 @@ void objectsHeldWorldBones(void) {
 
 /* Put things into the hands that hold them. */
 void objectsPutInHands(void) {
-    MATRIX m, m2;
+    MATRIX handMatrix, product;
     VECTOR v;
-    SVECTOR s, *ps;
+    SVECTOR scale, *bonePoint;
     MATRIX *matrix;
-    s32 i, t0, t1, t2;
+    s32 i, scaleX, scaleY, scaleZ;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
         if (gFieldMap.objects[i].flags & 0x1C020) {
@@ -672,41 +672,41 @@ void objectsPutInHands(void) {
         if (!(gFieldMap.objects[i].flags & 0x800000)) {
             continue;
         }
-        RotMatrix_gte(&gFieldMap.objects[i].handRot, &m);
-        actorGetPoint(gFieldMap.objects[gFieldMap.objects[i].holder].actor, gFieldMap.objects[i].bone, (s32 *)&ps, &matrix);
-        m.t[0] = ps->vx + gFieldMap.objects[i].handPos.vx;
-        m.t[1] = ps->vy + gFieldMap.objects[i].handPos.vy;
-        m.t[2] = ps->vz + gFieldMap.objects[i].handPos.vz;
+        RotMatrix_gte(&gFieldMap.objects[i].handRot, &handMatrix);
+        actorGetPoint(gFieldMap.objects[gFieldMap.objects[i].holder].actor, gFieldMap.objects[i].bone, (s32 *)&bonePoint, &matrix);
+        handMatrix.t[0] = bonePoint->vx + gFieldMap.objects[i].handPos.vx;
+        handMatrix.t[1] = bonePoint->vy + gFieldMap.objects[i].handPos.vy;
+        handMatrix.t[2] = bonePoint->vz + gFieldMap.objects[i].handPos.vz;
         gte_SetRotMatrix(matrix);
-        gte_ldclmv(&m.m[0][0]);
+        gte_ldclmv(&handMatrix.m[0][0]);
         gte_rtir();
-        gte_stclmv(&m2.m[0][0]);
-        gte_ldclmv(&m.m[0][1]);
+        gte_stclmv(&product.m[0][0]);
+        gte_ldclmv(&handMatrix.m[0][1]);
         gte_rtir();
-        gte_stclmv(&m2.m[0][1]);
-        gte_ldclmv(&m.m[0][2]);
+        gte_stclmv(&product.m[0][1]);
+        gte_ldclmv(&handMatrix.m[0][2]);
         gte_rtir();
-        gte_stclmv(&m2.m[0][2]);
+        gte_stclmv(&product.m[0][2]);
         gte_SetTransMatrix(matrix);
-        gte_ldlv0(&m.t[0]);
+        gte_ldlv0(&handMatrix.t[0]);
         gte_rt();
-        gte_stlvnl(&m2.t[0]);
-        gFieldMap.objects[i].m = m2;
-        v.vx = m2.t[0] << 12;
-        v.vy = m2.t[1] << 12;
-        v.vz = m2.t[2] << 12;
-        svectorClear(&s);
+        gte_stlvnl(&product.t[0]);
+        gFieldMap.objects[i].m = product;
+        v.vx = product.t[0] << 12;
+        v.vy = product.t[1] << 12;
+        v.vz = product.t[2] << 12;
+        svectorClear(&scale);
         actorSetPos(gFieldMap.objects[i].actor, &v);
-        actorSetRot(gFieldMap.objects[i].actor, &s);
-        t0 = gFieldMap.objects[i].scale.vx << 3;
-        s.vx = t0;
-        t1 = gFieldMap.objects[i].scale.vy << 3;
-        s.vy = t1;
-        t2 = gFieldMap.objects[i].scale.vz << 3;
-        s.vz = t2;
-        gFieldMap.objects[i].actor->scale.vx = s.vx;
-        gFieldMap.objects[i].actor->scale.vy = s.vy;
-        gFieldMap.objects[i].actor->scale.vz = s.vz;
+        actorSetRot(gFieldMap.objects[i].actor, &scale);
+        scaleX = gFieldMap.objects[i].scale.vx << 3;
+        scale.vx = scaleX;
+        scaleY = gFieldMap.objects[i].scale.vy << 3;
+        scale.vy = scaleY;
+        scaleZ = gFieldMap.objects[i].scale.vz << 3;
+        scale.vz = scaleZ;
+        gFieldMap.objects[i].actor->scale.vx = scale.vx;
+        gFieldMap.objects[i].actor->scale.vy = scale.vy;
+        gFieldMap.objects[i].actor->scale.vz = scale.vz;
         if ((gFieldMap.objects[i].state.w >> 11) & 1) {
             switch (gFieldMap.objects[i].surfaceAxis) {
             case 4:
@@ -720,7 +720,7 @@ void objectsPutInHands(void) {
                 break;
             }
             actorSetPos(gFieldMap.objects[i].actor2, &v);
-            actorSetRot(gFieldMap.objects[i].actor2, &s);
+            actorSetRot(gFieldMap.objects[i].actor2, &scale);
             gFieldMap.objects[i].actor2->scale.vx = gFieldMap.objects[i].scale.vx;
             gFieldMap.objects[i].actor2->scale.vy = gFieldMap.objects[i].scale.vy;
             gFieldMap.objects[i].actor2->scale.vz = gFieldMap.objects[i].scale.vz;
@@ -730,152 +730,152 @@ void objectsPutInHands(void) {
 
 /* Place all objects. Some lean with the floor, slowly. */
 void objectsPlace(void) {
-    MATRIX m2, m, m3;
+    MATRIX turnMatrix, matrix, leanMatrix;
     VECTOR v;
-    SVECTOR s, s1;
-    VECTOR up, a, cr;
+    SVECTOR rot, angle;
+    VECTOR up, axisX, cross;
     VECTOR vec[3];
-    VECTOR cr2, nn;
-    MATRIX m4;
+    VECTOR cr2, unit;
+    MATRIX groundMatrix;
     s32 i, j, k, r, best, idx;
-    FieldObject *e;
+    FieldObject *object;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        e = OBJECT_AT(i);
-        if (e->flags & 0x81C020) {
+        object = OBJECT_AT(i);
+        if (object->flags & 0x81C020) {
             continue;
         }
-        m3.t[0] = m3.t[1] = m3.t[2] = 0;
-        m.t[0] = m.t[1] = m.t[2] = 0;
-        m2.t[0] = m2.t[1] = m2.t[2] = 0;
-        if (!e->state.bit.upright) {
-            if (e->state.bit.leans == 1 || BIT_OF(gFieldBits, 7) == 1) {
+        leanMatrix.t[0] = leanMatrix.t[1] = leanMatrix.t[2] = 0;
+        matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
+        turnMatrix.t[0] = turnMatrix.t[1] = turnMatrix.t[2] = 0;
+        if (!object->state.bit.upright) {
+            if (object->state.bit.leans == 1 || BIT_OF(gFieldBits, 7) == 1) {
                 up.vx = 0;
                 up.vy = 0;
                 up.vz = 0x1000;
                 gte_ldopv1(&up);
-                gte_ldopv2(&e->normal);
+                gte_ldopv2(&object->normal);
                 gte_op12();
-                gte_stlvnl(&cr);
-                VectorNormal(&cr, &a);
-                gte_ldopv1(&a);
-                gte_ldopv2(&e->normal);
+                gte_stlvnl(&cross);
+                VectorNormal(&cross, &axisX);
+                gte_ldopv1(&axisX);
+                gte_ldopv2(&object->normal);
                 gte_op12();
-                gte_stlvnl(&cr);
-                VectorNormal(&cr, &up);
-                m3.m[0][0] = a.vx;
-                m3.m[0][1] = a.vy;
-                m3.m[0][2] = a.vz;
-                m3.m[1][0] = e->normal.vx;
-                m3.m[1][1] = e->normal.vy;
-                m3.m[1][2] = e->normal.vz;
-                m3.m[2][0] = up.vx;
-                m3.m[2][1] = up.vy;
-                m3.m[2][2] = up.vz;
-                MatrixNormal(&m3, &m);
+                gte_stlvnl(&cross);
+                VectorNormal(&cross, &up);
+                leanMatrix.m[0][0] = axisX.vx;
+                leanMatrix.m[0][1] = axisX.vy;
+                leanMatrix.m[0][2] = axisX.vz;
+                leanMatrix.m[1][0] = object->normal.vx;
+                leanMatrix.m[1][1] = object->normal.vy;
+                leanMatrix.m[1][2] = object->normal.vz;
+                leanMatrix.m[2][0] = up.vx;
+                leanMatrix.m[2][1] = up.vy;
+                leanMatrix.m[2][2] = up.vz;
+                MatrixNormal(&leanMatrix, &matrix);
                 if (gFirstFrames == 0 && !gFieldMap.objects[i].state.bit.leanNow) {
                     for (j = 0; j < 3; j++) {
                         for (k = 0; k < 3; k++) {
-                            m.m[j][k] = numberStep(gFieldMap.floors[i].lean.m[j][k], m.m[j][k], 0xAA);
+                            matrix.m[j][k] = numberStep(gFieldMap.floors[i].lean.m[j][k], matrix.m[j][k], 0xAA);
                         }
                     }
                 }
                 {
-                    FieldObject *f = OBJECT_AT(i);
+                    FieldObject *object2 = OBJECT_AT(i);
 
-                    f->state.bit.leanNow = 0;
-                    gFieldMap.floors[i].lean = m;
+                    object2->state.bit.leanNow = 0;
+                    gFieldMap.floors[i].lean = matrix;
                     for (j = 0; j < 3; j++) {
-                        vec[j].vx = m.m[j][0];
-                        vec[j].vy = m.m[j][1];
-                        vec[j].vz = m.m[j][2];
+                        vec[j].vx = matrix.m[j][0];
+                        vec[j].vy = matrix.m[j][1];
+                        vec[j].vz = matrix.m[j][2];
                     }
                 }
                 best = -1;
                 idx = -1;
                 OuterProduct12(&vec[0], &vec[1], &cr2);
-                r = VectorNormal(&cr2, &nn);
+                r = VectorNormal(&cr2, &unit);
                 if (r > best) {
                     best = r;
                     idx = 2;
                 }
                 OuterProduct12(&vec[1], &vec[2], &cr2);
-                r = VectorNormal(&cr2, &nn);
+                r = VectorNormal(&cr2, &unit);
                 if (r > best) {
                     best = r;
                     idx = 0;
                 }
                 OuterProduct12(&vec[0], &vec[2], &cr2);
-                if (VectorNormal(&cr2, &nn) > best) {
+                if (VectorNormal(&cr2, &unit) > best) {
                     idx = 1;
                 }
                 switch (idx) {
                 case 0:
-                    m4.m[1][0] = vec[1].vx;
-                    m4.m[1][1] = vec[1].vy;
-                    m4.m[1][2] = vec[1].vz;
-                    m4.m[2][0] = vec[2].vx;
-                    m4.m[2][1] = vec[2].vy;
-                    m4.m[2][2] = vec[2].vz;
-                    MatrixNormal_1(&m4, &m);
+                    groundMatrix.m[1][0] = vec[1].vx;
+                    groundMatrix.m[1][1] = vec[1].vy;
+                    groundMatrix.m[1][2] = vec[1].vz;
+                    groundMatrix.m[2][0] = vec[2].vx;
+                    groundMatrix.m[2][1] = vec[2].vy;
+                    groundMatrix.m[2][2] = vec[2].vz;
+                    MatrixNormal_1(&groundMatrix, &matrix);
                     break;
                 case 1:
-                    m4.m[0][0] = vec[0].vx;
-                    m4.m[0][1] = vec[0].vy;
-                    m4.m[0][2] = vec[0].vz;
-                    m4.m[2][0] = vec[2].vx;
-                    m4.m[2][1] = vec[2].vy;
-                    m4.m[2][2] = vec[2].vz;
-                    MatrixNormal_2(&m4, &m);
+                    groundMatrix.m[0][0] = vec[0].vx;
+                    groundMatrix.m[0][1] = vec[0].vy;
+                    groundMatrix.m[0][2] = vec[0].vz;
+                    groundMatrix.m[2][0] = vec[2].vx;
+                    groundMatrix.m[2][1] = vec[2].vy;
+                    groundMatrix.m[2][2] = vec[2].vz;
+                    MatrixNormal_2(&groundMatrix, &matrix);
                     break;
                 case 2:
-                    m4.m[0][0] = vec[0].vx;
-                    m4.m[0][1] = vec[0].vy;
-                    m4.m[0][2] = vec[0].vz;
-                    m4.m[1][0] = vec[1].vx;
-                    m4.m[1][1] = vec[1].vy;
-                    m4.m[1][2] = vec[1].vz;
-                    MatrixNormal_0(&m4, &m);
+                    groundMatrix.m[0][0] = vec[0].vx;
+                    groundMatrix.m[0][1] = vec[0].vy;
+                    groundMatrix.m[0][2] = vec[0].vz;
+                    groundMatrix.m[1][0] = vec[1].vx;
+                    groundMatrix.m[1][1] = vec[1].vy;
+                    groundMatrix.m[1][2] = vec[1].vz;
+                    MatrixNormal_0(&groundMatrix, &matrix);
                     break;
                 }
                 {
-                    SVECTOR *p = &OBJECT_AT(i)->rot;
+                    SVECTOR *objectRot = &OBJECT_AT(i)->rot;
 
-                    s.vx = p->vx;
-                    s.vy = p->vy;
-                    s.vz = p->vz;
+                    rot.vx = objectRot->vx;
+                    rot.vy = objectRot->vy;
+                    rot.vz = objectRot->vz;
                 }
-                s1.vx = 0;
-                s1.vy = gFieldMap.objects[i].lookAngle - 0x800;
-                s1.vz = 0;
-                RotMatrix_gte(&s1, &m3);
-                MulMatrix(&m, &m3);
+                angle.vx = 0;
+                angle.vy = gFieldMap.objects[i].lookAngle - 0x800;
+                angle.vz = 0;
+                RotMatrix_gte(&angle, &leanMatrix);
+                MulMatrix(&matrix, &leanMatrix);
             } else {
                 {
-                    SVECTOR *p = &(gFieldMap.objects + i)->rot;
+                    SVECTOR *objectRot = &(gFieldMap.objects + i)->rot;
 
-                    s.vx = p->vx;
-                    s.vy = p->vy;
-                    s.vz = p->vz;
+                    rot.vx = objectRot->vx;
+                    rot.vy = objectRot->vy;
+                    rot.vz = objectRot->vz;
                 }
-                s1.vx = 0;
-                s1.vy = gFieldMap.objects[i].lookAngle;
-                s1.vz = 0;
-                RotMatrix_gte(&s1, &m);
+                angle.vx = 0;
+                angle.vy = gFieldMap.objects[i].lookAngle;
+                angle.vz = 0;
+                RotMatrix_gte(&angle, &matrix);
             }
         } else {
-            svectorClear(&s);
-            s1.vx = gFieldMap.objects[i].rot.vx;
-            s1.vy = gFieldMap.objects[i].lookAngle;
-            s1.vz = gFieldMap.objects[i].rot.vz;
-            RotMatrix_gte(&s1, &m);
+            svectorClear(&rot);
+            angle.vx = gFieldMap.objects[i].rot.vx;
+            angle.vy = gFieldMap.objects[i].lookAngle;
+            angle.vz = gFieldMap.objects[i].rot.vz;
+            RotMatrix_gte(&angle, &matrix);
         }
-        gFieldMap.objects[i].m = m;
+        gFieldMap.objects[i].m = matrix;
         v.vx = gFieldMap.objects[i].x.w >> 4;
         v.vy = (gFieldMap.objects[i].y.w >> 4) + (gFieldMap.objects[i].dy << 12);
         v.vz = gFieldMap.objects[i].z.w >> 4;
         actorSetPos(gFieldMap.objects[i].actor, &v);
-        actorSetRot(gFieldMap.objects[i].actor, &s);
+        actorSetRot(gFieldMap.objects[i].actor, &rot);
         gFieldMap.objects[i].actor->scale.vx = gFieldMap.objects[i].scale.vx;
         gFieldMap.objects[i].actor->scale.vy = gFieldMap.objects[i].scale.vy;
         gFieldMap.objects[i].actor->scale.vz = gFieldMap.objects[i].scale.vz;
@@ -892,7 +892,7 @@ void objectsPlace(void) {
                 break;
             }
             actorSetPos(gFieldMap.objects[i].actor2, &v);
-            actorSetRot(gFieldMap.objects[i].actor2, &s);
+            actorSetRot(gFieldMap.objects[i].actor2, &rot);
             gFieldMap.objects[i].actor2->scale.vx = gFieldMap.objects[i].scale.vx;
             gFieldMap.objects[i].actor2->scale.vy = gFieldMap.objects[i].scale.vy;
             gFieldMap.objects[i].actor2->scale.vz = gFieldMap.objects[i].scale.vz;

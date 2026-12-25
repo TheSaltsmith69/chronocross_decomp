@@ -376,9 +376,9 @@ void evFlag100(void) {
 /* Command 24: variable = angle of a direction */
 void evVarAngle(void) {
     s32 v = scriptArgU16(1) & 0xFFFF;
-    s32 a = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 7], 0x40);
-    s32 b = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 7], 0x20);
+    s32 wayY = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 7], 0x40);
+    s32 wayX = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 7], 0x20);
 
-    variableSet(v, (s16)ratan2(a, b));
+    variableSet(v, (s16)ratan2(wayY, wayX));
     gScriptObject->pc += 8;
 }

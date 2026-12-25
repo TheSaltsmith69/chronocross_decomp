@@ -85,54 +85,54 @@ void otherCasterSet(Actor *actor, s32 enemy) {
 
 /* Point the camera from a to b, but not from too close; speed 0: at once. */
 void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
-    SVECTOR p;
-    SVECTOR q;
-    MATRIX m;
-    VECTOR d;
-    VECTOR e;
-    Actor *o = a->actor;
+    SVECTOR from;
+    SVECTOR to;
+    MATRIX matrix;
+    VECTOR delta;
+    VECTOR squares;
+    Actor *actor = a->actor;
     Actor *t = b->actor;
     s32 r;
 
     gCameraRoll = 0;
-    actorAttachPoint(t, 3, &q, &m);
-    if (t == o) {
-        actorAttachPoint(o, 2, &p, &m);
-        p.vz += (rcos(o->rot.vy + 0x800) * 0x900) / 4096;
-        p.vx += (rsin(o->rot.vy + 0x800) * 0x900) / 4096;
+    actorAttachPoint(t, 3, &to, &matrix);
+    if (t == actor) {
+        actorAttachPoint(actor, 2, &from, &matrix);
+        from.vz += (rcos(actor->rot.vy + 0x800) * 0x900) / 4096;
+        from.vx += (rsin(actor->rot.vy + 0x800) * 0x900) / 4096;
     } else {
-        actorAttachPoint(o, 2, &p, &m);
+        actorAttachPoint(actor, 2, &from, &matrix);
     }
-    d.vx = q.vx - p.vx;
-    d.vy = q.vy - p.vy;
-    d.vz = q.vz - p.vz;
-    Square0(&d, &e);
-    if (SquareRoot0(e.vx + e.vy + e.vz) < 0xA00) {
-        r = ratan2(p.vz - q.vz, p.vx - q.vx);
-        p.vx = q.vx + rcos(r) * 0x900 / 4096;
-        p.vz = q.vz + rsin(r) * 0x900 / 4096;
+    delta.vx = to.vx - from.vx;
+    delta.vy = to.vy - from.vy;
+    delta.vz = to.vz - from.vz;
+    Square0(&delta, &squares);
+    if (SquareRoot0(squares.vx + squares.vy + squares.vz) < 0xA00) {
+        r = ratan2(from.vz - to.vz, from.vx - to.vx);
+        from.vx = to.vx + rcos(r) * 0x900 / 4096;
+        from.vz = to.vz + rsin(r) * 0x900 / 4096;
     }
     if (speed != 0) {
-        cameraMoveTo(&p, &q, 0x200, speed);
+        cameraMoveTo(&from, &to, 0x200, speed);
     } else {
-        gCameraLookAt.vx = q.vx;
-        gCameraLookAt.vy = q.vy;
-        gCameraLookAt.vz = q.vz;
-        gCameraPos.vx = p.vx;
-        gCameraPos.vy = p.vy;
-        gCameraPos.vz = p.vz;
+        gCameraLookAt.vx = to.vx;
+        gCameraLookAt.vy = to.vy;
+        gCameraLookAt.vz = to.vz;
+        gCameraPos.vx = from.vx;
+        gCameraPos.vy = from.vy;
+        gCameraPos.vz = from.vz;
         cameraLook();
     }
 }
 
 /* Wait for the TV, so that a frame takes as long as the scene asks for. */
 void battleVSync(void) {
-    s32 m;
+    s32 vblanksLeft;
 
-    if (gFrameVblanks == 0 || (m = gFrameVblanksLeft) == 1) {
-        m = 0;
+    if (gFrameVblanks == 0 || (vblanksLeft = gFrameVblanksLeft) == 1) {
+        vblanksLeft = 0;
     }
-    VSync(m);
+    VSync(vblanksLeft);
 }
 
 /* Free the effect with which the battle starts. */
@@ -145,30 +145,30 @@ void battleOpeningFree(void) {
 
 /* Turn everyone to the other side: targets to the middle of the casters and the other way round. */
 void fightersFaceEachOther(void) {
-    MATRIX m4, m3;
-    SVECTOR a, b;
+    MATRIX targetMatrix, casterMatrix;
+    SVECTOR pos, b;
     BattleChar *who;
     Actor *actor;
     s32 i;
 
-    charPlace(&m3, 3, 0);
-    charPlace(&m4, 4, 0);
-    a.vx = m3.t[0];
-    a.vy = m3.t[1];
-    a.vz = m3.t[2];
-    b.vx = m4.t[0];
-    b.vy = m4.t[1];
-    b.vz = m4.t[2];
+    charPlace(&casterMatrix, 3, 0);
+    charPlace(&targetMatrix, 4, 0);
+    pos.vx = casterMatrix.t[0];
+    pos.vy = casterMatrix.t[1];
+    pos.vz = casterMatrix.t[2];
+    b.vx = targetMatrix.t[0];
+    b.vy = targetMatrix.t[1];
+    b.vz = targetMatrix.t[2];
     for (i = 0;; i++) {
         who = lookupTarget(i);
         if (who == 0) {
             break;
         }
         actor = who->actor;
-        if (a.vz == actor->pos.vz >> 12 && a.vx == actor->pos.vx >> 12) {
-            actor->rot.vy = -ratan2(-a.vz, -a.vx) - 0x400;
+        if (pos.vz == actor->pos.vz >> 12 && pos.vx == actor->pos.vx >> 12) {
+            actor->rot.vy = -ratan2(-pos.vz, -pos.vx) - 0x400;
         } else {
-            actor->rot.vy = -ratan2(a.vz - (actor->pos.vz >> 12), a.vx - (actor->pos.vx >> 12)) - 0x400;
+            actor->rot.vy = -ratan2(pos.vz - (actor->pos.vz >> 12), pos.vx - (actor->pos.vx >> 12)) - 0x400;
         }
     }
     for (i = 0;; i++) {
@@ -187,24 +187,24 @@ void fightersFaceEachOther(void) {
 
 /* Before an action with an effect: keep each character's flags, start to load what the caster needs. */
 void actionPrepare(void) {
-    BattleChar *p, *o;
+    BattleChar *caster, *each;
     Actor *actor;
     s32 i;
     Resource *res;
 
-    p = lookupCaster(0);
-    if (getAction() != 0 && getAction()->kind == 2 && p != 0 && p->effect != 0) {
-        for (i = 0; (o = lookupChar(i)) != 0; i++) {
-            actor = o->actor;
+    caster = lookupCaster(0);
+    if (getAction() != 0 && getAction()->kind == 2 && caster != 0 && caster->effect != 0) {
+        for (i = 0; (each = lookupChar(i)) != 0; i++) {
+            actor = each->actor;
             if (actor->flags & 1) {
-                o->flags |= 0x100;
+                each->flags |= 0x100;
             } else {
-                o->flags &= ~0x100;
+                each->flags &= ~0x100;
             }
             if (actor->flags & 0x200) {
-                o->flags |= 0x1000000;
+                each->flags |= 0x1000000;
             } else {
-                o->flags &= ~0x1000000;
+                each->flags &= ~0x1000000;
             }
         }
         timelineEnd(0);
@@ -212,11 +212,11 @@ void actionPrepare(void) {
         if (gBgDecoreOn == 0) {
             songFade(0, 0x6D, 0xE6);
         }
-        if (p->color != 0x3F && p->color != 0) {
+        if (caster->color != 0x3F && caster->color != 0) {
             res = resourceFind(0x25, (gActionBit << 24) + 0x30306863); /* "ch00", "ch01" ... */
             if (res != 0) {
                 gEffectModel = unpackNew(resourceData(res), 1);
-                if (p->model > 0x40) {
+                if (caster->model > 0x40) {
                     soundPlayByName(0x6E69736D, 0x100, 0x80, 0x7F); /* "msin" */
                 } else {
                     soundPlayByName(0x676E6973, 0x100, 0x80, 0x7F); /* "sing" */
@@ -232,9 +232,9 @@ void actionPrepare(void) {
 void actionLoadEffect(void) {
     s32 name;
     Resource *h;
-    Resource *e;
+    Resource *res;
     s32 i;
-    u8 c;
+    u8 casterColor;
 
     if (gEffectModel != 0) {
         name = 0x30306863;
@@ -246,13 +246,13 @@ void actionLoadEffect(void) {
         fightersFaceEachOther();
         h = resourceFind(0x10, name);
         while (lookupCaster(i) != 0) {
-            e = timelineCopy(h, 1);
-            timelineSetTargets(resourceData(e), i, 0);
-            timelineStart2(resourceData(e), e->name);
+            res = timelineCopy(h, 1);
+            timelineSetTargets(resourceData(res), i, 0);
+            timelineStart2(resourceData(res), res->name);
             i++;
         }
-        c = lookupCaster(0)->color;
-        if (c != 0x3F && c != 0) {
+        casterColor = lookupCaster(0)->color;
+        if (casterColor != 0x3F && casterColor != 0) {
             castersScript5();
         }
     }

@@ -83,11 +83,11 @@ void soundSpuWait(void) {
 
 /* Load a file with instruments, with the numbers and to the address it says; -1: it is none. */
 s32 soundInstrumentsLoad(void *file, s32 wait) {
-    InstrumentFile *f = file;
-    if (soundFileCheck(f) != 0) {
+    InstrumentFile *instruments = file;
+    if (soundFileCheck(instruments) != 0) {
         return -1;
     }
-    soundInstrumentsLoadAt(f, wait, f->first, f->spuAddr);
+    soundInstrumentsLoadAt(instruments, wait, instruments->first, instruments->spuAddr);
     return 0;
 }
 
@@ -119,15 +119,15 @@ s32 soundInstrumentsLoadAt(InstrumentFile *file, s32 wait, s32 first, s32 spuAdd
 void soundDriverReset(void) {
     volatile u16 *r = (volatile u16 *)0x1F801DAA;
     u16 i;
-    s32 *e;
-    s16 *q;
+    s32 *ageWord;
+    s16 *masterTime;
     s32 k;
-    SoundTrack *c, *d;
+    SoundTrack *songTrack, *soundTrack;
 
     k = NVOICES;
     gSong = &gSongMain;
     gOldSong = 0;
-    c = gSongTracksPointer = gSongTracks;
+    songTrack = gSongTracksPointer = gSongTracks;
     gOldSongTracks = 0;
     gSoundRandomPlace = 0;
     gSoundState.flags = 0;
@@ -148,12 +148,12 @@ void soundDriverReset(void) {
     gTranspose = 0;
     gTempoTime = 0;
     gTempoChange = 0;
-    q = &gMasterTime;
+    masterTime = &gMasterTime;
     do {} while (0); /* FAKE: keeps the pointer step below this point */
-    e = &c->age;
+    ageWord = &songTrack->age;
     gSong->volumeTime = 0;
     gSong->panTime = 0;
-    *q = 0;
+    *masterTime = 0;
     gSound.noise = 0;
     gSong->noise = 0;
     gSound.reverb = 0;
@@ -184,27 +184,27 @@ void soundDriverReset(void) {
     } while (0); } while (0); } while (0);
 lp:
     i++;
-    e[-14] = 0;                              /* flags */
-    e[39] = k;                               /* voice.hw */
-    *(u16 *)&e[3] = 0;                       /* isSound */
-    e[0] = 0;                                /* age */
-    e += 73;
+    ageWord[-14] = 0;                              /* flags */
+    ageWord[39] = k;                               /* voice.hw */
+    *(u16 *)&ageWord[3] = 0;                       /* isSound */
+    ageWord[0] = 0;                                /* age */
+    ageWord += 73;
     if (i & 0x10000) k = 1; /* FAKE: never true, leaves no code, keeps k at the top */
     if (i < 0x20) goto lp;
-    d = gSoundTracks;
+    soundTrack = gSoundTracks;
     i = 12;
     do {
-        d->flags = 0;
-        d->voice.hw = i;                     /* sounds always have the last 12 voices */
+        soundTrack->flags = 0;
+        soundTrack->voice.hw = i;                     /* sounds always have the last 12 voices */
         i++;
-        d->isSound = 1;
-        d->age = 0;
-        d->fade = 0x7F00;
-        d->fadeTime = 0;
-        d->pitchChangeTime = 0;
-        d->pitchChange = 0;
-        d->noteVolumeTime = 0;
-        d++;
+        soundTrack->isSound = 1;
+        soundTrack->age = 0;
+        soundTrack->fade = 0x7F00;
+        soundTrack->fadeTime = 0;
+        soundTrack->pitchChangeTime = 0;
+        soundTrack->pitchChange = 0;
+        soundTrack->noteVolumeTime = 0;
+        soundTrack++;
     } while (i < NVOICES);
     gSong->noteOff = 0;
     gSong->notes = 0;

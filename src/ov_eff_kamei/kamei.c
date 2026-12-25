@@ -185,16 +185,16 @@ void programStart(void) {
 void programFrame(void) {
     u8 buf[8];
     SVECTOR r;
-    MATRIX m2;
-    MATRIX m1;
+    MATRIX whole;
+    MATRIX ownMatrix;
     SVECTOR v;
     RECT rect;
     Actor *actor;
-    s32 s;
+    s32 scaleBy;
     void *t;
 
     gStepTime += gFrames;
-    s = gStepTime << 5;
+    scaleBy = gStepTime << 5;
     gWho = lookupCaster(0);
     actor = gWho->actor;
     v.vx = actor->pos.vx >> 12;
@@ -210,34 +210,34 @@ void programFrame(void) {
     case 1:
         actorSetMeshFlags(actor, 3, 1);
         r = actor->rot;
-        RotMatrixXZY(&r, &m1);
-        m1.t[0] = actor->pos.vx >> 12;
-        m1.t[1] = actor->pos.vy >> 12;
-        m1.t[2] = actor->pos.vz >> 12;
-        gReflectMatrix = &m1;
-        CompMatrix(gCameraMatrix, &m1, &m2);
-        SetRotMatrix(&m2);
-        SetTransMatrix(&m2);
-        if (s > 0x1000) {
-            s = 0x1000;
+        RotMatrixXZY(&r, &ownMatrix);
+        ownMatrix.t[0] = actor->pos.vx >> 12;
+        ownMatrix.t[1] = actor->pos.vy >> 12;
+        ownMatrix.t[2] = actor->pos.vz >> 12;
+        gReflectMatrix = &ownMatrix;
+        CompMatrix(gCameraMatrix, &ownMatrix, &whole);
+        SetRotMatrix(&whole);
+        SetTransMatrix(&whole);
+        if (scaleBy > 0x1000) {
+            scaleBy = 0x1000;
             gStepTime = 0;
             gStep = 2;
         }
         lightsApplyTurned(&v, gReflectMatrix, 1);
-        modelDrawFlags(0xE, gBody0, gBody1, (s16)s, gOt, 0, 0, (s32)buf, 0, 0x808080);
+        modelDrawFlags(0xE, gBody0, gBody1, (s16)scaleBy, gOt, 0, 0, (s32)buf, 0, 0x808080);
         break;
     case 2:
         r = actor->rot;
-        RotMatrixXZY(&r, &m1);
-        m1.t[0] = actor->pos.vx >> 12;
-        m1.t[1] = actor->pos.vy >> 12;
-        m1.t[2] = actor->pos.vz >> 12;
-        gReflectMatrix = &m1;
-        CompMatrix(gCameraMatrix, &m1, &m2);
-        SetRotMatrix(&m2);
-        SetTransMatrix(&m2);
-        if (s > 0x1000) {
-            s = 0x1000;
+        RotMatrixXZY(&r, &ownMatrix);
+        ownMatrix.t[0] = actor->pos.vx >> 12;
+        ownMatrix.t[1] = actor->pos.vy >> 12;
+        ownMatrix.t[2] = actor->pos.vz >> 12;
+        gReflectMatrix = &ownMatrix;
+        CompMatrix(gCameraMatrix, &ownMatrix, &whole);
+        SetRotMatrix(&whole);
+        SetTransMatrix(&whole);
+        if (scaleBy > 0x1000) {
+            scaleBy = 0x1000;
             gStepTime = 0;
             gStep = 3;
             gWho = lookupChar(1);
@@ -249,7 +249,7 @@ void programFrame(void) {
             actorUpdateMotion(gMonsterActor);
         }
         lightsApplyTurned(&v, gReflectMatrix, 1);
-        modelDrawFlags(0xE, gBody1, gBody2, (s16)s, gOt, 0, 0, (s32)buf, 0, 0x808080);
+        modelDrawFlags(0xE, gBody1, gBody2, (s16)scaleBy, gOt, 0, 0, (s32)buf, 0, 0x808080);
         break;
     case 3:
         actorTextureReset();

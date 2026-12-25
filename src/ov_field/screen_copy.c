@@ -6,21 +6,21 @@
 /* Set the bit for semitransparency of each dot in a part of the VRAM, 64 dots wide. */
 void vramStpSet(s32 x, s32 y, s32 h) {
     u32 *dots = (u32 *)memAlloc(h << 7, 1, 2);
-    u32 *p;
+    u32 *dotPair;
     s32 i;
 
     vramStore(x, y, 0x40, h, dots);
-    p = dots;
+    dotPair = dots;
     for (i = 0; i < (h << 5); i += 8) {
-        p[0] |= 0x80008000;
-        p[1] |= 0x80008000;
-        p[2] |= 0x80008000;
-        p[3] |= 0x80008000;
-        p[4] |= 0x80008000;
-        p[5] |= 0x80008000;
-        p[6] |= 0x80008000;
-        p[7] |= 0x80008000;
-        p += 8;
+        dotPair[0] |= 0x80008000;
+        dotPair[1] |= 0x80008000;
+        dotPair[2] |= 0x80008000;
+        dotPair[3] |= 0x80008000;
+        dotPair[4] |= 0x80008000;
+        dotPair[5] |= 0x80008000;
+        dotPair[6] |= 0x80008000;
+        dotPair[7] |= 0x80008000;
+        dotPair += 8;
     }
     vramLoad(x, y, 0x40, h, dots);
     memFree(dots);
@@ -256,9 +256,9 @@ void screenCopy2SetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n)
 
 /* Draw a copy of the screen. */
 void screenCopyDraw(u32 *ot, s32 n) {
-    MATRIX m;
+    MATRIX matrix;
     s32 unused[2]; /* FAKE: unused stack slot */
-    s32 p, flag, i;
+    s32 depthPart, flag, i;
 
     if (gScreenCopies2[n].stp) {
         addPrim(ot, &gScreenCopies2[n].stpOff[gBufferIndex]);
@@ -268,15 +268,15 @@ void screenCopyDraw(u32 *ot, s32 n) {
     SetDrawOffset(&gScreenCopies2[n].offset2[gBufferIndex], gCopyOffsets[gBufferIndex]);
     addPrim(ot, &gScreenCopies2[n].offset2[gBufferIndex]);
     SetGeomScreen(0x200);
-    RotMatrix_gte(&gScreenCopies2[n].rot, &m);
-    m.t[0] = gScreenCopies2[n].x;
-    m.t[1] = gScreenCopies2[n].y;
-    m.t[2] = gScreenCopies2[n].z;
-    ScaleMatrix(&m, &gScreenCopies2[n].scale);
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    RotMatrix_gte(&gScreenCopies2[n].rot, &matrix);
+    matrix.t[0] = gScreenCopies2[n].x;
+    matrix.t[1] = gScreenCopies2[n].y;
+    matrix.t[2] = gScreenCopies2[n].z;
+    ScaleMatrix(&matrix, &gScreenCopies2[n].scale);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     for (i = 0; i < 5; i++) {
-        RotTransPers4(&gScreenCopies2[n].corners[i][0], &gScreenCopies2[n].corners[i][1], &gScreenCopies2[n].corners[i][2], &gScreenCopies2[n].corners[i][3], (s32 *)&gScreenCopies2[n].strips[i][gBufferIndex].x0, (s32 *)&gScreenCopies2[n].strips[i][gBufferIndex].x1, (s32 *)&gScreenCopies2[n].strips[i][gBufferIndex].x2, (s32 *)&gScreenCopies2[n].strips[i][gBufferIndex].x3, &p, &flag);
+        RotTransPers4(&gScreenCopies2[n].corners[i][0], &gScreenCopies2[n].corners[i][1], &gScreenCopies2[n].corners[i][2], &gScreenCopies2[n].corners[i][3], (s32 *)&gScreenCopies2[n].strips[i][gBufferIndex].x0, (s32 *)&gScreenCopies2[n].strips[i][gBufferIndex].x1, (s32 *)&gScreenCopies2[n].strips[i][gBufferIndex].x2, (s32 *)&gScreenCopies2[n].strips[i][gBufferIndex].x3, &depthPart, &flag);
         addPrim(ot, &gScreenCopies2[n].strips[i][gBufferIndex]);
         addPrim(ot, &gScreenCopies2[n].mode[i][gBufferIndex]);
     }
@@ -292,9 +292,9 @@ void screenCopyDraw(u32 *ot, s32 n) {
 
 /* The same as screenCopyDraw for the other two. */
 void screenCopy2Draw(u32 *ot, s32 n) {
-    MATRIX m;
+    MATRIX matrix;
     s32 unused[2]; /* FAKE: unused stack slot */
-    s32 p, flag, i;
+    s32 depthPart, flag, i;
 
     if (gScreenCopies[n].stp) {
         addPrim(ot, &gScreenCopies[n].stpOff[gBufferIndex]);
@@ -304,15 +304,15 @@ void screenCopy2Draw(u32 *ot, s32 n) {
     SetDrawOffset(&gScreenCopies[n].offset2[gBufferIndex], gCopy2Offsets[gBufferIndex]);
     addPrim(ot, &gScreenCopies[n].offset2[gBufferIndex]);
     SetGeomScreen(0x200);
-    RotMatrix_gte(&gScreenCopies[n].rot, &m);
-    m.t[0] = gScreenCopies[n].x;
-    m.t[1] = gScreenCopies[n].y;
-    m.t[2] = gScreenCopies[n].z;
-    ScaleMatrix(&m, &gScreenCopies[n].scale);
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    RotMatrix_gte(&gScreenCopies[n].rot, &matrix);
+    matrix.t[0] = gScreenCopies[n].x;
+    matrix.t[1] = gScreenCopies[n].y;
+    matrix.t[2] = gScreenCopies[n].z;
+    ScaleMatrix(&matrix, &gScreenCopies[n].scale);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     for (i = 0; i < 5; i++) {
-        RotTransPers4(&gScreenCopies[n].corners[i][0], &gScreenCopies[n].corners[i][1], &gScreenCopies[n].corners[i][2], &gScreenCopies[n].corners[i][3], (s32 *)&gScreenCopies[n].strips[i][gBufferIndex].x0, (s32 *)&gScreenCopies[n].strips[i][gBufferIndex].x1, (s32 *)&gScreenCopies[n].strips[i][gBufferIndex].x2, (s32 *)&gScreenCopies[n].strips[i][gBufferIndex].x3, &p, &flag);
+        RotTransPers4(&gScreenCopies[n].corners[i][0], &gScreenCopies[n].corners[i][1], &gScreenCopies[n].corners[i][2], &gScreenCopies[n].corners[i][3], (s32 *)&gScreenCopies[n].strips[i][gBufferIndex].x0, (s32 *)&gScreenCopies[n].strips[i][gBufferIndex].x1, (s32 *)&gScreenCopies[n].strips[i][gBufferIndex].x2, (s32 *)&gScreenCopies[n].strips[i][gBufferIndex].x3, &depthPart, &flag);
         addPrim(ot, &gScreenCopies[n].strips[i][gBufferIndex]);
         addPrim(ot, &gScreenCopies[n].mode[i][gBufferIndex]);
     }

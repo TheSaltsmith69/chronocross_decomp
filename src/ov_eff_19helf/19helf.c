@@ -24,32 +24,32 @@ void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 mode, EffectMsg *msg) {
-    EffectMsg *ev = msg;
+    EffectMsg *message = msg;
     s32 r;
-    MATRIX a;
+    MATRIX placeMatrix;
     SVECTOR v;
     s32 unused[8];
 
     switch (mode) {
     case EFC_TUBUSHI:
-        charPlace(&a, 4, 0);
-        v.vx = a.t[0];
-        v.vy = a.t[1];
-        v.vz = a.t[2];
+        charPlace(&placeMatrix, 4, 0);
+        v.vx = placeMatrix.t[0];
+        v.vy = placeMatrix.t[1];
+        v.vz = placeMatrix.t[2];
         {
         s32 i = 0;
         while (1) {
-            BattleChar *c = lookupTarget(i++);
+            BattleChar *who = lookupTarget(i++);
             Squeeze *t;
             Actor *actor;
-            if (c == 0) {
+            if (who == 0) {
                 break;
             }
             t = taskAllocMust(0x18, squeezeInTask);
             t->time = 0;
-            t->duration = ev->u[2];
-            t->target = c;
-            actor = c->actor;
+            t->duration = message->u[2];
+            t->target = who;
+            actor = who->actor;
             t->to.vx = v.vx;
             t->to.vy = v.vy;
             t->to.vz = v.vz;
@@ -65,20 +65,20 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         {
         s32 i = 0;
         while (1) {
-            BattleChar *c = lookupTarget(i++);
+            BattleChar *who = lookupTarget(i++);
             Squeeze *t;
             Actor *actor;
-            if (c == 0) {
+            if (who == 0) {
                 break;
             }
             t = taskAllocMust(0x18, squeezeOutTask);
             t->time = 0;
-            t->duration = ev->u[2];
-            t->target = c;
-            actor = c->actor;
-            t->to.vx = c->pos.vx;
-            t->to.vy = c->pos.vy;
-            t->to.vz = c->pos.vz;
+            t->duration = message->u[2];
+            t->target = who;
+            actor = who->actor;
+            t->to.vx = who->pos.vx;
+            t->to.vy = who->pos.vy;
+            t->to.vz = who->pos.vz;
             t->from.vx = actor->pos.vx >> 12;
             t->from.vy = actor->pos.vy >> 12;
             t->from.vz = actor->pos.vz >> 12;
@@ -107,23 +107,23 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 void squeezeOutTask(Squeeze *t) {
     SVECTOR r;
     Actor *actor = t->target->actor;
-    s32 s;
-    SVECTOR *a = &t->from;
+    s32 part;
+    SVECTOR *from = &t->from;
     SVECTOR *b = &t->to;
 
-    s = ((s16)t->time << 12) / (s16)t->duration;
-    r.vx = a->vx + (b->vx - a->vx) * (s16)t->time / (s16)t->duration;
-    r.vy = a->vy + (b->vy - a->vy) * (s16)t->time / (s16)t->duration;
-    r.vz = a->vz + (b->vz - a->vz) * (s16)t->time / (s16)t->duration;
+    part = ((s16)t->time << 12) / (s16)t->duration;
+    r.vx = from->vx + (b->vx - from->vx) * (s16)t->time / (s16)t->duration;
+    r.vy = from->vy + (b->vy - from->vy) * (s16)t->time / (s16)t->duration;
+    r.vz = from->vz + (b->vz - from->vz) * (s16)t->time / (s16)t->duration;
     t->time += gFrames;
     if ((s16)t->duration < (s16)t->time) {
         r.vx = t->to.vx;
         r.vy = t->to.vy;
         r.vz = t->to.vz;
-        s = 0x1000;
+        part = 0x1000;
         taskFree(t);
     }
-    actor->scale.vx = s;
+    actor->scale.vx = part;
     actor->pos.vx = r.vx << 12;
     actor->pos.vy = r.vy << 12;
     actor->pos.vz = r.vz << 12;
@@ -133,23 +133,23 @@ void squeezeOutTask(Squeeze *t) {
 void squeezeInTask(Squeeze *t) {
     SVECTOR r;
     Actor *actor = t->target->actor;
-    SVECTOR *a = &t->from;
+    SVECTOR *from = &t->from;
     SVECTOR *b = &t->to;
-    s32 s;
+    s32 part;
 
-    r.vx = a->vx + (b->vx - a->vx) * (s16)t->time / (s16)t->duration;
-    r.vy = a->vy + (b->vy - a->vy) * (s16)t->time / (s16)t->duration;
-    r.vz = a->vz + (b->vz - a->vz) * (s16)t->time / (s16)t->duration;
-    s = 0x1000 - ((s16)t->time << 12) / (s16)t->duration;
+    r.vx = from->vx + (b->vx - from->vx) * (s16)t->time / (s16)t->duration;
+    r.vy = from->vy + (b->vy - from->vy) * (s16)t->time / (s16)t->duration;
+    r.vz = from->vz + (b->vz - from->vz) * (s16)t->time / (s16)t->duration;
+    part = 0x1000 - ((s16)t->time << 12) / (s16)t->duration;
     t->time += gFrames;
     if ((s16)t->duration < (s16)t->time) {
         r.vx = t->to.vx;
         r.vy = t->to.vy;
         r.vz = t->to.vz;
-        s = 0;
+        part = 0;
         taskFree(t);
     }
-    actor->scale.vx = s;
+    actor->scale.vx = part;
     actor->pos.vx = r.vx << 12;
     actor->pos.vy = r.vy << 12;
     actor->pos.vz = r.vz << 12;

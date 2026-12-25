@@ -74,65 +74,65 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     s32 unused[8];
     SVECTOR pos;
-    EffectMsg *q = msg;
+    EffectMsg *targetActor = msg;
     s32 i;
 
     switch (mode) {
     case EFC_TARGET_GURUGURU: {
-        BattleChar *o;
+        BattleChar *who;
         Whirl *w;
-        Actor *m;
+        Actor *actor;
 
         i = 0;
         pos.vx = 0;
         pos.vy = 0;
         pos.vz = 0;
-        while ((o = lookupTarget(i++)) != 0) {
+        while ((who = lookupTarget(i++)) != 0) {
             w = taskAllocMust(0x30, whirlTask);
             w->t = 0;
-            w->dur = q->h[2];
-            w->o = o;
+            w->dur = targetActor->h[2];
+            w->o = who;
             w->scaleFrom = 0x1000;
             w->scaleTo = 0x200;
-            m = o->actor;
+            actor = who->actor;
             w->cx = pos.vx;
             w->cy = pos.vy;
             w->cz = pos.vz;
-            w->ang = ratan2((m->pos.vz >> 12) - pos.vz, (m->pos.vx >> 12) - pos.vx);
-            w->radius = SquareRoot0((m->pos.vz >> 12) * (m->pos.vz >> 12) + (m->pos.vx >> 12) * (m->pos.vx >> 12));
-            w->vel = -q->h[4];
-            w->vel = -q->h[12] * i;
-            w->acc = -q->h[5];
-            w->riseAccel = q->h[6];
-            w->riseSpeed = q->h[7];
-            w->rot.vx = q->h[8];
-            w->rot.vy = q->h[9];
-            w->rot.vz = q->h[10];
-            actorStartMotion(m, 8, q->h[11]);
+            w->ang = ratan2((actor->pos.vz >> 12) - pos.vz, (actor->pos.vx >> 12) - pos.vx);
+            w->radius = SquareRoot0((actor->pos.vz >> 12) * (actor->pos.vz >> 12) + (actor->pos.vx >> 12) * (actor->pos.vx >> 12));
+            w->vel = -targetActor->h[4];
+            w->vel = -targetActor->h[12] * i;
+            w->acc = -targetActor->h[5];
+            w->riseAccel = targetActor->h[6];
+            w->riseSpeed = targetActor->h[7];
+            w->rot.vx = targetActor->h[8];
+            w->rot.vy = targetActor->h[9];
+            w->rot.vz = targetActor->h[10];
+            actorStartMotion(actor, 8, targetActor->h[11]);
             whirlTask(w);
         }
         break;
     }
     case EFC_TARGET_GURUGURU_RETURN: {
-        BattleChar *o;
+        BattleChar *who;
         Whirl *w;
-        Actor *m;
+        Actor *actor;
         s32 j = 0;
 
-        while ((o = lookupTarget(j++)) != 0) {
+        while ((who = lookupTarget(j++)) != 0) {
             w = taskAllocMust(0x30, returnTask);
             w->t = 0;
-            w->dur = q->h[2];
-            w->o = o;
+            w->dur = targetActor->h[2];
+            w->o = who;
             w->scaleFrom = 0x200;
             w->scaleTo = 0x1000;
-            m = o->actor;
-            w->cx = m->pos.vx >> 12;
-            w->cy = m->pos.vy >> 12;
-            w->cz = m->pos.vz >> 12;
-            w->rot.vx = m->rot.vx;
-            w->rot.vy = m->rot.vy;
-            w->rot.vz = m->rot.vz;
+            actor = who->actor;
+            w->cx = actor->pos.vx >> 12;
+            w->cy = actor->pos.vy >> 12;
+            w->cz = actor->pos.vz >> 12;
+            w->rot.vx = actor->rot.vx;
+            w->rot.vy = actor->rot.vy;
+            w->rot.vz = actor->rot.vz;
             returnTask(w);
         }
         break;
@@ -164,9 +164,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
             gRing = genNextParticle(0, resourceFind(0xA, 0x676E6972));
         }
         {
-            Ground *m = resourceData(resourceFind(0x13, 0));
-            gGround = m;
-            m->flags |= 1;
+            Ground *ground = resourceData(resourceFind(0x13, 0));
+            gGround = ground;
+            ground->flags |= 1;
         }
         groundPaintByName(0x72616E61, 0, 0);
         break;
@@ -182,10 +182,10 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         imagesLoadFile(msg->h[4] * 3 + 2, (SectorBuffer *)gPictureBuffer, 0, 0, 0, 0, 0, 0, 0);
         break;
     case EFC_BG_PRD_READ: {
-        Ground *m = gGround;
-        if (m != 0) {
+        Ground *ground = gGround;
+        if (ground != 0) {
             gGround = 0;
-            m->flags &= 0xFFFE;
+            ground->flags &= 0xFFFE;
         }
         taskEndAllOf(particleCopyColor);
         if (gMixTask != 0) {
@@ -245,19 +245,19 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 
 /* Task: turn the shape of the floor slowly into the one with the hole. */
 void particleMixTask(s16 *task) {
-    s32 s;
+    s32 mix;
     if (task[1] != 0) {
-        s = (task[0] << 12) / task[1];
+        mix = (task[0] << 12) / task[1];
     }
     task[0] += gFrames;
     if (task[1] < task[0]) {
-        s = 0x1000;
+        mix = 0x1000;
         taskFree(task);
     }
     if (gMixTask != 0) {
         gMixTask->mixWith = gHoleResource2;
         gMixTask->mixSpeed = 0;
-        gMixTask->mixTime = s;
+        gMixTask->mixTime = mix;
         gMixTask->drawFlags |= 2;
     }
 }
@@ -355,9 +355,9 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
-    s32 cx, cz;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
+    s32 cellX, cellZ;
     GroundCell *cell;
     s32 n;
 
@@ -371,18 +371,18 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -394,15 +394,15 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
-    s32 ox;
-    s32 oz;
-    s32 cx;
-    s32 cz;
+    s32 paintX;
+    s32 paintZ;
+    s32 cellX;
+    s32 cellZ;
     GroundCell *cell;
     s32 n;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->i[0]];
         v[1] = verts[q->i[1]];
@@ -416,21 +416,21 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         v[2].vz -= 0x1400;
         v[3].vx += 0x1400;
         v[3].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        v[3].vx += ox;
-        v[3].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
-        cz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cx, cz, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cx, cz, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cx, cz, &v[3], cell, q->uv3, &q->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        v[3].vx += paintX;
+        v[3].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
         q->clut = cell->clut;
         q->tpage = cell->tpage;
     }
@@ -439,11 +439,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) {
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
-    s32 cx, cz;
+    s32 cellX, cellZ;
     s32 n;
     GroundCell *cell;
 
@@ -457,18 +457,18 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c[0]);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c[1]);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c[2]);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c[0]);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c[1]);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c[2]);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -480,13 +480,13 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid) {
     SVECTOR v0, v1, v2, v3;
     u8 unused[48];
-    s32 ox, oz;
+    s32 paintX, paintZ;
     s32 n;
-    s32 cx, cz;
+    s32 cellX, cellZ;
     GroundCell *cell;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[quad->i[0]];
@@ -501,21 +501,21 @@ void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid)
         v2.vz -= 0x1400;
         v3.vx += 0x1400;
         v3.vz -= 0x1400;
-        v0.vx += ox;
-        v0.vz += oz;
-        v1.vx += ox;
-        v1.vz += oz;
-        v2.vx += ox;
-        v2.vz += oz;
-        v3.vx += ox;
-        v3.vz += oz;
-        cx = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
-        cz = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v0, cell, quad->uv0, &quad->c[0]);
-        groundPaintVertex(cx, cz, &v1, cell, quad->uv1, &quad->c[1]);
-        groundPaintVertex(cx, cz, &v2, cell, quad->uv2, &quad->c[2]);
-        groundPaintVertex(cx, cz, &v3, cell, quad->uv3, &quad->c[3]);
+        v0.vx += paintX;
+        v0.vz += paintZ;
+        v1.vx += paintX;
+        v1.vz += paintZ;
+        v2.vx += paintX;
+        v2.vz += paintZ;
+        v3.vx += paintX;
+        v3.vz += paintZ;
+        cellX = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
+        cellZ = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v0, cell, quad->uv0, &quad->c[0]);
+        groundPaintVertex(cellX, cellZ, &v1, cell, quad->uv1, &quad->c[1]);
+        groundPaintVertex(cellX, cellZ, &v2, cell, quad->uv2, &quad->c[2]);
+        groundPaintVertex(cellX, cellZ, &v3, cell, quad->uv3, &quad->c[3]);
         n--;
         quad->clut = cell->clut;
         quad->tpage = cell->tpage;
@@ -553,7 +553,7 @@ void groundPaintByName(s32 name, s32 x, s32 z) {
 /* Start: make the floor with the hole ("ana2") round, find the ground and the particles "yuka" and "ring". No pause. */
 void programStart(void) {
     s32 unused[8];
-    s32 i, e, r;
+    s32 i, holeRes, r;
     Model *model;
 
     gPauseAllowed = 0;
@@ -561,9 +561,9 @@ void programStart(void) {
     effectScriptStart();
     groundPaintByName(0x72616E61, 0, 0);
     gHoleModel = resourceData(resourceFind(0xE, 0x72616E61));
-    e = (s32)resourceFind(0xE, 0x32616E61);
-    gHoleResource2 = e;
-    model = resourceData((Resource *)e);
+    holeRes = (s32)resourceFind(0xE, 0x32616E61);
+    gHoleResource2 = holeRes;
+    model = resourceData((Resource *)holeRes);
     gHoleModel2 = model;
     for (i = 0; i != model->nverts; i++) {
         SVECTOR *v = &model->verts[i];
@@ -577,16 +577,16 @@ void programStart(void) {
         }
     }
     {
-        Ground *q = resourceData(resourceFind(0x13, 0));
-        gGround = q;
-        q->flags |= 1;
+        Ground *ground = resourceData(resourceFind(0x13, 0));
+        gGround = ground;
+        ground->flags |= 1;
     }
     if (gMixTask == 0) {
-        e = (s32)resourceFind(0xA, 0x616B7579);
-        genKill((Resource *)e);
-        e = (s32)genMakeParticle(resourceData((Resource *)e));
-        taskSetFunc((void *)e, particleCopyColor);
-        gMixTask = (MixParticle *)e;
+        holeRes = (s32)resourceFind(0xA, 0x616B7579);
+        genKill((Resource *)holeRes);
+        holeRes = (s32)genMakeParticle(resourceData((Resource *)holeRes));
+        taskSetFunc((void *)holeRes, particleCopyColor);
+        gMixTask = (MixParticle *)holeRes;
     }
     gRing = genNextParticle(0, resourceFind(0xA, 0x676E6972));
 }
@@ -594,40 +594,40 @@ void programStart(void) {
 /* Bring a character back to its place in the battle, turning it to where it looked from. */
 void returnTask(Whirl *whirl) {
     SVECTOR cur, pos, rot;
-    MATRIX m1, m0;
-    SVECTOR a, b;
+    MATRIX toMatrix, fromMatrix;
+    SVECTOR fromPos, toPos;
     Actor *actor;
     BattleChar *who;
-    SVECTOR *q, *r;
+    SVECTOR *turnRot, *r;
 
     if (gFrames != 0) {
         who = whirl->o;
         actor = who->actor;
-        charPlace(&m0, 3, 0);
-        charPlace(&m1, 4, 0);
-        a.vx = m0.t[0];
-        a.vy = m0.t[1];
-        a.vz = m0.t[2];
-        b.vx = m1.t[0];
-        b.vy = m1.t[1];
-        b.vz = m1.t[2];
-        rot.vy = -ratan2(a.vz - (actor->pos.vz >> 12), a.vx - (actor->pos.vx >> 12)) - 0x400;
+        charPlace(&fromMatrix, 3, 0);
+        charPlace(&toMatrix, 4, 0);
+        fromPos.vx = fromMatrix.t[0];
+        fromPos.vy = fromMatrix.t[1];
+        fromPos.vz = fromMatrix.t[2];
+        toPos.vx = toMatrix.t[0];
+        toPos.vy = toMatrix.t[1];
+        toPos.vz = toMatrix.t[2];
+        rot.vy = -ratan2(fromPos.vz - (actor->pos.vz >> 12), fromPos.vx - (actor->pos.vx >> 12)) - 0x400;
         rot.vx = 0;
         rot.vz = 0;
         if (whirl->dur != 0) {
-        q = &whirl->rot;
+        turnRot = &whirl->rot;
         r = &rot;
-        cur.vx = q->vx + (r->vx - q->vx) * whirl->t / whirl->dur;
-        cur.vy = q->vy + (r->vy - q->vy) * whirl->t / whirl->dur;
-        cur.vz = q->vz + (r->vz - q->vz) * whirl->t / whirl->dur;
+        cur.vx = turnRot->vx + (r->vx - turnRot->vx) * whirl->t / whirl->dur;
+        cur.vy = turnRot->vy + (r->vy - turnRot->vy) * whirl->t / whirl->dur;
+        cur.vz = turnRot->vz + (r->vz - turnRot->vz) * whirl->t / whirl->dur;
         cur.vx = actor->pos.vx >> 12;
         cur.vy = actor->pos.vy >> 12;
         cur.vz = actor->pos.vz >> 12;
-        q = &cur;
+        turnRot = &cur;
         r = &who->pos;
-        pos.vx = q->vx + (r->vx - q->vx) * whirl->t / whirl->dur;
-        pos.vy = q->vy + (r->vy - q->vy) * whirl->t / whirl->dur;
-        pos.vz = q->vz + (r->vz - q->vz) * whirl->t / whirl->dur;
+        pos.vx = turnRot->vx + (r->vx - turnRot->vx) * whirl->t / whirl->dur;
+        pos.vy = turnRot->vy + (r->vy - turnRot->vy) * whirl->t / whirl->dur;
+        pos.vz = turnRot->vz + (r->vz - turnRot->vz) * whirl->t / whirl->dur;
         }
         whirl->t += gFrames;
         if (whirl->t > whirl->dur) {

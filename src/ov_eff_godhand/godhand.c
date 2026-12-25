@@ -158,9 +158,9 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
-    s32 cx, cz;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
+    s32 cellX, cellZ;
     GroundCell *cell;
     s32 n;
 
@@ -174,18 +174,18 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -197,15 +197,15 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
-    s32 ox;
-    s32 oz;
-    s32 cx;
-    s32 cz;
+    s32 paintX;
+    s32 paintZ;
+    s32 cellX;
+    s32 cellZ;
     GroundCell *cell;
     s32 n;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->i[0]];
         v[1] = verts[q->i[1]];
@@ -219,21 +219,21 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         v[2].vz -= 0x1400;
         v[3].vx += 0x1400;
         v[3].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        v[3].vx += ox;
-        v[3].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
-        cz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cx, cz, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cx, cz, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cx, cz, &v[3], cell, q->uv3, &q->c);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        v[3].vx += paintX;
+        v[3].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
         q->clut = cell->clut;
         q->tpage = cell->tpage;
     }
@@ -242,11 +242,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) {
-    s32 ox = gPaintX;
-    s32 oz = gPaintZ;
+    s32 paintX = gPaintX;
+    s32 paintZ = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
-    s32 cx, cz;
+    s32 cellX, cellZ;
     s32 n;
     GroundCell *cell;
 
@@ -260,18 +260,18 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
         v[1].vz -= 0x1400;
         v[2].vx += 0x1400;
         v[2].vz -= 0x1400;
-        v[0].vx += ox;
-        v[0].vz += oz;
-        v[1].vx += ox;
-        v[1].vz += oz;
-        v[2].vx += ox;
-        v[2].vz += oz;
-        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
-        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, &tri->c[0]);
-        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, &tri->c[1]);
-        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, &tri->c[2]);
+        v[0].vx += paintX;
+        v[0].vz += paintZ;
+        v[1].vx += paintX;
+        v[1].vz += paintZ;
+        v[2].vx += paintX;
+        v[2].vz += paintZ;
+        cellX = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cellZ = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v[0], cell, tri->uv0, &tri->c[0]);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, tri->uv1, &tri->c[1]);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, tri->uv2, &tri->c[2]);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -283,13 +283,13 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid) 
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid) {
     SVECTOR v0, v1, v2, v3;
     u8 unused[48];
-    s32 ox, oz;
+    s32 paintX, paintZ;
     s32 n;
-    s32 cx, cz;
+    s32 cellX, cellZ;
     GroundCell *cell;
 
-    ox = gPaintX;
-    oz = gPaintZ;
+    paintX = gPaintX;
+    paintZ = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[quad->i[0]];
@@ -304,21 +304,21 @@ void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid)
         v2.vz -= 0x1400;
         v3.vx += 0x1400;
         v3.vz -= 0x1400;
-        v0.vx += ox;
-        v0.vz += oz;
-        v1.vx += ox;
-        v1.vz += oz;
-        v2.vx += ox;
-        v2.vz += oz;
-        v3.vx += ox;
-        v3.vz += oz;
-        cx = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
-        cz = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
-        cell = &grid[cx + -cz * 10];
-        groundPaintVertex(cx, cz, &v0, cell, quad->uv0, &quad->c[0]);
-        groundPaintVertex(cx, cz, &v1, cell, quad->uv1, &quad->c[1]);
-        groundPaintVertex(cx, cz, &v2, cell, quad->uv2, &quad->c[2]);
-        groundPaintVertex(cx, cz, &v3, cell, quad->uv3, &quad->c[3]);
+        v0.vx += paintX;
+        v0.vz += paintZ;
+        v1.vx += paintX;
+        v1.vz += paintZ;
+        v2.vx += paintX;
+        v2.vz += paintZ;
+        v3.vx += paintX;
+        v3.vz += paintZ;
+        cellX = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
+        cellZ = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
+        cell = &grid[cellX + -cellZ * 10];
+        groundPaintVertex(cellX, cellZ, &v0, cell, quad->uv0, &quad->c[0]);
+        groundPaintVertex(cellX, cellZ, &v1, cell, quad->uv1, &quad->c[1]);
+        groundPaintVertex(cellX, cellZ, &v2, cell, quad->uv2, &quad->c[2]);
+        groundPaintVertex(cellX, cellZ, &v3, cell, quad->uv3, &quad->c[3]);
         n--;
         quad->clut = cell->clut;
         quad->tpage = cell->tpage;
@@ -351,22 +351,22 @@ void meshCenter(Model *mesh, s32 *out) {
    apply the camera matrix and load the result into the GTE. */
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     VECTOR v;
-    MATRIX m0 = gIdentity;
-    MATRIX m1 = gIdentity;
-    MATRIX m2 = gIdentity;
+    MATRIX before = gIdentity;
+    MATRIX turned = gIdentity;
+    MATRIX after = gIdentity;
     MATRIX out;
 
     v.vx = -pos->vx;
     v.vy = -pos->vy;
     v.vz = -pos->vz;
-    TransMatrix(&m0, &v);
-    RotMatrix(rot, &m1);
+    TransMatrix(&before, &v);
+    RotMatrix(rot, &turned);
     v.vx = pos->vx + ofs->vx;
     v.vy = pos->vy + ofs->vy;
     v.vz = pos->vz + ofs->vz;
-    TransMatrix(&m2, &v);
-    CompMatrix(&m1, &m0, &out);
-    CompMatrix(&m2, &out, &out);
+    TransMatrix(&after, &v);
+    CompMatrix(&turned, &before, &out);
+    CompMatrix(&after, &out, &out);
     CompMatrix(gCameraMatrix, &out, &out);
     SetRotMatrix(&out);
     SetTransMatrix(&out);
@@ -453,13 +453,13 @@ void skinMoveVertex(SVECTOR *from, SVECTOR *to) {
 /* Skin a model's vertices and normals: one-bone runs first, then two-bone weighted runs. */
 void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn) {
     s32 unused[2];
-    CVECTOR cv;
-    SVECTOR sv, va, vb;
+    CVECTOR packed;
+    SVECTOR normal, place0, place1;
     s32 unused2[4];
-    MATRIX m0, m1;
+    MATRIX matrix0, matrix1;
     s32 *tbl;
     s32 n, cnt;
-    s32 *w, *e;
+    s32 *words, *entry;
     CVECTOR *nrm;
     SVECTOR *v;
     Bone *bones;
@@ -468,32 +468,32 @@ void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn) {
     n = *tbl++;
     bones = actor->bones;
     while (--n != -1) {
-        e = (s32 *)*tbl++;
-        nrm = (CVECTOR *)e[2];
-        cnt = e[3];
-        v = (SVECTOR *)e[4];
-        w = e + 5;
+        entry = (s32 *)*tbl++;
+        nrm = (CVECTOR *)entry[2];
+        cnt = entry[3];
+        v = (SVECTOR *)entry[4];
+        words = entry + 5;
         while (--cnt != -1) {
-            s32 num, b;
+            s32 num, place1;
 
-            num = *w++;
-            b = num >> 16;
+            num = *words++;
+            place1 = num >> 16;
             num &= 0xFFFF;
-            SetRotMatrix(&bones[b].world);
-            SetTransMatrix(&bones[b].world);
+            SetRotMatrix(&bones[place1].world);
+            SetTransMatrix(&bones[place1].world);
             do {
-                cv = *nrm;
-                sv.vx = (s8)cv.r << 5;
-                sv.vy = (s8)cv.g << 5;
-                sv.vz = (s8)cv.b << 5;
-                gte_ldv0(&sv);
+                packed = *nrm;
+                normal.vx = (s8)packed.r << 5;
+                normal.vy = (s8)packed.g << 5;
+                normal.vz = (s8)packed.b << 5;
+                gte_ldv0(&normal);
                 gte_rtv0();
-                gte_stsv(&sv);
+                gte_stsv(&normal);
                 nrm += 1;
-                cv.r = (u16)sv.vx >> 5;
-                cv.g = (u16)sv.vy >> 5;
-                cv.b = (u16)sv.vz >> 5;
-                *outn++ = cv;
+                packed.r = (u16)normal.vx >> 5;
+                packed.g = (u16)normal.vy >> 5;
+                packed.b = (u16)normal.vz >> 5;
+                *outn++ = packed;
                 gte_ldv0(v);
                 gte_rt();
                 v++;
@@ -502,46 +502,46 @@ void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn) {
                 out++;
             } while (--num);
         }
-        cnt = *w++;
-        v = (SVECTOR *)*w++;
+        cnt = *words++;
+        v = (SVECTOR *)*words++;
         while (--cnt != -1) {
-            s32 num, b1, b0, w1, w0;
+            s32 num, bone1, bone0, weight1, weight0;
 
-            num = *w++;
-            b1 = *w++;
-            b0 = *w++;
-            w1 = b1 >> 16;
-            b1 &= 0xFFFF;
-            w0 = b0 >> 16;
-            b0 &= 0xFFFF;
-            m0 = bones[b0].world;
-            m1 = bones[b1].world;
+            num = *words++;
+            bone1 = *words++;
+            bone0 = *words++;
+            weight1 = bone1 >> 16;
+            bone1 &= 0xFFFF;
+            weight0 = bone0 >> 16;
+            bone0 &= 0xFFFF;
+            matrix0 = bones[bone0].world;
+            matrix1 = bones[bone1].world;
             do {
-                gte_SetRotMatrix(&m0);
-                gte_SetTransMatrix(&m0);
-                cv = *nrm;
-                sv.vx = (s8)cv.r << 5;
-                sv.vy = (s8)cv.g << 5;
-                sv.vz = (s8)cv.b << 5;
-                gte_ldv0(&sv);
+                gte_SetRotMatrix(&matrix0);
+                gte_SetTransMatrix(&matrix0);
+                packed = *nrm;
+                normal.vx = (s8)packed.r << 5;
+                normal.vy = (s8)packed.g << 5;
+                normal.vz = (s8)packed.b << 5;
+                gte_ldv0(&normal);
                 gte_rtv0();
-                gte_stsv(&sv);
+                gte_stsv(&normal);
                 nrm += 2;
-                cv.r = (u16)sv.vx >> 5;
-                cv.g = (u16)sv.vy >> 5;
-                cv.b = (u16)sv.vz >> 5;
-                *outn++ = cv;
+                packed.r = (u16)normal.vx >> 5;
+                packed.g = (u16)normal.vy >> 5;
+                packed.b = (u16)normal.vz >> 5;
+                *outn++ = packed;
                 gte_ldv0(v);
                 gte_rt();
                 v++;
-                gte_stsv(&va);
-                gte_SetRotMatrix(&m1);
-                gte_SetTransMatrix(&m1);
+                gte_stsv(&place0);
+                gte_SetRotMatrix(&matrix1);
+                gte_SetTransMatrix(&matrix1);
                 gte_ldv0(v);
                 gte_rt();
                 v++;
-                gte_stsv(&vb);
-                LoadAverageShort12(&va, &vb, w0, w1, out);
+                gte_stsv(&place1);
+                LoadAverageShort12(&place0, &place1, weight0, weight1, out);
                 skinMoveVertex(out, out);
                 out++;
             } while (--num);

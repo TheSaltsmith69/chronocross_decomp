@@ -5,18 +5,18 @@
 
 /* Take a number out of the list and end its task. */
 void numberRemove(ShownValue *n) {
-    ShownValue *p = gNumbers;
+    ShownValue *value = gNumbers;
     ShownValue *prev = 0; /* BUG: never set, so taking out one drops all in front of it, too */
 
-    while (p) {
-        if (p == n) {
+    while (value) {
+        if (value == n) {
             if (prev) {
                 prev->next = n->next;
             } else {
                 gNumbers = n->next;
             }
         }
-        p = p->next;
+        value = value->next;
     }
     taskFree(n);
 }
@@ -34,13 +34,13 @@ void numberTask(ShownValue *p) {
 s32 numberFindPlace(BattleChar *who, DVECTOR *o, s32 len) {
     SVECTOR v[3];
     VECTOR w;
-    MATRIX m;
+    MATRIX matrix;
     RECT r;
-    ShownValue *p, *q;
+    ShownValue *other, *shown;
     s16 h;
     s32 wait = 0, unused;
 
-    actorAttachPoint(who->actor, 0xB, v, &m);
+    actorAttachPoint(who->actor, 0xB, v, &matrix);
     ApplyMatrix(gCameraMatrix, v, &w);
     w.vx += gCameraMatrix->t[0];
     w.vy += gCameraMatrix->t[1];
@@ -69,16 +69,16 @@ s32 numberFindPlace(BattleChar *who, DVECTOR *o, s32 len) {
     r.h = 12;
     r.x = v[0].vx - r.w;
     r.y = v[0].vy;
-    for (p = gNumbers; p != 0; p = p->next) {
-        if (r.x < p->r.x + p->r.w && p->r.x < r.x + r.w && r.y < p->r.y + p->r.h && p->r.y < r.y + r.h) {
+    for (other = gNumbers; other != 0; other = other->next) {
+        if (r.x < other->r.x + other->r.w && other->r.x < r.x + r.w && r.y < other->r.y + other->r.h && other->r.y < r.y + r.h) {
             wait += 0x10;
         }
     }
-    q = taskAllocMust(sizeof(ShownValue), numberTask);
-    q->next = gNumbers;
-    q->time = 0x40;
-    q->r = r;
-    gNumbers = q;
+    shown = taskAllocMust(sizeof(ShownValue), numberTask);
+    shown->next = gNumbers;
+    shown->time = 0x40;
+    shown->r = r;
+    gNumbers = shown;
     return wait;
 }
 
@@ -167,22 +167,22 @@ void numberShowCaster(BattleChar *who) {
 /* Particle: the second part of a digit; at its end the third one ("dam2") takes over. */
 void digitSecondPart(Particle *a) {
     if ((u8)particleIsLastFrame(a)) {
-        Particle *p = particleMakeAll(resourceData(fileFindResource(10, 0x326D6164, gFontFile->flags & 0x3F)));
+        Particle *particle = particleMakeAll(resourceData(fileFindResource(10, 0x326D6164, gFontFile->flags & 0x3F)));
 
-        if (p) {
-            p->x = 0;
-            p->y = 0;
-            p->z = 0;
-            p->scaleX = 0x1000;
-            p->scaleY = 0x1000;
-            p->scaleZ = 0x1000;
-            p->x = a->x;
-            p->y = a->y;
-            p->z = a->z;
-            p->res = a->res;
-            p->number = a->number;
-            p->fineColor = a->fineColor;
-            taskDraw(p);
+        if (particle) {
+            particle->x = 0;
+            particle->y = 0;
+            particle->z = 0;
+            particle->scaleX = 0x1000;
+            particle->scaleY = 0x1000;
+            particle->scaleZ = 0x1000;
+            particle->x = a->x;
+            particle->y = a->y;
+            particle->z = a->z;
+            particle->res = a->res;
+            particle->number = a->number;
+            particle->fineColor = a->fineColor;
+            taskDraw(particle);
         }
     }
     particleTask(a);
@@ -201,20 +201,20 @@ void digitFirstPart(Particle *a) {
         return;
     }
     if ((u8)particleIsLastFrame(a)) {
-        Particle *p = particleMakeAll(resourceData(fileFindResource(10, 0x316D6164, gFontFile->flags & 0x3F)));
+        Particle *particle = particleMakeAll(resourceData(fileFindResource(10, 0x316D6164, gFontFile->flags & 0x3F)));
 
-        if (p) {
-            p->x = a->x;
-            p->y = a->y;
-            p->z = 0;
-            p->scaleX = 0x1000;
-            p->scaleY = 0x1000;
-            p->scaleZ = 0x1000;
-            p->res = a->res;
-            p->number = a->number;
-            p->fineColor = a->fineColor;
-            taskSetFunc(p, digitSecondPart);
-            taskDraw(p);
+        if (particle) {
+            particle->x = a->x;
+            particle->y = a->y;
+            particle->z = 0;
+            particle->scaleX = 0x1000;
+            particle->scaleY = 0x1000;
+            particle->scaleZ = 0x1000;
+            particle->res = a->res;
+            particle->number = a->number;
+            particle->fineColor = a->fineColor;
+            taskSetFunc(particle, digitSecondPart);
+            taskDraw(particle);
         }
     }
     particleTask(a);

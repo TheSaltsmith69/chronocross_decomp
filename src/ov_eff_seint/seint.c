@@ -92,11 +92,11 @@ BattleChar *replacedTarget(s32 index) {
 /* Start: open the file "comp". From now on the only target is the caster, as many times as there are targets on the
  * other side (at least once). The actor "ee97" gets the weapon "yari" (spear). */
 void programStart(void) {
-    BattleChar *m, *p;
+    BattleChar *caster, *target;
     Resource *res;
     Actor *actor;
 
-    m = lookupCaster(0);
+    caster = lookupCaster(0);
     res = resourceFind(0x25, 0x706D6F63);
     if (res) {
         gOpenFile = unpackNew(resourceData(res), 0);
@@ -109,21 +109,21 @@ void programStart(void) {
     gNewTargetCount = 0;
     gOldTargetFinder = gTargetFinder;
     gOldCasterFinder = gCasterFinder;
-    while ((p = lookupTarget(gAllTargetCount)) != 0) {
-        gAllTargets[gAllTargetCount] = *p;
+    while ((target = lookupTarget(gAllTargetCount)) != 0) {
+        gAllTargets[gAllTargetCount] = *target;
         gAllTargetCount++;
         if (lookupCaster(0)->model & 0x8000) {
-            if (!(p->model & 0x8000)) {
-                gNewTargets[gNewTargetCount] = *m;
+            if (!(target->model & 0x8000)) {
+                gNewTargets[gNewTargetCount] = *caster;
                 gNewTargetCount++;
             }
-        } else if (p->model & 0x8000) {
-            gNewTargets[gNewTargetCount] = *m;
+        } else if (target->model & 0x8000) {
+            gNewTargets[gNewTargetCount] = *caster;
             gNewTargetCount++;
         }
     }
     if (gNewTargetCount == 0) {
-        gNewTargets[0] = *m;
+        gNewTargets[0] = *caster;
         gNewTargetCount++;
     }
     setTargetFinder(replacedTarget);

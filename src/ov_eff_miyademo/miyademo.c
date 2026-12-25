@@ -87,11 +87,11 @@ void programEnd(void);
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    s32 n, m;
-    TimHead *o;
+    s32 n, message;
+    TimHead *targetWho;
     s32 cnt, n2;
-    ResourceHead *h, *h1;
-    ScriptName *q;
+    ResourceHead *h, *head;
+    ScriptName *name;
 
     switch (mode) {
     case EFC_BG_PRD_READ:
@@ -116,9 +116,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         groundFileLoadNow(gPacketBuffersBefore[0]);
         groundFileShrink((GroundFileHead *)gPacketBuffersBefore[0]);
         fileClose((Resource *)gPacketBuffersBefore[0]);
-        m = memSize(gPacketBuffersBefore[0]);
-        memAllocAt(m, gGroundFile);
-        memcpy(gGroundFile, gPacketBuffersBefore[0], m);
+        message = memSize(gPacketBuffersBefore[0]);
+        memAllocAt(message, gGroundFile);
+        memcpy(gGroundFile, gPacketBuffersBefore[0], message);
         memFree(gPacketBuffersBefore[0]);
         memAllocAt(n, gPacketBuffersBefore[0]);
         fileOpen(gGroundFile);
@@ -126,23 +126,23 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         fileDropAfterDraw(gGroundFile);
         if (gSmallGround != 0) {
             modelFileToPointers((s32)resourceData((Resource *)gSmallGround));
-            o = modelCreate(resourceData((Resource *)gSmallGround), 0, 1);
-            h1 = resourceWrap(0x13, gSmallGround->name, groundMake(o, 0));
-            h1->owner = ((ResourceHead *)gGroundFile)->type;
-            modelFree(o);
+            targetWho = modelCreate(resourceData((Resource *)gSmallGround), 0, 1);
+            head = resourceWrap(0x13, gSmallGround->name, groundMake(targetWho, 0));
+            head->owner = ((ResourceHead *)gGroundFile)->type;
+            modelFree(targetWho);
             memFree(gSmallGround);
         }
         fileMakeAll(gGroundFile);
         if (gGroundsShown < 5) {
-            q = (ScriptName *)fileFindResource(0x16, 0, ((ResourceHead *)gGroundFile)->type);
-            if (q != 0) {
-                soundPlayData((s32)resourceData((Resource *)q), 0x100, 0x80, 0x7F);
+            name = (ScriptName *)fileFindResource(0x16, 0, ((ResourceHead *)gGroundFile)->type);
+            if (name != 0) {
+                soundPlayData((s32)resourceData((Resource *)name), 0x100, 0x80, 0x7F);
             }
-            q = 0;
+            name = 0;
             cnt = 0;
-            while ((q = (ScriptName *)fileFindNextResource((Resource *)q, 0xC, 0, ((ResourceHead *)gGroundFile)->type)) != 0) {
-                if (q->letter == 0x69) {
-                    gCameraScripts[cnt] = q;
+            while ((name = (ScriptName *)fileFindNextResource((Resource *)name, 0xC, 0, ((ResourceHead *)gGroundFile)->type)) != 0) {
+                if (name->letter == 0x69) {
+                    gCameraScripts[cnt] = name;
                     cnt++;
                 }
             }
@@ -188,11 +188,11 @@ static __inline__ s32 timSize(TimHead *o) { if (o->flags & 8) { return ((TimHead
 
 /* Drop the pictures and sounds that have been loaded from the end of the file; the ground model is copied first. */
 void groundFileShrink(GroundFileHead *a) {
-    GroundFileHead *l = 0;
+    GroundFileHead *lastHead = 0;
     GroundFileHead *r = 0;
-    GroundFileHead *p, *q;
-    TimHead *o;
-    u8 k2;
+    GroundFileHead *head, *copy;
+    TimHead *tim;
+    u8 headKind;
     s32 i, n, sz, len;
     s32 *op;
 
@@ -200,20 +200,20 @@ void groundFileShrink(GroundFileHead *a) {
     n = a->u.a.n;
     op = &a->o[n - 1];
     for (i = n; i != 0; i--) {
-        p = (GroundFileHead *)(*op-- + (s32)a);
-        if (p->u.a.k == 0x12) {
-            r = (GroundFileHead *)(gSmallGround = memAlloc(p->u.a.sz * 4 + 0xC, 1, 1));
-            memcpy(r, p, p->u.a.sz * 4 + 0xC);
+        head = (GroundFileHead *)(*op-- + (s32)a);
+        if (head->u.a.k == 0x12) {
+            r = (GroundFileHead *)(gSmallGround = memAlloc(head->u.a.sz * 4 + 0xC, 1, 1));
+            memcpy(r, head, head->u.a.sz * 4 + 0xC);
         }
-        if (p->u.a.k == 4 || p->u.a.k == 0x12 || p->u.a.k == 5) {
-            resourceUnuse(p);
-            l = p;
-            if (gDevMachine != 0 && (k2 = l->u.a.k) == 4) {
-                o = resourceData((Resource *)l);
-                len = timSize(o) + 0xC;
-                q = toolsAlloc(len);
-                memcpy(q, p, len);
-                resourceAdd((Resource *)q, (Resource *)a);
+        if (head->u.a.k == 4 || head->u.a.k == 0x12 || head->u.a.k == 5) {
+            resourceUnuse(head);
+            lastHead = head;
+            if (gDevMachine != 0 && (headKind = lastHead->u.a.k) == 4) {
+                tim = resourceData((Resource *)lastHead);
+                len = timSize(tim) + 0xC;
+                copy = toolsAlloc(len);
+                memcpy(copy, head, len);
+                resourceAdd((Resource *)copy, (Resource *)a);
             }
         } else {
             n = i;
@@ -221,8 +221,8 @@ void groundFileShrink(GroundFileHead *a) {
         }
     }
     a->u.a.n = n;
-    if (l != 0) {
-        memShrink(a, (s32)l - (s32)a);
+    if (lastHead != 0) {
+        memShrink(a, (s32)lastHead - (s32)a);
     }
 }
 
@@ -280,7 +280,7 @@ void groundFileLoadNow(ResourceHead *file) {
 
 /* Start: take the largest free block of memory for the packets of the drawing and remember the usual one. */
 void programStart(void) {
-    s32 n, f, q;
+    s32 n, sizeNow, numberNow;
     u8 b;
     s32 unused[2];
 
@@ -297,8 +297,8 @@ void programStart(void) {
     n >>= 1;
     b = *(volatile u8 *)&gTimeShifterNow;
     *(volatile u8 *)&gTimeShifterNow = 0;
-    f = *(volatile s32 *)&gPacketBufferSize;
-    q = gPacketBufferNow;
+    sizeNow = *(volatile s32 *)&gPacketBufferSize;
+    numberNow = gPacketBufferNow;
     *(volatile s32 *)&gPacketBufferSize = n;
     gPacketBefore = (s32)gPacket;
     gPacketEndBefore = (s32)gPacketEnd;
@@ -307,15 +307,15 @@ void programStart(void) {
     gPacketsKept[0] = gPacketsBefore[0];
     gPacketsKept[1] = gPacketsBefore[1];
     gPacketStartBefore = (s32)gPacketStart;
-    gPacketSizeBefore = f;
+    gPacketSizeBefore = sizeNow;
     gTimeShifterBefore = b;
-    gPacketNumberBefore = q;
+    gPacketNumberBefore = numberNow;
     gPacketBuffers[0] = gBigPacketBuffer;
     gPacketBuffers[1] = gBigPacketBuffer + n;
     gPacket = gBigPacketBuffer;
     gPacketStart = gBigPacketBuffer;
     gPacketEnd = gBigPacketBuffer + n - gPacketReserve - 0x800;
-    packetBufferUse(q);
+    packetBufferUse(numberNow);
 }
 
 /* Every frame: once the timeline has ended and the other packet buffer is in use, the script may go on. */

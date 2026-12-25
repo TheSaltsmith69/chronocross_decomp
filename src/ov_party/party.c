@@ -96,70 +96,70 @@ void partyMenuPortraitLoad(PortraitTim *image, s32 x, s32 y, s32 clutX, s32 clut
 
 /* Draw a level (types 0-1: three large digits) or a small two-digit number, blanking leading zeros. */
 void partyMenuDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
-    u8 d[8];
+    u8 digits[8];
     s32 i;
-    POLY_FT4 *p;
+    POLY_FT4 *poly;
 
-    numberToDigits(num, d);
+    numberToDigits(num, digits);
     for (i = 0; i < 5; i++) {
-        if (d[i] != 0) {
+        if (digits[i] != 0) {
             break;
         }
-        d[i] = 10;
+        digits[i] = 10;
     }
     if (type < 2) {
         for (i = 0; i < 3; i++) {
-            p = &gPickDigits[type][gBufferIndex][i];
-            SetPolyFT4(p);
-            p->r0 = 0x80;
-            p->g0 = 0x80;
-            p->b0 = 0x80;
-            p->x0 = x + i * 16;
-            p->y0 = y;
-            p->x1 = x + i * 16 + 16;
-            p->y1 = y;
-            p->x2 = x + i * 16;
-            p->y2 = y + 12;
-            p->x3 = x + i * 16 + 16;
-            p->y3 = y + 12;
-            p->u0 = d[i + 3] * 16;
-            p->v0 = 0x94;
-            p->u1 = d[i + 3] * 16 + 16;
-            p->v1 = 0x94;
-            p->u2 = d[i + 3] * 16;
-            p->v2 = 0xA0;
-            p->u3 = d[i + 3] * 16 + 16;
-            p->v3 = 0xA0;
-            p->clut = GetClut(0x3C0, 0xF2);
-            p->tpage = GetTPage(0, 0, 0x3C0, 0);
-            addPrim(ot, p);
+            poly = &gPickDigits[type][gBufferIndex][i];
+            SetPolyFT4(poly);
+            poly->r0 = 0x80;
+            poly->g0 = 0x80;
+            poly->b0 = 0x80;
+            poly->x0 = x + i * 16;
+            poly->y0 = y;
+            poly->x1 = x + i * 16 + 16;
+            poly->y1 = y;
+            poly->x2 = x + i * 16;
+            poly->y2 = y + 12;
+            poly->x3 = x + i * 16 + 16;
+            poly->y3 = y + 12;
+            poly->u0 = digits[i + 3] * 16;
+            poly->v0 = 0x94;
+            poly->u1 = digits[i + 3] * 16 + 16;
+            poly->v1 = 0x94;
+            poly->u2 = digits[i + 3] * 16;
+            poly->v2 = 0xA0;
+            poly->u3 = digits[i + 3] * 16 + 16;
+            poly->v3 = 0xA0;
+            poly->clut = GetClut(0x3C0, 0xF2);
+            poly->tpage = GetTPage(0, 0, 0x3C0, 0);
+            addPrim(ot, poly);
         }
     } else {
         for (i = 0; i < 2; i++) {
-            p = &gPickDigits[type][gBufferIndex][i];
-            SetPolyFT4(p);
-            p->r0 = 0x80;
-            p->g0 = 0x80;
-            p->b0 = 0x80;
-            p->x0 = x + i * 14;
-            p->y0 = y;
-            p->x1 = x + i * 14 + 14;
-            p->y1 = y;
-            p->x2 = x + i * 14;
-            p->y2 = y + 12;
-            p->x3 = x + i * 14 + 14;
-            p->y3 = y + 12;
-            p->u0 = d[i + 4] * 14;
-            p->v0 = 0xA2;
-            p->u1 = d[i + 4] * 14 + 14;
-            p->v1 = 0xA2;
-            p->u2 = d[i + 4] * 14;
-            p->v2 = 0xAE;
-            p->u3 = d[i + 4] * 14 + 14;
-            p->v3 = 0xAE;
-            p->clut = GetClut(0x3C0, 0xF2);
-            p->tpage = GetTPage(0, 0, 0x3C0, 0);
-            addPrim(ot, p);
+            poly = &gPickDigits[type][gBufferIndex][i];
+            SetPolyFT4(poly);
+            poly->r0 = 0x80;
+            poly->g0 = 0x80;
+            poly->b0 = 0x80;
+            poly->x0 = x + i * 14;
+            poly->y0 = y;
+            poly->x1 = x + i * 14 + 14;
+            poly->y1 = y;
+            poly->x2 = x + i * 14;
+            poly->y2 = y + 12;
+            poly->x3 = x + i * 14 + 14;
+            poly->y3 = y + 12;
+            poly->u0 = digits[i + 4] * 14;
+            poly->v0 = 0xA2;
+            poly->u1 = digits[i + 4] * 14 + 14;
+            poly->v1 = 0xA2;
+            poly->u2 = digits[i + 4] * 14;
+            poly->v2 = 0xAE;
+            poly->u3 = digits[i + 4] * 14 + 14;
+            poly->v3 = 0xAE;
+            poly->clut = GetClut(0x3C0, 0xF2);
+            poly->tpage = GetTPage(0, 0, 0x3C0, 0);
+            addPrim(ot, poly);
         }
     }
 }
@@ -169,23 +169,23 @@ void partyMenuNameMake(s32 character) {
     RECT r;
     s32 i;
     s32 j;
-    u8 *s;
+    u8 *letter;
 
     i = 0;
     if (character < 0x2C) {
         if (gSave.chars[character].portrait == 0x31) {
-            s = fieldTextGet(1, 0x31);
+            letter = fieldTextGet(1, 0x31);
         } else {
-            s = fieldTextGet(1, character);
+            letter = fieldTextGet(1, character);
         }
         for (i = 0; i < 6; i++) {
         Glyph *g;
         s32 t;
-        if (*s < 0x20) {
+        if (*letter < 0x20) {
             break;
         }
-        gPickLetterWidths[i] = gLetterWidths[*s - 0x20];
-        t = *s++ - 0x20;
+        gPickLetterWidths[i] = gLetterWidths[*letter - 0x20];
+        t = *letter++ - 0x20;
         g = &gFieldFont[t];
         for (j = 0; j < 0x60; j++) {
             gPickLetterImages[i][j] = 0;
@@ -214,63 +214,63 @@ void partyMenuNameMake(s32 character) {
 /* Build the double-buffered sprites and quads of the party screen from their layout tables. */
 void partyMenuSpritesMake(void) {
     s32 i, n;
-    SPRT *s;
+    SPRT *back;
     Background *w;
     RECT *r, *r2;
 
     for (i = 0; i < 7; i++) {
-        SPRT *p = &gPickSprites[0][i];
-        SPRT *q = &gPickSprites[1][i];
+        SPRT *first = &gPickSprites[0][i];
+        SPRT *second = &gPickSprites[1][i];
 
-        SetSprt(p);
-        p->x0 = gPickSpriteLayout[i * 11];
-        p->y0 = gPickSpriteLayout[i * 11 + 1];
-        p->w = gPickSpriteLayout[i * 11 + 2];
-        p->h = gPickSpriteLayout[i * 11 + 3];
-        p->u0 = gPickSpriteLayout[i * 11 + 4];
-        p->v0 = gPickSpriteLayout[i * 11 + 5];
-        p->r0 = gPickSpriteLayout[i * 11 + 10];
-        p->g0 = gPickSpriteLayout[i * 11 + 10];
-        p->b0 = gPickSpriteLayout[i * 11 + 10];
-        p->clut = GetClut(gPickSpriteLayout[i * 11 + 8], gPickSpriteLayout[i * 11 + 9]);
-        *q = *p;
+        SetSprt(first);
+        first->x0 = gPickSpriteLayout[i * 11];
+        first->y0 = gPickSpriteLayout[i * 11 + 1];
+        first->w = gPickSpriteLayout[i * 11 + 2];
+        first->h = gPickSpriteLayout[i * 11 + 3];
+        first->u0 = gPickSpriteLayout[i * 11 + 4];
+        first->v0 = gPickSpriteLayout[i * 11 + 5];
+        first->r0 = gPickSpriteLayout[i * 11 + 10];
+        first->g0 = gPickSpriteLayout[i * 11 + 10];
+        first->b0 = gPickSpriteLayout[i * 11 + 10];
+        first->clut = GetClut(gPickSpriteLayout[i * 11 + 8], gPickSpriteLayout[i * 11 + 9]);
+        *second = *first;
     }
     for (i = 0; i < 18; i++) {
-        POLY_FT4 *p = &gPickNameLetters[0][0][i];
-        POLY_FT4 *q = &gPickNameLetters[1][0][i];
+        POLY_FT4 *first = &gPickNameLetters[0][0][i];
+        POLY_FT4 *second = &gPickNameLetters[1][0][i];
 
-        SetPolyFT4(p);
-        p->x0 = gPickNameLayout[0];
-        p->y0 = gPickNameLayout[1];
-        p->x1 = gPickNameLayout[0] + gPickNameLayout[2];
-        p->y1 = gPickNameLayout[1];
-        p->x2 = gPickNameLayout[0];
-        p->y2 = gPickNameLayout[1] + gPickNameLayout[3];
-        p->x3 = gPickNameLayout[0] + gPickNameLayout[2];
-        p->y3 = gPickNameLayout[1] + gPickNameLayout[3];
-        p->u0 = gPickNameLayout[4];
-        p->v0 = gPickNameLayout[5];
-        p->u1 = gPickNameLayout[4] + gPickNameLayout[6];
-        p->v1 = gPickNameLayout[5];
-        p->u2 = gPickNameLayout[4];
-        p->v2 = gPickNameLayout[5] + gPickNameLayout[7];
-        p->u3 = gPickNameLayout[4] + gPickNameLayout[6];
-        p->v3 = gPickNameLayout[5] + gPickNameLayout[7];
-        p->r0 = gPickNameLayout[10];
-        p->g0 = gPickNameLayout[10];
-        p->b0 = gPickNameLayout[10];
-        p->clut = GetClut(gPickNameLayout[8], gPickNameLayout[9]);
-        p->tpage = GetTPage(0, 0, 0x3C0, 0);
-        *q = *p;
+        SetPolyFT4(first);
+        first->x0 = gPickNameLayout[0];
+        first->y0 = gPickNameLayout[1];
+        first->x1 = gPickNameLayout[0] + gPickNameLayout[2];
+        first->y1 = gPickNameLayout[1];
+        first->x2 = gPickNameLayout[0];
+        first->y2 = gPickNameLayout[1] + gPickNameLayout[3];
+        first->x3 = gPickNameLayout[0] + gPickNameLayout[2];
+        first->y3 = gPickNameLayout[1] + gPickNameLayout[3];
+        first->u0 = gPickNameLayout[4];
+        first->v0 = gPickNameLayout[5];
+        first->u1 = gPickNameLayout[4] + gPickNameLayout[6];
+        first->v1 = gPickNameLayout[5];
+        first->u2 = gPickNameLayout[4];
+        first->v2 = gPickNameLayout[5] + gPickNameLayout[7];
+        first->u3 = gPickNameLayout[4] + gPickNameLayout[6];
+        first->v3 = gPickNameLayout[5] + gPickNameLayout[7];
+        first->r0 = gPickNameLayout[10];
+        first->g0 = gPickNameLayout[10];
+        first->b0 = gPickNameLayout[10];
+        first->clut = GetClut(gPickNameLayout[8], gPickNameLayout[9]);
+        first->tpage = GetTPage(0, 0, 0x3C0, 0);
+        *second = *first;
     }
-    s = &gPickBack[0].sprite;
-    SetSprt(s);
-    /* FAKE: w is the first entry, the start of the struct that holds s, written as -(12 - s) so that gcc does not fold later addresses into s */
-    n = 12 - (s32)s;
+    back = &gPickBack[0].sprite;
+    SetSprt(back);
+    /* FAKE: w is the first entry, the start of the struct that holds back, written as -(12 - back) so that gcc does not fold later addresses into back */
+    n = 12 - (s32)back;
     w = (Background *)-n;
-    s->r0 = 0x80;
-    s->g0 = 0x80;
-    s->b0 = 0x80;
+    back->r0 = 0x80;
+    back->g0 = 0x80;
+    back->b0 = 0x80;
     w->sprite.v0 = 0;
     w->sprite.u0 = 0;
     w->sprite.x0 = 0;
@@ -279,19 +279,19 @@ void partyMenuSpritesMake(void) {
     w->sprite.h = 0xDC;
     w->sprite.clut = GetClut(0x280, 0xFF);
     w[1].sprite = gPickBack[0].sprite;
-    r = (RECT *)(s + 1); /* &w->tw */
+    r = (RECT *)(back + 1); /* &w->tw */
     w->tw.x = 0;
     r->y = 0;
     r->w = 0x40;
     r->h = 0x20;
     SetDrawMode(&w->mode, 0, 0, GetTPage(0, 0, 0x280, 0), r);
-    r2 = (RECT *)((u8 *)s + 88); /* &w[1].tw */
+    r2 = (RECT *)((u8 *)back + 88); /* &w[1].tw */
     w[1].tw.x = 0;
     r2->y = 0;
     r2->w = 0x40;
     r2->h = 0x20;
     /* w[1].mode */
-    SetDrawMode((DR_MODE *)((u8 *)s + 56), 0, 0, GetTPage(0, 0, 0x280, 0), r2);
+    SetDrawMode((DR_MODE *)((u8 *)back + 56), 0, 0, GetTPage(0, 0, 0x280, 0), r2);
 }
 
 /* Draw the frame around a portrait: light at the top and left, dark at the bottom and right. */
@@ -327,7 +327,7 @@ void partyMenuDrawCursor(s32 cursor, u32 *ot, s32 x, s32 y) {
 void partyMenuPicturesLoad(void) {
     u8 ids[0x2C];
     s32 i, n;
-    void *a, *b, *c;
+    void *picture, *b, *picture2;
 
     fadeCopyBegin();
     for (n = 0; n < 0x2C; n++) {
@@ -336,9 +336,9 @@ void partyMenuPicturesLoad(void) {
     }
     n = 0;
     for (i = 0; i < 0x2C; i++) {
-        s32 m;
+        s32 bit;
 
-        if ((gSave.recruited[i >> 5] & (m = 1 << (i & 0x1F))) && !(gSave.gone[i >> 5] & m)) {
+        if ((gSave.recruited[i >> 5] & (bit = 1 << (i & 0x1F))) && !(gSave.gone[i >> 5] & bit)) {
             gPickList[n] = i;
             ids[n] = gSave.chars[i].portrait;
             if (ids[n] == 0xFF) {
@@ -371,51 +371,51 @@ void partyMenuPicturesLoad(void) {
     gPickPartyPortraits[0] = memAlloc(0x78, 0, 2);
     gPickPartyPortraits[1] = memAlloc(0x78, 0, 2);
     for (i = 0; i < gPickCount; i++) {
-        POLY_FT4 *p = &gPickPortraits[0][i];
-        POLY_FT4 *q = &gPickPortraits[1][i];
+        POLY_FT4 *poly = &gPickPortraits[0][i];
+        POLY_FT4 *poly2 = &gPickPortraits[1][i];
 
-        SetPolyFT4(p);
-        p->r0 = 0x80;
-        p->g0 = 0x80;
-        p->b0 = 0x80;
-        p->x0 = (i & 3) * 64;
-        p->y0 = (i >> 2) * 32;
-        p->x1 = (i & 3) * 64 + 0x40;
-        p->y1 = (i >> 2) * 32;
-        p->x2 = (i & 3) * 64;
-        p->y2 = (i >> 2) * 32 + 0x20;
-        p->x3 = (i & 3) * 64 + 0x40;
-        p->y3 = (i >> 2) * 32 + 0x20;
-        p->u0 = ((i >> 2) * 64) & 0x7F;
-        p->v0 = (i & 3) * 64;
-        p->u1 = (((i >> 2) * 64) & 0x7F) + 0x3F;
-        p->v1 = (i & 3) * 64;
-        p->u2 = ((i >> 2) * 64) & 0x7F;
-        p->v2 = (i & 3) * 64 + 0x3F;
-        p->u3 = (((i >> 2) * 64) & 0x7F) + 0x3F;
-        p->v3 = (i & 3) * 64 + 0x3F;
-        p->clut = GetClut(0x280, i + 0x80);
-        p->tpage = GetTPage(1, 0, (i >> 2) * 32 + 0x280, (i & 3) * 64 + 0x100);
-        *q = *p;
+        SetPolyFT4(poly);
+        poly->r0 = 0x80;
+        poly->g0 = 0x80;
+        poly->b0 = 0x80;
+        poly->x0 = (i & 3) * 64;
+        poly->y0 = (i >> 2) * 32;
+        poly->x1 = (i & 3) * 64 + 0x40;
+        poly->y1 = (i >> 2) * 32;
+        poly->x2 = (i & 3) * 64;
+        poly->y2 = (i >> 2) * 32 + 0x20;
+        poly->x3 = (i & 3) * 64 + 0x40;
+        poly->y3 = (i >> 2) * 32 + 0x20;
+        poly->u0 = ((i >> 2) * 64) & 0x7F;
+        poly->v0 = (i & 3) * 64;
+        poly->u1 = (((i >> 2) * 64) & 0x7F) + 0x3F;
+        poly->v1 = (i & 3) * 64;
+        poly->u2 = ((i >> 2) * 64) & 0x7F;
+        poly->v2 = (i & 3) * 64 + 0x3F;
+        poly->u3 = (((i >> 2) * 64) & 0x7F) + 0x3F;
+        poly->v3 = (i & 3) * 64 + 0x3F;
+        poly->clut = GetClut(0x280, i + 0x80);
+        poly->tpage = GetTPage(1, 0, (i >> 2) * 32 + 0x280, (i & 3) * 64 + 0x100);
+        *poly2 = *poly;
     }
     gPickLoads[0].file = 0x716;
-    gPickLoads[0].dst = a = memAlloc(fileSize(0x716), 1, 2);
+    gPickLoads[0].dst = picture = memAlloc(fileSize(0x716), 1, 2);
     gPickLoads[1].file = 0x717;
     gPickLoads[1].dst = b = memAlloc(fileSize(0x717), 1, 2);
     gPickLoads[2].file = 0x718;
-    gPickLoads[2].dst = c = memAlloc(fileSize(0x718), 1, 2);
+    gPickLoads[2].dst = picture2 = memAlloc(fileSize(0x718), 1, 2);
     gPickLoads[3].file = 0;
     gPickLoads[3].dst = 0;
     fileListLoad(gPickLoads, 0);
     while (filesLoading()) {
         fadeCopyStep();
     }
-    imageClutLoad(a, 0x3C0, 0, 0x3C0, 0xF2);
+    imageClutLoad(picture, 0x3C0, 0, 0x3C0, 0xF2);
     imageClutLoad(b, 0x280, 0, 0x280, 0xFF);
-    imageClutLoad(c, 0x380, 0, 0x280, 0x7F);
-    memFree(a);
+    imageClutLoad(picture2, 0x380, 0, 0x280, 0x7F);
+    memFree(picture);
     memFree(b);
-    memFree(c);
+    memFree(picture2);
     while (fadeCopyStep() == -1) {
     }
     fadeCopyStep();
@@ -490,26 +490,26 @@ void partyMenuListRun(u32 *ot) {
                 menuSoundPlay(6);
                 gPickState = -1;
             } else {
-                s32 c = 0, d = 0;
-                u32 a = gSave.recruited[0] & ~gSave.gone[0];
+                s32 place = 0, taken = 0;
+                u32 recruitedBits = gSave.recruited[0] & ~gSave.gone[0];
                 u32 b = gSave.recruited[1] & ~gSave.gone[0]; /* gone[0] again, not gone[1]: a bug of the original */
 
                 for (i = 0; i < 32; i++) {
-                    if (a & 1) {
-                        c++;
+                    if (recruitedBits & 1) {
+                        place++;
                     }
                     if (b & 1) {
-                        c++;
+                        place++;
                     }
-                    a >>= 1;
+                    recruitedBits >>= 1;
                     b >>= 1;
                 }
                 for (i = 0; i < 3; i++) {
                     if (gParty[i] != 0xFF) {
-                        d++;
+                        taken++;
                     }
                 }
-                if (c == d) {
+                if (place == taken) {
                     goto ok;
                 }
                 menuSoundPlay(0x18);
@@ -611,9 +611,9 @@ void partyMenuListRun(u32 *ot) {
             if (partyMenuIsInParty(k) == 0 || gParty[gPickSlot] == k) {
                 gPickPortraitLit[gBufferIndex] = gPickPortraits[gBufferIndex][n];
                 {
-                    POLY_FT4 *q = gPickPortraitLit;
+                    POLY_FT4 *poly = gPickPortraitLit;
 
-                    setXYWH(&q[gBufferIndex], (n & 3) * 68 + 0x14A, (n >> 2) * 34 + gPickScrollY + 0x1B, 0x40, 0x20);
+                    setXYWH(&poly[gBufferIndex], (n & 3) * 68 + 0x14A, (n >> 2) * 34 + gPickScrollY + 0x1B, 0x40, 0x20);
                 }
                 setRGB0(&gPickPortraitLit[gBufferIndex], 0x80, 0x80, 0x80);
                 addPrim(ot, &gPickPortraitLit[gBufferIndex]);
@@ -637,24 +637,24 @@ void partyMenuListRun(u32 *ot) {
     addPrim(ot, &gPickListAreas[gBufferIndex]);
     SetGeomScreen(gCameraLens);
     if (gParty[gPickSlot] != 0xFF) {
-        POLY_FT4 *p = gPickPortraitInSlot;
-        POLY_FT4 *q = &p[gBufferIndex];
+        POLY_FT4 *polys = gPickPortraitInSlot;
+        POLY_FT4 *sprite = &polys[gBufferIndex];
 
-        *q = gPickPortraits[gBufferIndex][partyMenuListPlace(gParty[gPickSlot])];
+        *sprite = gPickPortraits[gBufferIndex][partyMenuListPlace(gParty[gPickSlot])];
         {
-            POLY_FT4 *q = gPickPortraitInSlot;
+            POLY_FT4 *sprite = gPickPortraitInSlot;
 
-            setXYWH(&q[gBufferIndex], gPickSlot * 68 + 0x3E, 0xA4, 0x40, 0x20);
-            setRGB0(&q[gBufferIndex], 0x80, 0x80, 0x80);
-            addPrim(ot, &q[gBufferIndex]);
+            setXYWH(&sprite[gBufferIndex], gPickSlot * 68 + 0x3E, 0xA4, 0x40, 0x20);
+            setRGB0(&sprite[gBufferIndex], 0x80, 0x80, 0x80);
+            addPrim(ot, &sprite[gBufferIndex]);
         }
     }
     partyMenuDrawCursor(0, ot, gPickSlot * 68 + 0x40, 0xA5);
     for (k = 0; k < 3; k++) {
         if (gParty[k] != 0xFF) {
-            POLY_FT4 *p = (POLY_FT4 *)(k * sizeof(POLY_FT4) + (u32)gPickPartyPortraits[gBufferIndex]);
+            POLY_FT4 *poly = (POLY_FT4 *)(k * sizeof(POLY_FT4) + (u32)gPickPartyPortraits[gBufferIndex]);
 
-            *p = gPickPortraits[gBufferIndex][partyMenuListPlace(gParty[k])];
+            *poly = gPickPortraits[gBufferIndex][partyMenuListPlace(gParty[k])];
             if (k == gPickSlot) {
                 setRGB0(&gPickPartyPortraits[gBufferIndex][k], 0, 0, 0);
             } else {
@@ -669,9 +669,9 @@ void partyMenuListRun(u32 *ot) {
 /* Draw one of the windows. */
 void partyMenuDrawWindow(u32 *ot, s32 who) {
     SVECTOR rot;
-    VECTOR sc;
-    MATRIX m;
-    s32 p, flag;
+    VECTOR scale;
+    MATRIX matrix;
+    s32 depthPart, flag;
     s32 i;
 
     SetGeomOffset(0x140, 0x78);
@@ -679,21 +679,21 @@ void partyMenuDrawWindow(u32 *ot, s32 who) {
     rot.vx = 0;
     rot.vy = 0;
     rot.vz = 0;
-    RotMatrix_gte(&rot, &m);
-    m.t[0] = gPartyWindows[who].x - 0x140;
-    m.t[1] = gPartyWindows[who].y - 0x78;
-    m.t[2] = 0x80;
-    sc.vx = 0x2000;
-    sc.vy = 0x1000;
-    sc.vz = 0x1000;
-    ScaleMatrix(&m, &sc);
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    RotMatrix_gte(&rot, &matrix);
+    matrix.t[0] = gPartyWindows[who].x - 0x140;
+    matrix.t[1] = gPartyWindows[who].y - 0x78;
+    matrix.t[2] = 0x80;
+    scale.vx = 0x2000;
+    scale.vy = 0x1000;
+    scale.vz = 0x1000;
+    ScaleMatrix(&matrix, &scale);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     addPrim(ot, &gPartyWindows[who].twinEnd[gBufferIndex]);
     for (i = 0; i < 10; i++) {
         RotTransPers4(&gPartyWindows[who].v[i][0], &gPartyWindows[who].v[i][1], &gPartyWindows[who].v[i][2], &gPartyWindows[who].v[i][3],
                         (s32 *)&gPartyWindows[who].quad[gBufferIndex][i].x0, (s32 *)&gPartyWindows[who].quad[gBufferIndex][i].x1,
-                        (s32 *)&gPartyWindows[who].quad[gBufferIndex][i].x2, (s32 *)&gPartyWindows[who].quad[gBufferIndex][i].x3, &p, &flag);
+                        (s32 *)&gPartyWindows[who].quad[gBufferIndex][i].x2, (s32 *)&gPartyWindows[who].quad[gBufferIndex][i].x3, &depthPart, &flag);
         addPrim(ot, &gPartyWindows[who].quad[gBufferIndex][i]);
         addPrim(ot, &gPartyWindows[who].twin[gBufferIndex][i]);
     }
@@ -701,7 +701,7 @@ void partyMenuDrawWindow(u32 *ot, s32 who) {
 
 /* Build the ten pieces (corners, edges, middle, fill) of a party window of the given size. */
 void partyMenuWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h) {
-    s32 q, q2;
+    s32 right, rightCopy;
     s32 i, px, py, du, dv, dw, dh;
 
     gPartyWindows[who].x = x;
@@ -804,9 +804,9 @@ void partyMenuWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h) {
         (gPartyWindows[who].quad[0] + i)->v3 = gWindowPieces[i * 7 + 1] + gWindowPieces[i * 7 + 3] + dh + dv;
         *(gPartyWindows[who].tw[1] + i) = *(gPartyWindows[who].tw[0] + i);
         *(gPartyWindows[who].quad[1] + i) = *(gPartyWindows[who].quad[0] + i);
-        q = (gPartyWindows[who].quad[1] + i)->u3;
-        q2 = q; /* q is unused; the original was compiled with a dead reference here */
-        q = q2;
+        right = (gPartyWindows[who].quad[1] + i)->u3;
+        rightCopy = right; /* the copy does nothing; the original was compiled with a dead reference here */
+        right = rightCopy;
         SetTexWindow(&gPartyWindows[who].twin[0][i], gPartyWindows[who].tw[0] + i);
         SetTexWindow(&gPartyWindows[who].twin[1][i], gPartyWindows[who].tw[1] + i);
     }
@@ -830,13 +830,13 @@ void partyMenuRun(void) {
     s32 tmp[3];
     s32 save[3];
     s32 i, j;
-    void *hp;
-    s32 st, sv, br, bits, x, x2, k;
+    void *savedVram;
+    s32 step, fieldLeader, brightness, bits, x, x2, k;
 
     for (i = 0; i < 3; i++) {
         save[i] = gPartyObjects[i];
     }
-    sv = gFieldLeader;
+    fieldLeader = gFieldLeader;
     DrawSync(0);
     packetBuffersFree();
     for (i = 0; i < 3; i++) {
@@ -845,8 +845,8 @@ void partyMenuRun(void) {
             partyModelUnready(i);
         }
     }
-    hp = memAlloc(0x10000, 0, 2);
-    vramStore(0x380, 0, 0x80, 0x100, hp);
+    savedVram = memAlloc(0x10000, 0, 2);
+    vramStore(0x380, 0, 0x80, 0x100, savedVram);
     partyMenuPicturesLoad();
     gPartyScreenOpen = 1;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x280, 0xE0);
@@ -875,14 +875,14 @@ void partyMenuRun(void) {
     SetDrawMode(&gPickFadeModes[0], 0, 0, GetTPage(0, 2, 0, 0), 0);
     SetDrawMode(&gPickFadeModes[1], 0, 0, GetTPage(0, 2, 0, 0), 0);
     partyMenuSpritesMake();
-    br = 0x100;
+    brightness = 0x100;
     gPickColumn = 0;
     gPickRow = 0;
     gPickTopRow = 0;
     gPickScrollY = 0;
     gPickSlot = 0;
     gPickState = 0;
-    st = 0;
+    step = 0;
     gRepeatMask = 3;
     gPickCharacter = gParty[0];
     while (1) {
@@ -890,19 +890,19 @@ void partyMenuRun(void) {
         ClearOTagR(gDrawBuffer->ot2, 8);
         controllersRead();
         fieldButtonsRead();
-        switch (st) {
+        switch (step) {
         case 0:
-            br -= 0x20;
-            if (br == 0) {
-                st = 1;
+            brightness -= 0x20;
+            if (brightness == 0) {
+                step = 1;
             }
-            setRGB0(&gPickFade[gBufferIndex], br, br, br);
+            setRGB0(&gPickFade[gBufferIndex], brightness, brightness, brightness);
             addPrim(gDrawBuffer->ot2, &gPickFade[gBufferIndex]);
             addPrim(gDrawBuffer->ot2, &gPickFadeModes[gBufferIndex]);
             break;
         case 2:
-            if (br == 0) {
-                st = 1;
+            if (brightness == 0) {
+                step = 1;
             }
             break;
         }
@@ -977,8 +977,8 @@ void partyMenuRun(void) {
     memFree(gPickPartyPortraits[0]);
     memFree(gPickPartyPortraits[1]);
 
-    vramLoad(0x380, 0, 0x80, 0x100, hp);
-    memFree(hp);
+    vramLoad(0x380, 0, 0x80, 0x100, savedVram);
+    memFree(savedVram);
     fileSetDirectory(5);
     for (i = 0, j = 0; i < 3; i++) {
         tmp[i] = 0xFF;
@@ -1004,9 +1004,9 @@ void partyMenuRun(void) {
         partyObjectStart(gLoadingCharacter);
         partyPlaceBeside();
     }
-    br = 0;
+    brightness = 0;
     areaThirdFileLoad(gArea);
-    for (; br < 0x41; br++) {
+    for (; brightness < 0x41; brightness++) {
         screenBufferSwap();
         ClearOTagR(gDrawBuffer->ot2, 8);
         setRGB0(&gPickFade[gBufferIndex], 8, 8, 8);
@@ -1034,7 +1034,7 @@ void partyMenuRun(void) {
     SetGeomScreen(0x80);
     fieldFrameBegin();
     screenBuffersInit();
-    gFieldLeader = sv;
+    gFieldLeader = fieldLeader;
     fadeOutToBlack(0);
     fadeInFromBlack(0x20);
 }

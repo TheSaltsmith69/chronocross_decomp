@@ -122,7 +122,7 @@ s32 faceNumber(s32 object, s32 side) {
 s32 faceFind(s32 *place, s32 object, s32 side) {
     s32 unused[2]; /* FAKE: unused stack slot */
     s32 face, i;
-    u16 *p;
+    u16 *facePicture;
 
     if (gMapObjects[object].speaker == -1) {
         *place = -1;
@@ -144,10 +144,10 @@ s32 faceFind(s32 *place, s32 object, s32 side) {
         vramStore(0, gFaceSlotNext + 0xF3, 0x100, 1, gFacePicture);
         clutSetStp((u32 *)gFacePicture, 0x100);
         vramLoad(0, gFaceSlotNext + 0xF3, 0x100, 1, gFacePicture);
-        p = gFacePicture;
+        facePicture = gFacePicture;
         for (i = 0; i < 0x100; i++) {
-            if (p[i] & 0x7FFF) {
-                p[i] = 0xFFFF;
+            if (facePicture[i] & 0x7FFF) {
+                facePicture[i] = 0xFFFF;
             }
         }
         vramLoad(0, gFaceSlotNext + 0xF7, 0x100, 1, gFacePicture);

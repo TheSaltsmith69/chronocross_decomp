@@ -191,7 +191,7 @@ s32 cardGetFiles(s32 port, char *name, DIRENTRY *d, s32 *count) {
  * `port` (high nibble = port, low = slot). Returns 0 once queued, -1 if busy or on error. */
 s32 cardWriteFile(s32 port, char *name, void *buf, s32 offset, s32 size) {
     char path[32];
-    s32 fd;
+    s32 handle;
     s32 ret;
 
     if (gCardStep != 0) {
@@ -199,13 +199,13 @@ s32 cardWriteFile(s32 port, char *name, void *buf, s32 offset, s32 size) {
     }
     formatText(path, gCardPathFormat, (port >> 4) & 0xF, port & 0xF, name);
     gCardOpenFile = 0;
-    fd = open(path, 0x8002);
-    if (fd != -1) {
-        lseek(fd, offset, 0);
-        gCardOpenFile = fd;
+    handle = open(path, 0x8002);
+    if (handle != -1) {
+        lseek(handle, offset, 0);
+        gCardOpenFile = handle;
         cardEventsForget();
         cardEventsClear();
-        ret = write(fd, buf, size);
+        ret = write(handle, buf, size);
         if (ret != -1) {
             ret = 0;
             gCardStep = 4;
@@ -220,7 +220,7 @@ s32 cardWriteFile(s32 port, char *name, void *buf, s32 offset, s32 size) {
  * `port` (high nibble = port, low = slot). Returns 0 once queued, -1 if busy or on error. */
 s32 cardReadFile(s32 port, char *name, void *buf, s32 offset, s32 size) {
     char path[32];
-    s32 fd;
+    s32 handle;
     s32 ret;
 
     if (gCardStep != 0) {
@@ -228,13 +228,13 @@ s32 cardReadFile(s32 port, char *name, void *buf, s32 offset, s32 size) {
     }
     formatText(path, gCardPathFormat, (port >> 4) & 0xF, port & 0xF, name);
     gCardOpenFile = 0;
-    fd = open(path, 0x8001);
-    if (fd != -1) {
-        lseek(fd, offset, 0);
-        gCardOpenFile = fd;
+    handle = open(path, 0x8001);
+    if (handle != -1) {
+        lseek(handle, offset, 0);
+        gCardOpenFile = handle;
         cardEventsForget();
         cardEventsClear();
-        ret = read(fd, buf, size);
+        ret = read(handle, buf, size);
         if (ret != -1) {
             ret = 0;
             gCardStep = 3;
@@ -256,14 +256,14 @@ void cardClose(void) {
 /* Create a file. */
 s32 cardCreateFile(s32 port, char *name, s32 blocks) {
     char buf[0x20];
-    s32 fd;
+    s32 handle;
 
     formatText(buf, gCardPathFormat, (port >> 4) & 0xF, port & 0xF, name);
-    fd = open(buf, (blocks << 16) | 0x200);
-    if (fd == -1) {
+    handle = open(buf, (blocks << 16) | 0x200);
+    if (handle == -1) {
         return -1;
     }
-    close(fd);
+    close(handle);
     return 0;
 }
 
@@ -462,7 +462,7 @@ void cardReadTable(void) {
 
 /* List the files of the card and the blocks they use. */
 void cardListFiles(void) {
-    char s[16];
+    char pattern[16];
     DIRENTRY b[15];
     s32 n;
     s32 i = 0;
@@ -475,11 +475,11 @@ void cardListFiles(void) {
         for (; i < gCardFileCounts[gCard]; i++) {
             gCardFiles[i][gCard] = b[i];
         }
-        formatText(s, "%2d", gCardFileCounts[gCard]);
+        formatText(pattern, "%2d", gCardFileCounts[gCard]);
         gCardBlocksUsed[gCard] = 0;
         for (i = 0; i < gCardFileCounts[gCard]; i++) {
-            s32 m = gCardFiles[i][gCard].size / 8192;
-            for (j = 0; j < m; j++) {
+            s32 blocks = gCardFiles[i][gCard].size / 8192;
+            for (j = 0; j < blocks; j++) {
                 gCardFileOfBlock[gCardBlocksUsed[gCard]][gCard] = i;
                 gCardBlocksUsed[gCard]++;
             }
@@ -626,13 +626,13 @@ s32 saveSum(void *data, s32 n) {
 
 /* Put the checksum and the version into the data. */
 void saveSeal(void) {
-    CardData *p = gCardData;
+    CardData *data = gCardData;
     s32 sum;
 
-    sum = saveSum(p, 0x1E78);
+    sum = saveSum(data, 0x1E78);
     sum += saveSum(&gCardHeader, sizeof(CardHeader));
-    p->checksum = sum;
-    p->version = 0x106;
+    data->checksum = sum;
+    data->version = 0x106;
 }
 
 /* Pack the save data into gCardData; returns the size. */
@@ -641,7 +641,7 @@ s32 savePack(void) {
     s32 j;
     u32 v;
     s32 size;
-    u8 *p;
+    u8 *letter;
 
     if (gVibrationOn != 0) {
         gSave.settings |= 0x400;
@@ -789,12 +789,12 @@ s32 savePack(void) {
         bitsWrite(gSave.chars[i].magicResistanceGrowth, 7);
     }
     for (i = 0; i < 0x2C; i++) {
-        p = gSave.names[i].b;
+        letter = gSave.names[i].b;
         for (j = 0; j < 6; j++) {
-            v = *p++;
+            v = *letter++;
             if (v >= 0xF8) {
                 v = (v - 0xF7) << 8;
-                v |= *p++;
+                v |= *letter++;
             }
             bitsWrite(v, 11);
         }
@@ -852,18 +852,18 @@ void saveUnpack(void) {
     s32 i, j, sum;
     u32 v;
     CardFile *base = (CardFile *)gCardData;
-    CardData *p;
+    CardData *data;
     s32 ver;
-    u8 *s;
+    u8 *letter;
 
-    p = &base->data;
-    gCardData = p;
-    ver = *(s32 *)((u8 *)p + 0x1E78); /* p->version, which gives other code */
-    sum = saveSum(p, 0x1E78);
+    data = &base->data;
+    gCardData = data;
+    ver = *(s32 *)((u8 *)data + 0x1E78); /* data->version, which gives other code */
+    sum = saveSum(data, 0x1E78);
     if (ver >= 0x103) {
         sum += saveSum(base, 0x180);
     }
-    if (sum != p->checksum) {
+    if (sum != data->checksum) {
         gCardLoadResult = 2;
         gCardData = (CardData *)base;
         return;
@@ -1005,17 +1005,17 @@ void saveUnpack(void) {
         gSave.chars[i].magicResistanceGrowth = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        s = gSave.names[i].b;
+        letter = gSave.names[i].b;
         for (j = 0; j < 6; j++) {
             v = bitsRead(11);
             do {
                 if (v & 0x700) {
-                    *s++ = ((v & 0x700) >> 8) + 0xF7;
+                    *letter++ = ((v & 0x700) >> 8) + 0xF7;
                 }
             } while (0);
-            *s++ = v;
+            *letter++ = v;
         }
-        *s = 0;
+        *letter = 0;
     }
     for (i = 0; i < 44; i++) {
         elemLockPlaces(i);

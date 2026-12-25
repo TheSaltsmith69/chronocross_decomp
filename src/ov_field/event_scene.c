@@ -5,22 +5,22 @@
 
 /* Command AB: Move the whole picture on the screen. */
 void evPictureOffset(void) {
-    DVECTOR p;
+    DVECTOR offset;
 
-    p.vx = scriptArg(1);
-    p.vy = scriptArg(3);
-    toolsSetPoint(p);
+    offset.vx = scriptArg(1);
+    offset.vy = scriptArg(3);
+    toolsSetPoint(offset);
     gScriptObject->pc += 5;
 }
 
 /* Command FE 22: Volume of a voice, reached after some frames. */
 void evVoiceFade(void) {
-    s32 ch = scriptArg(1);
-    s32 a;
+    s32 voice = scriptArg(1);
+    s32 frames;
 
-    gVoiceSounds[ch].volume = scriptArg(5);
-    a = scriptArg(3);
-    soundVolumeFade(0, 1 << (ch + 8), a, scriptArg(5));
+    gVoiceSounds[voice].volume = scriptArg(5);
+    frames = scriptArg(3);
+    soundVolumeFade(0, 1 << (voice + 8), frames, scriptArg(5));
     gScriptObject->pc += 7;
 }
 
@@ -38,26 +38,26 @@ void evVoiceStop(void) {
 void evVoicePlay(void) {
     s32 sound;
     s32 pan = 0x80;
-    s32 volume, ch;
+    s32 volume, voice;
 
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
         volume = 0x7F;
         sound = scriptArg(2);
-        ch = scriptArg(4);
+        voice = scriptArg(4);
         gScriptObject->pc += 6;
     } else {
         sound = scriptArg(2);
         pan = scriptArg(4);
         volume = scriptArg(6);
-        ch = scriptArg(8);
+        voice = scriptArg(8);
         gScriptObject->pc += 10;
     }
-    ch &= 7;
-    gVoiceSounds[ch].sound = sound;
-    gVoiceSounds[ch].volume = volume;
-    gVoiceSounds[ch].pan = pan;
-    gVoiceSounds[ch].pitch = 0;
-    fieldSoundPlay(sound, 1 << (ch + 8), pan, volume);
+    voice &= 7;
+    gVoiceSounds[voice].sound = sound;
+    gVoiceSounds[voice].volume = volume;
+    gVoiceSounds[voice].pan = pan;
+    gVoiceSounds[voice].pitch = 0;
+    fieldSoundPlay(sound, 1 << (voice + 8), pan, volume);
 }
 
 /* Command C8: A sound that comes from a place: the nearer the leader, the louder. */
@@ -192,18 +192,18 @@ s32 objectGetSpeed(FieldObject *object) {
 
 /* Command 85: Walk the party to the places that command DF or 84 chose. Those behind the leader follow the trail first. */
 void evPartyWalk(void) {
-    VECTOR in, out;
+    VECTOR delta, out;
     s32 dist, i, id, cnt;
     s32 hit = 0;
     s32 j, n, idx, dx, dz, y, spd;
     FieldObject *object;
-    FieldMap *mh = &gFieldMap;
+    FieldMap *fieldMap = &gFieldMap;
 
     cnt = 0;
     for (i = 0; i < 3; i++) {
         id = gPartyObjects[i];
         if (id != 0xFF) {
-            object = &mh->objects[id];
+            object = &fieldMap->objects[id];
             spd = object->speed;
             switch (gField.gather[i].state) {
             case 0:
@@ -220,10 +220,10 @@ void evPartyWalk(void) {
                     }
                     idx = (idx - 1) & 0x7F;
                 }
-                in.vx = gTrails[n][idx].x - object->x.h.hi;
-                in.vy = gTrails[n][idx].y - object->y.h.hi;
-                in.vz = gTrails[n][idx].z - object->z.h.hi;
-                VectorNormal(&in, &out);
+                delta.vx = gTrails[n][idx].x - object->x.h.hi;
+                delta.vy = gTrails[n][idx].y - object->y.h.hi;
+                delta.vz = gTrails[n][idx].z - object->z.h.hi;
+                VectorNormal(&delta, &out);
                 object->x.w += out.vx * spd;
                 object->y.w += out.vy * spd;
                 object->z.w += out.vz * spd;
@@ -258,10 +258,10 @@ void evPartyWalk(void) {
                     }
                     gField.gather[i].state = 2;
                 } else {
-                    in.vx = gField.gather[i].x - object->x.h.hi;
-                    in.vy = gField.gather[i].y - object->y.h.hi;
-                    in.vz = gField.gather[i].z - object->z.h.hi;
-                    VectorNormal(&in, &out);
+                    delta.vx = gField.gather[i].x - object->x.h.hi;
+                    delta.vy = gField.gather[i].y - object->y.h.hi;
+                    delta.vz = gField.gather[i].z - object->z.h.hi;
+                    VectorNormal(&delta, &out);
                     object->x.w += out.vx * spd;
                     object->y.w += out.vy * spd;
                     object->z.w += out.vz * spd;
@@ -291,22 +291,22 @@ void evPartyWalk(void) {
 
 /* Put the others next to the leader, 45 degrees to each side, and begin new trails. */
 void partyPlaceBeside(void) {
-    VECTOR a, b;
+    VECTOR place, b;
     s32 r, i;
 
     gField.trailEnd[1] = 0;
     gField.trailEnd[0] = 0;
     r = gFieldMap.objects[gField.leader].angle & 0xFFF;
-    a.vx = gFieldMap.objects[gField.leader].x.w - (rcos(r + 0x200) << 11);
-    a.vy = gFieldMap.objects[gField.leader].y.w;
-    a.vz = gFieldMap.objects[gField.leader].z.w + (rsin(r + 0x200) << 11);
+    place.vx = gFieldMap.objects[gField.leader].x.w - (rcos(r + 0x200) << 11);
+    place.vy = gFieldMap.objects[gField.leader].y.w;
+    place.vz = gFieldMap.objects[gField.leader].z.w + (rsin(r + 0x200) << 11);
     b.vx = gFieldMap.objects[gField.leader].x.w - (rcos(r - 0x200) << 11);
     b.vy = gFieldMap.objects[gField.leader].y.w;
     b.vz = gFieldMap.objects[gField.leader].z.w + (rsin(r - 0x200) << 11);
     if (gPartyObjects[1] != 0xFF) {
-        gFieldMap.objects[gPartyObjects[1]].x.w = a.vx;
-        gFieldMap.objects[gPartyObjects[1]].y.w = a.vy;
-        gFieldMap.objects[gPartyObjects[1]].z.w = a.vz;
+        gFieldMap.objects[gPartyObjects[1]].x.w = place.vx;
+        gFieldMap.objects[gPartyObjects[1]].y.w = place.vy;
+        gFieldMap.objects[gPartyObjects[1]].z.w = place.vz;
         gFieldMap.objects[gPartyObjects[1]].lookAngle = r - 0x400;
         gFieldMap.objects[gPartyObjects[1]].angle = r;
     }
@@ -327,10 +327,10 @@ void partyPlaceBeside(void) {
 
 /* Command 86: After a scene: the party goes back to the leader. First call: choose the places. */
 void evPartyGather(void) {
-    VECTOR v, o;
-    s32 i, n, d, ang, spd;
+    VECTOR way, unit;
+    s32 i, n, distance, angle, speed;
     FieldObject *object;
-    Vec3 *a, *b, *c, *e;
+    Vec3 *place0, *leaderPos, *place1, *place2;
 
     n = 0;
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
@@ -344,47 +344,47 @@ void evPartyGather(void) {
             }
         }
         gField.regroup[0].done = 1;
-        a = &gField.regroup[0].pos;
-        ang = gFieldMap.objects[gField.leader].angle & 0xFFF;
-        b = (Vec3 *)&gFieldMap.objects[gField.leader].x.w;
-        a->vx = b->vx;
-        a->vy = b->vy;
-        a->vz = b->vz;
-        c = &gField.regroup[1].pos;
-        c->vx = gFieldMap.objects[gField.leader].x.w - rcos(ang + 0x200) * 0x800;
-        c->vy = gFieldMap.objects[gField.leader].y.w;
-        c->vz = gFieldMap.objects[gField.leader].z.w + rsin(ang + 0x200) * 0x800;
-        e = &gField.regroup[2].pos;
-        e->vx = gFieldMap.objects[gField.leader].x.w - rcos(ang - 0x200) * 0x800;
-        e->vy = gFieldMap.objects[gField.leader].y.w;
-        e->vz = gFieldMap.objects[gField.leader].z.w + rsin(ang - 0x200) * 0x800;
+        place0 = &gField.regroup[0].pos;
+        angle = gFieldMap.objects[gField.leader].angle & 0xFFF;
+        leaderPos = (Vec3 *)&gFieldMap.objects[gField.leader].x.w;
+        place0->vx = leaderPos->vx;
+        place0->vy = leaderPos->vy;
+        place0->vz = leaderPos->vz;
+        place1 = &gField.regroup[1].pos;
+        place1->vx = gFieldMap.objects[gField.leader].x.w - rcos(angle + 0x200) * 0x800;
+        place1->vy = gFieldMap.objects[gField.leader].y.w;
+        place1->vz = gFieldMap.objects[gField.leader].z.w + rsin(angle + 0x200) * 0x800;
+        place2 = &gField.regroup[2].pos;
+        place2->vx = gFieldMap.objects[gField.leader].x.w - rcos(angle - 0x200) * 0x800;
+        place2->vy = gFieldMap.objects[gField.leader].y.w;
+        place2->vz = gFieldMap.objects[gField.leader].z.w + rsin(angle - 0x200) * 0x800;
         gScriptObject->pc += 2;
     } else {
         for (i = 0; i < 3; i++) {
             if (gPartyObjects[i] != 0xFF) {
                 object = &gFieldMap.objects[gPartyObjects[i]];
                 object->state2.w |= 0x100;
-                spd = object->speed;
+                speed = object->speed;
                 switch (gField.regroup[i].done) {
                 case 0:
-                    d = length2((gField.regroup[i].pos.vx - object->x.w) >> 16, (gField.regroup[i].pos.vz - object->z.w) >> 16) << 4;
-                    if (!(spd * 2 < d)) {
-                        Vec3 *q = &gField.regroup[i].pos;
+                    distance = length2((gField.regroup[i].pos.vx - object->x.w) >> 16, (gField.regroup[i].pos.vz - object->z.w) >> 16) << 4;
+                    if (!(speed * 2 < distance)) {
+                        Vec3 *goal = &gField.regroup[i].pos;
 
-                        object->x.w = q->vx;
-                        object->y.w = q->vy;
-                        object->z.w = q->vz;
+                        object->x.w = goal->vx;
+                        object->y.w = goal->vy;
+                        object->z.w = goal->vz;
                         object->motion = object->standMotion;
                         object->angle = gField.regroup[i].angle | 0x8000;
                         gField.regroup[i].done = 1;
                     } else {
-                        v.vx = (gField.regroup[i].pos.vx - object->x.w) >> 16;
-                        v.vy = (gField.regroup[i].pos.vy - object->y.w) >> 16;
-                        v.vz = (gField.regroup[i].pos.vz - object->z.w) >> 16;
-                        VectorNormal(&v, &o);
-                        object->x.w += o.vx * spd;
-                        object->y.w += o.vy * spd;
-                        object->z.w += o.vz * spd;
+                        way.vx = (gField.regroup[i].pos.vx - object->x.w) >> 16;
+                        way.vy = (gField.regroup[i].pos.vy - object->y.w) >> 16;
+                        way.vz = (gField.regroup[i].pos.vz - object->z.w) >> 16;
+                        VectorNormal(&way, &unit);
+                        object->x.w += unit.vx * speed;
+                        object->y.w += unit.vy * speed;
+                        object->z.w += unit.vz * speed;
                         object->motion = object->walkMotion;
                         object->angle = (-ratan2((gField.regroup[i].pos.vz - object->z.w) >> 16, (gField.regroup[i].pos.vx - object->x.w) >> 16) & 0xFFF) | 0x8000;
                     }
@@ -428,7 +428,7 @@ s32 objectMotionNumber(FieldObject *object, s32 motion) {
 /* Command BF: Load the special motions of somebody in the party. The second call waits until they are there. */
 void evPartyMotionsLoad(void) {
     s32 n, k, id;
-    MotionFile *f;
+    MotionFile *motions;
 
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
         if (busyAny() == -1) {
@@ -471,13 +471,13 @@ void evPartyMotionsLoad(void) {
         }
         filesWait(0);
         n = scriptArgObject(-1);
-        f = gFieldMap.objects[n].motionFile;
-        actorSetMoreMotions(gFieldMap.objects[n].actor, (void *)((s32)f + f->motions));
-        scriptSetMore(gFieldMap.objects[n].actor, (u8 *)f + f->scripts);
+        motions = gFieldMap.objects[n].motionFile;
+        actorSetMoreMotions(gFieldMap.objects[n].actor, (void *)((s32)motions + motions->motions));
+        scriptSetMore(gFieldMap.objects[n].actor, (u8 *)motions + motions->scripts);
         if (gFieldMap.objects[n].state.bit.split) {
-            f = gFieldMap.objects[n].motionFile;
-            actorSetMoreMotions(gFieldMap.objects[n].actor2, (void *)((s32)f + f->motions));
-            scriptSetMore(gFieldMap.objects[n].actor2, (u8 *)f + f->scripts);
+            motions = gFieldMap.objects[n].motionFile;
+            actorSetMoreMotions(gFieldMap.objects[n].actor2, (void *)((s32)motions + motions->motions));
+            scriptSetMore(gFieldMap.objects[n].actor2, (u8 *)motions + motions->scripts);
         }
         gMotionsLoading = 0;
         gScriptObject->pc += 2;
@@ -634,7 +634,7 @@ void evPartyWait(void) {
 
 /* Command DF: Choose places for the party: the leader at x, z, the others behind. */
 void evPartyPlaces(void) {
-    SVECTOR a, c, unused; /* FAKE: `unused` sets the frame size */
+    SVECTOR floorPos, normal, unused; /* FAKE: `unused` sets the frame size */
     s16 r;
     s32 ang;
     s32 i = 0;
@@ -658,8 +658,8 @@ void evPartyPlaces(void) {
         for (; i < 3; i++) {
             if (gPartyObjects[i] != 0xFF) {
                 gField.gather[i].state = 0;
-                if (floorFind(gField.gather[i].x, gField.gather[i].z, &a, (VECTOR *)&c, gField.gather[i].n, 0) != -1) {
-                    gField.gather[i].y = a.vy;
+                if (floorFind(gField.gather[i].x, gField.gather[i].z, &floorPos, (VECTOR *)&normal, gField.gather[i].n, 0) != -1) {
+                    gField.gather[i].y = floorPos.vy;
                 } else {
                     gField.gather[i].y = gFieldMap.objects[gField.leader].y.w >> 16;
                 }
@@ -668,14 +668,14 @@ void evPartyPlaces(void) {
             }
         }
         {
-            s16 one, q;
+            s16 one, gatherRuns;
 
             one = 1;
-            q = gField.bits.bit.gatherRuns;
+            gatherRuns = gField.bits.bit.gatherRuns;
             gField.gather[0].state = one;
-            if (q == 1) {
-                gField.gather[2].state = q;
-                gField.gather[1].state = q;
+            if (gatherRuns == 1) {
+                gField.gather[2].state = gatherRuns;
+                gField.gather[1].state = gatherRuns;
                 asm volatile("" : : "r"(one)); /* FAKE: keeps `one` alive */
             }
         }
@@ -686,10 +686,10 @@ void evPartyPlaces(void) {
 
 /* Command 84: ... each with a place of its own. */
 void evPartyPlacesEach(void) {
-    FieldState *p;
-    SVECTOR a, c, unused; /* FAKE: `unused` sets the frame size */
+    FieldState *state;
+    SVECTOR floorPos, normal, unused; /* FAKE: `unused` sets the frame size */
     s32 i;
-    s16 one, q;
+    s16 one, gatherRuns;
 
     if (gField.bits.bit.gathers == 0) {
         gField.bits.bit.gathers = 1;
@@ -711,24 +711,24 @@ void evPartyPlacesEach(void) {
         for (i = 0; i < 3; i++) {
             if (gPartyObjects[i] != 0xFF) {
                 gField.gather[i].state = 0;
-                floorFind(gField.gather[i].x, gField.gather[i].z, &a, (VECTOR *)&c, gField.gather[i].n, 0);
-                gField.gather[i].y = a.vy;
+                floorFind(gField.gather[i].x, gField.gather[i].z, &floorPos, (VECTOR *)&normal, gField.gather[i].n, 0);
+                gField.gather[i].y = floorPos.vy;
             } else {
                 gField.gather[i].state = 1;
             }
         }
-        p = &gField;
+        state = &gField;
         one = 1;
-        q = p->bits.bit.gatherRuns;
-        p->gather[0].state = one;
-        if (q == 1) {
-            p->gather[2].state = q;
-            p->gather[1].state = q;
+        gatherRuns = state->bits.bit.gatherRuns;
+        state->gather[0].state = one;
+        if (gatherRuns == 1) {
+            state->gather[2].state = gatherRuns;
+            state->gather[1].state = gatherRuns;
             __asm__("" : : "r"(one)); /* FAKE: keeps the two constants 1 apart */
         }
         gScriptObject->pc += 0x17;
     }
-    if (p) { /* FAKE: leaves no code, decides the delay slot of the first branch */
+    if (state) { /* FAKE: leaves no code, decides the delay slot of the first branch */
         i = 1;
     }
     gScriptWaits++;
@@ -778,16 +778,16 @@ void evPlaceOnFloor(void) {
 /* Command 22: variable = sine * number */
 void evVarSin(void) {
     s32 v = scriptArgU16(1) & 0xFFFF;
-    s32 a = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 7], 0x40);
-    s32 b = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 7], 0x20);
+    s32 angle = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 7], 0x40);
+    s32 size = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 7], 0x20);
 
-    variableSet(v, (rsin(a) * b) >> 12);
+    variableSet(v, (rsin(angle) * size) >> 12);
     gScriptObject->pc += 8;
 }
 
 /* Command FE 78: Play music with a volume. */
 void evSongPlayVolume(void) {
-    s32 a;
+    s32 song;
 
     if (gAreaIsSetUp != 0) {
         gSongVolume = scriptArg(3);
@@ -801,9 +801,9 @@ void evSongPlayVolume(void) {
         gScriptObject->pc--;
         return;
     }
-    a = scriptArg(1);
+    song = scriptArg(1);
     gSongInPieces = 1;
-    if (songChangeVolume(a, 0, 0, scriptArg(3)) == 0) {
+    if (songChangeVolume(song, 0, 0, scriptArg(3)) == 0) {
         gCommandsLeft++;
         gScriptObject->pc += 5;
         return;
@@ -814,7 +814,7 @@ void evSongPlayVolume(void) {
 
 /* Command 88: Play music. 0xFF: none. */
 void evSongPlay(void) {
-    s32 a;
+    s32 song;
 
     if (gAreaIsSetUp != 0) {
         gSongVolume = 0x7F;
@@ -824,15 +824,15 @@ void evSongPlay(void) {
         return;
     }
     if (busyAny() != -1) {
-        a = scriptArg(1);
-        if (a != 0xFF) {
-            s32 r = songNeedsPieces(a);
+        song = scriptArg(1);
+        if (song != 0xFF) {
+            s32 r = songNeedsPieces(song);
 
             if (r == 1) {
                 gSongInPieces = r;
             }
         }
-        if (songChange(a, 0, 0) == 0) {
+        if (songChange(song, 0, 0) == 0) {
             gCommandsLeft++;
             gScriptObject->pc += 3;
             return;
@@ -870,10 +870,10 @@ void evWaterColor(void) {
 /* Command 23: variable = cosine * number */
 void evVarCos(void) {
     s32 v = scriptArgU16(1) & 0xFFFF;
-    s32 a = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 7], 0x40);
-    s32 b = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 7], 0x20);
+    s32 angle = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 7], 0x40);
+    s32 size = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 7], 0x20);
 
-    variableSet(v, (rcos(a) * b) >> 12);
+    variableSet(v, (rcos(angle) * size) >> 12);
     gScriptObject->pc += 8;
 }
 

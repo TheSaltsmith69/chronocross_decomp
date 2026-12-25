@@ -59,33 +59,33 @@ s32 memLargest(void);
 
 /* Make the packet buffers. */
 void packetBuffersMake(s32 size, s32 top) {
-    u8 *p;
+    u8 *buffers;
 
     gPacketBufferSize = size;
     memNameNext("packet buffer");
-    p = memAlloc(size * 2, top, 1);
-    gPacketBuffers[0] = p;
-    gPacketBuffers[1] = p + size;
+    buffers = memAlloc(size * 2, top, 1);
+    gPacketBuffers[0] = buffers;
+    gPacketBuffers[1] = buffers + size;
     gToolsPacketBuffers[0] = D_805F5F78;
     gToolsPacketBuffers[1] = D_806097F8;
-    gPacket = p;
-    gPacketStart = p;
+    gPacket = buffers;
+    gPacketStart = buffers;
     gPacketReserve = 0;
-    gPacketEnd = p + gPacketBufferSize;
+    gPacketEnd = buffers + gPacketBufferSize;
 }
 
 /* Start a frame with buffer i. */
 void packetBufferUse(s32 i) {
-    u8 *p;
+    u8 *packetBuffer;
 
     gPacketsBefore[1] = gPacketStart;
     gPacketsBefore[0] = gPacket;
-    p = gPacketBuffers[i];
+    packetBuffer = gPacketBuffers[i];
     gPacketBufferNow[0] = i;
     gToolsPacket = gToolsPacketBuffers[i];
-    gPacket = p;
-    gPacketStart = p;
-    gPacketEnd = p + gPacketBufferSize - gPacketReserve - 0x400;
+    gPacket = packetBuffer;
+    gPacketStart = packetBuffer;
+    gPacketEnd = packetBuffer + gPacketBufferSize - gPacketReserve - 0x400;
 }
 
 /* Give them back. */
@@ -99,11 +99,11 @@ void packetBuffersFree(void) {
 
 /* Add a copy of the packet. */
 void packetAddCopy(void *ot, DR_TPAGE *packet) {
-    DR_TPAGE *p = (DR_TPAGE *)gPacket;
+    DR_TPAGE *tpage = (DR_TPAGE *)gPacket;
 
-    *p = *packet;
-    gPacket = (u8 *)(p + 1);
-    AddPrim(ot, p);
+    *tpage = *packet;
+    gPacket = (u8 *)(tpage + 1);
+    AddPrim(ot, tpage);
 }
 
 /* "The size of the heap changes" */
@@ -115,9 +115,9 @@ const char gHeapResizeText[] = "\203q\201[\203v\203T\203C\203Y\225\317\215X";
 /* Get a block, the first that fits: from the start or (top) from the end of the memory. 0: there is none. */
 void *memTake(s32 size, s32 top) {
     MemBlock *b, *next, *rest, *x;
-    s32 p;
+    s32 end;
     u32 w;
-    u32 w3;
+    u32 flagWord;
 
     if (WATCHED) {
         func_8033B4B4();
@@ -131,16 +131,16 @@ void *memTake(s32 size, s32 top) {
         do {
             if (b->kind == 0) {
                 next = b->next;
-                p = (s32)(b + 1);
-                if ((s32)next - p >= size) {
+                end = (s32)(b + 1);
+                if ((s32)next - end >= size) {
                     /* b->kind = gMemKind; */
-                    w3 = (((u32 *)b)[1] & 0xFF1FFFFF) | ((gMemKind & 7) << 21);
+                    flagWord = (((u32 *)b)[1] & 0xFF1FFFFF) | ((gMemKind & 7) << 21);
                     do {} while (0); /* FAKE: only steers scheduling */
-                    p = size + sizeof(MemBlock);
-                    ((u32 *)b)[1] = w3;
+                    end = size + sizeof(MemBlock);
+                    ((u32 *)b)[1] = flagWord;
                     do {} while (0); /* FAKE: only steers scheduling */
                     x = next;
-                    rest = (MemBlock *)((u8 *)b + p);
+                    rest = (MemBlock *)((u8 *)b + end);
                     if (x != rest && (u32)((u8 *)x - (u8 *)rest) >= sizeof(MemBlock)) {
                         rest->kind = 0;
                         w = (u32)b->next;
@@ -177,8 +177,8 @@ void *memTake(s32 size, s32 top) {
             b = prevOf(b);
             if (b->kind == 0) {
                 next = b->next;
-                p = (s32)(b + 1);
-                if ((s32)next - p >= size) {
+                end = (s32)(b + 1);
+                if ((s32)next - end >= size) {
                     rest = (MemBlock *)((u8 *)next - (size + sizeof(MemBlock)));
                     if (rest != b && (u32)((u8 *)rest - (u8 *)b) >= sizeof(MemBlock)) {
                         rest->next = next;
@@ -219,13 +219,13 @@ Resource *memAllocAt(s32 size, void *address) {
     u32 link;
     MemBlock *b, *next, *rest, *x;
     MemBlock *want = blockOf(at);
-    u32 ra;
+    u32 caller;
     u32 kind;
 
-    returnAddress(ra);
+    returnAddress(caller);
     kind = 7;
     gMemKind = kind;
-    gMemCaller = ra;
+    gMemCaller = caller;
     if (WATCHED) {
         func_8033B4B4();
     }
@@ -439,22 +439,22 @@ void memSetKind(s32 kind) {
 
 /* As malloc. */
 void *memAllocTop(s32 size, s32 unused, s32 kind) {
-    u32 ra;
+    u32 caller;
 
-    returnAddress(ra);
+    returnAddress(caller);
     kind = 7;    /* FAKE: in the register of an argument */
     gMemKind = kind;
-    gMemCaller = ra;
+    gMemCaller = caller;
     return memTake(size, 1);
 }
 
 /* As malloc, with the end of the memory it comes from (as memTake) and whose it is. */
 void *memAlloc(s32 size, s32 top, s32 kind) {
-    u32 ra;
+    u32 caller;
 
-    returnAddress(ra);
+    returnAddress(caller);
     gMemKind = kind;
-    gMemCaller = ra;
+    gMemCaller = caller;
     return memTake(size, top);
 }
 

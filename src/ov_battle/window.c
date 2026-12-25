@@ -5,39 +5,39 @@
 
 /* Open a window; slow: step by step, speed: steps for each frame. */
 void windowOpen(u8 number, s16 x, s16 y, u16 w, u16 h, s32 unused1, s32 unused2, u8 slow, u8 speed) {
-    s32 nw;
-    BattleWindow *p = &gBattleWindows[number];
+    s32 startSize;
+    BattleWindow *window = &gBattleWindows[number];
     s32 v;
 
-    p->x = x;
-    p->y = y;
-    p->w = w;
+    window->x = x;
+    window->y = y;
+    window->w = w;
     if (w & 1) {
-        p->w = w + 1;
+        window->w = w + 1;
     }
-    p->h = h;
-    p->openX = x;
-    p->openY = y;
+    window->h = h;
+    window->openX = x;
+    window->openY = y;
     if (slow != 0) {
         if (w < h) {
-            gWindowSteps = p->nsteps = h >> 1;
+            gWindowSteps = window->nsteps = h >> 1;
         } else {
-            gWindowSteps = p->nsteps = w >> 1;
+            gWindowSteps = window->nsteps = w >> 1;
         }
         if (w >= h) {
-            p->stepW = (v = w << 12) / p->nsteps;
-            p->stepH = h * p->stepW / w;
+            window->stepW = (v = w << 12) / window->nsteps;
+            window->stepH = h * window->stepW / w;
         } else {
-            p->stepH = (h << 12) / p->nsteps;
-            p->stepW = w * p->stepW / h;
+            window->stepH = (h << 12) / window->nsteps;
+            window->stepW = w * window->stepW / h;
         }
-        p->fineH = (nw = 0x10000);
-        p->fineW = 0x10000;
+        window->fineH = (startSize = 0x10000);
+        window->fineW = 0x10000;
     }
-    p->done = 0;
-    p->closes = 0;
-    p->slow = slow;
-    p->speed = speed;
+    window->done = 0;
+    window->closes = 0;
+    window->slow = slow;
+    window->speed = speed;
     gWindowStates[number] = 1;
 }
 
@@ -61,33 +61,33 @@ void windowClose(s32 number, u8 atOnce) {
 
 /* A packet for a piece of a window. */
 POLY_FT4 *windowPacket(void) {
-    POLY_FT4 *p = (POLY_FT4 *)gPacket;
+    POLY_FT4 *poly = (POLY_FT4 *)gPacket;
 
-    gPacket = (u8 *)(p + 1);
-    setPolyFT4(p);
-    p->r0 = 0x80;
-    p->g0 = 0x80;
-    p->b0 = 0x80;
-    p->tpage = GetTPage(0, 0, 0x380, 0x100);
-    p->clut = GetClut(0x1F0, 0xF0);
-    p->tpage |= 0x40;
-    p->code |= 2;
-    return p;
+    gPacket = (u8 *)(poly + 1);
+    setPolyFT4(poly);
+    poly->r0 = 0x80;
+    poly->g0 = 0x80;
+    poly->b0 = 0x80;
+    poly->tpage = GetTPage(0, 0, 0x380, 0x100);
+    poly->clut = GetClut(0x1F0, 0xF0);
+    poly->tpage |= 0x40;
+    poly->code |= 2;
+    return poly;
 }
 
 /* Repeat a part of the texture. */
 void windowTexture(s16 x, s16 y, s16 w, s16 h) {
     RECT r;
-    DR_TWIN *p;
+    DR_TWIN *twin;
 
     r.x = x;
     r.y = y;
     r.w = w;
     r.h = h;
-    p = (DR_TWIN *)gPacket;
-    gPacket = (u8 *)(p + 1);
-    SetTexWindow(p, &r);
-    AddPrim(gDrawBuffer->ot2, p);
+    twin = (DR_TWIN *)gPacket;
+    gPacket = (u8 *)(twin + 1);
+    SetTexWindow(twin, &r);
+    AddPrim(gDrawBuffer->ot2, twin);
 }
 
 #define windowPart(left, top, right, bottom, u, v, u_, v_) \
@@ -173,46 +173,46 @@ void windowsDrawTexts(void) {
 void windowsMove(void) {
     s32 i;
     s32 n;
-    BattleWindow *p;
+    BattleWindow *window;
 
     for (i = 0; i < 5; i++) {
-        p = &gBattleWindows[i];
+        window = &gBattleWindows[i];
         if (gWindowStates[i] == 1) {
-            if (p->slow != 0) {
-                n = p->speed;
-                if (p->done == 0) {
+            if (window->slow != 0) {
+                n = window->speed;
+                if (window->done == 0) {
                     while (n != 0) {
-                        if (p->closes == 0) {
-                            p->fineW += p->stepW;
-                            p->fineH += p->stepH;
+                        if (window->closes == 0) {
+                            window->fineW += window->stepW;
+                            window->fineH += window->stepH;
                         } else {
-                            p->fineW -= p->stepW;
-                            p->fineH -= p->stepH;
+                            window->fineW -= window->stepW;
+                            window->fineH -= window->stepH;
                         }
-                        p->nsteps--;
+                        window->nsteps--;
                         n--;
-                        if (p->nsteps == 0) {
+                        if (window->nsteps == 0) {
                             break;
                         }
                     }
-                    p->nowW = p->fineW / 4096;
-                    p->nowH = p->fineH / 4096;
-                    if (p->nsteps == 0) {
-                        p->done = 1;
-                        if (p->closes == 0) {
-                            p->nowW = p->w;
-                            p->nowH = p->h;
+                    window->nowW = window->fineW / 4096;
+                    window->nowH = window->fineH / 4096;
+                    if (window->nsteps == 0) {
+                        window->done = 1;
+                        if (window->closes == 0) {
+                            window->nowW = window->w;
+                            window->nowH = window->h;
                             gWindowStates[i] = 2;
                         } else {
                             gWindowStates[i] = 0;
                         }
                     }
                 }
-                ((void (*)(s32, s32, s32, s32))displayDrawCutFrame)(p->openX + p->w / 2 - p->nowW / 2, p->openY + p->h / 2 - p->nowH / 2, p->nowW - 2, p->nowH - 2); /* FAKE: declared without the real types where it was used */
+                ((void (*)(s32, s32, s32, s32))displayDrawCutFrame)(window->openX + window->w / 2 - window->nowW / 2, window->openY + window->h / 2 - window->nowH / 2, window->nowW - 2, window->nowH - 2); /* FAKE: declared without the real types where it was used */
             } else {
                 gWindowStates[i] = 2;
-                p->nowW = p->w;
-                p->nowH = p->h;
+                window->nowW = window->w;
+                window->nowH = window->h;
             }
         }
     }
@@ -240,7 +240,7 @@ void frameBegin(void) {
 
 /* End it: wait, show the last one, draw this one. */
 void frameEnd(void) {
-    s32 a = VSync(1);
+    s32 line = VSync(1);
     s32 b;
 
     DrawSync(0);
@@ -248,7 +248,7 @@ void frameEnd(void) {
     gUnused92E1 = 0;
     gShownArea = gDrawBuffer->disp.disp;
     b = VSync(1);
-    gCpuLines = a;
+    gCpuLines = line;
     gGpuLines = b;
     ((void (*)(s32))battleVSync)(0);
     PutDispEnv(&gDrawBuffer->disp);
@@ -260,7 +260,7 @@ void frameEnd(void) {
 
 /* After the battle: stop everything and load the files for the result. */
 void battleEnd(void) {
-    s32 n, m;
+    s32 n, loadNumber;
 
     gHudBoxes[0].on = gHudBoxes[1].on = gHudBoxes[2].on = 0;
     gWindowStates[0] = gWindowStates[1] = gWindowStates[2] = gWindowStates[3] = gWindowStates[4] = 0;
@@ -302,28 +302,28 @@ void battleEnd(void) {
     memAllocAt(fileSize(7), (void *)0x801EA000);
     gFileLoads[0].file = 7;
     gFileLoads[0].dst = (void *)0x801EA000;
-    m = 1;
+    loadNumber = 1;
     if ((gPartyKind & 2) && gBattleResult == 2) {
         gPartyKind &= 0xFD;
     }
     if ((gPartyKind & 3) == 0) {
         gResultTablesFile = memAlloc(fileSize(8), 0, 3);
-        gFileLoads[m].file = 8;
-        gFileLoads[m].dst = gResultTablesFile;
+        gFileLoads[loadNumber].file = 8;
+        gFileLoads[loadNumber].dst = gResultTablesFile;
         gResultPicturesFile = (s32)memAlloc(fileSize(9), 1, 3);
-        gFileLoads[m + 1].file = 9;
-        gFileLoads[m + 1].dst = (void *)gResultPicturesFile;
-        m += 2;
+        gFileLoads[loadNumber + 1].file = 9;
+        gFileLoads[loadNumber + 1].dst = (void *)gResultPicturesFile;
+        loadNumber += 2;
     }
-    gFileLoads[m].file = 0;
-    gFileLoads[m].dst = (void *)0;
+    gFileLoads[loadNumber].file = 0;
+    gFileLoads[loadNumber].dst = (void *)0;
     fileListLoad(gFileLoads, 0x80);
 }
 
 /* Is the battle over? 0: yes, gBattleResult says how. */
 s32 battleGoesOn(void) {
     s32 r, i;
-    u8 b, a;
+    u8 enemiesGone, partyIsDown;
 
     r = 1;
     if (gBattle.orderRuns != 0) {
@@ -333,24 +333,24 @@ s32 battleGoesOn(void) {
         return 1;
     }
     if (gBattle.idle != 0 && gAttackScripts == 0) {
-        a = 1;
-        b = 1;
+        partyIsDown = 1;
+        enemiesGone = 1;
         for (i = 0; i < 3; i++) {
             if (hasFighterBit(gTakingPart, i) != 0 && (gFighters[i].s.status & (STATUS_FROZEN | STATUS_DOWN)) == 0) {
-                a = 0;
+                partyIsDown = 0;
             }
         }
         for (i = 3; i < 9; i++) {
             if (hasFighterBit(gTakingPart, i) != 0) {
                 if (gFighters[i].s.staysWhenDown != 0) {
-                    b = 0;
+                    enemiesGone = 0;
                 } else if (gFighters[i].s.hidden == 0) {
-                    b = 0;
+                    enemiesGone = 0;
                 }
             }
         }
         if ((s8)gBattleResult >= 0) {
-            if (a != 0) {
+            if (partyIsDown != 0) {
                 if (gDefendStarts != 0) {
                     gDefendStarts = 0;
                     gEndFrames = 0xF0;
@@ -375,7 +375,7 @@ s32 battleGoesOn(void) {
                         gMessages[gMessageShown & 0xF].ready = 1;
                     }
                 }
-            } else if (b != 0) {
+            } else if (enemiesGone != 0) {
                 gBattleResult = 0;
                 r = 0;
             } else if (gBattle.runsAway != 0) {

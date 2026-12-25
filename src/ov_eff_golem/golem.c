@@ -18,23 +18,23 @@ void programEnd(void);
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    EffectMsg *e = msg;
+    EffectMsg *placeMatrix = msg;
 
     switch (mode) {
     case EFC_PETANKO: {
-        BattleChar *ac;
+        BattleChar *who;
         ScaleFade *t;
         s32 i = 0;
         Actor *actor;
 
-        while ((ac = lookupTarget(i++)) != 0) {
+        while ((who = lookupTarget(i++)) != 0) {
             t = taskAllocMust(sizeof(ScaleFade), flattenTask);
             t->time = 0;
-            t->duration = e->u[2];
-            t->target = ac;
+            t->duration = placeMatrix->u[2];
+            t->target = who;
             t->from = 0x1000;
             t->to = 0x200;
-            actor = ac->actor;
+            actor = who->actor;
             actor->flags &= 0xFDFF;
             actorStartMotion(actor, 8, 0x20);
             flattenTask(t);
@@ -42,18 +42,18 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         break;
     }
     case EFC_PETANKO_RETURN: {
-        BattleChar *ac;
+        BattleChar *who;
         ScaleFade *t;
         s32 i = 0;
 
-        while ((ac = lookupTarget(i++)) != 0) {
+        while ((who = lookupTarget(i++)) != 0) {
             t = taskAllocMust(sizeof(ScaleFade), flattenTask);
             t->time = 0;
-            t->duration = e->u[2];
-            t->target = ac;
+            t->duration = placeMatrix->u[2];
+            t->target = who;
             t->from = 0x200;
             t->to = 0x1000;
-            ac->actor->flags |= 0x200;
+            who->actor->flags |= 0x200;
             flattenTask2(t);
         }
         break;
@@ -89,18 +89,18 @@ void programFrame(void) {
 void flattenTask2(ScaleFade *fade) {
     s16 dt = gFrames;
     Actor *actor;
-    s16 s;
+    s16 flatness;
     if (dt != 0) {
         actor = fade->target->actor;
         if (fade->duration != 0) {
-            s = fade->from + (fade->to - fade->from) * fade->time / fade->duration;
+            flatness = fade->from + (fade->to - fade->from) * fade->time / fade->duration;
         }
         fade->time += dt;
         if (fade->duration < fade->time) {
-            s = fade->to;
+            flatness = fade->to;
             taskFree(fade);
         }
-        actor->scale.vy = s;
+        actor->scale.vy = flatness;
     }
 }
 
@@ -108,18 +108,18 @@ void flattenTask2(ScaleFade *fade) {
 void flattenTask(ScaleFade *fade) {
     s16 dt = gFrames;
     Actor *actor;
-    s16 s;
+    s16 flatness;
     if (dt != 0) {
         actor = fade->target->actor;
         if (fade->duration != 0) {
-            s = fade->from + (fade->to - fade->from) * fade->time / fade->duration;
+            flatness = fade->from + (fade->to - fade->from) * fade->time / fade->duration;
         }
         fade->time += dt;
         if (fade->duration < fade->time) {
-            s = fade->to;
+            flatness = fade->to;
             taskFree(fade);
         }
-        actor->scale.vy = s;
+        actor->scale.vy = flatness;
     }
 }
 

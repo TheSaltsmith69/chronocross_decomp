@@ -20,17 +20,17 @@ s32 scriptsStillRun(void) {
 /* The place in the battle of a model: among all, ... */
 BattleChar *findBattleChar(Actor *actor) {
     s32 i = 0;
-    BattleChar *c;
+    BattleChar *who;
 
-    while ((c = lookupChar(i)) != 0) {
+    while ((who = lookupChar(i)) != 0) {
         i++;
-        if (c->actor == actor) {
-            return c;
+        if (who->actor == actor) {
+            return who;
         }
     }
-    c = lookupCaster(-1);
-    if (c && c->actor == actor) {
-        return c;
+    who = lookupCaster(-1);
+    if (who && who->actor == actor) {
+        return who;
     }
     return 0;
 }
@@ -38,17 +38,17 @@ BattleChar *findBattleChar(Actor *actor) {
 /* ... among the casters, ... */
 BattleChar *findCaster(Actor *actor) {
     s32 i = 0;
-    BattleChar *c;
+    BattleChar *who;
 
-    while ((c = lookupCaster(i)) != 0) {
+    while ((who = lookupCaster(i)) != 0) {
         i++;
-        if (c->actor == actor) {
-            return c;
+        if (who->actor == actor) {
+            return who;
         }
     }
-    c = lookupCaster(-1);
-    if (c && c->actor == actor) {
-        return c;
+    who = lookupCaster(-1);
+    if (who && who->actor == actor) {
+        return who;
     }
     return 0;
 }
@@ -56,11 +56,11 @@ BattleChar *findCaster(Actor *actor) {
 /* ... among the targets, ... */
 BattleChar *findTarget(Actor *actor) {
     s32 i = 0;
-    BattleChar *c;
+    BattleChar *who;
 
-    while ((c = lookupTarget(i)) != 0) {
-        if (c->actor == actor) {
-            return c;
+    while ((who = lookupTarget(i)) != 0) {
+        if (who->actor == actor) {
+            return who;
         }
         i++;
     }
@@ -69,30 +69,30 @@ BattleChar *findTarget(Actor *actor) {
 
 /* ... and with one of these first. */
 BattleChar *findBattleCharFirst(Actor *actor, s32 first) {
-    BattleChar *c;
+    BattleChar *who;
 
     switch (first) {
     case 0:
-        if ((c = findCaster(actor)) != 0) {
-            return c;
+        if ((who = findCaster(actor)) != 0) {
+            return who;
         }
-        if ((c = findTarget(actor)) != 0) {
-            return c;
+        if ((who = findTarget(actor)) != 0) {
+            return who;
         }
-        c = findBattleChar(actor);
+        who = findBattleChar(actor);
         break;
     case 1:
     case 2:
-        if ((c = findTarget(actor)) != 0) {
-            return c;
+        if ((who = findTarget(actor)) != 0) {
+            return who;
         }
-        if ((c = findCaster(actor)) != 0) {
-            return c;
+        if ((who = findCaster(actor)) != 0) {
+            return who;
         }
-        c = findBattleChar(actor);
+        who = findBattleChar(actor);
         break;
     }
-    return c;
+    return who;
 }
 
 /* The targets of the last hits are kept, because the scripts may be behind: memory, ... */

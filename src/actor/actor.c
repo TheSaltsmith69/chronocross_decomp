@@ -40,21 +40,21 @@ void actorDraw(Actor *actor, u32 *ot) {
 /* The matrix of each bone, in its parent: from its own turn and place and those of the motion. */
 void actorBoneMatrices(Actor *actor) {
     SVECTOR v;
-    VECTOR s;
+    VECTOR scale;
     SVECTOR w;
-    MATRIX m, n;
-    BoneInfo *q;
-    s32 zz;
+    MATRIX matrix, n;
+    BoneInfo *info;
+    s32 sumZ;
     s32 xy, z, xy2, z2;
     Bone *bone = actor->bones;
-    s32 c = actor->nbones;
+    s32 left = actor->nbones;
     s32 i = 0;
 
     do {
-        q = bone->info;
-        if (!q->flags.b.own) {
-            xy = *(s32 *)&q->rx;
-            z = *(s32 *)&q->rz;
+        info = bone->info;
+        if (!info->flags.b.own) {
+            xy = *(s32 *)&info->rx;
+            z = *(s32 *)&info->rz;
             xy2 = *(s32 *)&bone->rot.vx;
             z2 = *(s32 *)&bone->rot.vz;
             {
@@ -63,19 +63,19 @@ void actorBoneMatrices(Actor *actor) {
                 v.vx = x;
             }
             v.vy = (xy >> 16) + (xy2 >> 16);
-            v.vz = zz = (s16)z + (s16)z2;
+            v.vz = sumZ = (s16)z + (s16)z2;
             RotMatrixZYX_gte(&v, &bone->local);
         tail:
-            s.vx = bone->scale.vx;
-            s.vy = bone->scale.vy;
-            s.vz = bone->scale.vz;
-            ScaleMatrix(&bone->local, &s);
-            bone->local.t[0] = q->tx + bone->pos.vx;
-            bone->local.t[1] = q->ty + bone->pos.vy;
-            bone->local.t[2] = q->tz + bone->pos.vz;
+            scale.vx = bone->scale.vx;
+            scale.vy = bone->scale.vy;
+            scale.vz = bone->scale.vz;
+            ScaleMatrix(&bone->local, &scale);
+            bone->local.t[0] = info->tx + bone->pos.vx;
+            bone->local.t[1] = info->ty + bone->pos.vy;
+            bone->local.t[2] = info->tz + bone->pos.vz;
         } else if (bone->move == NULL) {
-            xy = *(s32 *)&q->rx;
-            z = *(s32 *)&q->rz;
+            xy = *(s32 *)&info->rx;
+            z = *(s32 *)&info->rz;
             xy2 = *(s32 *)&bone->rot.vx;
             z2 = *(s32 *)&bone->rot.vz;
             {
@@ -88,16 +88,16 @@ void actorBoneMatrices(Actor *actor) {
             w.vx = xy2;
             w.vy = xy2 >> 16;
             w.vz = z2;
-            RotMatrixZYX_gte(&v, &m);
+            RotMatrixZYX_gte(&v, &matrix);
             RotMatrixZYX_gte(&w, &n);
-            MulMatrix0(&m, &n, &bone->local);
+            MulMatrix0(&matrix, &n, &bone->local);
             goto tail;
         } else {
             bone->move(actor, bone, i);
         }
         bone++;
         i++;
-    } while (--c != 0);
+    } while (--left != 0);
 }
 
 /* The matrix of the whole character. */
@@ -136,46 +136,46 @@ void actorBoneMatrices(Actor *actor) {
 /* The matrix of each bone, in the world. */
 void actorWorldMatrices(Actor *actor) {
     MATRIX m;
-    VECTOR s;
-    Bone *p = actor->bones;
-    s32 c = actor->nbones;
-    Bone *q;
+    VECTOR ownScale;
+    Bone *bone = actor->bones;
+    s32 left = actor->nbones;
+    Bone *parentBone;
     s32 n;
 
     do {
-        n = p->info->parent;
+        n = bone->info->parent;
         if (n != -1) {
-            q = &actor->bones[n];
-            if (q->todo != 0) {
-                CompMatrix(&q->world, &p->local, &p->world);
-                p->todo = p->children;
-                q->todo--;
-            } else if (p->todo != 0) {
-                CompMatrix(&q->world, &p->local, &p->world);
+            parentBone = &actor->bones[n];
+            if (parentBone->todo != 0) {
+                CompMatrix(&parentBone->world, &bone->local, &bone->world);
+                bone->todo = bone->children;
+                parentBone->todo--;
+            } else if (bone->todo != 0) {
+                CompMatrix(&parentBone->world, &bone->local, &bone->world);
             }
         } else {
-            ACTOR_MATRIX(actor, m, s, actor->pos.vx, actor->pos.vy, actor->pos.vz);
-            CompMatrix(&m, &p->local, &p->world);
+            ACTOR_MATRIX(actor, m, ownScale, actor->pos.vx, actor->pos.vy, actor->pos.vz);
+            CompMatrix(&m, &bone->local, &bone->world);
         }
-        p++;
-    } while (--c != 0);
+        bone++;
+    } while (--left != 0);
 }
 
 /* List a bone and all its parents; for the next three, which do only these. */
 s16 *boneListParents(Actor *actor, s16 bone, s16 *count) {
     s16 *list = memAlloc(actor->nbones * sizeof(s16), 1, 4);
-    Bone *p;
+    Bone *parentBone;
     s32 n;
 
     if (list == NULL) {
         return NULL;
     }
-    p = &actor->bones[bone];
+    parentBone = &actor->bones[bone];
     list[0] = bone;
     n = 1;
-    while (p->info->parent != -1) {
-        list[n] = p->info->parent;
-        p = &actor->bones[p->info->parent];
+    while (parentBone->info->parent != -1) {
+        list[n] = parentBone->info->parent;
+        parentBone = &actor->bones[parentBone->info->parent];
         n++;
     }
     *count = n;
@@ -186,13 +186,13 @@ s16 *boneListParents(Actor *actor, s16 bone, s16 *count) {
 void boneListPose(Actor *actor, s16 n, s16 *list, s16 time) {
     u32 bits[8];
     s16 count[4] = {0, 1, 1, 2};
-    s32 *s = actor->motion;
+    s32 *motionWords = actor->motion;
     Bone *bone = actor->bones;
     s32 i, j, words, k, length;
 
     words = BITS_WORDS(actor->nbones);
     for (i = 0; i < words; i++) {
-        bits[i] = *s++;
+        bits[i] = *motionWords++;
     }
     k = 0;
     length = actor->length;
@@ -202,7 +202,7 @@ void boneListPose(Actor *actor, s16 n, s16 *list, s16 time) {
     while (j >= 0) {
         if (i == list[j]) {
             j--;
-            gPoseBone(&bone[i], (KeyVec **)s, bits, i, time, length, k);
+            gPoseBone(&bone[i], (KeyVec **)motionWords, bits, i, time, length, k);
         }
         k += count[bits[(i * 2) >> 5] & 3];
         bits[(i * 2) >> 5] >>= 2;
@@ -213,39 +213,39 @@ void boneListPose(Actor *actor, s16 n, s16 *list, s16 time) {
 /* As actorBoneMatrices. */
 void boneListMatrices(Actor *actor, s16 n, s16 *list) {
     SVECTOR v;
-    VECTOR s;
-    BoneInfo *q;
+    VECTOR scale;
+    BoneInfo *info;
     Bone *bone;
-    s32 x, zz;
+    s32 x, sumZ;
     s32 xy, z, xy2, z2;
     s32 i;
 
     for (i = 0; i < n; i++) {
         bone = &actor->bones[list[i]];
-        q = bone->info;
-        xy = *(s32 *)&q->rx;
-        z = *(s32 *)&q->rz;
+        info = bone->info;
+        xy = *(s32 *)&info->rx;
+        z = *(s32 *)&info->rz;
         xy2 = *(s32 *)&bone->rot.vx;
         z2 = *(s32 *)&bone->rot.vz;
         v.vx = x = (s16)xy + (s16)xy2;
         v.vy = (xy >> 16) + (xy2 >> 16);
-        zz = (s16)z + (s16)z2;
-        v.vz = zz;
+        sumZ = (s16)z + (s16)z2;
+        v.vz = sumZ;
         RotMatrixZYX_gte(&v, &bone->local);
-        s.vx = bone->scale.vx;
-        s.vy = bone->scale.vy;
-        s.vz = bone->scale.vz;
-        ScaleMatrix(&bone->local, &s);
-        bone->local.t[0] = q->tx + bone->pos.vx;
-        bone->local.t[1] = q->ty + bone->pos.vy;
-        bone->local.t[2] = q->tz + bone->pos.vz;
+        scale.vx = bone->scale.vx;
+        scale.vy = bone->scale.vy;
+        scale.vz = bone->scale.vz;
+        ScaleMatrix(&bone->local, &scale);
+        bone->local.t[0] = info->tx + bone->pos.vx;
+        bone->local.t[1] = info->ty + bone->pos.vy;
+        bone->local.t[2] = info->tz + bone->pos.vz;
     }
 }
 
 /* As actorWorldMatrices, where it is after so many frames. */
 void boneListWorldMatrices(Actor *actor, s16 n, s16 *list, s16 frames) {
     MATRIX m;
-    VECTOR s;
+    VECTOR ownScale;
     s32 i;
 
     for (i = n - 1; i >= 0; i--) {
@@ -255,7 +255,7 @@ void boneListWorldMatrices(Actor *actor, s16 n, s16 *list, s16 frames) {
         if (parent != -1) {
             CompMatrix(&actor->bones[parent].world, &bone->local, &bone->world);
         } else {
-            ACTOR_MATRIX(actor, m, s, actor->pos.vx + actor->speed.vx * frames, actor->pos.vy + actor->speed.vy * frames, actor->pos.vz + actor->speed.vz * frames);
+            ACTOR_MATRIX(actor, m, ownScale, actor->pos.vx + actor->speed.vx * frames, actor->pos.vy + actor->speed.vy * frames, actor->pos.vz + actor->speed.vz * frames);
             CompMatrix(&m, &bone->local, &bone->world);
         }
     }
@@ -344,7 +344,7 @@ void meshesToPointers(s32 *p) {
     s32 *h = p;
     s32 base = (s32)p;
     s32 n = *p++;
-    s32 c, a, b;
+    s32 count, address, b;
 
     do {
         *p++ += base;
@@ -352,22 +352,22 @@ void meshesToPointers(s32 *p) {
     p += 2;
     n = *h;
     do {
-        a = *p + base;                  /* ActorMesh */
-        *p++ = a;
+        address = *p + base;                  /* ActorMesh */
+        *p++ = address;
         b = *p + base;
         *p++ = b;
         *p++ += base;
-        c = *p++;
+        count = *p++;
         *p++ += b;
-        p += c;                         /* corners with one bone */
-        c = *p++;
+        p += count;                         /* corners with one bone */
+        count = *p++;
         *p++ += b;
-        p += c * 3;                     /* with two: 3 words each */
-        c = *p++;
+        p += count * 3;                     /* with two: 3 words each */
+        count = *p++;
         do {
             p++;                        /* PrimList */
-            *p++ += a;
-        } while (--c != 0);
+            *p++ += address;
+        } while (--count != 0);
     } while (--n != 0);
 }
 
@@ -376,7 +376,7 @@ void meshesToOffsets(s32 *p) {
     s32 *h = p;
     s32 base = (s32)p;
     s32 n = *p++;
-    s32 c, a, b;
+    s32 count, address, b;
 
     do {
         *p++ -= base;
@@ -384,49 +384,49 @@ void meshesToOffsets(s32 *p) {
     p += 2;
     n = *h;
     do {
-        a = p[0];
+        address = p[0];
         b = p[1];
-        *p++ = a - base;
+        *p++ = address - base;
         *p++ -= base;
         *p++ -= base;
-        c = *p++;
+        count = *p++;
         *p++ -= b;
-        p += c;
-        c = *p++;
+        p += count;
+        count = *p++;
         *p++ -= b;
-        p += c * 3;
-        c = *p++;
+        p += count * 3;
+        count = *p++;
         do {
             p++;
-            *p++ -= a;
-        } while (--c != 0);
+            *p++ -= address;
+        } while (--count != 0);
     } while (--n != 0);
 }
 
 /* The motions: to pointers, if they are not already, ... */
 void motionsToPointers(void *motions, s32 nbones) {
-    s32 *p = motions;
-    s32 base = (s32)p;
-    s32 count = *p;
+    s32 *entry = motions;
+    s32 base = (s32)entry;
+    s32 count = *entry;
     s32 bits;
     s32 *key;
     s32 n;
 
-    p++;
-    if (*p < 0) {
+    entry++;
+    if (*entry < 0) {
         return;
     }
     bits = BITS_WORDS(nbones) * 4;
     do {
-        *p += base;
-        key = (s32 *)*p;
+        *entry += base;
+        key = (s32 *)*entry;
         n = *key++;
         key = (s32 *)((u8 *)key + bits);
         do {
-            *key += *p;
+            *key += *entry;
             key++;
         } while (--n != 0);
-        p++;
+        entry++;
         count--;
     } while (count != 0);
 }
@@ -435,7 +435,7 @@ void motionsToPointers(void *motions, s32 nbones) {
 void motionsToOffsets(s32 *p, s32 nbones) {
     s32 base;
     s32 n;
-    s32 m;
+    s32 nkeys;
     s32 bits;
     s32 *motion;
     s32 *key;
@@ -448,11 +448,11 @@ void motionsToOffsets(s32 *p, s32 nbones) {
         motion = (s32 *)*p;
         *p = (s32)motion - base;
         key = motion;
-        m = *key++;
+        nkeys = *key++;
         key = (s32 *)((u8 *)key + bits);
         do {
             *key++ -= (s32)motion;
-        } while (--m != 0);
+        } while (--nkeys != 0);
         p++;
     } while (--n != 0);
 }
@@ -462,7 +462,7 @@ void actorSetup(ActorFile *file, Actor *actor) {
     s32 i, n;
     Bone *bone;
     BoneInfo *info;
-    CVECTOR *c;
+    CVECTOR *color;
     u32 count;
     void *scripts;
     Bone *bones;
@@ -505,9 +505,9 @@ void actorSetup(ActorFile *file, Actor *actor) {
         info++;
     }
     n = actorFileCountMeshes(file);
-    c = file->places->colors;
+    color = file->places->colors;
     for (i = 0; i < n; i++) {
-        actor->colors[i] = *c++;
+        actor->colors[i] = *color++;
     }
     count = file->count;
     scripts = file->scripts;
@@ -563,11 +563,11 @@ void actorSetup(ActorFile *file, Actor *actor) {
 
 /* Make a character from its file, in new memory, ... */
 Actor *actorCreate(void *file, s32 top) {
-    Actor *a = memAlloc(actorFileCountBones(file) * sizeof(Bone) + sizeof(Actor), top, 4);
+    Actor *actor = memAlloc(actorFileCountBones(file) * sizeof(Bone) + sizeof(Actor), top, 4);
 
-    actorSetup(file, a);
-    actorAddResources(a);
-    return a;
+    actorSetup(file, actor);
+    actorAddResources(actor);
+    return actor;
 }
 
 /* ... in this memory; returns what is behind it. */
@@ -616,18 +616,18 @@ void actorFreeResources(Actor *actor) {
 /* Give it a copy of itself that can have other values, for its shadow, ... */
 void actorAddShadowCopy(Actor *a, s32 top) {
     s32 n = actorFileCountBones(a->model);
-    Actor *s;
+    Actor *actor;
     s32 i;
 
     if (a->other == NULL) {
         memNameNext("OBJHEAD SHADOW");
-        s = memAlloc(n * sizeof(Bone) + sizeof(Actor), top, 4);
-        *s = *a;
-        s->bones = (Bone *)(s + 1);
-        for (i = 0; i < s->nbones; i++) {
-            s->bones[i] = a->bones[i];
+        actor = memAlloc(n * sizeof(Bone) + sizeof(Actor), top, 4);
+        *actor = *a;
+        actor->bones = (Bone *)(actor + 1);
+        for (i = 0; i < actor->nbones; i++) {
+            actor->bones[i] = a->bones[i];
         }
-        a->other = s;
+        a->other = actor;
     }
 }
 
@@ -656,36 +656,36 @@ void actorCountMotions(Actor *actor, s32 *n) {
 
 /* The primitives of a mesh: a count, then PrimLists of ActorFT3 and ActorFT4. */
 void actorMeshPrims(Actor *actor, s32 mesh, void *prims) {
-    s32 *p = (s32 *)actor->model->meshes[mesh + 1];
+    s32 *meshWords = (s32 *)actor->model->meshes[mesh + 1];
 
-    p = &p[p[3] + 5];
-    *(s32 **)prims = (s32 *)((u8 *)p + (*p * 12 + 8));
+    meshWords = &meshWords[meshWords[3] + 5];
+    *(s32 **)prims = (s32 *)((u8 *)meshWords + (*meshWords * 12 + 8));
 }
 
 /* ... corners, ... */
 void actorFileCountVerts(ActorFile *file, s32 *n) {
     s32 *list;
-    s32 *p;
-    u8 *q;
+    s32 *mesh;
+    u8 *group;
     s32 count;
-    s32 c;
+    s32 left;
 
     *n = 0;
     list = file->meshes;
     count = *list++;
     do {
-        p = (s32 *)*list++;
-        c = p[3];
-        q = (u8 *)(p + 5);
-        while (--c != -1) {
-            *n += *(u16 *)q;
-            q += 4;
+        mesh = (s32 *)*list++;
+        left = mesh[3];
+        group = (u8 *)(mesh + 5);
+        while (--left != -1) {
+            *n += *(u16 *)group;
+            group += 4;
         }
-        c = *(s32 *)q;
-        q += 8;
-        while (--c != -1) {
-            *n += *(s32 *)q;
-            q += 12;
+        left = *(s32 *)group;
+        group += 8;
+        while (--left != -1) {
+            *n += *(s32 *)group;
+            group += 12;
         }
         count--;
     } while (count != 0);
@@ -698,29 +698,29 @@ void actorCountVerts(Actor *actor, s32 *n) {
 
 /* ... faces. */
 void actorCountFaces(Actor *actor, s32 *faces) {
-    s32 *p;
-    s32 i, n, c;
+    s32 *list;
+    s32 i, n, left;
 
     *faces = 0;
     n = *actor->model->meshes;
     i = 0;
     do {
-        actorMeshPrims(actor, i, &p);
-        c = *p++;
+        actorMeshPrims(actor, i, &list);
+        left = *list++;
         do {
-            *faces += ((u16 *)p++)[1];
-            p++;
-        } while (--c != 0);
+            *faces += ((u16 *)list++)[1];
+            list++;
+        } while (--left != 0);
         i++;
     } while (--n != 0);
 }
 
 /* The four s16 behind the list of the meshes. */
 void actorGetModelSize(Actor *actor, s16 *size) {
-    s32 *p = actor->model->meshes;
+    s32 *entry = actor->model->meshes;
 
-    p += *p;
-    *(SVECTOR *)size = *(SVECTOR *)(p + 1);
+    entry += *entry;
+    *(SVECTOR *)size = *(SVECTOR *)(entry + 1);
 }
 
 /* Where its texture is, ... */
@@ -741,38 +741,38 @@ void actorGetClutPos(Actor *actor, s16 *x, s16 *y) {
 
 /* How many lines of 256 colors it has: 2 if one of its faces uses the second. */
 void actorCountCluts(Actor *actor, s32 *n) {
-    s32 *p;
+    s32 *entry;
     s32 all = 0;
     s32 *list = actor->model->meshes;
     s32 count = *list++;
 
     do {
-        s32 *q = (s32 *)*list++;
-        s32 c;
+        s32 *mesh = (s32 *)*list++;
+        s32 left;
 
-        q = (s32 *)((u8 *)q + (q[3] * 4 + 0x14));
-        p = (s32 *)((u8 *)q + (*q * 12 + 8));
-        c = *p++;
+        mesh = (s32 *)((u8 *)mesh + (mesh[3] * 4 + 0x14));
+        entry = (s32 *)((u8 *)mesh + (*mesh * 12 + 8));
+        left = *entry++;
         do {
-            s32 id = *p++;
-            s32 *prim = (s32 *)*p++;
-            s32 m = id >> 16;
+            s32 id = *entry++;
+            s32 *prim = (s32 *)*entry++;
+            s32 pairs = id >> 16;
 
             switch (id & 0xFFFF) {
             case 0x24:
-                for (; m != 0; m--) {
+                for (; pairs != 0; pairs--) {
                     all |= ((ActorFT3 *)prim)->secondColors;
                     prim += sizeof(ActorFT3) / 4;
                 }
                 break;
             case 0x2C:
-                for (; m != 0; m--) {
+                for (; pairs != 0; pairs--) {
                     all |= ((ActorFT4 *)prim)->secondColors;
                     prim += sizeof(ActorFT4) / 4;
                 }
                 break;
             }
-        } while (--c != 0);
+        } while (--left != 0);
     } while (--count != 0);
     *n = (all & 1) + 1;
 }

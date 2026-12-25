@@ -17,7 +17,7 @@ void leaderHeldCheck(void) {
 
 /* Run the scripts of all objects for this frame. Of the scripts of an object the one with the lowest priority number runs, up to 8 commands; script 1 if there is none. */
 void scriptsRunAll(void) {
-    s32 i, j, m;
+    s32 i, j, bestPriority;
 
     gLeaderZone = -1;
     gFluAngle += (rand() & 0x1F) + 0x20;
@@ -42,14 +42,14 @@ void scriptsRunAll(void) {
             if (gField.bits.bit.gathers == 0 || (i != gPartyObjects[0] && i != gPartyObjects[1] && i != gPartyObjects[2])) {
                 gScriptObject = &gFieldMap.objects[i];
                 gScriptObjectIndex = i;
-                m = 15;
+                bestPriority = 15;
                 for (j = 0; j < 8; j++) {
-                    if (gScriptObject->scripts[j].priority <= m) {
-                        m = gScriptObject->scripts[j].priority;
+                    if (gScriptObject->scripts[j].priority <= bestPriority) {
+                        bestPriority = gScriptObject->scripts[j].priority;
                         gScriptObject->slot = j;
                     }
                 }
-                if (m == 15) {
+                if (bestPriority == 15) {
                     gScriptObject->scripts[0].pc = scriptGetEntry(i, 1);
                     gScriptObject->scripts[0].priority = 7;
                     gScriptObject->slot = 0;

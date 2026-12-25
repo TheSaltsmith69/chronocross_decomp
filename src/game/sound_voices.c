@@ -43,16 +43,16 @@ void spuSetPitchModVoices(u32 voices) {
 
 /* Values of one voice: volume; scale >> 7, 0: none, ... */
 void voiceSetVolume(s32 voice, u32 left, u32 right, u32 scale) {
-    u16 *p;
+    u16 *regs;
     if (scale != 0) {
         left *= scale;
         left >>= 7;
         right *= scale;
         right >>= 7;
     }
-    p = SPU_VOICE(voice);
-    p[0] = left & 0x7FFF;
-    p[1] = right & 0x7FFF;
+    regs = SPU_VOICE(voice);
+    regs[0] = left & 0x7FFF;
+    regs[1] = right & 0x7FFF;
 }
 
 /* ... pitch, ... */
@@ -72,8 +72,8 @@ void voiceSetLoop(s32 voice, u32 addr) {
 
 /* ... the envelope: all of it, ... */
 void voiceSetAdsr1(s32 voice, u16 adsr1) {
-    u16 *p = (u16 *)0x1F801C08;
-    p[voice * 8] = adsr1;
+    u16 *regs = (u16 *)0x1F801C08;
+    regs[voice * 8] = adsr1;
 }
 
 /* ... the second half of it (sustain rate and release), ... */
@@ -113,78 +113,78 @@ void voiceSetRelease(s32 voice, s32 rate, u32 mode) {
 
 /* Write all of it, ... */
 void voiceWriteAll(s32 voice, Voice *v, s32 scale) {
-    u16 *p;
-    s32 l;
+    u16 *regs;
+    s32 level;
     s32 r;
     v->changed = 0;
-    p = SPU_VOICE(voice);
+    regs = SPU_VOICE(voice);
     if (scale == 0) {
-        l = v->left;
+        level = v->left;
         r = v->right;
     } else {
-        l = v->left * scale;
+        level = v->left * scale;
         r = v->right * scale;
-        l >>= 7;
+        level >>= 7;
         r >>= 7;
     }
-    *p = l & 0x7FFF;
-    p++;
-    *p = r & 0x7FFF;
-    p++;
-    *p = v->pitch;
-    p++;
-    *p = v->start >> 3;
-    p++;
-    *p = v->adsr1;
-    p++;
-    *p = v->adsr2;
-    p += 2;
-    *p = v->loop >> 3;
+    *regs = level & 0x7FFF;
+    regs++;
+    *regs = r & 0x7FFF;
+    regs++;
+    *regs = v->pitch;
+    regs++;
+    *regs = v->start >> 3;
+    regs++;
+    *regs = v->adsr1;
+    regs++;
+    *regs = v->adsr2;
+    regs += 2;
+    *regs = v->loop >> 3;
 }
 
 /* ... only what has changed. */
 void voiceWriteChanged(s32 voice, Voice *a, u32 flags) {
-    u32 m = a->changed;
-    if (m == 0) {
+    u32 changed = a->changed;
+    if (changed == 0) {
         return;
     }
     a->changed = 0;
-    if (m & 0x10) {
-        m &= ~0x10;
+    if (changed & 0x10) {
+        changed &= ~0x10;
         voiceSetPitch(voice, a->pitch);
-        if (m == 0) {
+        if (changed == 0) {
             return;
         }
     }
-    if (m & 3) {
-        m &= ~3;
+    if (changed & 3) {
+        changed &= ~3;
         voiceSetVolume(voice, a->left, a->right, a->scale);
-        if (m == 0) {
+        if (changed == 0) {
             return;
         }
     }
-    if (m & 0x80) {
-        m &= ~0x80;
+    if (changed & 0x80) {
+        changed &= ~0x80;
         voiceSetStart(voice, a->start);
-        if (m == 0) {
+        if (changed == 0) {
             return;
         }
     }
-    if (m & 0x10000) {
-        m &= ~0x10000;
+    if (changed & 0x10000) {
+        changed &= ~0x10000;
         voiceSetLoop(voice, a->loop);
-        if (m == 0) {
+        if (changed == 0) {
             return;
         }
     }
-    if (m & 0x6600) {
-        m &= ~0x6600;
+    if (changed & 0x6600) {
+        changed &= ~0x6600;
         voiceSetAdsr2(voice, a->adsr2);
-        if (m == 0) {
+        if (changed == 0) {
             return;
         }
     }
-    if (m & 0x9900) {
+    if (changed & 0x9900) {
         voiceSetAdsr1(voice, a->adsr1);
     }
 }
@@ -192,7 +192,7 @@ void voiceWriteChanged(s32 voice, Voice *a, u32 flags) {
 /* One frame: all values that change little by little. isSound: 0: a track of a song. */
 void trackUpdateFades(SoundTrack *track, u32 bit, s32 isSound) {
     s32 v;
-    s16 *p;
+    s16 *waveEntry;
     u16 t;
     u32 k;
     if (track->volumeTime != 0) {
@@ -269,11 +269,11 @@ void trackUpdateFades(SoundTrack *track, u32 bit, s32 isSound) {
         }
         track->vibratoSize = t;
         if (track->vibratoWait == 0 && track->vibratoNext != 1) {
-            p = track->vibratoWave;
-            if (p[0] == 0 && p[1] == 0) {
-                p += p[2];
+            waveEntry = track->vibratoWave;
+            if (waveEntry[0] == 0 && waveEntry[1] == 0) {
+                waveEntry += waveEntry[2];
             }
-            v = (track->vibratoSize * *p) >> 16;
+            v = (track->vibratoSize * *waveEntry) >> 16;
             if (v != track->vibrato) {
                 track->vibrato = v;
                 track->voice.changed |= VOICE_PITCH;
@@ -287,12 +287,12 @@ void trackUpdateFades(SoundTrack *track, u32 bit, s32 isSound) {
         track->tremoloDepthTime--;
         track->tremoloDepth += track->tremoloDepthStep;
         if (track->tremoloWait == 0 && track->tremoloNext != 1) {
-            p = track->tremoloWave;
-            if (p[0] == 0 && p[1] == 0) {
-                p += p[2];
+            waveEntry = track->tremoloWave;
+            if (waveEntry[0] == 0 && waveEntry[1] == 0) {
+                waveEntry += waveEntry[2];
             }
             v = (s16)((((track->volume.h.hi * (track->level >> 8)) >> 7) * (track->tremoloDepth >> 8)) >> 7);
-            v = (v * *p) >> 15;
+            v = (v * *waveEntry) >> 15;
             if (v != track->tremolo) {
                 track->tremolo = v;
                 track->voice.changed |= VOICE_VOLUME;
@@ -303,11 +303,11 @@ void trackUpdateFades(SoundTrack *track, u32 bit, s32 isSound) {
         track->panDepthTime--;
         track->panDepth += track->panDepthStep;
         if (track->panNext != 1) {
-            p = track->panWave;
-            if (p[0] == 0 && p[1] == 0) {
-                p += p[2];
+            waveEntry = track->panWave;
+            if (waveEntry[0] == 0 && waveEntry[1] == 0) {
+                waveEntry += waveEntry[2];
             }
-            v = ((track->panDepth >> 8) * *p) >> 15;
+            v = ((track->panDepth >> 8) * *waveEntry) >> 15;
             if (v != track->panWobble) {
                 track->panWobble = v;
                 track->voice.changed |= VOICE_VOLUME;
@@ -329,23 +329,23 @@ extern s16 gPanMono;                       /* gPanTable[0x80], for mono: 0.71 */
 
 /* The next values of the waves, then volume and pitch of the voice: for a track of a song, ... */
 void trackUpdateVoice(SoundTrack *track, u32 bit) {
-    u32 f;
+    u32 flags;
     s32 vol;
     s32 v;
-    s32 d;
-    s16 *p;
+    s32 waveValue;
+    s16 *waveEntry;
     vol = (track->volume.h.hi * (track->level >> 8)) >> 7;
-    f = track->flags;
-    if (f & TRACK_VIBRATO) {
+    flags = track->flags;
+    if (flags & TRACK_VIBRATO) {
         if (track->vibratoWait == 0) {
             if (--track->vibratoNext == 0) {
                 track->vibratoNext = track->vibratoRate >> 10;
-                p = track->vibratoWave;
-                if (p[0] == 0 && p[1] == 0) {
-                    track->vibratoWave = p + p[2];
+                waveEntry = track->vibratoWave;
+                if (waveEntry[0] == 0 && waveEntry[1] == 0) {
+                    track->vibratoWave = waveEntry + waveEntry[2];
                 }
-                d = *track->vibratoWave++;
-                v = (track->vibratoSize * d) >> 16;
+                waveValue = *track->vibratoWave++;
+                v = (track->vibratoSize * waveValue) >> 16;
                 if (v != track->vibrato) {
                     track->vibrato = v;
                     track->voice.changed |= VOICE_PITCH;
@@ -356,17 +356,17 @@ void trackUpdateVoice(SoundTrack *track, u32 bit) {
             }
         }
     }
-    if (f & TRACK_TREMOLO) {
+    if (flags & TRACK_TREMOLO) {
         if (track->tremoloWait == 0) {
             if (--track->tremoloNext == 0) {
                 track->tremoloNext = track->tremoloRate >> 10;
-                p = track->tremoloWave;
-                if (p[0] == 0 && p[1] == 0) {
-                    track->tremoloWave = p + p[2];
+                waveEntry = track->tremoloWave;
+                if (waveEntry[0] == 0 && waveEntry[1] == 0) {
+                    track->tremoloWave = waveEntry + waveEntry[2];
                 }
                 v = (s16)((vol * (track->tremoloDepth >> 8)) >> 7);
-                d = *track->tremoloWave++;
-                v = (v * d) >> 15;
+                waveValue = *track->tremoloWave++;
+                v = (v * waveValue) >> 15;
                 if (v != track->tremolo) {
                     track->tremolo = v;
                     track->voice.changed |= VOICE_VOLUME;
@@ -374,22 +374,22 @@ void trackUpdateVoice(SoundTrack *track, u32 bit) {
             }
         }
     }
-    if (f & TRACK_PAN_WAVE) {
+    if (flags & TRACK_PAN_WAVE) {
         if (--track->panNext == 0) {
             track->panNext = track->panRate >> 10;
-            p = track->panWave;
-            if (p[0] == 0 && p[1] == 0) {
-                track->panWave = p + p[2];
+            waveEntry = track->panWave;
+            if (waveEntry[0] == 0 && waveEntry[1] == 0) {
+                track->panWave = waveEntry + waveEntry[2];
             }
-            d = *track->panWave++;
-            v = ((track->panDepth >> 8) * d) >> 15;
+            waveValue = *track->panWave++;
+            v = ((track->panDepth >> 8) * waveValue) >> 15;
             if (v != track->panWobble) {
                 track->panWobble = v;
                 track->voice.changed |= VOICE_VOLUME;
             }
         }
     }
-    if (f & TRACK_VOLUME_MOD) {
+    if (flags & TRACK_VOLUME_MOD) {
         vol = ((s16)((track - 1)->voice.pitch << 1) * (track->level >> 8)) >> 7;
         track->voice.changed |= VOICE_VOLUME;
     }
@@ -405,50 +405,50 @@ void trackUpdateVoice(SoundTrack *track, u32 bit) {
             track->voice.right = (vol * gPanTable[v ^ 0xFF]) >> 15;
         }
     }
-    if (f & TRACK_PITCH_MOD) {
-        d = (track - 1)->voice.pitch + track->vibrato + track->slide.h.hi;
+    if (flags & TRACK_PITCH_MOD) {
+        waveValue = (track - 1)->voice.pitch + track->vibrato + track->slide.h.hi;
         v = gTranspose & 0xFF0000;
         if (v != 0) {
             v >>= 16;
             if (v < 0x80) {
-                d += (d * v) >> 7;
+                waveValue += (waveValue * v) >> 7;
             } else {
-                d = (d * v) >> 8;
+                waveValue = (waveValue * v) >> 8;
             }
         }
-        track->voice.pitch = (track->detune + d) & 0x3FFF;
+        track->voice.pitch = (track->detune + waveValue) & 0x3FFF;
         track->voice.changed |= VOICE_PITCH;
     } else if (track->voice.changed & VOICE_PITCH) {
-        d = track->pitch + track->vibrato + track->slide.h.hi;
+        waveValue = track->pitch + track->vibrato + track->slide.h.hi;
         v = gTranspose & 0xFF0000;
         if (v != 0) {
             v >>= 16;
             if (v < 0x80) {
-                d += (d * v) >> 7;
+                waveValue += (waveValue * v) >> 7;
             } else {
-                d = (d * v) >> 8;
+                waveValue = (waveValue * v) >> 8;
             }
         }
-        track->voice.pitch = (track->detune + d) & 0x3FFF;
+        track->voice.pitch = (track->detune + waveValue) & 0x3FFF;
     }
 }
 
 /* ... for a sound. */
 void soundUpdateVoice(SoundTrack *track, u32 bit) {
-    s32 f, vol, v, d;
-    s16 *p;
+    s32 flags, vol, v, waveValue;
+    s16 *waveEntry;
 
     vol = (track->volume.h.hi * (track->level >> 8)) >> 7;
-    f = track->flags;
-    if (f & TRACK_VIBRATO) {
+    flags = track->flags;
+    if (flags & TRACK_VIBRATO) {
         if (--track->vibratoNext == 0) {
             track->vibratoNext = track->vibratoRate >> 10;
-            p = track->vibratoWave;
-            if (p[0] == 0 && p[1] == 0) {
-                track->vibratoWave = p + p[2];
+            waveEntry = track->vibratoWave;
+            if (waveEntry[0] == 0 && waveEntry[1] == 0) {
+                track->vibratoWave = waveEntry + waveEntry[2];
             }
-            d = *track->vibratoWave++;
-            v = (track->vibratoSize * d) >> 16;
+            waveValue = *track->vibratoWave++;
+            v = (track->vibratoSize * waveValue) >> 16;
             if (v != track->vibrato) {
                 track->vibrato = v;
                 track->voice.changed |= VOICE_PITCH;
@@ -458,38 +458,38 @@ void soundUpdateVoice(SoundTrack *track, u32 bit) {
             }
         }
     }
-    if (f & TRACK_TREMOLO) {
+    if (flags & TRACK_TREMOLO) {
         if (--track->tremoloNext == 0) {
             track->tremoloNext = track->tremoloRate >> 10;
-            p = track->tremoloWave;
-            if (p[0] == 0 && p[1] == 0) {
-                track->tremoloWave = p + p[2];
+            waveEntry = track->tremoloWave;
+            if (waveEntry[0] == 0 && waveEntry[1] == 0) {
+                track->tremoloWave = waveEntry + waveEntry[2];
             }
             v = (s16)((vol * (track->tremoloDepth >> 8)) >> 7);
-            d = *track->tremoloWave++;
-            v = (v * d) >> 15;
+            waveValue = *track->tremoloWave++;
+            v = (v * waveValue) >> 15;
             if (v != track->tremolo) {
                 track->tremolo = v;
                 track->voice.changed |= VOICE_VOLUME;
             }
         }
     }
-    if (f & TRACK_PAN_WAVE) {
+    if (flags & TRACK_PAN_WAVE) {
         if (--track->panNext == 0) {
             track->panNext = track->panRate >> 10;
-            p = track->panWave;
-            if (p[0] == 0 && p[1] == 0) {
-                track->panWave = p + p[2];
+            waveEntry = track->panWave;
+            if (waveEntry[0] == 0 && waveEntry[1] == 0) {
+                track->panWave = waveEntry + waveEntry[2];
             }
-            d = *track->panWave++;
-            v = ((track->panDepth >> 8) * d) >> 15;
+            waveValue = *track->panWave++;
+            v = ((track->panDepth >> 8) * waveValue) >> 15;
             if (v != track->panWobble) {
                 track->panWobble = v;
                 track->voice.changed |= VOICE_VOLUME;
             }
         }
     }
-    if (f & TRACK_VOLUME_MOD) {
+    if (flags & TRACK_VOLUME_MOD) {
         vol = ((s16)((track - 1)->voice.pitch << 1) * (track->level >> 8)) >> 7;
         track->voice.changed |= VOICE_VOLUME;
     }
@@ -509,31 +509,31 @@ void soundUpdateVoice(SoundTrack *track, u32 bit) {
             track->voice.right = (vol * gPanTable[v ^ 0xFF]) >> 15;
         }
     }
-    if (f & TRACK_PITCH_MOD) {
-        d = (track - 1)->voice.pitch + track->vibrato + track->slide.h.hi;
+    if (flags & TRACK_PITCH_MOD) {
+        waveValue = (track - 1)->voice.pitch + track->vibrato + track->slide.h.hi;
         v = track->pitchChange & 0xFF00;
         if (!(track->voices & 0x2000000) && v != 0) {
             v >>= 8;
             if (v < 0x80) {
-                d += (d * v) >> 7;
+                waveValue += (waveValue * v) >> 7;
             } else {
-                d = (d * v) >> 8;
+                waveValue = (waveValue * v) >> 8;
             }
         }
-        track->voice.pitch = (track->detune + d) & 0x3FFF;
+        track->voice.pitch = (track->detune + waveValue) & 0x3FFF;
         track->voice.changed |= VOICE_PITCH;
     } else if (track->voice.changed & VOICE_PITCH) {
-        d = track->pitch + track->vibrato + track->slide.h.hi;
+        waveValue = track->pitch + track->vibrato + track->slide.h.hi;
         v = track->pitchChange & 0xFF00;
         if (!(track->voices & 0x2000000) && v != 0) {
             v >>= 8;
             if (v < 0x80) {
-                d += (d * v) >> 7;
+                waveValue += (waveValue * v) >> 7;
             } else {
-                d = (d * v) >> 8;
+                waveValue = (waveValue * v) >> 8;
             }
         }
-        track->voice.pitch = (track->detune + d) & 0x3FFF;
+        track->voice.pitch = (track->detune + waveValue) & 0x3FFF;
     }
 }
 
@@ -543,7 +543,7 @@ s32 voiceSteal(s32 important) {
     s32 i;
     s16 best;
     s32 idx;
-    VoiceState *p;
+    VoiceState *state;
     if (important != 0) {
         i = 0;
     } else {
@@ -551,14 +551,14 @@ s32 voiceSteal(s32 important) {
     }
     best = 0x7FFF;
     idx = NVOICES;
-    p = &gVoices[i];
+    state = &gVoices[i];
     do {
-        if (p->envelope < best) {
-            best = p->envelope;
+        if (state->envelope < best) {
+            best = state->envelope;
             idx = i;
         }
         i++;
-        p++;
+        state++;
     } while (i < NVOICES);
     if (best == 0x7FFF) {
         return NVOICES;
@@ -570,19 +570,19 @@ s32 voiceSteal(s32 important) {
 /* A free voice, 24: there is none. */
 s32 voiceFindFree(s32 important) {
     s32 i;
-    VoiceState *e;
+    VoiceState *state;
     if (important != 0) {
         i = 0;
     } else {
         i = gSong->firstVoice;
     }
-    e = &gVoices[i];
-    while (e->envelope != 0) {
+    state = &gVoices[i];
+    while (state->envelope != 0) {
         i++;
         if (i >= NVOICES) {
             break;
         }
-        e++;
+        state++;
     }
     return i;
 }
@@ -664,22 +664,22 @@ void voiceTakeAway(SoundTrack *track, u32 voice) {
 
 /* Look how loud each voice is; those that are silent are free. used: not these. */
 void voicesReadLevels(u32 used) {
-    Song *s = gSong;
+    Song *song = gSong;
     Song *t;
-    u32 mask = (s->tracks & s->fixed) | used;
+    u32 mask = (song->tracks & song->fixed) | used;
     u32 i;
-    VoiceState *e;
+    VoiceState *state;
     t = gOldSong;
     if (t != NULL) {
         mask |= t->tracks & t->fixed;
     }
-    e = gVoices;
-    for (i = 0; i < NVOICES; i++, e++) {
+    state = gVoices;
+    for (i = 0; i < NVOICES; i++, state++) {
         if (mask & (1 << i)) {
-            e->envelope = 0x7FFF;
+            state->envelope = 0x7FFF;
         } else {
-            SpuGetVoiceEnvelope(i, &e->envelope);
-            if (e->envelope == 0) {
+            SpuGetVoiceEnvelope(i, &state->envelope);
+            if (state->envelope == 0) {
                 voiceTakeAway(gSongTracks, i);
             }
         }
@@ -716,13 +716,13 @@ void songOldVolumeRestore(Song *song, SoundTrack *tracks) {
 /* Once per tick, after the commands of all tracks: everything goes to the SPU. */
 void soundUpdateSpu(void) {
     u32 r;
-    u32 x, y, on, m, bit, t1, t2, t3;
+    u32 x, y, on, taken, bit, importantOld, importantNew, important;
     SoundTrack *track;
 
-    m = gSound.playing | gSound.paused | gStreamVoices;
+    taken = gSound.playing | gSound.paused | gStreamVoices;
     r = 0;
     if ((gSong->tracks & gSong->noteOn) || (gOldSong != 0 && (gOldSong->tracks & gOldSong->noteOn))) {
-        voicesReadLevels(m);
+        voicesReadLevels(taken);
     }
     if (gOldSong != 0) {
         if (gSoundState.mode & 0x100) {
@@ -730,38 +730,38 @@ void soundUpdateSpu(void) {
         }
         /* The important tracks of the old song, then of the new one, then the others of both. */
         gSong = gOldSong;
-        x = gSong->tracks & gSong->notes & ~(gSong->fixed & m);
-        y = x & gSong->fixed & ~m;
-        t1 = x & IMPORTANT(gSong);
-        START_IMPORTANT(gOldSongTracks, t1, y, x);
+        x = gSong->tracks & gSong->notes & ~(gSong->fixed & taken);
+        y = x & gSong->fixed & ~taken;
+        importantOld = x & IMPORTANT(gSong);
+        START_IMPORTANT(gOldSongTracks, importantOld, y, x);
         gSong = &gSongMain;
-        on = gSong->tracks & gSong->notes & ~(gSong->fixed & (y | m));
-        m = on & gSong->fixed & ~(y | m);
-        t2 = on & IMPORTANT(gSong);
-        START_IMPORTANT(gSongTracks, t2, m, on);
+        on = gSong->tracks & gSong->notes & ~(gSong->fixed & (y | taken));
+        taken = on & gSong->fixed & ~(y | taken);
+        importantNew = on & IMPORTANT(gSong);
+        START_IMPORTANT(gSongTracks, importantNew, taken, on);
         do { /* FAKE: only steers register allocation */
             if (x != 0) {
                 gSong = gOldSong;
-                y &= ~m;
+                y &= ~taken;
                 voicesStartNotes(gOldSongTracks, x, y, &r);
                 gSong->noteOn = 0;
                 gSong = &gSongMain;
             }
         } while (0);
         if (on != 0) {
-            voicesStartNotes(gSongTracks, on, m, &r);
+            voicesStartNotes(gSongTracks, on, taken, &r);
             gSong->noteOn = 0;
         }
         if (gSoundState.mode & 0x100) {
             songOldVolumeRestore(gOldSong, gOldSongTracks);
         }
     } else {
-        on = gSong->tracks & gSong->notes & ~(gSong->fixed & m);
-        m = on & gSong->fixed & ~m;
-        t3 = on & IMPORTANT(gSong);
-        START_IMPORTANT(gSongTracks, t3, m, on);
+        on = gSong->tracks & gSong->notes & ~(gSong->fixed & taken);
+        taken = on & gSong->fixed & ~taken;
+        important = on & IMPORTANT(gSong);
+        START_IMPORTANT(gSongTracks, important, taken, on);
         if (on != 0) {
-            voicesStartNotes(gSongTracks, on, m, &r);
+            voicesStartNotes(gSongTracks, on, taken, &r);
             gSong->noteOn = 0;
         }
     }
@@ -828,32 +828,32 @@ void voicesOfTracks(SoundTrack *track, u32 *out, u32 mask, u32 keep) {
 void voicesEndNotes(void) {
     u32 acc;
     u32 keep;
-    u32 s1;
-    u32 s0;
+    u32 oldNotes;
+    u32 noteOff;
     u32 act = gSound.playing | gSound.paused;
-    s1 = 0;
+    oldNotes = 0;
     acc = 0;
     keep = ~(act | gStreamVoices);
     if (gOldSong != 0) {
-        s1 = gOldSong->noteOff;
-        if (s1 & gOldSong->important) {
-            voicesOfTracks(gOldSongTracks, &acc, s1 & gOldSong->important, keep);
+        oldNotes = gOldSong->noteOff;
+        if (oldNotes & gOldSong->important) {
+            voicesOfTracks(gOldSongTracks, &acc, oldNotes & gOldSong->important, keep);
             gOldSong->noteOff &= ~gOldSong->important;
-            s1 &= ~gOldSong->important;
+            oldNotes &= ~gOldSong->important;
         }
     }
-    s0 = gSong->noteOff;
-    if (s0 & gSong->important) {
-        voicesOfTracks(gSongTracks, &acc, s0 & gSong->important, keep);
+    noteOff = gSong->noteOff;
+    if (noteOff & gSong->important) {
+        voicesOfTracks(gSongTracks, &acc, noteOff & gSong->important, keep);
         gSong->noteOff &= ~gSong->important;
-        s0 &= ~gSong->important;
+        noteOff &= ~gSong->important;
     }
-    if (gOldSong != 0 && s1 != 0) {
-        voicesOfTracks(gOldSongTracks, &acc, s1, keep);
+    if (gOldSong != 0 && oldNotes != 0) {
+        voicesOfTracks(gOldSongTracks, &acc, oldNotes, keep);
         gOldSong->noteOff = 0;
     }
-    if (s0 != 0) {
-        voicesOfTracks(gSongTracks, &acc, s0, keep);
+    if (noteOff != 0) {
+        voicesOfTracks(gSongTracks, &acc, noteOff, keep);
         gSong->noteOff = 0;
     }
     acc |= gSound.noteOff;
@@ -867,29 +867,29 @@ void voicesEndNotes(void) {
 void voicesOfSongs(u32 *out, u32 m1, u32 m0, u32 extra) {
     u32 acc;
     u32 keep;
-    u32 s1;
-    u32 s0;
+    u32 oldTracks;
+    u32 newTracks;
     u32 act = gSound.playing | gSound.paused;
-    s1 = 0;
+    oldTracks = 0;
     acc = 0;
     keep = ~(act | gStreamVoices);
     if (gOldSong != 0) {
-        s1 = gOldSong->tracks & m1;
-        if (s1 & gOldSong->important) {
-            voicesOfTracks(gOldSongTracks, &acc, s1 & gOldSong->important, keep);
-            s1 &= ~gOldSong->important;
+        oldTracks = gOldSong->tracks & m1;
+        if (oldTracks & gOldSong->important) {
+            voicesOfTracks(gOldSongTracks, &acc, oldTracks & gOldSong->important, keep);
+            oldTracks &= ~gOldSong->important;
         }
     }
-    s0 = gSong->tracks & m0;
-    if (s0 & gSong->important) {
-        voicesOfTracks(gSongTracks, &acc, s0 & gSong->important, keep);
-        s0 &= ~gSong->important;
+    newTracks = gSong->tracks & m0;
+    if (newTracks & gSong->important) {
+        voicesOfTracks(gSongTracks, &acc, newTracks & gSong->important, keep);
+        newTracks &= ~gSong->important;
     }
-    if (gOldSong != 0 && s1 != 0) {
-        voicesOfTracks(gOldSongTracks, &acc, s1, keep);
+    if (gOldSong != 0 && oldTracks != 0) {
+        voicesOfTracks(gOldSongTracks, &acc, oldTracks, keep);
     }
-    if (s0 != 0) {
-        voicesOfTracks(gSongTracks, &acc, s0, keep);
+    if (newTracks != 0) {
+        voicesOfTracks(gSongTracks, &acc, newTracks, keep);
     }
     acc |= extra;
     *out = acc;

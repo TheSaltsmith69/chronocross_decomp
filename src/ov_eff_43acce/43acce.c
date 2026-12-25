@@ -67,7 +67,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 
 /* Command HOP: the target jumps. */
 void commandHop(EffectMsg *msg) {
-    VECTOR a, b;
+    VECTOR pos, b;
     BattleChar *target;
     Actor *actor;
     s32 u;
@@ -76,9 +76,9 @@ void commandHop(EffectMsg *msg) {
     actor = target->actor;
     gWho = target;
     actorStartMotion(actor, 7, 0x1E);
-    a.vx = actor->pos.vx;
-    a.vy = actor->pos.vy;
-    a.vz = actor->pos.vz;
+    pos.vx = actor->pos.vx;
+    pos.vy = actor->pos.vy;
+    pos.vz = actor->pos.vz;
     b.vx = actor->pos.vx;
     b.vy = actor->pos.vy + (u << 12);
     b.vz = actor->pos.vz;

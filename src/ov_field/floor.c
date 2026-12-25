@@ -8,17 +8,17 @@
 
 /* Height of the plane through three points at p, and its normal. */
 void planeHeight(SVECTOR *o, SVECTOR *a, SVECTOR *b, SVECTOR *p, VECTOR *n) {
-    VECTOR na, nb, d;
+    VECTOR unitA, unitB, delta;
 
-    d.vx = a->vx - o->vx;
-    d.vy = a->vy - o->vy;
-    d.vz = a->vz - o->vz;
-    VectorNormal(&d, &na);
-    d.vx = b->vx - o->vx;
-    d.vy = b->vy - o->vy;
-    d.vz = b->vz - o->vz;
-    VectorNormal(&d, &nb);
-    OuterProduct12(&na, &nb, n);
+    delta.vx = a->vx - o->vx;
+    delta.vy = a->vy - o->vy;
+    delta.vz = a->vz - o->vz;
+    VectorNormal(&delta, &unitA);
+    delta.vx = b->vx - o->vx;
+    delta.vy = b->vy - o->vy;
+    delta.vz = b->vz - o->vz;
+    VectorNormal(&delta, &unitB);
+    OuterProduct12(&unitA, &unitB, n);
     if (n->vy == 0) {
         p->vy = 0;
         return;
@@ -40,62 +40,62 @@ void triangleCenter(s32 n, s32 *out) {
 /* Find the floor at x, z. Floors can lie on top of each other: mode 0 takes the n-th from below, mode 1 the first that is not below height n. Returns the triangle or -1. */
 s32 floorFind(s32 x, s32 z, SVECTOR *os, VECTOR *ov, s32 k, s32 md) {
     s32 unused[0xC]; /* FAKE: unused stack slot */
-    SVECTOR a, b, c;
-    s32 f0, f1, f2;
+    SVECTOR corner0, corner1, corner2;
+    s32 side0, side1, side2;
     Triangle *t = gFieldMap.triangles;
     SVECTOR *v = gFieldMap.vertices;
     s32 n = 0;
-    s32 i, j, p0, p1, p2;
-    s32 p = (x << 16) + z;
-    s32 kk;
+    s32 i, j, point0, point1, point2;
+    s32 packedXz = (x << 16) + z;
+    s32 number;
     FloorHit *h, *g;
-    SVECTOR *ps;
+    SVECTOR *point;
 
     for (i = 0; i < gFieldMap.ntriangles; i++) {
-        p0 = (v[t[i].v[0]].vx << 16) + v[t[i].v[0]].vz;
-        p1 = (v[t[i].v[1]].vx << 16) + v[t[i].v[1]].vz;
-        p2 = (v[t[i].v[2]].vx << 16) + v[t[i].v[2]].vz;
-        gte_ldsxy3(p0, p1, p);
+        point0 = (v[t[i].v[0]].vx << 16) + v[t[i].v[0]].vz;
+        point1 = (v[t[i].v[1]].vx << 16) + v[t[i].v[1]].vz;
+        point2 = (v[t[i].v[2]].vx << 16) + v[t[i].v[2]].vz;
+        gte_ldsxy3(point0, point1, packedXz);
         gte_nclip();
-        gte_stopz(&f0);
-        if (f0 < 0) {
+        gte_stopz(&side0);
+        if (side0 < 0) {
             continue;
         }
-        gte_ldsxy3(p1, p2, p);
+        gte_ldsxy3(point1, point2, packedXz);
         gte_nclip();
-        gte_stopz(&f1);
-        if (f1 < 0) {
+        gte_stopz(&side1);
+        if (side1 < 0) {
             continue;
         }
-        gte_ldsxy3(p2, p0, p);
+        gte_ldsxy3(point2, point0, packedXz);
         gte_nclip();
-        gte_stopz(&f2);
-        if (f2 < 0) {
+        gte_stopz(&side2);
+        if (side2 < 0) {
             continue;
         }
-        a.vx = v[t[i].v[0]].vx;
-        a.vy = v[t[i].v[0]].vy;
-        a.vz = v[t[i].v[0]].vz;
-        b.vx = v[t[i].v[1]].vx;
-        b.vy = v[t[i].v[1]].vy;
-        b.vz = v[t[i].v[1]].vz;
-        c.vx = v[t[i].v[2]].vx;
-        c.vy = v[t[i].v[2]].vy;
-        c.vz = v[t[i].v[2]].vz;
-        ps = &gFloorHits[n].point;
-        ps->vx = x;
-        ps->vy = 0;
-        ps->vz = z;
-        planeHeight(&a, &b, &c, ps, &gFloorHits[n].normal);
+        corner0.vx = v[t[i].v[0]].vx;
+        corner0.vy = v[t[i].v[0]].vy;
+        corner0.vz = v[t[i].v[0]].vz;
+        corner1.vx = v[t[i].v[1]].vx;
+        corner1.vy = v[t[i].v[1]].vy;
+        corner1.vz = v[t[i].v[1]].vz;
+        corner2.vx = v[t[i].v[2]].vx;
+        corner2.vy = v[t[i].v[2]].vy;
+        corner2.vz = v[t[i].v[2]].vz;
+        point = &gFloorHits[n].point;
+        point->vx = x;
+        point->vy = 0;
+        point->vz = z;
+        planeHeight(&corner0, &corner1, &corner2, point, &gFloorHits[n].normal);
         gFloorHits[n].triangle = i;
         n++;
         if (n >= 8) {
             break;
         }
     }
-    kk = k;
-    if (kk >= n) {
-        kk = 0;
+    number = k;
+    if (number >= n) {
+        number = 0;
     }
     if (n == 0) {
         svectorClear(os);
@@ -117,16 +117,16 @@ s32 floorFind(s32 x, s32 z, SVECTOR *os, VECTOR *ov, s32 k, s32 md) {
         }
     }
     if (md == 0) {
-        ov->vx = gFloorHitOrder[kk]->normal.vx;
-        ov->vy = gFloorHitOrder[kk]->normal.vy;
-        ov->vz = gFloorHitOrder[kk]->normal.vz;
-        os->vx = gFloorHitOrder[kk]->point.vx;
-        os->vy = gFloorHitOrder[kk]->point.vy;
-        os->vz = gFloorHitOrder[kk]->point.vz;
-        return gFloorHitOrder[kk]->triangle;
+        ov->vx = gFloorHitOrder[number]->normal.vx;
+        ov->vy = gFloorHitOrder[number]->normal.vy;
+        ov->vz = gFloorHitOrder[number]->normal.vz;
+        os->vx = gFloorHitOrder[number]->point.vx;
+        os->vy = gFloorHitOrder[number]->point.vy;
+        os->vz = gFloorHitOrder[number]->point.vz;
+        return gFloorHitOrder[number]->triangle;
     } else {
         for (i = 0; i < n; i++) {
-            if (kk >= gFloorHitOrder[i]->point.vy) {
+            if (number >= gFloorHitOrder[i]->point.vy) {
                 goto found;
             }
         }
@@ -146,9 +146,9 @@ s32 floorFind(s32 x, s32 z, SVECTOR *os, VECTOR *ov, s32 k, s32 md) {
 s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *d, SVECTOR *out) {
     s32 tri = object->triangle;
     Triangle *tris = gFieldMap.triangles;
-    SVECTOR *vt = gFieldMap.vertices;
-    s32 from, cnt, flags, to, last, side, a, b, c;
-    u32 at;
+    SVECTOR *vertices = gFieldMap.vertices;
+    s32 from, cnt, flags, to, last, side, corner0, corner1, corner2;
+    u32 triangle;
 
     if (tri == -1) {
         return -1;
@@ -159,14 +159,14 @@ s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *d, SVECTOR *out) {
     from = PACK_XZ(pos->vx >> 16, pos->vz >> 16);
     do {
         last = tri;
-        a = PACK_XZ(vt[tris[last].v[0]].vx, vt[tris[last].v[0]].vz);
-        b = PACK_XZ(vt[tris[last].v[1]].vx, vt[tris[last].v[1]].vz);
-        c = PACK_XZ(vt[tris[last].v[2]].vx, vt[tris[last].v[2]].vz);
-        side = (u32)NormalClip(a, b, to) >> 31;
-        if (NormalClip(b, c, to) < 0) {
+        corner0 = PACK_XZ(vertices[tris[last].v[0]].vx, vertices[tris[last].v[0]].vz);
+        corner1 = PACK_XZ(vertices[tris[last].v[1]].vx, vertices[tris[last].v[1]].vz);
+        corner2 = PACK_XZ(vertices[tris[last].v[2]].vx, vertices[tris[last].v[2]].vz);
+        side = (u32)NormalClip(corner0, corner1, to) >> 31;
+        if (NormalClip(corner1, corner2, to) < 0) {
             side |= 2;
         }
-        if (NormalClip(c, a, to) < 0) {
+        if (NormalClip(corner2, corner0, to) < 0) {
             side |= 4;
         }
         switch (side) {
@@ -180,7 +180,7 @@ s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *d, SVECTOR *out) {
             tri = tris[tri].next[1];
             break;
         case 3:
-            if (NormalClip(b, to, from) < 0) {
+            if (NormalClip(corner1, to, from) < 0) {
                 tri = tris[tri].next[0];
                 side = 1;
             } else {
@@ -192,7 +192,7 @@ s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *d, SVECTOR *out) {
             tri = tris[tri].next[2];
             break;
         case 5:
-            if (NormalClip(a, to, from) < 0) {
+            if (NormalClip(corner0, to, from) < 0) {
                 tri = tris[tri].next[2];
                 side = 4;
             } else {
@@ -201,7 +201,7 @@ s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *d, SVECTOR *out) {
             }
             break;
         case 6:
-            if (NormalClip(c, to, from) < 0) {
+            if (NormalClip(corner2, to, from) < 0) {
                 tri = tris[tri].next[1];
                 side = 2;
             } else {
@@ -213,12 +213,12 @@ s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *d, SVECTOR *out) {
             tri = -1;
             break;
         }
-        at = gFieldMap.grounds[gFieldMap.triangles[tri].ground];
-        if (at & flags) {
+        triangle = gFieldMap.grounds[gFieldMap.triangles[tri].ground];
+        if (triangle & flags) {
             tri = -1;
             break;
         }
-        if (at & 0x800000) {
+        if (triangle & 0x800000) {
             tri = -1;
             break;
         }
@@ -231,28 +231,28 @@ s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *d, SVECTOR *out) {
     }
     switch (side) {
     case 1:
-        out[0].vx = vt[tris[last].v[0]].vx;
-        out[0].vy = vt[tris[last].v[0]].vy;
-        out[0].vz = vt[tris[last].v[0]].vz;
-        out[1].vx = vt[tris[last].v[1]].vx;
-        out[1].vy = vt[tris[last].v[1]].vy;
-        out[1].vz = vt[tris[last].v[1]].vz;
+        out[0].vx = vertices[tris[last].v[0]].vx;
+        out[0].vy = vertices[tris[last].v[0]].vy;
+        out[0].vz = vertices[tris[last].v[0]].vz;
+        out[1].vx = vertices[tris[last].v[1]].vx;
+        out[1].vy = vertices[tris[last].v[1]].vy;
+        out[1].vz = vertices[tris[last].v[1]].vz;
         break;
     case 2:
-        out[0].vx = vt[tris[last].v[1]].vx;
-        out[0].vy = vt[tris[last].v[1]].vy;
-        out[0].vz = vt[tris[last].v[1]].vz;
-        out[1].vx = vt[tris[last].v[2]].vx;
-        out[1].vy = vt[tris[last].v[2]].vy;
-        out[1].vz = vt[tris[last].v[2]].vz;
+        out[0].vx = vertices[tris[last].v[1]].vx;
+        out[0].vy = vertices[tris[last].v[1]].vy;
+        out[0].vz = vertices[tris[last].v[1]].vz;
+        out[1].vx = vertices[tris[last].v[2]].vx;
+        out[1].vy = vertices[tris[last].v[2]].vy;
+        out[1].vz = vertices[tris[last].v[2]].vz;
         break;
     case 4:
-        out[0].vx = vt[tris[last].v[2]].vx;
-        out[0].vy = vt[tris[last].v[2]].vy;
-        out[0].vz = vt[tris[last].v[2]].vz;
-        out[1].vx = vt[tris[last].v[0]].vx;
-        out[1].vy = vt[tris[last].v[0]].vy;
-        out[1].vz = vt[tris[last].v[0]].vz;
+        out[0].vx = vertices[tris[last].v[2]].vx;
+        out[0].vy = vertices[tris[last].v[2]].vy;
+        out[0].vz = vertices[tris[last].v[2]].vz;
+        out[1].vx = vertices[tris[last].v[0]].vx;
+        out[1].vy = vertices[tris[last].v[0]].vy;
+        out[1].vz = vertices[tris[last].v[0]].vz;
         break;
     }
     return -1;
@@ -260,38 +260,38 @@ s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *d, SVECTOR *out) {
 
 /* Length of a vector. */
 s32 length3(s32 x, s32 y, s32 z) {
-    VECTOR in, out;
+    VECTOR way, out;
 
-    in.vx = x;
-    in.vy = y;
-    in.vz = z;
-    Square0(&in, &out);
+    way.vx = x;
+    way.vy = y;
+    way.vz = z;
+    Square0(&way, &out);
     return SquareRoot0(out.vx + out.vy + out.vz);
 }
 
 /* The same with two parts. */
 s32 length2(s32 x, s32 y) {
-    VECTOR in, out;
+    VECTOR way, out;
 
-    in.vx = x;
-    in.vy = y;
-    in.vz = 0;
-    Square0(&in, &out);
+    way.vx = x;
+    way.vy = y;
+    way.vz = 0;
+    Square0(&way, &out);
     return SquareRoot0(out.vx + out.vy);
 }
 
 /* The same with one. */
 s32 length1(s32 x) {
-    VECTOR in, out;
+    VECTOR way, out;
 
-    in.vx = x;
-    Square0(&in, &out);
+    way.vx = x;
+    Square0(&way, &out);
     return SquareRoot0(out.vx);
 }
 
 /* Turn a move so it slides along the wall v[0]-v[1]; returns the new heading. */
 s32 wallSlide(s16 angle, SVECTOR *wall, VECTOR *move) {
-    VECTOR d, n;
+    VECTOR wallWay, n;
     s32 len, t, r;
     s16 along, ret;
 
@@ -307,15 +307,15 @@ s32 wallSlide(s16 angle, SVECTOR *wall, VECTOR *move) {
     if (r < 0x800) {
         t += 0x800;
         ret = t & 0xFFF;
-        d.vx = wall[0].vx - wall[1].vx;
-        d.vy = 0;
-        d.vz = wall[0].vz - wall[1].vz;
+        wallWay.vx = wall[0].vx - wall[1].vx;
+        wallWay.vy = 0;
+        wallWay.vz = wall[0].vz - wall[1].vz;
     } else {
-        d.vx = wall[1].vx - wall[0].vx;
-        d.vy = 0;
-        d.vz = wall[1].vz - wall[0].vz;
+        wallWay.vx = wall[1].vx - wall[0].vx;
+        wallWay.vy = 0;
+        wallWay.vz = wall[1].vz - wall[0].vz;
     }
-    VectorNormal(&d, &n);
+    VectorNormal(&wallWay, &n);
     len = length2(move->vx / 4096, move->vz / 4096);
     move->vx = n.vx * len;
     move->vy = 0;

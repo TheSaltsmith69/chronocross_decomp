@@ -166,7 +166,7 @@ void actionClear(void) {
 /* A turn begins; party: of one of the party. The combo starts again if fighter or target are not those of last
  * time. */
 void turnBegin(u8 party) {
-    u8 f = 0;
+    u8 isNew = 0;
 
     actionClear();
     gBattle.idle = 1;
@@ -176,12 +176,12 @@ void turnBegin(u8 party) {
         gBattle.ncommands = -1;
         if (gBattle.broken == 0) {
             if (gBattle.fighter != gBattle.lastFighter) {
-                f = 1;
+                isNew = 1;
             } else if (gBattle.lastTargets[gBattle.fighter] != gBattle.target) {
-                f = 1;
+                isNew = 1;
             }
         }
-        if (f) {
+        if (isNew) {
             gBattle.chances[0] = gFighters[gBattle.fighter].c.accuracy - gFighters[gBattle.target].c.agility * gFighters[gBattle.target].stats.percent[3] / 100;
             gBattle.chances[1] = gFighters[gBattle.fighter].c.accuracy2 - gFighters[gBattle.target].c.agility * gFighters[gBattle.target].stats.percent[3] / 100;
             gBattle.chances[2] = gFighters[gBattle.fighter].c.accuracy3 - gFighters[gBattle.target].c.agility * gFighters[gBattle.target].stats.percent[3] / 100;
@@ -205,19 +205,19 @@ typedef struct {
 void actionSetFighters(u16 actors, u16 targets) {
     s32 i;
     s32 n;
-    s32 m;
-    u8 *p;
-    u8 ff = 0xFF;
+    s32 offset;
+    u8 *casterEntry;
+    u8 nobody = 0xFF;
 
     i = 6;
-    p = gCasters + i;
+    casterEntry = gCasters + i;
     for (; i >= 0; i--) {
-        *p-- = ff;
+        *casterEntry-- = nobody;
     }
     gCasterCount = 0;
     i = 0;
     n = i;
-    m = i;
+    offset = i;
     for (; i < 9; i++) {
         if (hasFighterBit(actors, i)) {
             ((Casters *)((u8 *)&gBattle + n))->caster = i;
@@ -226,8 +226,8 @@ void actionSetFighters(u16 actors, u16 targets) {
             gCasterCount++;
         }
         if (hasFighterBit(targets, i) && hasFighterBit(gTakingPart, i)) {
-            ((Casters *)((u8 *)&gBattle + m))->targets[0] = i;
-            m++;
+            ((Casters *)((u8 *)&gBattle + offset))->targets[0] = i;
+            offset++;
         }
     }
     if (gBattle.targets[0] == 0xFF) {
@@ -324,42 +324,42 @@ void gridNearest(u8 down, u8 otherWay, u8 around) {
 
 /* The nearest row from this one on with an element, down or up. */
 s32 gridNearestRow(s32 row, s32 up) {
-    s16 a = row;
+    s16 tryRow = row;
     u8 b = up;
-    s16 o = row;
+    s16 startRow = row;
     u8 r = 1;
     s32 i;
 
     if (b != 0) {
-        while (a >= 0 && r != 0) {
+        while (tryRow >= 0 && r != 0) {
             for (i = 0; i < 10; i++) {
-                if (gStartGrids[gBattle.fighter][a * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[a * 10 + i] & 0x40)) {
+                if (gStartGrids[gBattle.fighter][tryRow * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[tryRow * 10 + i] & 0x40)) {
                     r = 0;
                     break;
                 }
             }
             if (r != 0) {
-                a--;
+                tryRow--;
             }
         }
     } else {
-        while (a <= gFighters[gBattle.fighter].s.gridRow && r != 0) {
+        while (tryRow <= gFighters[gBattle.fighter].s.gridRow && r != 0) {
             for (i = 0; i < 10; i++) {
-                if (gStartGrids[gBattle.fighter][a * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[a * 10 + i] & 0x40)) {
+                if (gStartGrids[gBattle.fighter][tryRow * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[tryRow * 10 + i] & 0x40)) {
                     r = 0;
                     break;
                 }
             }
             if (r != 0) {
-                if (a + 1 > gFighters[gBattle.fighter].s.gridRow) {
-                    a = o - 1;
+                if (tryRow + 1 > gFighters[gBattle.fighter].s.gridRow) {
+                    tryRow = startRow - 1;
                     break;
                 }
-                a++;
+                tryRow++;
             }
         }
     }
-    return a;
+    return tryRow;
 }
 
 /* Can this fighter use the element now? Then its place goes to gPartnerPlaces[partner]. */
@@ -404,9 +404,9 @@ static inline u8 get_count(u16 n) {
 
 /* The grids of the turn: which elements can be used, and those that become a combined one. */
 void gridPrepare(void) {
-    u8 o[2];
+    u8 others[2];
     s32 i;
-    u8 s;
+    u8 usable;
     u32 w;
     Element *element;
     Fighter *fighter;
@@ -416,16 +416,16 @@ void gridPrepare(void) {
     }
     switch (gBattle.fighter) {
     case 0:
-        o[0] = 1;
-        o[1] = 2;
+        others[0] = 1;
+        others[1] = 2;
         break;
     case 1:
-        o[0] = 0;
-        o[1] = 2;
+        others[0] = 0;
+        others[1] = 2;
         break;
     case 2:
-        o[0] = 0;
-        o[1] = 1;
+        others[0] = 0;
+        others[1] = 1;
         break;
     }
     fighter = &gFighters[gBattle.fighter];
@@ -449,32 +449,32 @@ void gridPrepare(void) {
             gFighters[gBattle.fighter].gridState[i] &= 0xFFF1;
             gFighters[gBattle.fighter].gridState[i] |= 2 << gBattle.fighter;
             if (element->partners[0]) {
-                s = gridCanUse(o[0], element->partners[0], 0);
-                s <<= 1;
-                s |= gridCanUse(o[0], element->partners[1], 0);
-                s <<= 1;
-                s |= gridCanUse(o[1], element->partners[0], 1);
-                s <<= 1;
-                s |= gridCanUse(o[1], element->partners[1], 1);
-                if ((s & 0xC) && (s & 3)) {
-                    gStartGrids[o[0]][gPartnerPlaces[0]] = element->all;
-                    gFighters[gBattle.fighter].gridState[i] |= 2 << o[0];
-                    gStartGrids[o[1]][gPartnerPlaces[1]] = element->all;
-                    gFighters[gBattle.fighter].gridState[i] |= 2 << o[1];
+                usable = gridCanUse(others[0], element->partners[0], 0);
+                usable <<= 1;
+                usable |= gridCanUse(others[0], element->partners[1], 0);
+                usable <<= 1;
+                usable |= gridCanUse(others[1], element->partners[0], 1);
+                usable <<= 1;
+                usable |= gridCanUse(others[1], element->partners[1], 1);
+                if ((usable & 0xC) && (usable & 3)) {
+                    gStartGrids[others[0]][gPartnerPlaces[0]] = element->all;
+                    gFighters[gBattle.fighter].gridState[i] |= 2 << others[0];
+                    gStartGrids[others[1]][gPartnerPlaces[1]] = element->all;
+                    gFighters[gBattle.fighter].gridState[i] |= 2 << others[1];
                     gStartGrids[gBattle.fighter][i] = element->all;
                     element = &gBattleElements[gStartGrids[gBattle.fighter][i]];
                 }
             } else if (element->partner) {
-                s = gridCanUse(o[0], element->partner, 0);
-                s <<= 1;
-                s |= gridCanUse(o[1], element->partner, 1);
-                if (s) {
-                    if (s & 2) {
-                        gStartGrids[o[0]][gPartnerPlaces[0]] = element->both;
-                        gFighters[gBattle.fighter].gridState[i] |= 2 << o[0];
+                usable = gridCanUse(others[0], element->partner, 0);
+                usable <<= 1;
+                usable |= gridCanUse(others[1], element->partner, 1);
+                if (usable) {
+                    if (usable & 2) {
+                        gStartGrids[others[0]][gPartnerPlaces[0]] = element->both;
+                        gFighters[gBattle.fighter].gridState[i] |= 2 << others[0];
                     } else {
-                        gStartGrids[o[1]][gPartnerPlaces[1]] = element->both;
-                        gFighters[gBattle.fighter].gridState[i] |= 2 << o[1];
+                        gStartGrids[others[1]][gPartnerPlaces[1]] = element->both;
+                        gFighters[gBattle.fighter].gridState[i] |= 2 << others[1];
                     }
                     gStartGrids[gBattle.fighter][i] = element->both;
                     element = &gBattleElements[gStartGrids[gBattle.fighter][i]];
@@ -619,7 +619,7 @@ void menuFirstTarget(void) {
 
 /* Choosing what to do: attack, element, defend, ... */
 void menuChoose(void) {
-    s32 m;
+    s32 battleButton;
 
     gAttacksWaiting = 0;
     if (gLeaveMenu != 0) {
@@ -650,10 +650,10 @@ void menuChoose(void) {
     if (gWindowStates[gBattle.fighter] == 0) {
         gWindowStates[gBattle.fighter] = 2;
     }
-    m = gBattleButtons[0];
-    if (m == 4) {
-    } else if (m < 5) {
-    } else if (m == 5) {
+    battleButton = gBattleButtons[0];
+    if (battleButton == 4) {
+    } else if (battleButton < 5) {
+    } else if (battleButton == 5) {
         menuFirstTarget();
         if (gBattle.line == 1) {
             listMemoryGet();
@@ -1116,8 +1116,8 @@ void menuGrid(void) {
 /* Choosing the target of an element, which is then used up. */
 void menuElementTarget(void) {
     Element *element;
-    u8 v, f;
-    u32 c;
+    u8 v, isLowHalf;
+    u32 usesLeft;
     u8 n;
     s32 w;
     u16 t;
@@ -1148,21 +1148,21 @@ void menuElementTarget(void) {
                 u32 g = t;
 
                 if (!(g & 1)) {
-                    f = 1;
+                    isLowHalf = 1;
                     n = gSave.gridUses[g >> 1] & 7;
-                    c = (u8)n;
+                    usesLeft = (u8)n;
                 } else {
-                    f = 0;
+                    isLowHalf = 0;
                     n = gSave.gridUses[g >> 1] & 0x70;
-                    c = n >> 4;
+                    usesLeft = n >> 4;
                 }
             }
             if (n)
                 n = 1; /* FAKE: leaves no code, keeps n alive */
-            if (c == 1) {
+            if (usesLeft == 1) {
                 gFighters[gBattle.fighter].gridState[gGridPlace] |= 1;
             }
-            if (f) {
+            if (isLowHalf) {
                 gSave.gridUses[t >> 1] = (gSave.gridUses[t >> 1] & 0x70) | ((gSave.gridUses[t >> 1] & 7) - 1);
             } else {
                 gSave.gridUses[t >> 1] = (gSave.gridUses[t >> 1] & 7) | ((gSave.gridUses[t >> 1] & 0x70) - 0x10);
@@ -1196,24 +1196,24 @@ void menuElementTarget(void) {
 
 /* The element is cast. */
 void menuElementCast(void) {
-    u8 c = 1;
+    u8 mayCast = 1;
     u16 t;
 
     if (gAttackScripts == 0) {
         turnBegin(1);
         gBattle.cameraShot = 5;
         if (gChosenElement == 0xEE) {
-            c = 0;
+            mayCast = 0;
             t = fighterBit(gBattle.target);
         }
-        if (c != 0) {
+        if (mayCast != 0) {
             Element *element = &gBattleElements[gStartGrids[gBattle.fighter][gGridPlace]];
-            u8 f = element->target;
+            u8 target = element->target;
 
             if (element->flags & 0x40) {
                 gSave.summonStars--;
             }
-            if (f & 0x10) {
+            if (target & 0x10) {
                 t = gBattle.targetBits;
             } else {
                 t = fighterBit(gBattle.target);
@@ -1342,10 +1342,10 @@ s32 partyCanAct(u8 member) {
 
     if (gBattleParty[member] != 0xFF) {
         Fighter *t = gFighters;
-        Fighter *e = &t[member];
+        Fighter *fighter = &t[member];
 
-        if (!(e->s.status & CANNOT_ACT)) {
-            r = e->s.stamina >= 10;
+        if (!(fighter->s.status & CANNOT_ACT)) {
+            r = fighter->s.stamina >= 10;
         }
     }
     return r;
@@ -1389,30 +1389,30 @@ s32 partyNext(s32 from, u8 back) {
 
 /* Open a box at x, y with size w, h; 1 once it is open. */
 u8 boxOpenBy(u8 box, u16 x, u16 y, u16 w, u16 h, u8 grows, s32 speed) {
-    HudBox *p = &gHudBoxes[box];
+    HudBox *hudBox = &gHudBoxes[box];
     s32 r = 0;
 
-    switch (p->state) {
+    switch (hudBox->state) {
     case 0: /* FAKE: the empty loops */
         do {
             do {
-                p->w = w;
-                p->h = h;
-                p->x = x;
-                p->y = y;
-                p->speed = speed;
-                if (p->w > p->h) {
-                    p->stepW = 0x100;
-                    p->stepH = (p->h << 8) / p->w;
+                hudBox->w = w;
+                hudBox->h = h;
+                hudBox->x = x;
+                hudBox->y = y;
+                hudBox->speed = speed;
+                if (hudBox->w > hudBox->h) {
+                    hudBox->stepW = 0x100;
+                    hudBox->stepH = (hudBox->h << 8) / hudBox->w;
                 } else {
-                    p->stepW = (p->w << 8) / p->h;
-                    p->stepH = 0x100;
+                    hudBox->stepW = (hudBox->w << 8) / hudBox->h;
+                    hudBox->stepH = 0x100;
                 }
-                p->nowW = 0;
-                p->nowH = 0;
-                p->grows = grows;
-                p->state = 1;
-                p->on = 1;
+                hudBox->nowW = 0;
+                hudBox->nowH = 0;
+                hudBox->grows = grows;
+                hudBox->state = 1;
+                hudBox->on = 1;
             } while (0);
         } while (0);
         break;

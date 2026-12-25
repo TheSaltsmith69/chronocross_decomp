@@ -85,11 +85,11 @@ void placeSoundsClear(void) {
 /* Address of sound n of the area. */
 void *areaSoundGet(s32 n) {
     s32 i = n * 4;
-    u8 *p = (u8 *)gAreaSounds;
+    u8 *entry = (u8 *)gAreaSounds;
     s32 four = 4; /* FAKE: `return (u8 *)gAreaSounds + gAreaSounds->offsets[n];` */
 
-    p = p + four + i;
-    return (void *)((s32)gAreaSounds + *(s32 *)p);
+    entry = entry + four + i;
+    return (void *)((s32)gAreaSounds + *(s32 *)entry);
 }
 
 /* Play a sound: 0xFF: none, 0x100 and up: from the sounds that are always loaded. */
@@ -113,8 +113,8 @@ void fieldSoundPlay(s32 sound, s32 voices, s32 pan, s32 volume) {
 /* Per frame: volume and direction of the sounds in the area. Only the four that are nearest to the leader are heard. */
 void placeSoundsStep(void) {
     SVECTOR r;
-    MATRIX m, w;
-    s32 xy, p, flag, x, y, z, i, j, pan, vol, id, d, used;
+    MATRIX matrix, w;
+    s32 xy, depthPart, flag, x, y, z, i, j, pan, vol, id, distance, used;
 
     if (busyBattle() == -1) {
         return;
@@ -178,10 +178,10 @@ void placeSoundsStep(void) {
             w.t[1] = gMapObjects[gSoundSources[i].object].y.h.hi;
             w.t[2] = gMapObjects[gSoundSources[i].object].z.h.hi;
         }
-        CompMatrix(&gFieldCamera, &w, &m);
-        SetRotMatrix(&m);
-        SetTransMatrix(&m);
-        RotTransPers(&r, (s32 *)&xy, &p, &flag);
+        CompMatrix(&gFieldCamera, &w, &matrix);
+        SetRotMatrix(&matrix);
+        SetTransMatrix(&matrix);
+        RotTransPers(&r, (s32 *)&xy, &depthPart, &flag);
         pan = (((*(s16 *)&xy + gLayerScroll[0]) * 0x6666) >> 16) + 0x40;
         if (pan >= 0x100) {
             pan = 0xFF;
@@ -189,14 +189,14 @@ void placeSoundsStep(void) {
         if (pan < 0) {
             pan = 0;
         }
-        d = gSoundSources[i].distance;
+        distance = gSoundSources[i].distance;
         id = gSoundSources[i].sound;
-        if (d > 0x900) {
+        if (distance > 0x900) {
             vol = 0;
-        } else if (d < 0x100) {
+        } else if (distance < 0x100) {
             vol = 0x7F;
         } else {
-            vol = (0x900 - d) >> 4;
+            vol = (0x900 - distance) >> 4;
         }
         if (vol >= 0x80) {
             vol = 0x7F;

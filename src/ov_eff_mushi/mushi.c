@@ -157,16 +157,16 @@ void programStart(void) {
     RECT rect;
     Actor *actor;
     s32 i, w;
-    u16 c;
+    u16 clut;
 
     gWho = lookupCaster(0);
     actor = gWho->actor;
     actor->signal = 8;
-    c = actor->clut;
+    clut = actor->clut;
     rect.h = 1;
     rect.w = 0x100;
-    rect.x = (c & 0x3F) << 4;
-    rect.y = c >> 6;
+    rect.x = (clut & 0x3F) << 4;
+    rect.y = clut >> 6;
     StoreImage(&rect, gPlainPalette);
     DrawSync(0);
     for (i = 0, w = 0xFFFF; i < 0x100; i++) {
@@ -246,7 +246,7 @@ void programEnd(void) {
 void vertexColor(s16 *pos, u8 *out, u8 *in) {
     u8 unused[8];
     s32 scale;
-    s32 sweep, z, band, d;
+    s32 sweep, z, band, distance;
 
     scale = 0x80;
     if (gCommandNow == 0x180) {
@@ -255,8 +255,8 @@ void vertexColor(s16 *pos, u8 *out, u8 *in) {
             sweep = gWhoPlaceZ;
             z = pos[2];
             band = gEraseWidth;
-            d = sweep - z;
-            if ((d < 0 ? z - sweep : d) < band) {
+            distance = sweep - z;
+            if ((distance < 0 ? z - sweep : distance) < band) {
                 scale = 0;
             }
         }
@@ -336,79 +336,79 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
     CVECTOR c0, c1, c2;
-    SVECTOR *s;
+    SVECTOR *vert;
     s32 pos;
-    SVECTOR *d0, *d1, *d2;
+    SVECTOR *slot0, *slot1, *slot2;
     s32 n;
-    u32 a, b;
+    u32 word0, word1;
     s32 k, col;
-    s16 w0, w1, w2;
+    s16 offset0, offset1, offset2;
     u16 tex, cur;
-    u16 f0, f1;
-    s16 i0, i1, i2;
+    u16 clutAdd, tpageAdd;
+    s16 index0, index1, index2;
 
     pos = 0;
     n = count;
-    b = p[0].b;
-    a = p[0].a;
-    i2 = a >> 16;
-    tex = a;
-    f0 = b & 1;
-    f1 = (b >> 16) & 1;
-    i0 = (s16)b >> 1;
-    i1 = (s16)(b >> 16) >> 1;
+    word1 = p[0].b;
+    word0 = p[0].a;
+    index2 = word0 >> 16;
+    tex = word0;
+    clutAdd = word1 & 1;
+    tpageAdd = (word1 >> 16) & 1;
+    index0 = (s16)word1 >> 1;
+    index1 = (s16)(word1 >> 16) >> 1;
     while (n != 0) {
-        gMeshClutAdd = f0;
-        gMeshTPageAdd = f1;
+        gMeshClutAdd = clutAdd;
+        gMeshTPageAdd = tpageAdd;
         cur = tex;
-        if (i0 < 0) {
-            v0 = *(SVECTOR *)((u8 *)cache + ((pos + (i0)) & 0xF8));
+        if (index0 < 0) {
+            v0 = *(SVECTOR *)((u8 *)cache + ((pos + (index0)) & 0xF8));
         } else {
-            s = (SVECTOR *)((u8 *)verts + i0);
-            s->pad = i0;
-            v0 = *s;
+            vert = (SVECTOR *)((u8 *)verts + index0);
+            vert->pad = index0;
+            v0 = *vert;
         }
-        if (i1 < 0) {
-            k = i1 + 8;
+        if (index1 < 0) {
+            k = index1 + 8;
             v1 = *(SVECTOR *)((u8 *)cache + ((pos + k) & 0xF8));
         } else {
-            s = (SVECTOR *)((u8 *)verts + i1);
-            s->pad = i1;
-            v1 = *s;
+            vert = (SVECTOR *)((u8 *)verts + index1);
+            vert->pad = index1;
+            v1 = *vert;
         }
-        if (i2 < 0) {
-            k = i2 + 16;
+        if (index2 < 0) {
+            k = index2 + 16;
             v2 = *(SVECTOR *)((u8 *)cache + ((pos + k) & 0xF8));
         } else {
-            s = (SVECTOR *)((u8 *)verts + i2);
-            s->pad = i2;
-            v2 = *s;
+            vert = (SVECTOR *)((u8 *)verts + index2);
+            vert->pad = index2;
+            v2 = *vert;
         }
         if (n >= 2) {
-            b = p[1].b;
-            a = p[1].a;
-            i2 = a >> 16;
-            tex = a;
-            f0 = b & 1;
-            f1 = (b >> 16) & 1;
-            i0 = (s16)b >> 1;
-            i1 = (s16)(b >> 16) >> 1;
+            word1 = p[1].b;
+            word0 = p[1].a;
+            index2 = word0 >> 16;
+            tex = word0;
+            clutAdd = word1 & 1;
+            tpageAdd = (word1 >> 16) & 1;
+            index0 = (s16)word1 >> 1;
+            index1 = (s16)(word1 >> 16) >> 1;
         }
-        d0 = (SVECTOR *)((u8 *)cache + (pos & 0xF8));
-        d1 = (SVECTOR *)((u8 *)cache + ((pos + 8) & 0xF8));
-        d2 = (SVECTOR *)((u8 *)cache + ((pos + 16) & 0xF8));
+        slot0 = (SVECTOR *)((u8 *)cache + (pos & 0xF8));
+        slot1 = (SVECTOR *)((u8 *)cache + ((pos + 8) & 0xF8));
+        slot2 = (SVECTOR *)((u8 *)cache + ((pos + 16) & 0xF8));
         pos += 32;
         n--;
-        *d0 = v0;
-        *d1 = v1;
-        *d2 = v2;
-        w0 = v0.pad;
+        *slot0 = v0;
+        *slot1 = v1;
+        *slot2 = v2;
+        offset0 = v0.pad;
         col = p->col;
-        w1 = v1.pad;
-        w2 = v2.pad;
-        c0 = *(CVECTOR *)((u8 *)cols + (w0 >> 1));
-        c1 = *(CVECTOR *)((u8 *)cols + (w1 >> 1));
-        c2 = *(CVECTOR *)((u8 *)cols + (w2 >> 1));
+        offset1 = v1.pad;
+        offset2 = v2.pad;
+        c0 = *(CVECTOR *)((u8 *)cols + (offset0 >> 1));
+        c1 = *(CVECTOR *)((u8 *)cols + (offset1 >> 1));
+        c2 = *(CVECTOR *)((u8 *)cols + (offset2 >> 1));
         drawTri(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
         p++;
     }
@@ -432,7 +432,7 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
-    PolyGT3 *p;
+    PolyGT3 *poly;
 
     gte_ldv3(a, b, c);
     gte_rtpt();
@@ -441,10 +441,10 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     gte_stopz(&otz);
     if (otz <= 0) return;
     if (flg < 0) return;
-    p = (PolyGT3 *)gPacket;
-    gPacket = (u8 *)(p + 1);
+    poly = (PolyGT3 *)gPacket;
+    gPacket = (u8 *)(poly + 1);
     gte_stopz(&otz);
-    gte_stsxy3(&p->x0, &p->x1, &p->x2);
+    gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
     if (gMeshColor.cd & 0x10) {
         gte_stsz3c(sz);
         otz = sz[0];
@@ -460,52 +460,52 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
         gte_stotz(&otz);
     }
     otz >>= gDepthShift;
-    p->c0 = gMeshColor;
-    p->c1 = gMeshColor;
-    p->c2 = gMeshColor;
-    p->len = 9;
-    p->c0.cd = 0x34;
+    poly->c0 = gMeshColor;
+    poly->c1 = gMeshColor;
+    poly->c2 = gMeshColor;
+    poly->len = 9;
+    poly->c0.cd = 0x34;
     if (gMeshColor.cd & 2) {
-        SetSemiTrans(p, 1);
+        SetSemiTrans(poly, 1);
     } else {
-        SetSemiTrans(p, 0);
+        SetSemiTrans(poly, 0);
     }
-    *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
-    *(u32 *)&p->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
-    *(u16 *)&p->uv2 = uv2;
+    *(u32 *)&poly->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+    *(u32 *)&poly->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
+    *(u16 *)&poly->uv2 = uv2;
     if (gMeshColor.cd & 0x60) {
-        p->uv0.u = (s8)n0->r - 0x80;
-        p->uv0.v = (s8)n0->g - 0x80;
-        p->uv1.u = (s8)n1->r - 0x80;
-        p->uv1.v = (s8)n1->g - 0x80;
-        p->uv2.u = (s8)n2->r - 0x80;
-        p->uv2.v = (s8)n2->g - 0x80;
+        poly->uv0.u = (s8)n0->r - 0x80;
+        poly->uv0.v = (s8)n0->g - 0x80;
+        poly->uv1.u = (s8)n1->r - 0x80;
+        poly->uv1.v = (s8)n1->g - 0x80;
+        poly->uv2.u = (s8)n2->r - 0x80;
+        poly->uv2.v = (s8)n2->g - 0x80;
         if (!(gMeshColor.cd & 0x80)) {
-            p->uv1.c = ((gMeshColor.cd & 0xC) << 3) | 0x97;
-            p->uv0.c = 0x3AD0;
+            poly->uv1.c = ((gMeshColor.cd & 0xC) << 3) | 0x97;
+            poly->uv0.c = 0x3AD0;
         }
         if (gMeshColor.cd & 0x40) {
-            SetSemiTrans(p, 1);
-            AddPrim(&gMeshOt[otz], p);
-            p = (PolyGT3 *)gPacket;
-            gPacket = (u8 *)(p + 1);
-            gte_stsxy3(&p->x0, &p->x1, &p->x2);
-            p->c0 = gMeshColor;
-            p->c1 = gMeshColor;
-            p->c2 = gMeshColor;
-            p->len = 9;
-            p->c0.cd = 0x34;
+            SetSemiTrans(poly, 1);
+            AddPrim(&gMeshOt[otz], poly);
+            poly = (PolyGT3 *)gPacket;
+            gPacket = (u8 *)(poly + 1);
+            gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
+            poly->c0 = gMeshColor;
+            poly->c1 = gMeshColor;
+            poly->c2 = gMeshColor;
+            poly->len = 9;
+            poly->c0.cd = 0x34;
             if (gMeshColor.cd & 2) {
-                SetSemiTrans(p, 1);
+                SetSemiTrans(poly, 1);
             } else {
-                SetSemiTrans(p, 0);
+                SetSemiTrans(poly, 0);
             }
-            *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
-            *(u32 *)&p->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
-            *(u16 *)&p->uv2 = uv2;
+            *(u32 *)&poly->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+            *(u32 *)&poly->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
+            *(u16 *)&poly->uv2 = uv2;
         }
     }
-    AddPrim(&gMeshOt[otz], p);
+    AddPrim(&gMeshOt[otz], poly);
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
@@ -513,91 +513,91 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
-    SVECTOR *s;
-    SVECTOR *d0, *d1, *d2, *d3;
+    SVECTOR *vert;
+    SVECTOR *slot0, *slot1, *slot2, *slot3;
     s32 pos, n, k, col, col2;
-    u32 a, b;
-    u16 f0, f1;
-    s16 i0, i1, i2, i3, j0, j1, j2, j3;
+    u32 word0, word1;
+    u16 clutAdd, tpageAdd;
+    s16 next0, next1, next2, next3, index0, index1, index2, index3;
 
     pos = 0;
     n = count;
-    b = p[0].b;
-    a = p[0].a;
-    i2 = a;
-    i3 = a >> 16;
-    f0 = b & 1;
-    f1 = (b >> 16) & 1;
-    i0 = (s16)b >> 1;
-    i1 = (s16)(b >> 16) >> 1;
+    word1 = p[0].b;
+    word0 = p[0].a;
+    next2 = word0;
+    next3 = word0 >> 16;
+    clutAdd = word1 & 1;
+    tpageAdd = (word1 >> 16) & 1;
+    next0 = (s16)word1 >> 1;
+    next1 = (s16)(word1 >> 16) >> 1;
     while (n != 0) {
-        j0 = i0;
-        j1 = i1;
-        j2 = i2;
-        j3 = i3;
-        gMeshClutAdd = f0;
-        gMeshTPageAdd = f1;
-        if (j0 < 0) {
-            v0 = *(SVECTOR *)((u8 *)cache + ((pos + j0) & 0xF8));
+        index0 = next0;
+        index1 = next1;
+        index2 = next2;
+        index3 = next3;
+        gMeshClutAdd = clutAdd;
+        gMeshTPageAdd = tpageAdd;
+        if (index0 < 0) {
+            v0 = *(SVECTOR *)((u8 *)cache + ((pos + index0) & 0xF8));
         } else {
-            s = (SVECTOR *)((u8 *)verts + j0);
-            s->pad = j0;
-            v0 = *s;
+            vert = (SVECTOR *)((u8 *)verts + index0);
+            vert->pad = index0;
+            v0 = *vert;
         }
-        if (j1 < 0) {
-            k = j1 + 8;
+        if (index1 < 0) {
+            k = index1 + 8;
             v1 = *(SVECTOR *)((u8 *)cache + ((pos + k) & 0xF8));
         } else {
-            s = (SVECTOR *)((u8 *)verts + j1);
-            s->pad = j1;
-            v1 = *s;
+            vert = (SVECTOR *)((u8 *)verts + index1);
+            vert->pad = index1;
+            v1 = *vert;
         }
-        if (j2 < 0) {
-            k = j2 + 16;
+        if (index2 < 0) {
+            k = index2 + 16;
             v2 = *(SVECTOR *)((u8 *)cache + ((pos + k) & 0xF8));
         } else {
-            s = (SVECTOR *)((u8 *)verts + j2);
-            s->pad = j2;
-            v2 = *s;
+            vert = (SVECTOR *)((u8 *)verts + index2);
+            vert->pad = index2;
+            v2 = *vert;
         }
-        if (j3 < 0) {
-            k = j3 + 24;
+        if (index3 < 0) {
+            k = index3 + 24;
             v3 = *(SVECTOR *)((u8 *)cache + ((pos + k) & 0xF8));
         } else {
-            s = (SVECTOR *)((u8 *)verts + j3);
-            s->pad = j3;
-            v3 = *s;
+            vert = (SVECTOR *)((u8 *)verts + index3);
+            vert->pad = index3;
+            v3 = *vert;
         }
         if (n >= 2) {
-            b = p[1].b;
-            a = p[1].a;
-            i2 = a;
-            i3 = a >> 16;
-            f0 = b & 1;
-            f1 = (b >> 16) & 1;
-            i0 = (s16)b >> 1;
-            i1 = (s16)(b >> 16) >> 1;
+            word1 = p[1].b;
+            word0 = p[1].a;
+            next2 = word0;
+            next3 = word0 >> 16;
+            clutAdd = word1 & 1;
+            tpageAdd = (word1 >> 16) & 1;
+            next0 = (s16)word1 >> 1;
+            next1 = (s16)(word1 >> 16) >> 1;
         }
-        d0 = (SVECTOR *)((u8 *)cache + ((pos) & 0xF8));
-        d1 = (SVECTOR *)((u8 *)cache + ((pos + 8) & 0xF8));
-        d2 = (SVECTOR *)((u8 *)cache + ((pos + 16) & 0xF8));
-        d3 = (SVECTOR *)((u8 *)cache + ((pos + 24) & 0xF8));
-        *d0 = v0;
-        *d1 = v1;
-        *d2 = v2;
-        *d3 = v3;
+        slot0 = (SVECTOR *)((u8 *)cache + ((pos) & 0xF8));
+        slot1 = (SVECTOR *)((u8 *)cache + ((pos + 8) & 0xF8));
+        slot2 = (SVECTOR *)((u8 *)cache + ((pos + 16) & 0xF8));
+        slot3 = (SVECTOR *)((u8 *)cache + ((pos + 24) & 0xF8));
+        *slot0 = v0;
+        *slot1 = v1;
+        *slot2 = v2;
+        *slot3 = v3;
         pos += 32;
         n--;
         col2 = p->col2;
-        j0 = v0.pad;
-        j1 = v1.pad;
-        j2 = v2.pad;
-        j3 = v3.pad;
+        index0 = v0.pad;
+        index1 = v1.pad;
+        index2 = v2.pad;
+        index3 = v3.pad;
         col = p->col;
-        c0 = *(CVECTOR *)((u8 *)cols + (j0 >> 1));
-        c1 = *(CVECTOR *)((u8 *)cols + (j1 >> 1));
-        c2 = *(CVECTOR *)((u8 *)cols + (j2 >> 1));
-        c3 = *(CVECTOR *)((u8 *)cols + (j3 >> 1));
+        c0 = *(CVECTOR *)((u8 *)cols + (index0 >> 1));
+        c1 = *(CVECTOR *)((u8 *)cols + (index1 >> 1));
+        c2 = *(CVECTOR *)((u8 *)cols + (index2 >> 1));
+        c3 = *(CVECTOR *)((u8 *)cols + (index3 >> 1));
         drawQuad(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
         p++;
     }
@@ -610,7 +610,7 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     Point sxy[4];
     s32 sz[4];
     s32 flg, otz;
-    PolyGT4 *p;
+    PolyGT4 *poly;
 
     gte_ldv3(a, b, c);
     gte_rtpt();
@@ -627,12 +627,12 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     }
     gte_stflg(&flg);
     if (flg < 0) return;
-    p = (PolyGT4 *)gPacket;
-    gPacket = (u8 *)(p + 1);
-    *(s32 *)&p->x0 = *(s32 *)&sxy[0];
-    *(s32 *)&p->x1 = *(s32 *)&sxy[1];
-    *(s32 *)&p->x2 = *(s32 *)&sxy[2];
-    gte_stsxy(&p->x3);
+    poly = (PolyGT4 *)gPacket;
+    gPacket = (u8 *)(poly + 1);
+    *(s32 *)&poly->x0 = *(s32 *)&sxy[0];
+    *(s32 *)&poly->x1 = *(s32 *)&sxy[1];
+    *(s32 *)&poly->x2 = *(s32 *)&sxy[2];
+    gte_stsxy(&poly->x3);
     if (gMeshColor.cd & 0x10) {
         gte_stsz3c(sz);
         otz = sz[0];
@@ -649,59 +649,59 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     }
     otz >>= gDepthShift;
     if (otz >> (0xE - gDepthShift)) return;
-    p->c0 = gMeshColor;
-    p->c1 = gMeshColor;
-    p->c2 = gMeshColor;
-    p->c3 = gMeshColor;
-    p->len = 0xC;
-    p->c0.cd = 0x3C;
+    poly->c0 = gMeshColor;
+    poly->c1 = gMeshColor;
+    poly->c2 = gMeshColor;
+    poly->c3 = gMeshColor;
+    poly->len = 0xC;
+    poly->c0.cd = 0x3C;
     if (gMeshColor.cd & 2) {
-        SetSemiTrans(p, 1);
+        SetSemiTrans(poly, 1);
     } else {
-        SetSemiTrans(p, 0);
+        SetSemiTrans(poly, 0);
     }
-    *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
-    *(u32 *)&p->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
-    *(u16 *)&p->uv2 = uv2;
-    *(u16 *)&p->uv3 = uv2 >> 16;
+    *(u32 *)&poly->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+    *(u32 *)&poly->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
+    *(u16 *)&poly->uv2 = uv2;
+    *(u16 *)&poly->uv3 = uv2 >> 16;
     if (gMeshColor.cd & 0x60) {
-        p->uv0.u = (s8)n0->r - 0x80;
-        p->uv0.v = (s8)n0->g - 0x80;
-        p->uv1.u = (s8)n1->r - 0x80;
-        p->uv1.v = (s8)n1->g - 0x80;
-        p->uv2.u = (s8)n2->r - 0x80;
-        p->uv2.v = (s8)n2->g - 0x80;
-        p->uv3.u = (s8)n3->r - 0x80;
-        p->uv3.v = (s8)n3->g - 0x80;
+        poly->uv0.u = (s8)n0->r - 0x80;
+        poly->uv0.v = (s8)n0->g - 0x80;
+        poly->uv1.u = (s8)n1->r - 0x80;
+        poly->uv1.v = (s8)n1->g - 0x80;
+        poly->uv2.u = (s8)n2->r - 0x80;
+        poly->uv2.v = (s8)n2->g - 0x80;
+        poly->uv3.u = (s8)n3->r - 0x80;
+        poly->uv3.v = (s8)n3->g - 0x80;
         if (!(gMeshColor.cd & 0x80)) {
-            p->uv1.c = ((gMeshColor.cd & 0xC) << 3) | 0x97;
-            p->uv0.c = 0x3AD0;
+            poly->uv1.c = ((gMeshColor.cd & 0xC) << 3) | 0x97;
+            poly->uv0.c = 0x3AD0;
         }
         if (gMeshColor.cd & 0x40) {
-            SetSemiTrans(p, 1);
-            AddPrim(&gMeshOt[otz], p);
-            p = (PolyGT4 *)gPacket;
-            gPacket = (u8 *)(p + 1);
-            *(s32 *)&p->x0 = *(s32 *)&sxy[0];
-            *(s32 *)&p->x1 = *(s32 *)&sxy[1];
-            *(s32 *)&p->x2 = *(s32 *)&sxy[2];
-            gte_stsxy(&p->x3);
-            p->c0 = gMeshColor;
-            p->c1 = gMeshColor;
-            p->c2 = gMeshColor;
-            p->c3 = gMeshColor;
-            p->len = 0xC;
-            p->c0.cd = 0x3C;
+            SetSemiTrans(poly, 1);
+            AddPrim(&gMeshOt[otz], poly);
+            poly = (PolyGT4 *)gPacket;
+            gPacket = (u8 *)(poly + 1);
+            *(s32 *)&poly->x0 = *(s32 *)&sxy[0];
+            *(s32 *)&poly->x1 = *(s32 *)&sxy[1];
+            *(s32 *)&poly->x2 = *(s32 *)&sxy[2];
+            gte_stsxy(&poly->x3);
+            poly->c0 = gMeshColor;
+            poly->c1 = gMeshColor;
+            poly->c2 = gMeshColor;
+            poly->c3 = gMeshColor;
+            poly->len = 0xC;
+            poly->c0.cd = 0x3C;
             if (gMeshColor.cd & 2) {
-                SetSemiTrans(p, 1);
+                SetSemiTrans(poly, 1);
             } else {
-                SetSemiTrans(p, 0);
+                SetSemiTrans(poly, 0);
             }
-            *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
-            *(u32 *)&p->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
-            *(u16 *)&p->uv2 = uv2;
-            *(u16 *)&p->uv3 = uv2 >> 16;
+            *(u32 *)&poly->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+            *(u32 *)&poly->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
+            *(u16 *)&poly->uv2 = uv2;
+            *(u16 *)&poly->uv3 = uv2 >> 16;
         }
     }
-    AddPrim(&gMeshOt[otz], p);
+    AddPrim(&gMeshOt[otz], poly);
 }

@@ -349,13 +349,13 @@ void enctEquipmentAdd(u8 n) {
     s16 defense = 0;
     s16 magicDefense = 0;
     s16 evade = 0;
-    s32 fa = 0;
-    s32 fb = 0;
+    s32 immune0 = 0;
+    s32 immune1 = 0;
     Fighter *fighter = &gFighters[n];
     Character *character = &fighter->c;
-    FighterStats *st = &gFighters[n].stats;
+    FighterStats *stats = &gFighters[n].stats;
     s32 i = 0;
-    s32 m;
+    s32 aimPart;
     s16 v;
 
     for (; i < 3; i++) {
@@ -369,11 +369,11 @@ void enctEquipmentAdd(u8 n) {
             defense += fighter->items[i + 2].power;
             magicDefense += fighter->items[i + 2].magic;
             evade += fighter->items[i + 2].aim;
-            fa |= fighter->items[i + 2].immune0;
-            fb |= fighter->items[i + 2].immune1;
+            immune0 |= fighter->items[i + 2].immune0;
+            immune1 |= fighter->items[i + 2].immune1;
         }
-        st->hitsHarder |= fighter->items[i + 2].bonuses & 4;
-        st->takesLess |= fighter->items[i + 2].bonuses & 8;
+        stats->hitsHarder |= fighter->items[i + 2].bonuses & 4;
+        stats->takesLess |= fighter->items[i + 2].bonuses & 8;
         if (fighter->items[i + 2].bonuses & 0x80) {
             if (fighter->items[i + 2].power >= 0x50) {
                 gFighterBonuses[n].statusTime -= fighter->items[i + 2].power & 0x7F;
@@ -395,26 +395,26 @@ void enctEquipmentAdd(u8 n) {
             }
         }
     }
-    st->attack = fighter->items[0].power + attack;
-    st->defense = fighter->items[1].power + defense;
+    stats->attack = fighter->items[0].power + attack;
+    stats->defense = fighter->items[1].power + defense;
     v = fighter->items[0].aim + hit;
     if (v >= 100) {
         v = 99;
     }
-    m = v * 200 / 300;
-    st->hits[0] = third(character->accuracy) + m;
-    st->hits[1] = third(character->accuracy2) + m;
-    st->hits[2] = third(character->accuracy3) + m;
-    st->evade = evade + (character->agility + fighter->items[1].aim);
-    st->magic = fighter->items[0].magic + b5sum + 1;
-    st->magicDefense = fighter->items[1].magic + magicDefense + 1;
-    st->immune0 = character->immune0 | fighter->items[1].immune0 | fa;
-    st->immune1 = character->immune1 | fighter->items[1].immune1 | fb;
+    aimPart = v * 200 / 300;
+    stats->hits[0] = third(character->accuracy) + aimPart;
+    stats->hits[1] = third(character->accuracy2) + aimPart;
+    stats->hits[2] = third(character->accuracy3) + aimPart;
+    stats->evade = evade + (character->agility + fighter->items[1].aim);
+    stats->magic = fighter->items[0].magic + b5sum + 1;
+    stats->magicDefense = fighter->items[1].magic + magicDefense + 1;
+    stats->immune0 = character->immune0 | fighter->items[1].immune0 | immune0;
+    stats->immune1 = character->immune1 | fighter->items[1].immune1 | immune1;
     character->itemStatus |= fighter->items[0].status | fighter->items[1].status | fighter->items[2].status | fighter->items[3].status | fighter->items[4].status;
     character->itemStatus2 |= fighter->items[0].status2 | fighter->items[1].status2 | fighter->items[2].status2 | fighter->items[3].status2 | fighter->items[4].status2;
-    st->resists = fighter->items[1].immune1 | fb;
-    st->weaponKind = fighter->items[0].weaponKind & 0x1F;
-    st->percent[0] = st->percent[1] = st->percent[2] = st->percent[3] = st->percent[4] = st->percent[5] = 100;
+    stats->resists = fighter->items[1].immune1 | immune1;
+    stats->weaponKind = fighter->items[0].weaponKind & 0x1F;
+    stats->percent[0] = stats->percent[1] = stats->percent[2] = stats->percent[3] = stats->percent[4] = stats->percent[5] = 100;
 }
 
 /* BattleChar.flags when a fighter comes in. */
@@ -476,21 +476,21 @@ void enctEquipmentLookUp(u8 n) {
 
 /* Load a member of the party: texture, model, weapon. "who" is not used. */
 void enctLoadMember(u8 n, u8 who) {
-    MATRIX m1;
+    MATRIX pointMatrix;
     FighterState *state;
     Fighter *fighter;
     void *image;
     void *weapon;
-    void *q;
+    void *part;
     s32 size;
     s32 i;
     s32 id;
     Model *held;
     u8 cnt;
     u8 kind;
-    s32 *o;
+    s32 *entry;
     s32 len;
-    u8 c;
+    u8 battleParty;
     u32 w;
     Formation *form;
     void *dst;
@@ -531,11 +531,11 @@ void enctLoadMember(u8 n, u8 who) {
         v = image;
     } else {   /* two textures: the face for the panels, the body */
         archiveToPointers(image);
-        q = ((void **)image)[2];
-        imagesLoad(q, 1, 960, n * 32 + 256, 1, 0, n * 2 + 240);
-        q = ((void **)image)[1];
-        imagesLoad(q, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
-        v = q;
+        part = ((void **)image)[2];
+        imagesLoad(part, 1, 960, n * 32 + 256, 1, 0, n * 2 + 240);
+        part = ((void **)image)[1];
+        imagesLoad(part, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
+        v = part;
     }
     if (((ModelImage *)v)->color4Low != 0 || ((ModelImage *)v)->color4High != 0) {
         gModelHasEyes = 1;
@@ -544,11 +544,11 @@ void enctLoadMember(u8 n, u8 who) {
     if (fighter->c.weapon != 0) {   /* the file has a texture and a model for each kind of weapon */
         archiveToPointers(weapon);
         kind = gFighters[n].items[0].kind * 2 | 1;
-        o = (s32 *)(kind * 4 + (s32)weapon);
-        q = (void *)o[0];
-        timLoadAt(q, n * 16 + 384, 511, 384, n * 85 + 256);
-        q = (void *)o[1];
-        len = o[2] - (s32)q;
+        entry = (s32 *)(kind * 4 + (s32)weapon);
+        part = (void *)entry[0];
+        timLoadAt(part, n * 16 + 384, 511, 384, n * 85 + 256);
+        part = (void *)entry[1];
+        len = entry[2] - (s32)part;
         len += 3;
         len &= ~3;
         v = state->model;
@@ -557,7 +557,7 @@ void enctLoadMember(u8 n, u8 who) {
         } while (0);
         state->weapon = dst;
         state->weaponSize = len;
-        memmove(dst, (void *)o[1], len);
+        memmove(dst, (void *)entry[1], len);
         size += len;
         enctFrame();
         memFree(weapon);
@@ -597,9 +597,9 @@ void enctLoadMember(u8 n, u8 who) {
         modelSetClut(held, n * 16 + 384, 511);
         held->uvAdd = n * 85 * 256;
         modelApplyUvAdd(held);
-        c = gBattleParty[n];
+        battleParty = gBattleParty[n];
         /* its name: the number of the character, two digits (FAKE: w) */
-        resourceWrapIn(gFighterFiles[n], 0xE, (c / 10 & 0xFF) + (w = (((c % 10 & 0xFF) + '0') << 8) + '0'), held);
+        resourceWrapIn(gFighterFiles[n], 0xE, (battleParty / 10 & 0xFF) + (w = (((battleParty % 10 & 0xFF) + '0') << 8) + '0'), held);
         state->weaponDrawn = 1;
     }
     state->actor->rot.vx = 0;
@@ -629,7 +629,7 @@ void enctLoadMember(u8 n, u8 who) {
     actorWorldMatrices(state->actor);
     actorGetBox(state->actor, &state->actor->min, &state->actor->max);
     actorUpdateMatrices(state->actor);
-    actorAttachPoint(state->actor, 11, &gFighters[n].s.middle, &m1);
+    actorAttachPoint(state->actor, 11, &gFighters[n].s.middle, &pointMatrix);
     if (!(gPartyKind & 1)) {
         gBattleChars[n].flags |= 0x1000;
     } else if (fighter->c.maxHp >= 1000) {
@@ -678,7 +678,7 @@ void enctMonsterMemory(void) {
     void *weapons[4];
     u8 any = 0;
     s32 i, j, n, k;
-    MonsterData *e;
+    MonsterData *data;
 
     if (gEncounter != ENCOUNTER_SERGE) {
         gMonsterMemorySize = 0;
@@ -686,13 +686,13 @@ void enctMonsterMemory(void) {
         for (i = 0; i < 3; i++) {
             files[i] = 0;
             if (gMonsterKinds[i] != 0xFF) {
-                e = gMonsterTable;
-                e += gMonsterKinds[i];
-                gMonsterMemorySize = (gMonsterMemorySize + fileSize(e->portrait * 3 + 3) + 3) & ~3;
-                if (e->weapon != 0) {
-                    if (e->weaponFile) {
-                        files[i] = e->weaponFile;
-                        gMonsterMemorySize += fileSize(e->weaponFile + FILE_WEAPON);
+                data = gMonsterTable;
+                data += gMonsterKinds[i];
+                gMonsterMemorySize = (gMonsterMemorySize + fileSize(data->portrait * 3 + 3) + 3) & ~3;
+                if (data->weapon != 0) {
+                    if (data->weaponFile) {
+                        files[i] = data->weaponFile;
+                        gMonsterMemorySize += fileSize(data->weaponFile + FILE_WEAPON);
                         any = 1;
                         for (j = 0; j < gMonsterKindCounts[i]; j++) {
                             gMonsterMemorySize += 0xB8;
@@ -757,7 +757,7 @@ s32 enctTextureSize(u8 *tim, u8 lines) {
 /* Load a monster into place n: id is its kind, slot which of the three kinds that is, load: the
  * first of its kind. The result is 0 if there would be too much to draw: then it stays away. */
 s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
-    MATRIX m1;
+    MATRIX pointMatrix;
     s32 out;
     void *image;
     s32 size;
@@ -767,14 +767,14 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
     u8 ret;
     u8 setStats;
     u8 wait;
-    void *q;
+    void *part;
     u8 *first;
     void *dst;
     s32 len;
     void *v;
     s32 i;
     s32 num;
-    s32 *o;
+    s32 *entry;
     u8 kind;
     u8 none;
     FighterState *state;
@@ -876,13 +876,13 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         }
         if (gEncounter == ENCOUNTER_SERGE) {
             archiveToPointers(image);
-            q = ((void **)image)[1];
-            imagesLoad(q, 1, gTextureColumn * 64 + 832, gTextureLine, 1, 0, slot * 2 + 246);
+            part = ((void **)image)[1];
+            imagesLoad(part, 1, gTextureColumn * 64 + 832, gTextureLine, 1, 0, slot * 2 + 246);
             gMonsterTextures[slot * 2].x = gTextureColumn * 64 + 832;
             gMonsterTextures[slot * 2].y = gTextureLine;
             gMonsterTextures[slot * 2 + 1].x = 0;
             gMonsterTextures[slot * 2 + 1].y = slot * 2 + 246;
-            v = q;
+            v = part;
             file = image;
             image = v;
         } else {
@@ -903,11 +903,11 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             setStats = 0;
             archiveToPointers(weapon);
             kind = gFighters[n].items[0].kind * 2 | 1;
-            o = (s32 *)(kind * 4 + (s32)weapon);
-            q = (void *)o[0];
-            timLoadAt(q, 0, slot * 2 + 247, 416, slot * 85 + 256);
-            q = (void *)o[1];
-            len = o[2] - (s32)q;
+            entry = (s32 *)(kind * 4 + (s32)weapon);
+            part = (void *)entry[0];
+            timLoadAt(part, 0, slot * 2 + 247, 416, slot * 85 + 256);
+            part = (void *)entry[1];
+            len = entry[2] - (s32)part;
             len += 3;
             len &= ~3;
             v = state->model;
@@ -916,7 +916,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             state->weapon = dst;
             state->weaponSize = len;
             gLastWeapon = dst;
-            memmove(state->weapon, (void *)o[1], len);
+            memmove(state->weapon, (void *)entry[1], len);
             enctFrame();
             memFree(weapon);
         }
@@ -1024,7 +1024,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         actorWorldMatrices(state->actor);
         actorGetBox(state->actor, &state->actor->min, &state->actor->max);
         actorUpdateMatrices(state->actor);
-        actorAttachPoint(state->actor, 11, &gFighters[n].s.middle, &m1);
+        actorAttachPoint(state->actor, 11, &gFighters[n].s.middle, &pointMatrix);
         gBattleChars[n].model |= 0x8000;
         gBattleChars[n].flags &= ~0x1000;
         gStartFighters = gTakingPart |= fighterBit(n);
@@ -1094,46 +1094,46 @@ void enctLoadMonsters(void) {
 
 /* Load the tables. */
 void enctLoadTables(void) {
-    void *p1, *p2, *p3, *p4, *p5, *p6, *p7, *p8;
+    void *equipmentTable, *monsterTable, *formations, *formationGroups, *fieldTable, *battleTexts, *stealFile, *battleElements;
 
     fileSetDirectory(6);
     gTakingPart = 0;
     gFighterCount = 0;
-    p1 = memAlloc(fileSize(FILE_EQUIPMENT), 1, 3);
-    gEquipmentTable = p1;
+    equipmentTable = memAlloc(fileSize(FILE_EQUIPMENT), 1, 3);
+    gEquipmentTable = equipmentTable;
     gFileLoads[0].file = FILE_EQUIPMENT;
-    gFileLoads[0].dst = p1;
-    p2 = memAlloc(fileSize(FILE_MONSTERS), 1, 3);
-    gMonsterTable = p2;
+    gFileLoads[0].dst = equipmentTable;
+    monsterTable = memAlloc(fileSize(FILE_MONSTERS), 1, 3);
+    gMonsterTable = monsterTable;
     gFileLoads[1].file = FILE_MONSTERS;
-    gFileLoads[1].dst = p2;
-    p3 = memAlloc(fileSize(FILE_FORMATIONS), 1, 3);
-    gFormationNow = p3;
+    gFileLoads[1].dst = monsterTable;
+    formations = memAlloc(fileSize(FILE_FORMATIONS), 1, 3);
+    gFormationNow = formations;
     gFileLoads[2].file = FILE_FORMATIONS;
-    gFileLoads[2].dst = p3;
-    p4 = memAlloc(fileSize(FILE_GROUPS), 1, 3);
-    gFormationGroups = p4;
+    gFileLoads[2].dst = formations;
+    formationGroups = memAlloc(fileSize(FILE_GROUPS), 1, 3);
+    gFormationGroups = formationGroups;
     gFileLoads[3].file = FILE_GROUPS;
-    gFileLoads[3].dst = p4;
-    p5 = memAlloc(fileSize(FILE_FIELDS), 1, 3);
-    gFieldTable = p5;
+    gFileLoads[3].dst = formationGroups;
+    fieldTable = memAlloc(fileSize(FILE_FIELDS), 1, 3);
+    gFieldTable = fieldTable;
     gFileLoads[4].file = FILE_FIELDS;
-    gFileLoads[4].dst = p5;
+    gFileLoads[4].dst = fieldTable;
     memNameNext(gMemNameTables2);
-    p6 = memAlloc(fileSize(FILE_TEXTS), 0, 3);
-    gBattleTexts = p6;
+    battleTexts = memAlloc(fileSize(FILE_TEXTS), 0, 3);
+    gBattleTexts = battleTexts;
     gFileLoads[5].file = FILE_TEXTS;
-    gFileLoads[5].dst = p6;
+    gFileLoads[5].dst = battleTexts;
     memNameNext(gMemNameTables3);
-    p7 = memAlloc(fileSize(0x8D), 0, 3);
-    gStealFile = (s32)p7;
+    stealFile = memAlloc(fileSize(0x8D), 0, 3);
+    gStealFile = (s32)stealFile;
     gFileLoads[6].file = 0x8D;
-    gFileLoads[6].dst = p7;
+    gFileLoads[6].dst = stealFile;
     memNameNext(gMemNameTables);
-    p8 = memAlloc(fileSize(FILE_ELEMENTS), 0, 3);
-    gBattleElements = p8;
+    battleElements = memAlloc(fileSize(FILE_ELEMENTS), 0, 3);
+    gBattleElements = battleElements;
     gFileLoads[7].file = FILE_ELEMENTS;
-    gFileLoads[7].dst = p8;
+    gFileLoads[7].dst = battleElements;
     gFileLoads[8].file = 0;
     gFileLoads[8].dst = 0;
     fileListLoad(gFileLoads, 0x80);
@@ -1145,29 +1145,29 @@ void enctLoadTables(void) {
 void enctLoadParty(void) {
     u8 who[8], place[8], usual[8];
     s32 names[8];
-    s32 i, j, n, name, v, m;
-    u8 f;
+    s32 i, j, n, name, v, tried;
+    u8 isThere;
 
-    f = 1;
+    isThere = 1;
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 80; j++) {
             gGridSource[0][i * 80 + j] = 0xFF;
         }
         if (gEncounter == ENCOUNTER_SERGE && i != 0) {
-            f = 0;
+            isThere = 0;
         }
-        if (f) {
+        if (isThere) {
             memNameNext(gMemNameParty);
             gFighterFiles[i] = memAlloc(0x10, 0, 3);
         }
     }
-    f = 1;
+    isThere = 1;
     for (i = 0; i < 3; i++) {
         memNameNext(gMemNameChar);
         if (gEncounter == ENCOUNTER_SERGE && i != 0) {
-            f = 0;
+            isThere = 0;
         }
-        if (f) {
+        if (isThere) {
             gFighterLoad.models[i] = gFighters[i].s.model = memAlloc(0x12000, 0, 3);
             switch (i) {
             case 0:
@@ -1192,17 +1192,17 @@ void enctLoadParty(void) {
     for (i = 0; i < 2; i++) {
         for (j = i + 1; j < 3; j++) {
             if (who[j] < who[i]) {
-                s32 q;
+                s32 swap;
 
-                q = who[i];
+                swap = who[i];
                 who[i] = who[j];
-                who[j] = q;
-                q = place[i];
+                who[j] = swap;
+                swap = place[i];
                 place[i] = place[j];
-                place[j] = q;
-                q = usual[i];
+                place[j] = swap;
+                swap = usual[i];
                 usual[i] = usual[j];
-                usual[j] = q;
+                usual[j] = swap;
             }
         }
     }
@@ -1216,7 +1216,7 @@ void enctLoadParty(void) {
             }
             cameraScriptStop();
             name = NAME_PLI0;
-            for (m = 0, n = 0; m != 8; m++) {
+            for (tried = 0, n = 0; tried != 8; tried++) {
                 if (resourceFind(0x10, name) != 0) {
                     names[n] = name;
                     n++;
@@ -1314,17 +1314,17 @@ void enctFillGridClosed(u8 n) {
 /* Set a fighter to the data of a monster. */
 void enctSetMonster(u8 n, u8 monster) {
     Fighter *fighter;
-    MonsterData *q;
+    MonsterData *data;
 
     enctFrameBegin();
     fighter = &gFighters[n];
-    q = gMonsterTable;
-    q += monster;
-    gMonsterNow = q;
+    data = gMonsterTable;
+    data += monster;
+    gMonsterNow = data;
     bzero(fighter, 0x16C);
     enctFrameEnd();
     enctFrameBegin();
-    memmove(fighter, q, sizeof(MonsterData));
+    memmove(fighter, data, sizeof(MonsterData));
     if (gSave.story[0x3F] == 0) {
         fighter->c.hp = fighter->c.maxHp;
     } else if (gEncounter != ENCOUNTER_SERGE) {   /* New Game+: twice the HP */
@@ -1636,8 +1636,8 @@ void enctClearFighters(void) {
 /* Set the variables of the battle when everything is loaded. */
 void enctSetVariables(void) {
     s32 i, j, k, n;
-    u8 *p, *q;
-    s32 a;
+    u8 *nameText, *names;
+    s32 swap;
     u8 unused[8];   /* FAKE: for the size of the stack */
 
     gFighterLoad.slot = 0xFF;
@@ -1696,10 +1696,10 @@ void enctSetVariables(void) {
             for (k = 0; gCombinedNames[0][k]; k++) {
             }
             for (n = 0; n < 3; n++) {
-                q = (u8 *)&gTextArchive + gTextArchive.offsets[4];
-                p = q + *(u16 *)(q + n * 2 + 0x18E);
-                for (j = 0; j < 7; j++, p++) {
-                    gCombinedNames[0][k + n * 12 + j] = *p;
+                names = (u8 *)&gTextArchive + gTextArchive.offsets[4];
+                nameText = names + *(u16 *)(names + n * 2 + 0x18E);
+                for (j = 0; j < 7; j++, nameText++) {
+                    gCombinedNames[0][k + n * 12 + j] = *nameText;
                 }
             }
         }
@@ -1713,12 +1713,12 @@ void enctSetVariables(void) {
         for (i = 0; i < 2; i++) {
             for (j = i + 1; j < 3; j++) {
                 if (gLynxCharacters[j] < gLynxCharacters[i]) {
-                    a = gLynxCharacters[i];
+                    swap = gLynxCharacters[i];
                     gLynxCharacters[i] = gLynxCharacters[j];
-                    gLynxCharacters[j] = a;
-                    a = gLynxWeapons[i];
+                    gLynxCharacters[j] = swap;
+                    swap = gLynxWeapons[i];
                     gLynxWeapons[i] = gLynxWeapons[j];
-                    gLynxWeapons[j] = a;
+                    gLynxWeapons[j] = swap;
                 }
             }
         }
@@ -1845,27 +1845,27 @@ const char gEnctPcFile[40] = "c:\\work\\cdrom\\battle\\effects\\enct.prd\0e\3";
 s32 enctOpening(void) {
     gActorsFromTop = 1;
     if (gDevMachine == 0) {
-        void **d = (void **)&gOpeningFile;
-        void *p = gEnctEffect;
+        void **dst = (void **)&gOpeningFile;
+        void *enctEffect = gEnctEffect;
 
-        *d = p;
-        fileOpen(p);
-        fileUseAll(p);
-        fileMakeAll(p);
+        *dst = enctEffect;
+        fileOpen(enctEffect);
+        fileUseAll(enctEffect);
+        fileMakeAll(enctEffect);
     } else {
-        void *q;
-        s32 fd, n;
+        void *buf;
+        s32 pcFile, n;
 
-        fd = PCopen((char *)gEnctPcFile, 0, 0);
-        n = PClseek(fd, 0, 2);
-        q = toolsAlloc(n);
-        PClseek(fd, 0, 0);
-        PCread(fd, q, n);
-        PCclose(fd);
-        gOpeningFile = q;
-        fileOpen(q);
-        fileUseAll(q);
-        fileMakeAll(q);
+        pcFile = PCopen((char *)gEnctPcFile, 0, 0);
+        n = PClseek(pcFile, 0, 2);
+        buf = toolsAlloc(n);
+        PClseek(pcFile, 0, 0);
+        PCread(pcFile, buf, n);
+        PCclose(pcFile);
+        gOpeningFile = buf;
+        fileOpen(buf);
+        fileUseAll(buf);
+        fileMakeAll(buf);
     }
     gActorsFromTop = 0;
     cameraSetLens(0x200);

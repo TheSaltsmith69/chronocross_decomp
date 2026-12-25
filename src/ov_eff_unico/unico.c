@@ -75,17 +75,17 @@ BattleChar *replacedTarget(s32 index) {
 void programStart(void) {
     SVECTOR v;
     s32 unused[6];
-    VECTOR d, q;
-    MATRIX m;
+    VECTOR delta, squares;
+    MATRIX matrix;
     s32 b = 0x7FFF;
     s32 i, r;
-    BattleChar *c, *bc;
+    BattleChar *who, *sameWho;
 
-    charPlace(&m, 0x19, 0);
+    charPlace(&matrix, 0x19, 0);
     gNewTargetCount = 0;
-    v.vx = m.t[0];
-    v.vy = m.t[1];
-    v.vz = m.t[2];
+    v.vx = matrix.t[0];
+    v.vy = matrix.t[1];
+    v.vz = matrix.t[2];
     gOldTargetFinder = gTargetFinder;
     gOldCasterFinder = gCasterFinder;
     while (lookupTarget(gNewTargetCount) != 0) {
@@ -93,19 +93,19 @@ void programStart(void) {
         gNewTargetCount++;
     }
     i = 0;
-    while ((c = lookupChar(i++)) != 0) {
-        d.vx = v.vx - c->pos.vx;
-        d.vy = v.vy - c->pos.vy;
-        d.vz = v.vz - c->pos.vz;
-        Square0(&d, &q);
-        r = SquareRoot0(q.vx + q.vy + q.vz);
+    while ((who = lookupChar(i++)) != 0) {
+        delta.vx = v.vx - who->pos.vx;
+        delta.vy = v.vy - who->pos.vy;
+        delta.vz = v.vz - who->pos.vz;
+        Square0(&delta, &squares);
+        r = SquareRoot0(squares.vx + squares.vy + squares.vz);
         if (r < b) {
             b = r;
-            bc = c;
+            sameWho = who;
         }
     }
     gNewCasterCount = 1;
-    gNewCasters[0] = *bc;
+    gNewCasters[0] = *sameWho;
     setTargetFinder(replacedTarget);
     setCasterFinder(replacedCaster);
     toolsAddCommands(gEffectCommands);

@@ -6,14 +6,14 @@
 /* The element shop: set up the frame buffers, find the resources and run it. */
 void shopMain(s32 mode) {
     Resource *res;
-    DRAWENV *d1;
+    DRAWENV *draw;
 
     gShopNumber = mode;
     gPauseAllowed = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
-    d1 = &gDrawBuffers[1].draw;
-    SetDefDrawEnv(d1, 0, 0, 0x200, 0x1C0);
+    draw = &gDrawBuffers[1].draw;
+    SetDefDrawEnv(draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x200, 0x1C0);
     gDrawBuffers[1].disp.screen.w = gDrawBuffers[0].disp.screen.w = 0x100;
     gDrawBuffers[1].disp.screen.h = gDrawBuffers[0].disp.screen.h = 0xD8;
@@ -26,9 +26,9 @@ void shopMain(s32 mode) {
     gDrawBuffers[0].draw.r0 = 0x48;
     gDrawBuffers[0].draw.g0 = 0x40;
     gDrawBuffers[0].draw.b0 = 0x38;
-    d1->r0 = 0x48;
-    d1->g0 = 0x40;
-    d1->b0 = 0x38;
+    draw->r0 = 0x48;
+    draw->g0 = 0x40;
+    draw->b0 = 0x38;
     packetBuffersMake(0xBB80, 0);
     res = 0;
     while ((res = resourceFindNext(res, 0xE, 0x6F636564)) != 0) { /* "deco" */
@@ -79,14 +79,14 @@ void shopMain(s32 mode) {
 /* The trader, as shopMain. */
 void traderMain(s32 mode) {
     Resource *res;
-    DRAWENV *d1;
+    DRAWENV *draw;
 
     gShopNumber = mode;
     gPauseAllowed = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
-    d1 = &gDrawBuffers[1].draw;
-    SetDefDrawEnv(d1, 0, 0, 0x200, 0x1C0);
+    draw = &gDrawBuffers[1].draw;
+    SetDefDrawEnv(draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x200, 0x1C0);
     gDrawBuffers[1].disp.screen.w = gDrawBuffers[0].disp.screen.w = 0x100;
     gDrawBuffers[1].disp.screen.h = gDrawBuffers[0].disp.screen.h = 0xD8;
@@ -99,9 +99,9 @@ void traderMain(s32 mode) {
     gDrawBuffers[0].draw.r0 = 0x48;
     gDrawBuffers[0].draw.g0 = 0x40;
     gDrawBuffers[0].draw.b0 = 0x38;
-    d1->r0 = 0x48;
-    d1->g0 = 0x40;
-    d1->b0 = 0x38;
+    draw->r0 = 0x48;
+    draw->g0 = 0x40;
+    draw->b0 = 0x38;
     packetBuffersMake(0xBB80, 0);
     res = 0;
     while ((res = resourceFindNext(res, 0xE, 0x6F636564)) != 0) { /* "deco" */
@@ -152,14 +152,14 @@ void traderMain(s32 mode) {
 /* The smith, as shopMain. */
 void smithMain(s32 mode) {
     Resource *res;
-    DRAWENV *d1;
+    DRAWENV *draw;
 
     gShopNumber = mode;
     gPauseAllowed = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
-    d1 = &gDrawBuffers[1].draw;
-    SetDefDrawEnv(d1, 0, 0, 0x200, 0x1C0);
+    draw = &gDrawBuffers[1].draw;
+    SetDefDrawEnv(draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x200, 0x1C0);
     gDrawBuffers[1].disp.screen.w = gDrawBuffers[0].disp.screen.w = 0x100;
     gDrawBuffers[1].disp.screen.h = gDrawBuffers[0].disp.screen.h = 0xD8;
@@ -172,9 +172,9 @@ void smithMain(s32 mode) {
     gDrawBuffers[0].draw.r0 = 0x48;
     gDrawBuffers[0].draw.g0 = 0x40;
     gDrawBuffers[0].draw.b0 = 0x38;
-    d1->r0 = 0x48;
-    d1->g0 = 0x40;
-    d1->b0 = 0x38;
+    draw->r0 = 0x48;
+    draw->g0 = 0x40;
+    draw->b0 = 0x38;
     packetBuffersMake(0xBB80, 0);
     res = 0;
     while ((res = resourceFindNext(res, 0xE, 0x6F636564)) != 0) { /* "deco" */
@@ -258,7 +258,7 @@ void shopDrawDone(void) {
 /* The element shop's main loop. */
 void shopLoop(s32 mode) {
     s32 unused[2]; /* FAKE: unused stack slot */
-    MATRIX m = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0x1F4, 0x200 } };
+    MATRIX matrix = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0x1F4, 0x200 } };
 
     void (*cb)(void);
     s32 n = 0;
@@ -288,7 +288,7 @@ void shopLoop(s32 mode) {
         gOt = gShopBuffer->ot;
         gOtFront = gShopBuffer->ot;
         dbgSetOt(gShopBuffer->ot + 2);
-        cameraUse(&m);
+        cameraUse(&matrix);
         frameUpdate();
         shopDrawBackground(gOt + 0xFF);
         if (k != 6) {
@@ -420,29 +420,29 @@ s32 shopPrice(s32 n) {
 
 /* Fill gShopUsedBy: how many of an element each character uses. */
 void shopFillUsed(s32 item, Element *element) {
-    s32 i, *p;
+    s32 i, *usedBy;
 
     i = 0;
-    p = gShopUsedBy;
+    usedBy = gShopUsedBy;
     do {
-        *p++ = shopCountInGrid(i, item, element);
+        *usedBy++ = shopCountInGrid(i, item, element);
         i++;
     } while (i < 0x2C);
 }
 
 /* Add them up. */
 s32 shopSumUsed(void) {
-    s32 i, sum, *p;
+    s32 i, sum, *usedBy;
 
     sum = 0;
     i = 0;
-    p = gShopUsedBy;
+    usedBy = gShopUsedBy;
     do {
         if (charIsAvailable(i) != 0) {
-            sum += *p;
+            sum += *usedBy;
         }
         i++;
-        p++;
+        usedBy++;
     } while (i < 0x2C);
     gShopUsedCount = sum;
     return sum;
@@ -451,31 +451,31 @@ s32 shopSumUsed(void) {
 /* Take cnt of an element out of a character's grid. */
 void shopTakeFromGrid(s32 character, s32 item, Element *tbl, s32 cnt) {
     s32 n = 0;
-    s32 i, j, c;
-    u16 *p = gSave.chars[character].gridOpen;
-    u16 *q = gSave.chars[character].grid;
+    s32 i, j, uses;
+    u16 *gridOpen = gSave.chars[character].gridOpen;
+    u16 *grid = gSave.chars[character].grid;
 
     if (item != 0) {
         for (i = 0; i < 8; i++) {
             for (j = 0; j < 11; j++) {
-                if (cnt > 0 && ((p[i] >> j) & 1)) {
-                    if (!(q[n] & 0x4000) && (q[n] & 0x3FFF) == item) {
-                        if ((tbl[q[n] & 0x3FFF].flags & 0x30) == 0x10) {
-                            c = gridUsesGet(character, n);
-                            if (c >= cnt) {
-                                c -= cnt;
+                if (cnt > 0 && ((gridOpen[i] >> j) & 1)) {
+                    if (!(grid[n] & 0x4000) && (grid[n] & 0x3FFF) == item) {
+                        if ((tbl[grid[n] & 0x3FFF].flags & 0x30) == 0x10) {
+                            uses = gridUsesGet(character, n);
+                            if (uses >= cnt) {
+                                uses -= cnt;
                                 cnt = 0;
                             } else {
-                                cnt -= c;
-                                c = 0;
+                                cnt -= uses;
+                                uses = 0;
                             }
-                            gridUsesSet(character, n, c);
+                            gridUsesSet(character, n, uses);
                         } else {
-                            c = 0;
+                            uses = 0;
                             cnt--;
                         }
-                        if (c <= 0) {
-                            q[n] &= 0xC000;
+                        if (uses <= 0) {
+                            grid[n] &= 0xC000;
                         }
                     }
                     n++;
@@ -487,22 +487,22 @@ void shopTakeFromGrid(s32 character, s32 item, Element *tbl, s32 cnt) {
 
 /* Take out what was chosen on the page of the characters: the difference to gShopUsedBy. */
 void shopTakeFromAll(void) {
-    s32 i, d;
+    s32 i, tooMany;
 
     for (i = 0; i < 0x2C; i++) {
-        d = shopCountInGrid(i, shopChosen(), gShopElements) - gShopUsedBy[i];
-        shopTakeFromGrid(i, shopChosen(), gShopElements, d);
+        tooMany = shopCountInGrid(i, shopChosen(), gShopElements) - gShopUsedBy[i];
+        shopTakeFromGrid(i, shopChosen(), gShopElements, tooMany);
     }
 }
 
 /* Make the list of what this shop sells. */
 void shopMakeBuyList(s16 *stock, s16 *list) {
-    s32 i, m;
+    s32 i, nothing;
 
     gShopListLength = 0;
-    m = -1;
+    nothing = -1;
     for (i = 0xBF; i >= 0; i--)
-        list[i] = m;
+        list[i] = nothing;
     for (i = 0; i < 0x20; i++) {
         if (*stock == 0)
             break;
@@ -517,12 +517,12 @@ void shopMakeBuyList(s16 *stock, s16 *list) {
 /* Make the list of what can be sold: all elements not in use, then those only in grids. It does not return
  * a value though declared so. */
 s32 shopMakeSellList(s16 *list) {
-    s32 i, j, b, n, q, k, m;
+    s32 i, j, b, n, count, k, nothing;
     u16 v;
 
     gShopListLength = 0;
-    for (m = -1, i = 0xBF; i >= 0; i--) {
-        list[i] = m;
+    for (nothing = -1, i = 0xBF; i >= 0; i--) {
+        list[i] = nothing;
     }
     for (i = 0; i < 0xC0; i++) {
         if (gSave.elements[i] != 0) {
@@ -536,22 +536,22 @@ s32 shopMakeSellList(s16 *list) {
     for (i = 0; i < 0x2C; i++) {
         n = 0;
         if (charIsAvailable(i)) {
-            u16 *a = gSave.chars[i].gridOpen;
+            u16 *gridOpen = gSave.chars[i].gridOpen;
             u16 *h = gSave.chars[i].grid;
 
             for (j = 0; j < 8; j++) {
                 for (b = 0; b < 11; b++) {
-                    if ((a[j] >> b) & 1) {
+                    if ((gridOpen[j] >> b) & 1) {
                         v = h[n];
                         if (!(v & 0x4000)) {
                             k = v & 0x3FFF;
                             if (!(gShopElementUses[k].heals & 0x20) && !(gShopElements[k].flags & 0x200) && k != 0) {
-                                for (q = 0; q < gShopListLength; q++) {
-                                    if (list[q] == k) {
+                                for (count = 0; count < gShopListLength; count++) {
+                                    if (list[count] == k) {
                                         break;
                                     }
                                 }
-                                if (q >= gShopListLength) {
+                                if (count >= gShopListLength) {
                                     list[gShopListLength] = k;
                                     gShopListLength++;
                                 }
@@ -570,9 +570,9 @@ s32 shopMakeSellList(s16 *list) {
 
 /* Draw an amount of money: up to nine digits with commas, then the sign for it. */
 void shopDrawMoney(s32 x, s32 y, s32 n) {
-    u8 s0[8];
-    u8 s1[8];
-    u8 s2[8];
+    u8 textLow[8];
+    u8 textMid[8];
+    u8 textHigh[8];
     NumText u = { "           " };
     s32 lo, mid, hi;
     s32 unused[2]; /* FAKE: unused stack slot */
@@ -583,30 +583,30 @@ void shopDrawMoney(s32 x, s32 y, s32 n) {
     n /= 1000;
     hi = n % 1000;
     if (mid == 0 && hi == 0) {
-        formatText(s0, "%3d", lo);
+        formatText(textLow, "%3d", lo);
     } else {
-        formatText(s0, "%03d", lo);
+        formatText(textLow, "%03d", lo);
     }
     if (hi == 0) {
-        formatText(s1, "%3d", mid);
+        formatText(textMid, "%3d", mid);
     } else {
-        formatText(s1, "%03d", mid);
+        formatText(textMid, "%03d", mid);
     }
-    formatText(s2, "%3d", hi);
-    u.text[8] = s0[0];
-    u.text[9] = s0[1];
-    u.text[10] = s0[2];
+    formatText(textHigh, "%3d", hi);
+    u.text[8] = textLow[0];
+    u.text[9] = textLow[1];
+    u.text[10] = textLow[2];
     if (mid > 0 || hi > 0) {
         u.text[7] = ',';
-        u.text[4] = s1[0];
-        u.text[5] = s1[1];
-        u.text[6] = s1[2];
+        u.text[4] = textMid[0];
+        u.text[5] = textMid[1];
+        u.text[6] = textMid[2];
     }
     if (hi > 0) {
         u.text[3] = ',';
-        u.text[0] = s2[0];
-        u.text[1] = s2[1];
-        u.text[2] = s2[2];
+        u.text[0] = textHigh[0];
+        u.text[1] = textHigh[1];
+        u.text[2] = textHigh[2];
     }
     shopDrawSmallDigitsWhite(x, y, u.text, gOt + 4);
     shopDrawPart(x + 0x58, y, gShopWindowParts[0], 0x21, gOt + 4, 0, 0x808080);
@@ -616,10 +616,10 @@ const u8 gFormatPrice[] = "%4d";
 
 /* The window about the chosen element: how many there are, what it does, color, level, target. */
 void shopDrawInfo(void) {
-    u8 a[8];
+    u8 digits[8];
     u8 b[8];
     s32 id, i, k, x, y;
-    u8 *s;
+    u8 *label;
 
     shopDrawPart(0x126, 0x46, gShopWindowParts[0], 0x85, gOt + 5, 0, 0x808080);
     shopDrawText(shopMessage(gMenuTexts, 0x95), 0x12E, 0x9E, 0x808080);
@@ -627,23 +627,23 @@ void shopDrawInfo(void) {
     x = 0x12A;
     shopDrawText(shopMessage(gMenuTexts, 0x96), 0x12E, 0xB0, 0x808080);
     shopChosen();
-    formatText(a, gFormatPrice, gShopUsedCount);
-    shopDrawSmallDigitsWhite(0x1A2, 0xA0, a, gOt + 5);
-    formatText(a, gFormatPrice, gShopFreeCount);
-    shopDrawSmallDigitsWhite(0x1A2, 0xB2, a, gOt + 5);
+    formatText(digits, gFormatPrice, gShopUsedCount);
+    shopDrawSmallDigitsWhite(0x1A2, 0xA0, digits, gOt + 5);
+    formatText(digits, gFormatPrice, gShopFreeCount);
+    shopDrawSmallDigitsWhite(0x1A2, 0xB2, digits, gOt + 5);
     id = shopChosen();
     if (id > 0) {
         shopDrawName(shopArchiveText(2, id * 3 + 1), x, 0x72, 0x808080);
         shopDrawName(shopArchiveText(2, id * 3 + 2), x, 0x84, 0x808080);
         if (gShopElements[id].flags < 0) {
-            s32 f = gShopElements[id].color;
+            s32 color = gShopElements[id].color;
 
             for (i = 2; i < 8; i++) {
-                if ((f >> i) & 1) {
+                if ((color >> i) & 1) {
                     k = i - 2;
                 }
             }
-            if ((f & 0xFC) == 0xFC) {
+            if ((color & 0xFC) == 0xFC) {
                 k = 7;
             }
             shopDrawText(shopMessage(gMenuTexts, 0xA4), x, y + 0x12, 0x808080);
@@ -660,25 +660,25 @@ void shopDrawInfo(void) {
         shopDrawFontDigits(x + 0x3C, y, b, gOt + 5, 0x808080);
         x = 0x17A;
         if (gShopElements[id].target & 4) {
-            s = shopMessage(gMenuTexts, 0xA1);
+            label = shopMessage(gMenuTexts, 0xA1);
         } else if ((gShopElements[id].target & 0xC0) == 0xC0) {
             if (gShopElements[id].target & 0x10) {
-                s = shopMessage(gMenuTexts, 0x9F);
+                label = shopMessage(gMenuTexts, 0x9F);
             } else {
-                s = shopMessage(gMenuTexts, 0xA0);
+                label = shopMessage(gMenuTexts, 0xA0);
             }
         } else if (gShopElements[id].target & 0x80) {
             if (gShopElements[id].target & 0x10) {
-                s = shopMessage(gMenuTexts, 0x9B);
+                label = shopMessage(gMenuTexts, 0x9B);
             } else {
-                s = shopMessage(gMenuTexts, 0x9D);
+                label = shopMessage(gMenuTexts, 0x9D);
             }
         } else if (gShopElements[id].target & 0x10) {
-            s = shopMessage(gMenuTexts, 0x9C);
+            label = shopMessage(gMenuTexts, 0x9C);
         } else {
-            s = shopMessage(gMenuTexts, 0x9E);
+            label = shopMessage(gMenuTexts, 0x9E);
         }
-        shopDrawText(s, x, y, 0x808080);
+        shopDrawText(label, x, y, 0x808080);
     }
 }
 
@@ -686,13 +686,13 @@ void shopDrawInfo(void) {
  * all 11 are there. It does not return a value though declared so. */
 s32 shopDrawList(s32 sel, s32 md) {
     s32 unused[2]; /* FAKE: unused stack slot */
-    u8 s[0x28];
+    u8 digits[0x28];
     u8 w[0x70];
     s32 x = 0x14;
     s32 y = 0x20;
-    s32 i, j, k, c, n;
-    u8 *q;
-    s32 x2, y2, z, m;
+    s32 i, j, k, textColor, n;
+    u8 *name;
+    s32 x2, y2, z, color;
 
     shopDrawPart(x, y, gShopWindowParts[0], 0x84, gOt + 5, 0, 0x808080);
     shopDrawInfo();
@@ -705,23 +705,23 @@ s32 shopDrawList(s32 sel, s32 md) {
             x2 = x + 0x30;
             y2 = y + i * 0x18 + 0x14;
             k = 0;
-            c = 0x909090;
+            textColor = 0x909090;
             if (gShopListTop + i >= gShopListLength)
                 break;
             if (i == sel)
-                c = 0x7A6AA5;
+                textColor = 0x7A6AA5;
             n = shopListItem(gShopListTop + i);
             if (n > 0) {
-                q = shopArchiveText(4, n);
-                shopDrawName(q, x2 + (0x80 - shopNameWidth(shopArchiveText(4, n))) / 2, y2, c);
+                name = shopArchiveText(4, n);
+                shopDrawName(name, x2 + (0x80 - shopNameWidth(shopArchiveText(4, n))) / 2, y2, textColor);
                 if (md == 0)
-                    formatText(s, "%5d", gShopElementUses[n].price);
+                    formatText(digits, "%5d", gShopElementUses[n].price);
                 else
-                    formatText(s, "%5d", gShopElementUses[n].price / 4);
-                shopDrawDigitsWhite(x2 + 0x98, y2, s, gOt + 5);
-                m = gShopElements[n].color;
+                    formatText(digits, "%5d", gShopElementUses[n].price / 4);
+                shopDrawDigitsWhite(x2 + 0x98, y2, digits, gOt + 5);
+                color = gShopElements[n].color;
                 for (j = 2; j < 8; j++) {
-                    if ((m >> j) & 1)
+                    if ((color >> j) & 1)
                         k = j - 2;
                 }
                 z = i * 0x18 + 0xF;

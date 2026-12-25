@@ -128,7 +128,7 @@ void equipDrawRightEnd(void) {
 /* Glenn with the second Einlanzer (0x40): he gets another portrait and model, and his own
  * SonicSword and Dive&Drive are swapped with the versions for two swords (and back without it). */
 void equipGlennSwords(s32 portrait) {
-    u16 *p = gSave.chars[0x13].grid;
+    u16 *grid = gSave.chars[0x13].grid;
     s32 i;
 
     if (portrait != 0x13)
@@ -136,18 +136,18 @@ void equipGlennSwords(s32 portrait) {
     if (gSave.chars[0x13].weapon == 0x40) {
         gSave.chars[0x13].portrait = 0x32;
         for (i = 0; i < 0x30; i++) {
-            if ((p[i] & 0x3FFF) == 0xDA)
-                p[i] = (p[i] & 0x4000) | 0x9A;
-            if ((p[i] & 0x3FFF) == 0xDB)
-                p[i] = (p[i] & 0x4000) | 0x9B;
+            if ((grid[i] & 0x3FFF) == 0xDA)
+                grid[i] = (grid[i] & 0x4000) | 0x9A;
+            if ((grid[i] & 0x3FFF) == 0xDB)
+                grid[i] = (grid[i] & 0x4000) | 0x9B;
         }
     } else {
         gSave.chars[0x13].portrait = portrait;
         for (i = 0; i < 0x30; i++) {
-            if ((p[i] & 0x3FFF) == 0x9A)
-                p[i] = (p[i] & 0x4000) | 0xDA;
-            if ((p[i] & 0x3FFF) == 0x9B)
-                p[i] = (p[i] & 0x4000) | 0xDB;
+            if ((grid[i] & 0x3FFF) == 0x9A)
+                grid[i] = (grid[i] & 0x4000) | 0xDA;
+            if ((grid[i] & 0x3FFF) == 0x9B)
+                grid[i] = (grid[i] & 0x4000) | 0xDB;
         }
     }
 }
@@ -156,32 +156,32 @@ void equipGlennSwords(s32 portrait) {
 void equipAddEffects(s32 character) {
     s32 t[3];
     s32 i;
-    u32 n, m;
-    s32 h, l;
+    u32 n, armor;
+    s32 h, statusBits2;
 
     n = gSave.chars[character].weapon;
-    m = gSave.chars[character].armor;
+    armor = gSave.chars[character].armor;
     t[0] = gSave.chars[character].accessories[0];
     t[1] = gSave.chars[character].accessories[1];
     t[2] = gSave.chars[character].accessories[2];
     h = 0;
-    l = 0;
+    statusBits2 = 0;
     if (n != 0) {
         h = gMenu.equipment[n].status;
-        l = gMenu.equipment[n].status2;
+        statusBits2 = gMenu.equipment[n].status2;
     }
-    if (m != 0) {
-        h |= gMenu.equipment[m].status;
-        l |= gMenu.equipment[m].status2;
+    if (armor != 0) {
+        h |= gMenu.equipment[armor].status;
+        statusBits2 |= gMenu.equipment[armor].status2;
     }
     for (i = 0; i < 3; i++) {
         if (t[i] != 0) {
             h |= gMenu.equipment[t[i]].status;
-            l |= gMenu.equipment[t[i]].status2;
+            statusBits2 |= gMenu.equipment[t[i]].status2;
         }
     }
     gSave.chars[character].itemStatus = (gSave.chars[character].itemStatus & 0x400400) | h;
-    gSave.chars[character].itemStatus2 = l;
+    gSave.chars[character].itemStatus2 = statusBits2;
 }
 
 /* Equip page: stats before and after, item list, pad input. */
@@ -190,10 +190,10 @@ s32 equipPage(void) {
     s32 py[6] = { 0x2A, 0xC4, 0xF4, 0x124, 0x13C, 0x154 };
     static const u8 fmt3[] = "%3d"; /* own copy: this was a separate object file */
     s32 old[3];
-    s32 nw[3];
+    s32 fresh[3];
     u8 buf[0x10];
     u8 buf2[0x10];
-    s32 i, a0, b0, a1, b1, os18, os19, os1C, os1D, os1A, os1B, c1, c2, ns18, ns19, ns1A, ns1B, ns1C, ns1D, k, n, d, t, it, item, y, *p, t1, t2, col, e, m, q;
+    s32 i, weapon, armor, newWeapon, newArmor, os18, os19, os1C, os1D, os1A, os1B, shownHit, shownEvade, ns18, ns19, ns1A, ns1B, ns1C, ns1D, k, n, arrow, t, equipList, item, y, *oldPiece, hitLimited, evadeLimited, col, piece, barCount, place;
 
     equipDrawHalfCount();
     equipDrawLeftEnd();
@@ -201,8 +201,8 @@ s32 equipPage(void) {
     if (gMenu.delay != 0) {
         gMenu.delay--;
     }
-    a0 = gSave.chars[gSave.party[gMenu.member]].weapon;
-    b0 = gSave.chars[gSave.party[gMenu.member]].armor;
+    weapon = gSave.chars[gSave.party[gMenu.member]].weapon;
+    armor = gSave.chars[gSave.party[gMenu.member]].armor;
     old[0] = gSave.chars[gSave.party[gMenu.member]].accessories[0];
     old[1] = gSave.chars[gSave.party[gMenu.member]].accessories[1];
     old[2] = gSave.chars[gSave.party[gMenu.member]].accessories[2];
@@ -213,54 +213,54 @@ s32 equipPage(void) {
     os1C = gSave.chars[gSave.party[gMenu.member]].magic;
     os1D = gSave.chars[gSave.party[gMenu.member]].magicResistance;
     for (i = 0; i < 3; i++) {
-        s32 e = old[i];
-        Equipment *p = (Equipment *)(e * 28 + (s32)gMenu.equipment);
-        s32 f = p->bonuses;
+        s32 piece = old[i];
+        Equipment *equipment = (Equipment *)(piece * 28 + (s32)gMenu.equipment);
+        s32 bonuses = equipment->bonuses;
 
-        if (e != 0) {
-            if (f & 0x20) {
-                os18 += p->power;
-                os1C += p->magic;
-                os1A += p->aim / 3;
-            } else if (f & 0x40) {
-                os19 += p->power;
-                os1D += p->magic;
-                os1B += p->aim;
+        if (piece != 0) {
+            if (bonuses & 0x20) {
+                os18 += equipment->power;
+                os1C += equipment->magic;
+                os1A += equipment->aim / 3;
+            } else if (bonuses & 0x40) {
+                os19 += equipment->power;
+                os1D += equipment->magic;
+                os1B += equipment->aim;
             }
         }
     }
-    os18 += gMenu.equipment[a0].power;
-    os19 += gMenu.equipment[b0].power;
-    os1C += gMenu.equipment[a0].magic;
-    os1D += gMenu.equipment[b0].magic;
-    os1A = (os1A * 2) / 3 + gMenu.equipment[a0].aim / 3;
-    os1B += gMenu.equipment[b0].aim;
+    os18 += gMenu.equipment[weapon].power;
+    os19 += gMenu.equipment[armor].power;
+    os1C += gMenu.equipment[weapon].magic;
+    os1D += gMenu.equipment[armor].magic;
+    os1A = (os1A * 2) / 3 + gMenu.equipment[weapon].aim / 3;
+    os1B += gMenu.equipment[armor].aim;
     gEquipShowsChange = 0;
     gEquipCanPut = 0;
-    it = gEquipList[gMenu.top + gMenu.line[1]];
-    item = gSave.items[it & 0x3FFF];
-    if (it & 0x8000) {
+    equipList = gEquipList[gMenu.top + gMenu.line[1]];
+    item = gSave.items[equipList & 0x3FFF];
+    if (equipList & 0x8000) {
         gEquipShowsChange = 1;
         gEquipCanPut = 1;
-    } else if (it & 0x4000) {
+    } else if (equipList & 0x4000) {
         item = 0;
     }
-    a1 = a0;
-    b1 = b0;
-    nw[0] = old[0];
-    nw[1] = old[1];
-    nw[2] = old[2];
+    newWeapon = weapon;
+    newArmor = armor;
+    fresh[0] = old[0];
+    fresh[1] = old[1];
+    fresh[2] = old[2];
     switch (gMenu.line[0]) {
     case 0:
-        a1 = item;
+        newWeapon = item;
         break;
     case 1:
-        b1 = item;
+        newArmor = item;
         break;
     case 2:
     case 3:
     case 4:
-        nw[gMenu.line[0] - 2] = item;
+        fresh[gMenu.line[0] - 2] = item;
         if (item == 0 && old[gMenu.line[0] - 2] != 0) {
             gEquipShowsChange = 1;
             gEquipCanPut = 1;
@@ -274,28 +274,28 @@ s32 equipPage(void) {
     ns1C = gSave.chars[gSave.party[gMenu.member]].magic;
     ns1D = gSave.chars[gSave.party[gMenu.member]].magicResistance;
     for (i = 0; i < 3; i++) {
-        s32 e = nw[i];
-        Equipment *p = (Equipment *)(e * 28 + (s32)gMenu.equipment);
-        s32 f = p->bonuses;
+        s32 piece = fresh[i];
+        Equipment *equipment = (Equipment *)(piece * 28 + (s32)gMenu.equipment);
+        s32 bonuses = equipment->bonuses;
 
-        if (e != 0) {
-            if (f & 0x20) {
-                ns18 += p->power;
-                ns1C += p->magic;
-                ns1A += p->aim / 3;
-            } else if (f & 0x40) {
-                ns19 += p->power;
-                ns1D += p->magic;
-                ns1B += p->aim;
+        if (piece != 0) {
+            if (bonuses & 0x20) {
+                ns18 += equipment->power;
+                ns1C += equipment->magic;
+                ns1A += equipment->aim / 3;
+            } else if (bonuses & 0x40) {
+                ns19 += equipment->power;
+                ns1D += equipment->magic;
+                ns1B += equipment->aim;
             }
         }
     }
-    ns18 += gMenu.equipment[a1].power;
-    ns19 += gMenu.equipment[b1].power;
-    ns1C += gMenu.equipment[a1].magic;
-    ns1D += gMenu.equipment[b1].magic;
-    ns1A = (ns1A * 2) / 3 + gMenu.equipment[a1].aim / 3;
-    ns1B += gMenu.equipment[b1].aim;
+    ns18 += gMenu.equipment[newWeapon].power;
+    ns19 += gMenu.equipment[newArmor].power;
+    ns1C += gMenu.equipment[newWeapon].magic;
+    ns1D += gMenu.equipment[newArmor].magic;
+    ns1A = (ns1A * 2) / 3 + gMenu.equipment[newWeapon].aim / 3;
+    ns1B += gMenu.equipment[newArmor].aim;
     if ((PAD.repeat & PAD_UP) && gMenu.listFrames >= 11) {
         gMenu.line[gMenu.page]--;
         if (gMenu.page == 0) {
@@ -350,13 +350,13 @@ s32 equipPage(void) {
         }
     }
     if (gEquipDrawsRight == 0) {
-        c1 = 99;
+        shownHit = 99;
         if (os1A < 100) {
-            c1 = os1A;
+            shownHit = os1A;
         }
-        c2 = 99;
+        shownEvade = 99;
         if (os1B < 100) {
-            c2 = os1B;
+            shownEvade = os1B;
         }
         formatText(buf, fmt3, os18);
         menuDrawSmallDigitsWhite(px[0] + 0x3A, py[0] + 0x5F, buf, gOt + 5);
@@ -366,76 +366,76 @@ s32 equipPage(void) {
         menuDrawSmallDigitsWhite(px[0] + 0x3A, py[0] + 0x7F, buf, gOt + 5);
         formatText(buf, fmt3, os1D);
         menuDrawSmallDigitsWhite(px[0] + 0x88, py[0] + 0x7F, buf, gOt + 5);
-        formatText(buf, fmt3, c1);
+        formatText(buf, fmt3, shownHit);
         menuDrawSmallDigitsWhite(px[0] + 0x88, py[0] + 0x5F, buf, gOt + 5);
-        formatText(buf, fmt3, c2);
+        formatText(buf, fmt3, shownEvade);
         menuDrawSmallDigitsWhite(px[0] + 0x88, py[0] + 0x6F, buf, gOt + 5);
         if (gMenu.page != 0 && gEquipShowsChange != 0) {
-            s32 cl[6] = { 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080 };
+            s32 colors[6] = { 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080 };
             u8 unused[0x18]; /* FAKE: unused stack slot */
 
             if (os18 < ns18) {
-                cl[0] = 0x4E77;
+                colors[0] = 0x4E77;
             } else if (ns18 < os18) {
-                cl[0] = 0x9F6D00;
+                colors[0] = 0x9F6D00;
             }
             if (os19 < ns19) {
-                cl[1] = 0x4E77;
+                colors[1] = 0x4E77;
             } else if (ns19 < os19) {
-                cl[1] = 0x9F6D00;
+                colors[1] = 0x9F6D00;
             }
             if (os1C < ns1C) {
-                cl[2] = 0x4E77;
+                colors[2] = 0x4E77;
             } else if (ns1C < os1C) {
-                cl[2] = 0x9F6D00;
+                colors[2] = 0x9F6D00;
             }
             if (os1D < ns1D) {
-                cl[3] = 0x4E77;
+                colors[3] = 0x4E77;
             } else if (ns1D < os1D) {
-                cl[3] = 0x9F6D00;
+                colors[3] = 0x9F6D00;
             }
             if (os1A < ns1A) {
-                cl[4] = 0x4E77;
+                colors[4] = 0x4E77;
             } else if (ns1A < os1A) {
-                cl[4] = 0x9F6D00;
+                colors[4] = 0x9F6D00;
             }
             if (os1B < ns1B) {
-                cl[5] = 0x4E77;
+                colors[5] = 0x4E77;
             } else if (ns1B < os1B) {
-                cl[5] = 0x9F6D00;
+                colors[5] = 0x9F6D00;
             }
-            t1 = 99;
+            hitLimited = 99;
             if (ns1A < 100) {
-                t1 = ns1A;
+                hitLimited = ns1A;
             }
-            ns1A = t1;
-            t2 = 99;
+            ns1A = hitLimited;
+            evadeLimited = 99;
             if (ns1B < 100) {
-                t2 = ns1B;
+                evadeLimited = ns1B;
             }
-            ns1B = t2;
+            ns1B = evadeLimited;
             formatText(buf2, fmt3, ns18);
-            menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x2F, buf2, cl[0], gOt + 5);
+            menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x2F, buf2, colors[0], gOt + 5);
             formatText(buf2, fmt3, ns19);
-            menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x3F, buf2, cl[1], gOt + 5);
+            menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x3F, buf2, colors[1], gOt + 5);
             formatText(buf2, fmt3, ns1C);
-            menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x4F, buf2, cl[2], gOt + 5);
+            menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x4F, buf2, colors[2], gOt + 5);
             formatText(buf2, fmt3, ns1D);
-            menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x4F, buf2, cl[3], gOt + 5);
+            menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x4F, buf2, colors[3], gOt + 5);
             formatText(buf2, fmt3, ns1A);
-            menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x2F, buf2, cl[4], gOt + 5);
+            menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x2F, buf2, colors[4], gOt + 5);
             formatText(buf2, fmt3, ns1B);
-            menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x3F, buf2, cl[5], gOt + 5);
+            menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x3F, buf2, colors[5], gOt + 5);
         }
         i = 0;
         y = 0x10;
-        p = old;
+        oldPiece = old;
         menuDrawMember(px[0], py[0], gMenu.member, gMenu.page + 2, gOt + 5);
-        menuDrawName(menuArchiveText(0, a0), px[0] + 0x28, py[1] + y, 0x808080);
-        menuDrawName(menuArchiveText(0, b0), px[0] + 0x28, py[2] + y, 0x808080);
+        menuDrawName(menuArchiveText(0, weapon), px[0] + 0x28, py[1] + y, 0x808080);
+        menuDrawName(menuArchiveText(0, armor), px[0] + 0x28, py[2] + y, 0x808080);
         for (; i < 3; i++) {
-            menuDrawName(menuArchiveText(0, *p), px[0] + 0x28, py[3] + y, 0x808080);
-            p++;
+            menuDrawName(menuArchiveText(0, *oldPiece), px[0] + 0x28, py[3] + y, 0x808080);
+            oldPiece++;
             y += 0x18;
         }
         menuDrawCursor(px[0] + 0xA, py[gMenu.line[0] + 1] + 0x10, gMenu.page == 0, gOt + 4);
@@ -492,16 +492,16 @@ s32 equipPage(void) {
         menuDrawPart(0xB9, 0x182, gMenuWindowParts[0], buttonForAction(0, 5) + 0x7C, gOt + 5, 0, 0x808080);
     }
     menuDrawColumn(gMenu.item, gOt + 5, 0, 0);
-    m = gMenu.count;
-    if (m < 11) {
-        m = 11;
+    barCount = gMenu.count;
+    if (barCount < 11) {
+        barCount = 11;
     }
-    d = gEquipScrollArrow >> 16;
+    arrow = gEquipScrollArrow >> 16;
     if (gMenu.top > 0) {
-        menuDrawPart(px[1] + 0xE8, 0x23 - d, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
+        menuDrawPart(px[1] + 0xE8, 0x23 - arrow, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
     }
-    if (gMenu.top + 11 < m) {
-        menuDrawPart(px[1] + 0xE8, d + 0x137, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
+    if (gMenu.top + 11 < barCount) {
+        menuDrawPart(px[1] + 0xE8, arrow + 0x137, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
     }
     if (gEquipScrollArrow > 0x40000) {
         gEquipScrollArrow = 0;
@@ -523,30 +523,30 @@ s32 equipPage(void) {
                 if (gMenu.listFrames >= 17) {
                     switch (gMenu.line[0]) {
                     case 0:
-                        gSave.chars[gSave.party[gMenu.member]].weapon = a1;
+                        gSave.chars[gSave.party[gMenu.member]].weapon = newWeapon;
                         equipGlennSwords(gSave.party[gMenu.member]);
-                        equipmentTakeOne(a1);
-                        equipmentAddOne(a0);
+                        equipmentTakeOne(newWeapon);
+                        equipmentAddOne(weapon);
                         menuPlaySound(0x48);
                         break;
                     case 1:
-                        gSave.chars[gSave.party[gMenu.member]].armor = b1;
-                        equipmentTakeOne(b1);
-                        equipmentAddOne(b0);
+                        gSave.chars[gSave.party[gMenu.member]].armor = newArmor;
+                        equipmentTakeOne(newArmor);
+                        equipmentAddOne(armor);
                         menuPlaySound(0x48);
                         break;
                     case 2:
                     case 3:
                     case 4:
-                        q = gMenu.line[0] - 2;
-                        gSave.chars[gSave.party[gMenu.member]].accessories[q] = nw[q];
-                        if (nw[q] != 0) {
-                            equipmentTakeOne(nw[q]);
+                        place = gMenu.line[0] - 2;
+                        gSave.chars[gSave.party[gMenu.member]].accessories[place] = fresh[place];
+                        if (fresh[place] != 0) {
+                            equipmentTakeOne(fresh[place]);
                         } else {
                             gMenu.unusedSlots[gMenu.line[0]] = 0;
                         }
-                        if (old[q] != 0) {
-                            equipmentAddOne(old[q]);
+                        if (old[place] != 0) {
+                            equipmentAddOne(old[place]);
                         }
                         menuPlaySound(0x48);
                         break;
@@ -571,11 +571,11 @@ s32 equipPage(void) {
             if (gMenu.top + i >= gMenu.count) {
                 break;
             }
-            m = gEquipList[gMenu.top + i];
-            if (!(m & 0x4000)) {
-                s32 id = m & 0x7FFF;
+            barCount = gEquipList[gMenu.top + i];
+            if (!(barCount & 0x4000)) {
+                s32 id = barCount & 0x7FFF;
 
-                if (!(m & 0x8000)) {
+                if (!(barCount & 0x8000)) {
                     col = 0x404040;
                 }
                 menuDrawName(menuArchiveText(0, gSave.items[id]), px[1] + 0x34, i * 24 + 0x2B, col);
@@ -587,33 +587,33 @@ s32 equipPage(void) {
                 menuDrawFontDigits(px[1] + 0xC4, i * 24 + 0x2B, buf3, (s32)(gOt + 5), col);
             }
         }
-        e = 0;
+        piece = 0;
         if (gMenu.page == 0) {
             switch (gMenu.line[0]) {
             case 0:
-                e = a0;
+                piece = weapon;
                 break;
             case 1:
-                e = b0;
+                piece = armor;
                 break;
             case 2:
             case 3:
             case 4:
-                e = old[gMenu.line[0] - 2];
+                piece = old[gMenu.line[0] - 2];
                 break;
             }
         } else {
-            e = gEquipList[gMenu.top + gMenu.line[1]];
-            if (e & 0x4000) {
-                e = 0;
+            piece = gEquipList[gMenu.top + gMenu.line[1]];
+            if (piece & 0x4000) {
+                piece = 0;
             } else {
-                e = gSave.items[e & 0x3FFF];
+                piece = gSave.items[piece & 0x3FFF];
             }
         }
-        if (e != 0) {
-            menuDrawName(menuMessage(gEquipTexts, e * 3), 0x120, 0x154, 0x808080);
-            menuDrawName(menuMessage(gEquipTexts, e * 3 + 1), 0x120, 0x164, 0x808080);
-            menuDrawName(menuMessage(gEquipTexts, e * 3 + 2), 0x120, 0x174, 0x808080);
+        if (piece != 0) {
+            menuDrawName(menuMessage(gEquipTexts, piece * 3), 0x120, 0x154, 0x808080);
+            menuDrawName(menuMessage(gEquipTexts, piece * 3 + 1), 0x120, 0x164, 0x808080);
+            menuDrawName(menuMessage(gEquipTexts, piece * 3 + 2), 0x120, 0x174, 0x808080);
         }
         if (gEquipDrawsRight != 0) {
             if (gMenu.listFrames < 11) {

@@ -446,14 +446,14 @@ void listSortUp(u16 *ids, u8 *counts, s32 n) {
 
     for (i = 0; i < n - 1; i++) {
         for (j = i; j < n; j++) {
-            u16 a = ids[i];
-            u16 b = ids[j];
+            u16 first = ids[i];
+            u16 second = ids[j];
 
-            if (b < a || a == 0) {
+            if (second < first || first == 0) {
                 u8 t;
 
-                ids[i] = b;
-                ids[j] = a;
+                ids[i] = second;
+                ids[j] = first;
                 t = counts[i];
                 counts[i] = counts[j];
                 counts[j] = t;
@@ -468,14 +468,14 @@ void listSortDown(u16 *ids, u8 *counts, s32 n) {
 
     for (i = 0; i < n - 1; i++) {
         for (j = i; j < n; j++) {
-            u16 a = ids[i];
-            u16 b = ids[j];
+            u16 first = ids[i];
+            u16 second = ids[j];
 
-            if (a < b || a == 0) {
+            if (first < second || first == 0) {
                 u8 t;
 
-                ids[i] = b;
-                ids[j] = a;
+                ids[i] = second;
+                ids[j] = first;
                 t = counts[i];
                 counts[i] = counts[j];
                 counts[j] = t;
@@ -515,7 +515,7 @@ s32 elementsTakeRange(u16 *ids, u8 *counts, u16 *ids2, u8 *counts2, s32 first, s
  * 0: first the color of the character, then the others, then the opposite color, 1: ones that are used up first, 2: by kind. */
 s32 elementsSort(s32 mode, s32 character, Element *elements) {
     s32 n = 0;
-    s32 i, m, color, opposite, id;
+    s32 i, count, color, opposite, id;
     u16 *ids, *ids2;
     u8 *counts, *counts2;
 
@@ -554,35 +554,35 @@ s32 elementsSort(s32 mode, s32 character, Element *elements) {
     }
     switch (mode) {
     case 0:
-        for (i = 0, m = 0; i < 0xC0; i++) {
+        for (i = 0, count = 0; i < 0xC0; i++) {
             if (gSave.elements[i] != 0) {
                 id = gSave.elements[i];
                 if (!(elements[id].color & color)) {
                     continue;
                 }
-                ids2[m] = id;
-                counts2[m] = gSave.elementCounts[i];
-                m++;
+                ids2[count] = id;
+                counts2[count] = gSave.elementCounts[i];
+                count++;
                 gSave.elements[i] = 0;
                 gSave.elementCounts[i] = 0;
             }
         }
-        listSortUp(ids2, counts2, m);
+        listSortUp(ids2, counts2, count);
         n = 0;
-        for (i = 0; i < m; i++) {
+        for (i = 0; i < count; i++) {
             ids[n] = ids2[i];
             counts[n] = counts2[i];
             n++;
         }
-        for (i = 0, m = 0; i < 0xC0; i++) {
+        for (i = 0, count = 0; i < 0xC0; i++) {
             if (gSave.elements[i] != 0) {
                 id = gSave.elements[i];
                 if (!(elements[id].color & opposite)) {
                     continue;
                 }
-                ids2[m] = id;
-                counts2[m] = gSave.elementCounts[i];
-                m++;
+                ids2[count] = id;
+                counts2[count] = gSave.elementCounts[i];
+                count++;
                 gSave.elements[i] = 0;
                 gSave.elementCounts[i] = 0;
             }
@@ -597,7 +597,7 @@ s32 elementsSort(s32 mode, s32 character, Element *elements) {
                 gSave.elementCounts[i] = 0;
             }
         }
-        for (i = 0; i < m; i++) {
+        for (i = 0; i < count; i++) {
             ids[n] = ids2[i];
             counts[n] = counts2[i];
             n++;
@@ -1000,39 +1000,39 @@ void fieldActorDraw(Actor *actor, u32 *ot) {
 /* Draw the parts of a model: groups of triangles (0x24) and quadrangles (0x2C), with a function for each kind. */
 void fieldModelDraw(Actor *actor, u32 *ot) {
     s32 i, n, kind, data, count;
-    CVECTOR c;
-    s32 *p;
+    CVECTOR color;
+    s32 *list;
 
     for (i = *actor->model->meshes - 1; i >= 0; i--) {
-        actorMeshPrims(actor, i, &p);
-        n = *p++;
-        c = actor->colors[i];
-        gModelColor.r = (actor->color.r * c.r) / 128;
-        gModelColor.g = (actor->color.g * c.g) / 128;
-        gModelColor.b = (actor->color.b * c.b) / 128;
-        gModelWaterColor.r = (actor->waterColor.r * c.r) / 128;
-        gModelWaterColor.g = (actor->waterColor.g * c.g) / 128;
-        gModelWaterColor.b = (actor->waterColor.b * c.b) / 128;
-        gModelColor.cd = gModelWaterColor.cd = (c.cd | actor->flags) & 2;
+        actorMeshPrims(actor, i, &list);
+        n = *list++;
+        color = actor->colors[i];
+        gModelColor.r = (actor->color.r * color.r) / 128;
+        gModelColor.g = (actor->color.g * color.g) / 128;
+        gModelColor.b = (actor->color.b * color.b) / 128;
+        gModelWaterColor.r = (actor->waterColor.r * color.r) / 128;
+        gModelWaterColor.g = (actor->waterColor.g * color.g) / 128;
+        gModelWaterColor.b = (actor->waterColor.b * color.b) / 128;
+        gModelColor.cd = gModelWaterColor.cd = (color.cd | actor->flags) & 2;
         if (actor->flags & 2) {
             gModelTPage = actor->tpage;
         } else {
-            gModelTPage = (actor->tpage & 0xFF9F) | ((c.cd & 0xC) << 3);
+            gModelTPage = (actor->tpage & 0xFF9F) | ((color.cd & 0xC) << 3);
         }
-        if (!(c.cd & 1)) {
+        if (!(color.cd & 1)) {
             do {
-                kind = *p++;
-                data = *p++;
+                kind = *list++;
+                data = *list++;
                 count = kind >> 16;
                 kind &= 0xFFFF;
-                gModelColor.cd = (c.cd | actor->flags) & 2;
+                gModelColor.cd = (color.cd | actor->flags) & 2;
                 switch (kind) {
                 case 0x24:
-                    if ((actor->flags & 0x160) || (c.cd & 0x60)) {
-                        gModelColor.cd = c.cd;
+                    if ((actor->flags & 0x160) || (color.cd & 0x60)) {
+                        gModelColor.cd = color.cd;
                         actorDrawFT3(actor, (void *)data, count, ot);
                     } else if (gPacket + count * 32 < gPacketEnd) {
-                        if (c.cd & 0x10) {
+                        if (color.cd & 0x10) {
                             fieldModelDrawFT3Far(actor, (void *)data, count, ot);
                         } else {
                             fieldModelDrawFT3(actor, (void *)data, count, ot);
@@ -1040,11 +1040,11 @@ void fieldModelDraw(Actor *actor, u32 *ot) {
                     }
                     break;
                 case 0x2C:
-                    if ((actor->flags & 0x160) || (c.cd & 0x60)) {
-                        gModelColor.cd = c.cd;
+                    if ((actor->flags & 0x160) || (color.cd & 0x60)) {
+                        gModelColor.cd = color.cd;
                         actorDrawFT4(actor, (void *)data, count, ot);
                     } else if (gPacket + count * 40 < gPacketEnd) {
-                        if (c.cd & 0x10) {
+                        if (color.cd & 0x10) {
                             fieldModelDrawFT4Far(actor, (void *)data, count, ot);
                         } else {
                             fieldModelDrawFT4(actor, (void *)data, count, ot);

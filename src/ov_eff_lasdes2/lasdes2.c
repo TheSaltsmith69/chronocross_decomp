@@ -255,10 +255,10 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         break;
     case EFC_EYE_CON: {
             RECT r = gPictureRects[msg->h[4]];
-            DR_MOVE *p = (DR_MOVE *)gPacket;
-            gPacket = (u8 *)p + 0x18;
-            SetDrawMove(p, &r, 0x3C4, 0x32);
-            AddPrim(gOtFront, p);
+            DR_MOVE *move = (DR_MOVE *)gPacket;
+            gPacket = (u8 *)move + 0x18;
+            SetDrawMove(move, &r, 0x3C4, 0x32);
+            AddPrim(gOtFront, move);
             break;
         }
     case EFC_BOSS_HYOUJI:
@@ -302,8 +302,8 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     case EFC_OVER_RAP: {
             Resource *res = resourceFind(0xC, msg->w[2]);
             if (res != 0) {
-                s32 m = cameraScriptStart((s32)resourceData(res), res->name);
-                if (m != 0) {
+                s32 camera = cameraScriptStart((s32)resourceData(res), res->name);
+                if (camera != 0) {
                     RECT r;
                     CameraFadeOut *t;
                     r.x = 0x1C0;
@@ -316,7 +316,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
                     t->time = 0;
                     t->duration = msg->h[2];
                     gSecondCameraFade = 0;
-                    t->u.camera = m;
+                    t->u.camera = camera;
                     *(s32 *)&gMainCameraFade = 0;
                 }
             }
@@ -344,11 +344,11 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         }
         break;
     case EFC_TARGET_CRASH: {
-            BattleChar *o = lookupTarget(0);
+            BattleChar *who = lookupTarget(0);
             CameraFadeOut *t = taskAllocMust(0x18, dissolveTask);
             t->time = 0;
             t->duration = msg->h[2];
-            t->target = o;
+            t->target = who;
             t->u.edge.travel = msg->h[4];
             t->u.edge.range = msg->h[5];
             t->yofs = msg->h[6];
@@ -359,12 +359,12 @@ s32 programMain(s32 mode, EffectMsg *msg) {
             break;
         }
     case 0x59: {
-            BattleChar *o = lookupTarget(msg->h[5]);
-            if (o != 0) {
-                Actor *actor = o->actor;
+            BattleChar *who = lookupTarget(msg->h[5]);
+            if (who != 0) {
+                Actor *actor = who->actor;
                 actor->loop = msg->h[6];
                 actor->scriptSpeed = msg->h[7] + 0x40;
-                actorStartMotion(o->actor, msg->h[4], 0x20);
+                actorStartMotion(who->actor, msg->h[4], 0x20);
             }
             break;
         }
@@ -394,20 +394,20 @@ void songChangeTask(s32 task) {
 
 /* Blend the screen colour from a to b over h6 ticks. */
 void coverColorTask(CoverFade *t) {
-    CVECTOR c;
+    CVECTOR color;
 
     if (gFrames != 0) {
         if (t->duration != 0) {
-            c.r = t->from.r + (t->to.r - t->from.r) * t->time / t->duration;
-            c.g = t->from.g + (t->to.g - t->from.g) * t->time / t->duration;
-            c.b = t->from.b + (t->to.b - t->from.b) * t->time / t->duration;
+            color.r = t->from.r + (t->to.r - t->from.r) * t->time / t->duration;
+            color.g = t->from.g + (t->to.g - t->from.g) * t->time / t->duration;
+            color.b = t->from.b + (t->to.b - t->from.b) * t->time / t->duration;
         }
         t->time += gFrames;
         if (t->duration < t->time) {
-            c = t->to;
+            color = t->to;
             taskFree(t);
         }
-        gCoverColor = c;
+        gCoverColor = color;
     }
 }
 
@@ -455,7 +455,7 @@ again:
 
 /* Fades the 256-colour palette towards black as the timer runs out, then uploads it to VRAM. */
 void paletteFadeTask(s16 *obj) {
-    s32 c[3];
+    s32 parts[3];
     RECT rect;
     s32 level;
     s16 t;
@@ -475,15 +475,15 @@ void paletteFadeTask(s16 *obj) {
     gte_lddp_t(level << 4);
     i = 0;
     do {
-        c[0] = *src & 0x1F;
-        c[1] = *src & 0x3E0;
-        c[2] = *src & 0x7C00;
-        gte_ldlvl_t(c);
+        parts[0] = *src & 0x1F;
+        parts[1] = *src & 0x3E0;
+        parts[2] = *src & 0x7C00;
+        gte_ldlvl_t(parts);
         gte_gpf12();
-        gte_stlvl_t(c);
+        gte_stlvl_t(parts);
         i++;
         src++;
-        *dst++ = ((u16)c[0] & 0x1F) | ((u16)c[1] & 0x3E0) | ((u16)c[2] & 0x7C00) | 0x8000;
+        *dst++ = ((u16)parts[0] & 0x1F) | ((u16)parts[1] & 0x3E0) | ((u16)parts[2] & 0x7C00) | 0x8000;
     } while (i != 0x100);
     rect.x = 0;
     rect.y = 0xEF;
@@ -633,7 +633,7 @@ void charsUpdate(void) {
 /* Draw the characters that are on the screen, with their weapons. */
 void charsDrawOnScreen(void) {
     Actor *list[16];
-    MATRIX m;
+    MATRIX matrix;
     s32 pad[4];
     SVECTOR v[3];
     s32 pad2[18];
@@ -654,14 +654,14 @@ void charsDrawOnScreen(void) {
         gNoRotation.t[0] = actor->bones->local.t[0];
         gNoRotation.t[1] = 0;
         gNoRotation.t[2] = actor->bones->local.t[2];
-        RotMatrix(&actor->rot, &m);
-        m.t[0] = actor->pos.vx >> 12;
-        m.t[1] = actor->pos.vy >> 12;
-        m.t[2] = actor->pos.vz >> 12;
-        CompMatrix(&m, &gNoRotation, &m);
-        CompMatrix(gActorCamera, &m, &m);
-        SetRotMatrix(&m);
-        SetTransMatrix(&m);
+        RotMatrix(&actor->rot, &matrix);
+        matrix.t[0] = actor->pos.vx >> 12;
+        matrix.t[1] = actor->pos.vy >> 12;
+        matrix.t[2] = actor->pos.vz >> 12;
+        CompMatrix(&matrix, &gNoRotation, &matrix);
+        CompMatrix(gActorCamera, &matrix, &matrix);
+        SetRotMatrix(&matrix);
+        SetTransMatrix(&matrix);
         for (j = 0; j != 4; j++) {
             switch (j) {
             case 0:
@@ -760,66 +760,66 @@ s32 pathCountPoints(CameraMove *path) {
 void secondCameraLookAt(void) {
     SVECTOR up;
     SVECTOR r;
-    VECTOR d;
-    MATRIX m;
+    VECTOR delta;
+    MATRIX matrix;
 
-    d.vx = gCameraLookAt.vx - gCameraPos.vx;
-    d.vy = gCameraLookAt.vy - gCameraPos.vy;
-    d.vz = gCameraLookAt.vz - gCameraPos.vz;
-    r.vy = ratan2(-d.vx, -d.vz);
+    delta.vx = gCameraLookAt.vx - gCameraPos.vx;
+    delta.vy = gCameraLookAt.vy - gCameraPos.vy;
+    delta.vz = gCameraLookAt.vz - gCameraPos.vz;
+    r.vy = ratan2(-delta.vx, -delta.vz);
     r.vx = 0;
     r.vz = gCameraRoll << 2;
-    RotMatrix(&r, &m);
+    RotMatrix(&r, &matrix);
     up.vx = 0;
     up.vy = 0x1000;
     up.vz = 0;
-    ApplyMatrixSV(&m, &up, &gCameraUp);
-    lookAtMatrix(&m, &gCameraPos, &gCameraLookAt, &gCameraUp);
-    *gCameraMatrix = m;
+    ApplyMatrixSV(&matrix, &up, &gCameraUp);
+    lookAtMatrix(&matrix, &gCameraPos, &gCameraLookAt, &gCameraUp);
+    *gCameraMatrix = matrix;
 }
 
 /* What the main program does for the running camera script, for the second one. */
 void secondCameraUpdate(CameraTask *camera) {
-    CameraMove *c = camera->script;
+    CameraMove *move = camera->script;
     SVECTOR v;
-    VECTOR d, e;
-    SVECTOR q;
+    VECTOR scale, squares;
+    SVECTOR eye;
     s32 tmp[2];
     Actor *actor;
-    s32 t, a;
+    s32 t, angle;
 
     if (camera->eye == 0) {
-        if (c->count < 0) {
-            cameraMakePaths((void *)c->count, &camera->eye, &camera->at, &camera->lens, c->timing, pathCountPoints(c), 1);
+        if (move->count < 0) {
+            cameraMakePaths((void *)move->count, &camera->eye, &camera->at, &camera->lens, move->timing, pathCountPoints(move), 1);
         } else {
-            cameraMakePaths(c->points, &camera->eye, &camera->at, &camera->lens, c->timing, pathCountPoints(c), 0);
+            cameraMakePaths(move->points, &camera->eye, &camera->at, &camera->lens, move->timing, pathCountPoints(move), 0);
         }
     }
-    if (c->follow) {
-        actor = charPlaceBetween(&camera->m, c->who, c->part, c->who2, c->part2, 0);
-        if (c->sized && actor != 0) {
-            d.vx = actor->effectSize;
-            d.vy = actor->effectSize;
-            d.vz = actor->effectSize;
-            ScaleMatrix(&camera->m, &d);
+    if (move->follow) {
+        actor = charPlaceBetween(&camera->m, move->who, move->part, move->who2, move->part2, 0);
+        if (move->sized && actor != 0) {
+            scale.vx = actor->effectSize;
+            scale.vy = actor->effectSize;
+            scale.vz = actor->effectSize;
+            ScaleMatrix(&camera->m, &scale);
         }
     }
-    t = curveTime(camera->time, c->curve);
+    t = curveTime(camera->time, move->curve);
     pathAt(camera->eye, t, &v);
     ApplyMatrixSV(&camera->m, &v, &v);
     v.vx += camera->m.t[0];
     v.vy += camera->m.t[1];
     v.vz += camera->m.t[2];
-    cameraMovePoint(&gCameraPos, &v, c->speed);
-    if (c->near) {
-        d.vx = gCameraPos.vx;
-        d.vy = 0;
-        d.vz = gCameraPos.vz;
-        Square0(&d, &e);
-        if (SquareRoot0(e.vx + e.vz) > 0x1800) {
-            a = ratan2(gCameraPos.vz, gCameraPos.vx);
-            gCameraPos.vx = rcos(a) * 0x1800 / 0x1000;
-            gCameraPos.vz = rsin(a) * 0x1800 / 0x1000;
+    cameraMovePoint(&gCameraPos, &v, move->speed);
+    if (move->near) {
+        scale.vx = gCameraPos.vx;
+        scale.vy = 0;
+        scale.vz = gCameraPos.vz;
+        Square0(&scale, &squares);
+        if (SquareRoot0(squares.vx + squares.vz) > 0x1800) {
+            angle = ratan2(gCameraPos.vz, gCameraPos.vx);
+            gCameraPos.vx = rcos(angle) * 0x1800 / 0x1000;
+            gCameraPos.vz = rsin(angle) * 0x1800 / 0x1000;
         }
     }
     pathAt(camera->at, t, &v);
@@ -827,28 +827,28 @@ void secondCameraUpdate(CameraTask *camera) {
     v.vx += camera->m.t[0];
     v.vy += camera->m.t[1];
     v.vz += camera->m.t[2];
-    cameraMovePoint(&gCameraLookAt, &v, c->speed);
+    cameraMovePoint(&gCameraLookAt, &v, move->speed);
     pathAt(camera->lens, t, &v);
     SetGeomScreen(v.vx);
     gCameraRoll = v.vy;
-    if (!c->free && c->who != 0) {
+    if (!move->free && move->who != 0) {
         if (gCameraPos.vy > 0) {
             gCameraPos.vy = 0;
         }
     }
     secondCameraLookAt();
-    if (!c->free && c->who != 0) {
-        q.vx = gCameraPos.vx;
-        q.vy = gCameraPos.vy;
-        q.vz = gCameraPos.vz;
-        q.vy = 0;
-        ApplyMatrixSV(&gCameraMatrixNext, &q, &q);
-        q.vx += gCameraMatrixNext.t[0];
-        q.vy += gCameraMatrixNext.t[1];
-        q.vz += gCameraMatrixNext.t[2];
-        if (q.vy < 0x100) {
+    if (!move->free && move->who != 0) {
+        eye.vx = gCameraPos.vx;
+        eye.vy = gCameraPos.vy;
+        eye.vz = gCameraPos.vz;
+        eye.vy = 0;
+        ApplyMatrixSV(&gCameraMatrixNext, &eye, &eye);
+        eye.vx += gCameraMatrixNext.t[0];
+        eye.vy += gCameraMatrixNext.t[1];
+        eye.vz += gCameraMatrixNext.t[2];
+        if (eye.vy < 0x100) {
             gCameraMatrixNext.t[1] += 0x100;
-            gCameraMatrixNext.t[1] -= q.vy;
+            gCameraMatrixNext.t[1] -= eye.vy;
         }
     }
     if (gDevKeysShown != 0 && gDevMachine != 0) {
@@ -875,29 +875,29 @@ void secondCameraUpdate(CameraTask *camera) {
 /* Copy the shown frame aside, then clear the screen to black. */
 void pictureKeep(void) {
     RECT rect;
-    DISPENV d;
-    MaskPacket *p;
-    DR_MOVE *q;
+    DISPENV env;
+    MaskPacket *packet;
+    DR_MOVE *move;
     TILE *t;
 
-    p = (MaskPacket *)gPacket;
+    packet = (MaskPacket *)gPacket;
     gPacket += 0xC;
-    p->n = 2;
-    p->c[0] = 0xE6000000;
-    p->c[1] = 0;
-    AddPrim(gOt, p);
-    GetDispEnv(&d);
-    rect = d.disp;
-    q = (DR_MOVE *)gPacket;
+    packet->n = 2;
+    packet->c[0] = 0xE6000000;
+    packet->c[1] = 0;
+    AddPrim(gOt, packet);
+    GetDispEnv(&env);
+    rect = env.disp;
+    move = (DR_MOVE *)gPacket;
     gPacket += 0x18;
-    SetDrawMove(q, &rect, 0x1C0, 0x100);
-    AddPrim(gOt, q);
-    p = (MaskPacket *)gPacket;
+    SetDrawMove(move, &rect, 0x1C0, 0x100);
+    AddPrim(gOt, move);
+    packet = (MaskPacket *)gPacket;
     gPacket += 0xC;
-    p->n = 2;
-    p->c[0] = 0xE6000001;
-    p->c[1] = 0;
-    AddPrim(gOt, p);
+    packet->n = 2;
+    packet->c[0] = 0xE6000001;
+    packet->c[1] = 0;
+    AddPrim(gOt, packet);
     t = (TILE *)gPacket;
     gPacket += 0x10;
     SetTile(t);
@@ -913,7 +913,7 @@ void pictureKeep(void) {
 void pictureMix(void) {
     RECT rect;
     s32 pad[10];
-    s32 n, w, h, m;
+    s32 n, w, h, stripHeight;
     s32 i, j;
 
     rect.x = 0x1C0;
@@ -922,42 +922,42 @@ void pictureMix(void) {
     rect.h = 0xE0;
     w = 0x140;
     h = 0xE0;
-    m = 0xE0;
+    stripHeight = 0xE0;
     n = 0x40;
     if (gPacket + w / n * sizeof(TileFT4) >= gPacketEnd) {
         return;
     }
     for (i = 0; i < w / n; i++) {
-        for (j = 0; j < h / m; j++) {
+        for (j = 0; j < h / stripHeight; j++) {
             s32 x, y;
-            TileFT4 *p = (TileFT4 *)gPacket;
-            gPacket = (u8 *)(p + 1);
+            TileFT4 *tile = (TileFT4 *)gPacket;
+            gPacket = (u8 *)(tile + 1);
             x = i * n;
-            y = j * m;
-            SetPolyFT4(p);
-            SetShadeTex(p, 0);
-            p->r0 = *(u8 *)&gSecondCameraFade;
-            p->g0 = *(u8 *)&gSecondCameraFade;
-            p->b0 = *(u8 *)&gSecondCameraFade;
-            p->code |= 2;
-            p->u0 = (rect.x + x) & 0x3F;
-            p->v0 = rect.y + y;
-            p->u1 = ((rect.x + x) & 0x3F) + n;
-            p->v1 = rect.y + y;
-            p->u2 = (rect.x + x) & 0x3F;
-            p->v2 = rect.y + y + m;
-            p->u3 = ((rect.x + x) & 0x3F) + n;
-            p->v3 = rect.y + y + m;
-            p->x0 = x;
-            p->y0 = y;
-            p->x1 = x + n;
-            p->y1 = y;
-            p->x2 = x;
-            p->y2 = y + m;
-            p->x3 = x + n;
-            p->y3 = y + m;
-            p->tpage = (u16)GetTPage(2, 1, rect.x + x, rect.y);
-            AddPrim(gOt, p);
+            y = j * stripHeight;
+            SetPolyFT4(tile);
+            SetShadeTex(tile, 0);
+            tile->r0 = *(u8 *)&gSecondCameraFade;
+            tile->g0 = *(u8 *)&gSecondCameraFade;
+            tile->b0 = *(u8 *)&gSecondCameraFade;
+            tile->code |= 2;
+            tile->u0 = (rect.x + x) & 0x3F;
+            tile->v0 = rect.y + y;
+            tile->u1 = ((rect.x + x) & 0x3F) + n;
+            tile->v1 = rect.y + y;
+            tile->u2 = (rect.x + x) & 0x3F;
+            tile->v2 = rect.y + y + stripHeight;
+            tile->u3 = ((rect.x + x) & 0x3F) + n;
+            tile->v3 = rect.y + y + stripHeight;
+            tile->x0 = x;
+            tile->y0 = y;
+            tile->x1 = x + n;
+            tile->y1 = y;
+            tile->x2 = x;
+            tile->y2 = y + stripHeight;
+            tile->x3 = x + n;
+            tile->y3 = y + stripHeight;
+            tile->tpage = (u16)GetTPage(2, 1, rect.x + x, rect.y);
+            AddPrim(gOt, tile);
         }
     }
 }
@@ -1011,20 +1011,20 @@ void pictureMix(void) {
 void programFrame(void) {
     s32 save = gFrames;
     CameraTask *camera = gSecondCamera;
-    CameraTask *p, *x;
+    CameraTask *task, *x;
     u32 *ot;
     TaskHead *e, *nx;
     TILE *t;
 
     if (camera != 0) {
-        p = gCameraTasks;
-        if (p != 0 && p != camera) {
+        task = gCameraTasks;
+        if (task != 0 && task != camera) {
             x = camera;
-            while (p != 0) {
-                if (p == x) {
+            while (task != 0) {
+                if (task == x) {
                     goto found;
                 }
-                p = p->next;
+                task = task->next;
             }
         }
         gSecondCamera = 0;
@@ -1050,9 +1050,9 @@ found:
         charsUpdate();
         charsDrawOnScreen();
         {
-        u32 *o2 = gOt;
+        u32 *otEntry = gOt;
         if (*(u32 *)&gCoverColor & 0xFFFFFF) {
-            screenCover((u32 *)&gCoverColor, gCoverBlend, o2);
+            screenCover((u32 *)&gCoverColor, gCoverBlend, otEntry);
         }
         }
     }
@@ -1094,79 +1094,79 @@ void particleDrawTwice(ShardParticle *obj) {
     }
     def = obj->def;
     if (def->quad) {
-        PolyFT4 *p, *q;
+        PolyFT4 *poly, *polyCopy;
 
-        p = (PolyFT4 *)gPacket;
+        poly = (PolyFT4 *)gPacket;
         gPacket += sizeof(PolyFT4);
         if (gPacketEnd < gPacket) {
-            gPacket = (u8 *)p;
+            gPacket = (u8 *)poly;
             return;
         }
-        p->col = obj->col;
-        SetPolyFT4(p);
-        SetSemiTrans(p, 1);
-        SetShadeTex(p, 0);
-        p->clut = def->clut;
-        p->tpage = def->tpage;
-        p->u0 = def->uv[0];
-        p->u1 = def->uv[2];
-        p->u2 = def->uv[4];
-        p->u3 = def->uv[6];
-        p->v0 = def->uv[1];
-        p->v1 = def->uv[3];
-        p->v2 = def->uv[5];
-        p->v3 = def->uv[7];
+        poly->col = obj->col;
+        SetPolyFT4(poly);
+        SetSemiTrans(poly, 1);
+        SetShadeTex(poly, 0);
+        poly->clut = def->clut;
+        poly->tpage = def->tpage;
+        poly->u0 = def->uv[0];
+        poly->u1 = def->uv[2];
+        poly->u2 = def->uv[4];
+        poly->u3 = def->uv[6];
+        poly->v0 = def->uv[1];
+        poly->v1 = def->uv[3];
+        poly->v2 = def->uv[5];
+        poly->v3 = def->uv[7];
         gte_ldv3_t(&def->v[0], &def->v[1], &def->v[2]);
         gte_rtpt();
-        gte_stsxy3_t(&p->x0, &p->x1, &p->x2);
+        gte_stsxy3_t(&poly->x0, &poly->x1, &poly->x2);
         gte_ldv0_t(&def->v[3]);
         gte_rtps();
-        gte_stsxy_t(&p->x3);
+        gte_stsxy_t(&poly->x3);
         gte_stflg_t(&flag);
         if (flag < 0) {
             gPacket -= sizeof(PolyFT4);
             return;
         }
-        p->tpage = (p->tpage & 0xFF9F) | 0x20;
+        poly->tpage = (poly->tpage & 0xFF9F) | 0x20;
         gte_stszotz_t(&otz);
         otz >>= gOtShift;
         otz += obj->zofs;
         if (otz < 0) {
             otz = 0;
         }
-        ((OT_TAG *)p)->addr = ((OT_TAG *)&gOt[otz])->addr;
-        ((OT_TAG *)&gOt[otz])->addr = (u32)p;
-        q = (PolyFT4 *)gPacket;
+        ((OT_TAG *)poly)->addr = ((OT_TAG *)&gOt[otz])->addr;
+        ((OT_TAG *)&gOt[otz])->addr = (u32)poly;
+        polyCopy = (PolyFT4 *)gPacket;
         gPacket += sizeof(PolyFT4);
-        *q = *p;
-        q->tpage = (q->tpage & 0xFF9F) | 0x40;
-        q->clut = def->clut2;
-        AddPrim(&gOt[otz], q);
+        *polyCopy = *poly;
+        polyCopy->tpage = (polyCopy->tpage & 0xFF9F) | 0x40;
+        polyCopy->clut = def->clut2;
+        AddPrim(&gOt[otz], polyCopy);
     } else {
-        PolyFT3 *p, *q;
+        PolyFT3 *poly, *polyCopy;
 
-        p = (PolyFT3 *)gPacket;
+        poly = (PolyFT3 *)gPacket;
         gPacket += sizeof(PolyFT3);
         if (gPacketEnd < gPacket) {
-            gPacket = (u8 *)p;
+            gPacket = (u8 *)poly;
             return;
         }
-        p->col = obj->col;
-        SetPolyFT3(p);
-        SetSemiTrans(p, 1);
-        SetShadeTex(p, 0);
-        p->clut = def->clut;
-        p->tpage = def->tpage;
-        p->u0 = def->uv[0];
-        p->u1 = def->uv[2];
-        p->u2 = def->uv[4];
-        p->v0 = def->uv[1];
-        p->v1 = def->uv[3];
-        p->v2 = def->uv[5];
-        p->tpage = (p->tpage & 0xFF9F) | 0x20;
+        poly->col = obj->col;
+        SetPolyFT3(poly);
+        SetSemiTrans(poly, 1);
+        SetShadeTex(poly, 0);
+        poly->clut = def->clut;
+        poly->tpage = def->tpage;
+        poly->u0 = def->uv[0];
+        poly->u1 = def->uv[2];
+        poly->u2 = def->uv[4];
+        poly->v0 = def->uv[1];
+        poly->v1 = def->uv[3];
+        poly->v2 = def->uv[5];
+        poly->tpage = (poly->tpage & 0xFF9F) | 0x20;
         gte_ldv3_t(&def->v[0], &def->v[1], &def->v[2]);
         gte_rtpt();
-        gte_stsxy3_t(&p->x0, &p->x1, &p->x2);
+        gte_stsxy3_t(&poly->x0, &poly->x1, &poly->x2);
         gte_stflg_t(&flag);
         if (flag < 0) {
             gPacket -= sizeof(PolyFT3);
@@ -1178,14 +1178,14 @@ void particleDrawTwice(ShardParticle *obj) {
         if (otz < 0) {
             otz = 0;
         }
-        ((OT_TAG *)p)->addr = ((OT_TAG *)&gOt[otz])->addr;
-        ((OT_TAG *)&gOt[otz])->addr = (u32)p;
-        q = (PolyFT3 *)gPacket;
+        ((OT_TAG *)poly)->addr = ((OT_TAG *)&gOt[otz])->addr;
+        ((OT_TAG *)&gOt[otz])->addr = (u32)poly;
+        polyCopy = (PolyFT3 *)gPacket;
         gPacket += sizeof(PolyFT3);
-        *q = *p;
-        q->tpage = (q->tpage & 0xFF9F) | 0x40;
-        q->clut = def->clut2;
-        AddPrim(&gOt[otz], q);
+        *polyCopy = *poly;
+        polyCopy->tpage = (polyCopy->tpage & 0xFF9F) | 0x40;
+        polyCopy->clut = def->clut2;
+        AddPrim(&gOt[otz], polyCopy);
     }
 }
 
@@ -1198,87 +1198,87 @@ void particleDrawTwice(ShardParticle *obj) {
 /* Draw a model with every vertex shaded by its distance, and leave particles where it starts to fade. */
 void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s32 dz, s32 dx) {
     SVECTOR buf[32];
-    MATRIX m; /* not used in this version */
-    VECTOR d, c, d2;
+    MATRIX matrix; /* not used in this version */
+    VECTOR place, center, delta;
     u32 *hdr;
     s32 flg, opz;
     u32 otz;
     s32 opz2;
     s32 i;
-    s32 tp, cl, num;
+    s32 tpage, clut, num;
     SVECTOR *pts;
     s32 cnt;
-    u8 cr, cg, cb;
-    u32 *p;
+    u8 red, green, blue;
+    u32 *words;
     u32 j;
     u8 semi;
     s32 n, r, k;
     u8 part;
     SVECTOR *v0, *v1, *v2, *v3, *t;
-    POLY_GT4 *pk;
-    s32 l;
-    POLY_F4 *pf;
-    FaceT3 *q3;
-    FaceF4 *q4;
+    POLY_GT4 *poly;
+    s32 count;
+    POLY_F4 *flat;
+    FaceT3 *face3;
+    FaceF4 *face4;
 
     pts = memAlloc(gMostVerts * 8, 1, 1);
     actor->flags |= 1;
     actorTransformVerts(actor, &gVertBuffer);
-    d.vx = actor->pos.vx >> 12;
-    d.vy = actor->pos.vy >> 12;
-    d.vz = actor->pos.vz >> 12;
-    c.vx = d.vx;
-    c.vy = d.vy;
-    c.vz = d.vz;
-    c.vy += yofs;
-    c.vx += dx;
-    c.vz += dz;
+    place.vx = actor->pos.vx >> 12;
+    place.vy = actor->pos.vy >> 12;
+    place.vz = actor->pos.vz >> 12;
+    center.vx = place.vx;
+    center.vy = place.vy;
+    center.vz = place.vz;
+    center.vy += yofs;
+    center.vx += dx;
+    center.vz += dz;
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     cnt = 0;
     num = *actor->model->meshes;
-    cr = actor->color.r;
-    cg = actor->color.g;
-    cb = actor->color.b;
+    red = actor->color.r;
+    green = actor->color.g;
+    blue = actor->color.b;
     i = 0;
     if (num > 0) {
         do {
             semi = actor->colors[i].cd & 2;
-            tp = actor->tpage;
-            tp |= (actor->colors[i].cd & 0xC) << 3;
-            cl = actor->clut;
+            tpage = actor->tpage;
+            tpage |= (actor->colors[i].cd & 0xC) << 3;
+            clut = actor->clut;
             actorMeshPrims(actor, i, &hdr);
-            p = hdr + 1;
+            words = hdr + 1;
             for (j = 0; j < *hdr; j++) {
-                n = *p >> 16;
+                n = *words >> 16;
                 r = 0;
-                switch (*p & 0xFF) {
+                switch (*words & 0xFF) {
                 case 0x24: /* textured triangles */
-                    p++;
-                    q3 = (FaceT3 *)*p++;
+                    words++;
+                    face3 = (FaceT3 *)*words++;
                     if (!(actor->colors[i].cd & 1)) {
                         while (--n != -1) {
-                            pk = (void *)gPacket;
+                            poly = (void *)gPacket;
                             gPacket += 0x28;
-                            SetPolyGT3(pk);
-                            if (q3->i0 >= 0) {
-                                v0 = &gVertBuffer[(q3->i0 >> 1) / 8];
+                            SetPolyGT3(poly);
+                            if (face3->i0 >= 0) {
+                                v0 = &gVertBuffer[(face3->i0 >> 1) / 8];
                             } else {
-                                v0 = &buf[(r + (q3->i0 >> 1) / 8) & 0x1F];
+                                v0 = &buf[(r + (face3->i0 >> 1) / 8) & 0x1F];
                             }
                             r++;
                             r &= 0x1F;
-                            if (q3->i1 >= 0) {
-                                v1 = &gVertBuffer[(q3->i1 >> 1) / 8];
+                            if (face3->i1 >= 0) {
+                                v1 = &gVertBuffer[(face3->i1 >> 1) / 8];
                             } else {
-                                v1 = &buf[(r + (q3->i1 >> 1) / 8) & 0x1F];
+                                v1 = &buf[(r + (face3->i1 >> 1) / 8) & 0x1F];
                             }
                             r++;
                             r &= 0x1F;
-                            if (q3->i2 >= 0) {
-                                v2 = &gVertBuffer[q3->i2 / 8];
+                            if (face3->i2 >= 0) {
+                                v2 = &gVertBuffer[face3->i2 / 8];
                             } else {
-                                v2 = &buf[(r + q3->i2 / 8) & 0x1F];
+                                v2 = &buf[(r + face3->i2 / 8) & 0x1F];
                             }
                             r += 2;
                             r &= 0x1F;
@@ -1297,94 +1297,94 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                             (buf + ((r - 2) & 0x1F))->vy = v2->vy;
                             (buf + ((r - 2) & 0x1F))->vz = v2->vz;
                             if (opz > 0 && flg >= 0) {
-                                gte_stsxy3_t(&pk->x0, &pk->x1, &pk->x2);
+                                gte_stsxy3_t(&poly->x0, &poly->x1, &poly->x2);
                                 gte_stszotz_t(&otz);
                                 otz >>= gDepthShift;
-                                d.vx = v0->vx - c.vx;
-                                d.vy = v0->vy - c.vy;
-                                d.vz = v0->vz - c.vz;
-                                Square0(&d, &d);
-                                k = SquareRoot0(d.vx + d.vy + d.vz) - near;
+                                place.vx = v0->vx - center.vx;
+                                place.vy = v0->vy - center.vy;
+                                place.vz = v0->vz - center.vz;
+                                Square0(&place, &place);
+                                k = SquareRoot0(place.vx + place.vy + place.vz) - near;
                                 part = 0;
                                 if (k < 0) {
                                     k += range;
                                     if (k < 0) {
                                         k = 0;
                                     }
-                                    pk->r0 = k * cr / range;
-                                    pk->g0 = k * cg / range;
-                                    pk->b0 = k * cb / range;
+                                    poly->r0 = k * red / range;
+                                    poly->g0 = k * green / range;
+                                    poly->b0 = k * blue / range;
                                     part = 1;
                                 } else {
-                                    pk->r0 = cr;
-                                    pk->g0 = cg;
-                                    pk->b0 = cb;
+                                    poly->r0 = red;
+                                    poly->g0 = green;
+                                    poly->b0 = blue;
                                 }
-                                d.vx = v1->vx - c.vx;
-                                d.vy = v1->vy - c.vy;
-                                d.vz = v1->vz - c.vz;
-                                Square0(&d, &d);
-                                k = SquareRoot0(d.vx + d.vy + d.vz) - near;
+                                place.vx = v1->vx - center.vx;
+                                place.vy = v1->vy - center.vy;
+                                place.vz = v1->vz - center.vz;
+                                Square0(&place, &place);
+                                k = SquareRoot0(place.vx + place.vy + place.vz) - near;
                                 part = 0;
                                 if (k < 0) {
                                     k += range;
                                     if (k < 0) {
                                         k = 0;
                                     }
-                                    pk->r1 = k * cr / range;
-                                    pk->g1 = k * cg / range;
-                                    pk->b1 = k * cb / range;
+                                    poly->r1 = k * red / range;
+                                    poly->g1 = k * green / range;
+                                    poly->b1 = k * blue / range;
                                     part = 1;
                                 } else {
-                                    pk->r1 = cr;
-                                    pk->g1 = cg;
-                                    pk->b1 = cb;
+                                    poly->r1 = red;
+                                    poly->g1 = green;
+                                    poly->b1 = blue;
                                 }
-                                d.vx = v2->vx - c.vx;
-                                d.vy = v2->vy - c.vy;
-                                d.vz = v2->vz - c.vz;
-                                Square0(&d, &d);
-                                k = SquareRoot0(d.vx + d.vy + d.vz) - near;
+                                place.vx = v2->vx - center.vx;
+                                place.vy = v2->vy - center.vy;
+                                place.vz = v2->vz - center.vz;
+                                Square0(&place, &place);
+                                k = SquareRoot0(place.vx + place.vy + place.vz) - near;
                                 part = 0;
                                 if (k < 0) {
                                     k += range;
                                     if (k < 0) {
                                         k = 0;
                                     }
-                                    pk->r2 = k * cr / range;
-                                    pk->g2 = k * cg / range;
-                                    pk->b2 = k * cb / range;
+                                    poly->r2 = k * red / range;
+                                    poly->g2 = k * green / range;
+                                    poly->b2 = k * blue / range;
                                     part = 1;
                                 } else {
-                                    pk->r2 = cr;
-                                    pk->g2 = cg;
-                                    pk->b2 = cb;
+                                    poly->r2 = red;
+                                    poly->g2 = green;
+                                    poly->b2 = blue;
                                 }
-                                pk->u0 = q3->u0;
-                                pk->u1 = q3->u1;
-                                pk->u2 = q3->u2;
-                                pk->v0 = q3->v0;
-                                pk->v1 = q3->v1;
-                                pk->v2 = q3->v2;
-                                pk->tpage = tp;
-                                pk->clut = cl;
-                                if (q3->i0 & 1) {
-                                    pk->clut = cl + 0x40;
+                                poly->u0 = face3->u0;
+                                poly->u1 = face3->u1;
+                                poly->u2 = face3->u2;
+                                poly->v0 = face3->v0;
+                                poly->v1 = face3->v1;
+                                poly->v2 = face3->v2;
+                                poly->tpage = tpage;
+                                poly->clut = clut;
+                                if (face3->i0 & 1) {
+                                    poly->clut = clut + 0x40;
                                 }
-                                if (q3->i1 & 1) {
-                                    pk->tpage++;
+                                if (face3->i1 & 1) {
+                                    poly->tpage++;
                                 }
-                                pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
-                                if (pk->r0 != 0 || pk->r1 != 0 || pk->r2 != 0) {
+                                poly->tpage = (poly->tpage & 0xFF9F) | 0x20;
+                                if (poly->r0 != 0 || poly->r1 != 0 || poly->r2 != 0) {
                                     if (part == 0) {
                                         if (semi != 0) {
-                                            SetSemiTrans(pk, 1);
+                                            SetSemiTrans(poly, 1);
                                         }
-                                        AddPrim(&gOt[otz], pk);
+                                        AddPrim(&gOt[otz], poly);
                                     } else {
-                                        SetSemiTrans(pk, 1);
-                                        AddPrim(&gOt[otz], pk);
-                                        if (pk->r0 < 0x30) {
+                                        SetSemiTrans(poly, 1);
+                                        AddPrim(&gOt[otz], poly);
+                                        if (poly->r0 < 0x30) {
                                             t = &pts[cnt];
                                             t->vx = 0;
                                             t->vy = 0;
@@ -1406,38 +1406,38 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                                     }
                                 }
                             }
-                            q3++;
+                            face3++;
                         }
                     }
                     break;
                 case 0x20: /* flat triangles */
-                    p++;
-                    q4 = (FaceF4 *)*p++;
+                    words++;
+                    face4 = (FaceF4 *)*words++;
                     if (!(actor->colors[i].cd & 1)) {
                         while (--n != -1) {
-                            pf = (void *)gPacket;
+                            flat = (void *)gPacket;
                             gPacket += 0x14;
-                            SetPolyF3(pf);
-                            SetSemiTrans(pf, 0);
-                            SetShadeTex(pf, 1);
-                            if (q4->i0 >= 0) {
-                                v0 = &gVertBuffer[q4->i0 / 8];
+                            SetPolyF3(flat);
+                            SetSemiTrans(flat, 0);
+                            SetShadeTex(flat, 1);
+                            if (face4->i0 >= 0) {
+                                v0 = &gVertBuffer[face4->i0 / 8];
                             } else {
-                                v0 = &buf[(r + (q4->i0 >> 1) / 8) & 0x1F];
+                                v0 = &buf[(r + (face4->i0 >> 1) / 8) & 0x1F];
                             }
                             r++;
                             r &= 0x1F;
-                            if (q4->i1 >= 0) {
-                                v1 = &gVertBuffer[q4->i1 / 8];
+                            if (face4->i1 >= 0) {
+                                v1 = &gVertBuffer[face4->i1 / 8];
                             } else {
-                                v1 = &buf[(r + (q4->i1 >> 1) / 8) & 0x1F];
+                                v1 = &buf[(r + (face4->i1 >> 1) / 8) & 0x1F];
                             }
                             r++;
                             r &= 0x1F;
-                            if (q4->i2 >= 0) {
-                                v2 = &gVertBuffer[q4->i2 / 8];
+                            if (face4->i2 >= 0) {
+                                v2 = &gVertBuffer[face4->i2 / 8];
                             } else {
-                                v2 = &buf[(r + q4->i2 / 8) & 0x1F];
+                                v2 = &buf[(r + face4->i2 / 8) & 0x1F];
                             }
                             r += 2;
                             r &= 0x1F;
@@ -1456,64 +1456,64 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                             (buf + ((r - 2) & 0x1F))->vy = v2->vy;
                             (buf + ((r - 2) & 0x1F))->vz = v2->vz;
                             if (opz > 0 && flg >= 0) {
-                                gte_stsxy3_t(&pf->x0, &pf->x1, &pf->x2);
+                                gte_stsxy3_t(&flat->x0, &flat->x1, &flat->x2);
                                 gte_stszotz_t(&otz);
                                 otz >>= gDepthShift;
-                                AddPrim(&gOt[otz], pf);
+                                AddPrim(&gOt[otz], flat);
                             }
-                            q4++;
+                            face4++;
                         }
                     }
                     break;
                 case 0x28: /* flat quads */
-                    p++;
-                    q4 = (FaceF4 *)*p++;
+                    words++;
+                    face4 = (FaceF4 *)*words++;
                     if (!(actor->colors[i].cd & 1)) {
                         while (--n != -1) {
-                            if (q4->i0 >= 0) {
-                                v0 = &gVertBuffer[q4->i0 / 8];
+                            if (face4->i0 >= 0) {
+                                v0 = &gVertBuffer[face4->i0 / 8];
                             } else {
-                                v0 = &buf[(r + q4->i0 / 8) & 0x1F];
+                                v0 = &buf[(r + face4->i0 / 8) & 0x1F];
                             }
                             r++;
                             r &= 0x1F;
-                            if (q4->i1 >= 0) {
-                                v1 = &gVertBuffer[q4->i1 / 8];
+                            if (face4->i1 >= 0) {
+                                v1 = &gVertBuffer[face4->i1 / 8];
                             } else {
-                                v1 = &buf[(r + q4->i1 / 8) & 0x1F];
+                                v1 = &buf[(r + face4->i1 / 8) & 0x1F];
                             }
                             r++;
                             r &= 0x1F;
-                            if (q4->i2 >= 0) {
-                                v2 = &gVertBuffer[q4->i2 / 8];
+                            if (face4->i2 >= 0) {
+                                v2 = &gVertBuffer[face4->i2 / 8];
                             } else {
-                                v2 = &buf[(r + q4->i2 / 8) & 0x1F];
+                                v2 = &buf[(r + face4->i2 / 8) & 0x1F];
                             }
                             r++;
                             r &= 0x1F;
-                            if (q4->i3 >= 0) {
-                                v3 = &gVertBuffer[q4->i3 / 8];
+                            if (face4->i3 >= 0) {
+                                v3 = &gVertBuffer[face4->i3 / 8];
                             } else {
-                                v3 = &buf[(r + q4->i3 / 8) & 0x1F];
+                                v3 = &buf[(r + face4->i3 / 8) & 0x1F];
                             }
                             r++;
                             r &= 0x1F;
-                            pf = (void *)gPacket;
+                            flat = (void *)gPacket;
                             gPacket += 0x18;
-                            SetPolyF4(pf);
-                            SetSemiTrans(pf, 0);
-                            SetShadeTex(pf, 1);
+                            SetPolyF4(flat);
+                            SetSemiTrans(flat, 0);
+                            SetShadeTex(flat, 1);
                             gte_ldv3_t(v0, v1, v2);
                             gte_rtpt();
                             gte_stflg_t(&flg);
                             gte_nclip();
                             gte_stopz_t(&opz);
-                            gte_stsxy3_t(&pf->x0, &pf->x1, &pf->x2);
+                            gte_stsxy3_t(&flat->x0, &flat->x1, &flat->x2);
                             gte_ldv0_t(v3);
                             gte_rtps();
                             gte_nclip();
                             gte_stopz_t(&opz2);
-                            gte_stsxy_t(&pf->x3);
+                            gte_stsxy_t(&flat->x3);
                             (buf + ((r - 4) & 0x1F))->vx = v0->vx;
                             (buf + ((r - 4) & 0x1F))->vy = v0->vy;
                             (buf + ((r - 4) & 0x1F))->vz = v0->vz;
@@ -1530,61 +1530,61 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                                 gte_avsz4();
                                 gte_stszotz_t(&otz);
                                 otz >>= gDepthShift;
-                                AddPrim(&gOt[otz], pf);
+                                AddPrim(&gOt[otz], flat);
                             }
-                            q4++;
+                            face4++;
                         }
                     }
                     break;
                 case 0x2C: /* textured quads */
                     {
-                        FaceT4 *q5;
-                        p++;
-                        q5 = (FaceT4 *)*p++;
+                        FaceT4 *faceT4;
+                        words++;
+                        faceT4 = (FaceT4 *)*words++;
                         if (!(actor->colors[i].cd & 1)) {
                             while (--n != -1) {
-                                if (q5->i0 >= 0) {
-                                    v0 = &gVertBuffer[(q5->i0 >> 1) / 8];
+                                if (faceT4->i0 >= 0) {
+                                    v0 = &gVertBuffer[(faceT4->i0 >> 1) / 8];
                                 } else {
-                                    v0 = &buf[(r + (q5->i0 >> 1) / 8) & 0x1F];
+                                    v0 = &buf[(r + (faceT4->i0 >> 1) / 8) & 0x1F];
                                 }
                                 r++;
                                 r &= 0x1F;
-                                if (q5->i1 >= 0) {
-                                    v1 = &gVertBuffer[(q5->i1 >> 1) / 8];
+                                if (faceT4->i1 >= 0) {
+                                    v1 = &gVertBuffer[(faceT4->i1 >> 1) / 8];
                                 } else {
-                                    v1 = &buf[(r + (q5->i1 >> 1) / 8) & 0x1F];
+                                    v1 = &buf[(r + (faceT4->i1 >> 1) / 8) & 0x1F];
                                 }
                                 r++;
                                 r &= 0x1F;
-                                if (q5->i2 >= 0) {
-                                    v2 = &gVertBuffer[q5->i2 / 8];
+                                if (faceT4->i2 >= 0) {
+                                    v2 = &gVertBuffer[faceT4->i2 / 8];
                                 } else {
-                                    v2 = &buf[(r + q5->i2 / 8) & 0x1F];
+                                    v2 = &buf[(r + faceT4->i2 / 8) & 0x1F];
                                 }
                                 r++;
                                 r &= 0x1F;
-                                if (q5->i3 >= 0) {
-                                    v3 = &gVertBuffer[q5->i3 / 8];
+                                if (faceT4->i3 >= 0) {
+                                    v3 = &gVertBuffer[faceT4->i3 / 8];
                                 } else {
-                                    v3 = &buf[(r + q5->i3 / 8) & 0x1F];
+                                    v3 = &buf[(r + faceT4->i3 / 8) & 0x1F];
                                 }
                                 r++;
                                 r &= 0x1F;
-                                pk = (void *)gPacket;
+                                poly = (void *)gPacket;
                                 gPacket += 0x34;
-                                SetPolyGT4(pk);
+                                SetPolyGT4(poly);
                                 gte_ldv3_t(v0, v1, v2);
                                 gte_rtpt();
                                 gte_stflg_t(&flg);
                                 gte_nclip();
                                 gte_stopz_t(&opz);
-                                gte_stsxy3_t(&pk->x0, &pk->x1, &pk->x2);
+                                gte_stsxy3_t(&poly->x0, &poly->x1, &poly->x2);
                                 gte_ldv0_t(v3);
                                 gte_rtps();
                                 gte_nclip();
                                 gte_stopz_t(&opz2);
-                                gte_stsxy_t(&pk->x3);
+                                gte_stsxy_t(&poly->x3);
                                 (buf + ((r - 4) & 0x1F))->vx = v0->vx;
                                 (buf + ((r - 4) & 0x1F))->vy = v0->vy;
                                 (buf + ((r - 4) & 0x1F))->vz = v0->vz;
@@ -1601,113 +1601,113 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                                     gte_avsz4();
                                     gte_stszotz_t(&otz);
                                     otz >>= gDepthShift;
-                                    d2.vx = v0->vx - c.vx;
-                                    d2.vy = v0->vy - c.vy;
-                                    d2.vz = v0->vz - c.vz;
-                                    Square0(&d2, &d2);
-                                    k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
+                                    delta.vx = v0->vx - center.vx;
+                                    delta.vy = v0->vy - center.vy;
+                                    delta.vz = v0->vz - center.vz;
+                                    Square0(&delta, &delta);
+                                    k = SquareRoot0(delta.vx + delta.vy + delta.vz) - near;
                                     part = 0;
                                     if (k < 0) {
                                         k += range;
                                         if (k < 0) {
                                             k = 0;
                                         }
-                                        pk->r0 = k * cr / range;
-                                        pk->g0 = k * cg / range;
-                                        pk->b0 = k * cb / range;
+                                        poly->r0 = k * red / range;
+                                        poly->g0 = k * green / range;
+                                        poly->b0 = k * blue / range;
                                         part = 1;
                                     } else {
-                                        pk->r0 = cr;
-                                        pk->g0 = cg;
-                                        pk->b0 = cb;
+                                        poly->r0 = red;
+                                        poly->g0 = green;
+                                        poly->b0 = blue;
                                     }
-                                    d2.vx = v1->vx - c.vx;
-                                    d2.vy = v1->vy - c.vy;
-                                    d2.vz = v1->vz - c.vz;
-                                    Square0(&d2, &d2);
-                                    k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
+                                    delta.vx = v1->vx - center.vx;
+                                    delta.vy = v1->vy - center.vy;
+                                    delta.vz = v1->vz - center.vz;
+                                    Square0(&delta, &delta);
+                                    k = SquareRoot0(delta.vx + delta.vy + delta.vz) - near;
                                     part = 0;
                                     if (k < 0) {
                                         k += range;
                                         if (k < 0) {
                                             k = 0;
                                         }
-                                        pk->r1 = k * cr / range;
-                                        pk->g1 = k * cg / range;
-                                        pk->b1 = k * cb / range;
+                                        poly->r1 = k * red / range;
+                                        poly->g1 = k * green / range;
+                                        poly->b1 = k * blue / range;
                                         part = 1;
                                     } else {
-                                        pk->r1 = cr;
-                                        pk->g1 = cg;
-                                        pk->b1 = cb;
+                                        poly->r1 = red;
+                                        poly->g1 = green;
+                                        poly->b1 = blue;
                                     }
-                                    d2.vx = v2->vx - c.vx;
-                                    d2.vy = v2->vy - c.vy;
-                                    d2.vz = v2->vz - c.vz;
-                                    Square0(&d2, &d2);
-                                    k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
+                                    delta.vx = v2->vx - center.vx;
+                                    delta.vy = v2->vy - center.vy;
+                                    delta.vz = v2->vz - center.vz;
+                                    Square0(&delta, &delta);
+                                    k = SquareRoot0(delta.vx + delta.vy + delta.vz) - near;
                                     part = 0;
                                     if (k < 0) {
                                         k += range;
                                         if (k < 0) {
                                             k = 0;
                                         }
-                                        pk->r2 = k * cr / range;
-                                        pk->g2 = k * cg / range;
-                                        pk->b2 = k * cb / range;
+                                        poly->r2 = k * red / range;
+                                        poly->g2 = k * green / range;
+                                        poly->b2 = k * blue / range;
                                         part = 1;
                                     } else {
-                                        pk->r2 = cr;
-                                        pk->g2 = cg;
-                                        pk->b2 = cb;
+                                        poly->r2 = red;
+                                        poly->g2 = green;
+                                        poly->b2 = blue;
                                     }
-                                    d2.vx = v3->vx - c.vx;
-                                    d2.vy = v3->vy - c.vy;
-                                    d2.vz = v3->vz - c.vz;
-                                    Square0(&d2, &d2);
-                                    k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
+                                    delta.vx = v3->vx - center.vx;
+                                    delta.vy = v3->vy - center.vy;
+                                    delta.vz = v3->vz - center.vz;
+                                    Square0(&delta, &delta);
+                                    k = SquareRoot0(delta.vx + delta.vy + delta.vz) - near;
                                     part = 0;
                                     if (k < 0) {
                                         k += range;
                                         if (k < 0) {
                                             k = 0;
                                         }
-                                        pk->r3 = k * cr / range;
-                                        pk->g3 = k * cg / range;
-                                        pk->b3 = k * cb / range;
+                                        poly->r3 = k * red / range;
+                                        poly->g3 = k * green / range;
+                                        poly->b3 = k * blue / range;
                                         part = 1;
                                     } else {
-                                        pk->r3 = cr;
-                                        pk->g3 = cg;
-                                        pk->b3 = cb;
+                                        poly->r3 = red;
+                                        poly->g3 = green;
+                                        poly->b3 = blue;
                                     }
-                                    pk->u0 = q5->u0;
-                                    pk->u1 = q5->u1;
-                                    pk->u2 = q5->u2;
-                                    pk->u3 = q5->u3;
-                                    pk->v0 = q5->v0;
-                                    pk->v1 = q5->v1;
-                                    pk->v2 = q5->v2;
-                                    pk->v3 = q5->v3;
-                                    pk->tpage = tp;
-                                    pk->clut = cl;
-                                    if (q5->i0 & 1) {
-                                        pk->clut = cl + 0x40;
+                                    poly->u0 = faceT4->u0;
+                                    poly->u1 = faceT4->u1;
+                                    poly->u2 = faceT4->u2;
+                                    poly->u3 = faceT4->u3;
+                                    poly->v0 = faceT4->v0;
+                                    poly->v1 = faceT4->v1;
+                                    poly->v2 = faceT4->v2;
+                                    poly->v3 = faceT4->v3;
+                                    poly->tpage = tpage;
+                                    poly->clut = clut;
+                                    if (faceT4->i0 & 1) {
+                                        poly->clut = clut + 0x40;
                                     }
-                                    if (q5->i1 & 1) {
-                                        pk->tpage++;
+                                    if (faceT4->i1 & 1) {
+                                        poly->tpage++;
                                     }
-                                    pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
-                                    if (pk->r0 != 0 || pk->r1 != 0 || pk->r2 != 0 || pk->r3 != 0) {
+                                    poly->tpage = (poly->tpage & 0xFF9F) | 0x20;
+                                    if (poly->r0 != 0 || poly->r1 != 0 || poly->r2 != 0 || poly->r3 != 0) {
                                         if (part == 0) {
                                             if (semi != 0) {
-                                                SetSemiTrans(pk, 1);
+                                                SetSemiTrans(poly, 1);
                                             }
-                                            AddPrim(&gOt[otz], pk);
+                                            AddPrim(&gOt[otz], poly);
                                         } else {
-                                            SetSemiTrans(pk, 1);
-                                            AddPrim(&gOt[otz], pk);
-                                            if (pk->r0 < 0x30) {
+                                            SetSemiTrans(poly, 1);
+                                            AddPrim(&gOt[otz], poly);
+                                            if (poly->r0 < 0x30) {
                                                 t = &pts[cnt];
                                                 t->vx = 0;
                                                 t->vy = 0;
@@ -1732,7 +1732,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                                         }
                                     }
                                 }
-                                q5++;
+                                faceT4++;
                             }
                         }
                     }
@@ -1743,24 +1743,24 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
         } while (i < num);
     }
     if (gDissolveGen != 0) {
-        for (l = 0; l != rate * gFrames; l++) {
+        for (count = 0; count != rate * gFrames; count++) {
             k = rand() % cnt;
             if (cnt != 0) {
-                VECTOR *e;
+                VECTOR *made;
                 t = &pts[k];
-                e = particleMakeAll((s32)gDissolveGen);
-                if (e != 0) {
-                    e->vx = t->vx << 16;
-                    e->vy = t->vy << 16;
-                    e->vz = t->vz << 16;
+                made = particleMakeAll((s32)gDissolveGen);
+                if (made != 0) {
+                    made->vx = t->vx << 16;
+                    made->vy = t->vy << 16;
+                    made->vz = t->vz << 16;
                 }
                 if (gDissolveGen2 != 0) {
                     if (rand() % (odds + 1) == 0) {
-                        e = particleMakeAll((s32)gDissolveGen2);
-                        if (e != 0) {
-                            e->vx = t->vx << 16;
-                            e->vy = t->vy << 16;
-                            e->vz = t->vz << 16;
+                        made = particleMakeAll((s32)gDissolveGen2);
+                        if (made != 0) {
+                            made->vx = t->vx << 16;
+                            made->vy = t->vy << 16;
+                            made->vz = t->vz << 16;
                         }
                     }
                 }

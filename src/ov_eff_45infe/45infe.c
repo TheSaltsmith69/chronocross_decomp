@@ -97,11 +97,11 @@ void commandDead() {
 
     while ((gWho = lookupChar(i)) != 0) {
         BattleChar *who = gWho;
-        u32 f = (who->flags >> 8) & 1;
-        Actor *m = who->actor;
+        u32 staysHidden = (who->flags >> 8) & 1;
+        Actor *actor = who->actor;
 
-        if (!f) {
-            actorClearFlags(m, ACTOR_HIDDEN);
+        if (!staysHidden) {
+            actorClearFlags(actor, ACTOR_HIDDEN);
         }
         i++;
     }
@@ -163,24 +163,24 @@ void programEnd(void) {
 
 /* Moves a vertex while the model is skinned. */
 void skinMoveVertex(SVECTOR *a, SVECTOR *b) {
-    VECTOR d;
+    VECTOR moved;
     s32 r;
 
-    d.vx = d.vy = d.vz = 0;
+    moved.vx = moved.vy = moved.vz = 0;
     if (gCommandNow == EFC_GO_HELL) {
         if (gCommandTime > -(b->vy >> 3)) {
             r = gCommandTime + (b->vy >> 3);
             if (r > gCommandFrames) {
                 r = gCommandFrames;
             }
-            d.vx = (b->vx - gShrinkPoint.vx) * r / gCommandFrames;
-            d.vy = (b->vy + gPointHeight - gShrinkPoint.vy) * r / gCommandFrames;
-            d.vz = (b->vz - gShrinkPoint.vz) * r / gCommandFrames;
+            moved.vx = (b->vx - gShrinkPoint.vx) * r / gCommandFrames;
+            moved.vy = (b->vy + gPointHeight - gShrinkPoint.vy) * r / gCommandFrames;
+            moved.vz = (b->vz - gShrinkPoint.vz) * r / gCommandFrames;
         }
     }
-    b->vx = a->vx - d.vx;
-    b->vy = gPointHeight + (a->vy - d.vy);
-    b->vz = a->vz - d.vz;
+    b->vx = a->vx - moved.vx;
+    b->vy = gPointHeight + (a->vy - moved.vy);
+    b->vz = a->vz - moved.vz;
 }
 
 #define gte_rtv0() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")
@@ -196,13 +196,13 @@ void skinMoveVertex(SVECTOR *a, SVECTOR *b) {
 /* Skin a model's vertices and normals: one-bone runs first, then two-bone weighted runs. */
 void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn) {
     s32 unused[2];
-    CVECTOR cv;
-    SVECTOR sv, va, vb;
+    CVECTOR packed;
+    SVECTOR normal, place0, place1;
     s32 unused2[4];
-    MATRIX m0, m1;
+    MATRIX matrix0, matrix1;
     s32 *tbl;
     s32 n, cnt;
-    s32 *w, *e;
+    s32 *words, *entry;
     CVECTOR *nrm;
     SVECTOR *v;
     Bone *bones;
@@ -211,32 +211,32 @@ void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn) {
     n = *tbl++;
     bones = actor->bones;
     while (--n != -1) {
-        e = (s32 *)*tbl++;
-        nrm = (CVECTOR *)e[2];
-        cnt = e[3];
-        v = (SVECTOR *)e[4];
-        w = e + 5;
+        entry = (s32 *)*tbl++;
+        nrm = (CVECTOR *)entry[2];
+        cnt = entry[3];
+        v = (SVECTOR *)entry[4];
+        words = entry + 5;
         while (--cnt != -1) {
-            s32 num, b;
+            s32 num, place1;
 
-            num = *w++;
-            b = num >> 16;
+            num = *words++;
+            place1 = num >> 16;
             num &= 0xFFFF;
-            SetRotMatrix(&bones[b].world);
-            SetTransMatrix(&bones[b].world);
+            SetRotMatrix(&bones[place1].world);
+            SetTransMatrix(&bones[place1].world);
             do {
-                cv = *nrm;
-                sv.vx = (s8)cv.r << 5;
-                sv.vy = (s8)cv.g << 5;
-                sv.vz = (s8)cv.b << 5;
-                gte_ldv0(&sv);
+                packed = *nrm;
+                normal.vx = (s8)packed.r << 5;
+                normal.vy = (s8)packed.g << 5;
+                normal.vz = (s8)packed.b << 5;
+                gte_ldv0(&normal);
                 gte_rtv0();
-                gte_stsv(&sv);
+                gte_stsv(&normal);
                 nrm += 1;
-                cv.r = (u16)sv.vx >> 5;
-                cv.g = (u16)sv.vy >> 5;
-                cv.b = (u16)sv.vz >> 5;
-                *outn++ = cv;
+                packed.r = (u16)normal.vx >> 5;
+                packed.g = (u16)normal.vy >> 5;
+                packed.b = (u16)normal.vz >> 5;
+                *outn++ = packed;
                 gte_ldv0(v);
                 gte_rt();
                 v++;
@@ -245,46 +245,46 @@ void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn) {
                 out++;
             } while (--num);
         }
-        cnt = *w++;
-        v = (SVECTOR *)*w++;
+        cnt = *words++;
+        v = (SVECTOR *)*words++;
         while (--cnt != -1) {
-            s32 num, b1, b0, w1, w0;
+            s32 num, bone1, bone0, weight1, weight0;
 
-            num = *w++;
-            b1 = *w++;
-            b0 = *w++;
-            w1 = b1 >> 16;
-            b1 &= 0xFFFF;
-            w0 = b0 >> 16;
-            b0 &= 0xFFFF;
-            m0 = bones[b0].world;
-            m1 = bones[b1].world;
+            num = *words++;
+            bone1 = *words++;
+            bone0 = *words++;
+            weight1 = bone1 >> 16;
+            bone1 &= 0xFFFF;
+            weight0 = bone0 >> 16;
+            bone0 &= 0xFFFF;
+            matrix0 = bones[bone0].world;
+            matrix1 = bones[bone1].world;
             do {
-                gte_SetRotMatrix(&m0);
-                gte_SetTransMatrix(&m0);
-                cv = *nrm;
-                sv.vx = (s8)cv.r << 5;
-                sv.vy = (s8)cv.g << 5;
-                sv.vz = (s8)cv.b << 5;
-                gte_ldv0(&sv);
+                gte_SetRotMatrix(&matrix0);
+                gte_SetTransMatrix(&matrix0);
+                packed = *nrm;
+                normal.vx = (s8)packed.r << 5;
+                normal.vy = (s8)packed.g << 5;
+                normal.vz = (s8)packed.b << 5;
+                gte_ldv0(&normal);
                 gte_rtv0();
-                gte_stsv(&sv);
+                gte_stsv(&normal);
                 nrm += 2;
-                cv.r = (u16)sv.vx >> 5;
-                cv.g = (u16)sv.vy >> 5;
-                cv.b = (u16)sv.vz >> 5;
-                *outn++ = cv;
+                packed.r = (u16)normal.vx >> 5;
+                packed.g = (u16)normal.vy >> 5;
+                packed.b = (u16)normal.vz >> 5;
+                *outn++ = packed;
                 gte_ldv0(v);
                 gte_rt();
                 v++;
-                gte_stsv(&va);
-                gte_SetRotMatrix(&m1);
-                gte_SetTransMatrix(&m1);
+                gte_stsv(&place0);
+                gte_SetRotMatrix(&matrix1);
+                gte_SetTransMatrix(&matrix1);
                 gte_ldv0(v);
                 gte_rt();
                 v++;
-                gte_stsv(&vb);
-                LoadAverageShort12(&va, &vb, w0, w1, out);
+                gte_stsv(&place1);
+                LoadAverageShort12(&place0, &place1, weight0, weight1, out);
                 skinMoveVertex(out, out);
                 out++;
             } while (--num);

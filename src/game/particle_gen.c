@@ -91,7 +91,7 @@ static inline void turn(ParticleGen *gen, u32 off) {
 GenResource *genCopy(Resource *from, s32 owner) {
     ParticleGen *g = resourceData(from);
     ParticleGen *n;
-    CommandHead16 *k, *k2, *dst;
+    CommandHead16 *k, *head, *dst;
     GenResource *r;
     s32 size = sizeof(ParticleGen);
 
@@ -126,17 +126,17 @@ GenResource *genCopy(Resource *from, s32 owner) {
     n->flags = g->flags | 1;
     n->script = ((NewGen *)n)->script;
     dst = (CommandHead16 *)((NewGen *)n)->script;
-    k2 = (CommandHead16 *)g->script;
-    if (k2 != 0) {
+    head = (CommandHead16 *)g->script;
+    if (head != 0) {
         do {
-            memcpy(dst, k2, k2->size);
+            memcpy(dst, head, head->size);
             dst->jump = 0;
-            k2 = nextCommand(k2);
+            head = nextCommand(head);
             if (dst->code == 0) {
                 break;
             }
             dst = (CommandHead16 *)((s32)dst + dst->size);
-        } while (k2 != 0);
+        } while (head != 0);
     }
     turn(n, (n->flags >> 2) & 1);
     resourceUse((Resource *)r);
@@ -159,7 +159,7 @@ static inline s32 waveNow(ParticleGen *gen, Wave *w) {
 void particleUpdateFromScript(ParticleGen *gen, Particle *particle) {
     ParticleCommand *command;
     VECTOR unused;
-    VECTOR d;
+    VECTOR values;
     VECTOR scale;
     u16 head[2];
 
@@ -191,12 +191,12 @@ void particleUpdateFromScript(ParticleGen *gen, Particle *particle) {
             particle->fineColor.v[2] = command->v[2];
             break;
         case PTC_POS_SIN:
-            d.vx = now(0);
-            d.vy = now(1);
-            d.vz = now(2);
-            particle->x += d.vx;
-            particle->y += d.vy;
-            particle->z += d.vz;
+            values.vx = now(0);
+            values.vy = now(1);
+            values.vz = now(2);
+            particle->x += values.vx;
+            particle->y += values.vy;
+            particle->z += values.vz;
             break;
         case PTC_SCALE_SIN:
             particle->scaleX += now(0) >> 16;
@@ -348,29 +348,29 @@ void genLink(ParticleGen *gen) {
 /* Take it out of the list. */
 void genUnlink(ParticleGen *g) {
     ParticleGen *prev = 0;
-    ParticleGen *p;
+    ParticleGen *gen;
 
-    for (p = gParticleGens; p != 0; p = p->next) {
-        if (p == g) {
+    for (gen = gParticleGens; gen != 0; gen = gen->next) {
+        if (gen == g) {
             if (prev != 0) {
-                prev->next = p->next;
+                prev->next = gen->next;
             } else {
-                gParticleGens = p->next;
+                gParticleGens = gen->next;
             }
             return;
         }
-        prev = p;
+        prev = gen;
     }
 }
 
 /* Make a particle; it is an error if there is no memory. */
 void *genMakeParticle(ParticleGen *gen) {
-    Particle *o = particleMakeAll(gen);
+    Particle *particle = particleMakeAll(gen);
 
-    if (o == 0) {
+    if (particle == 0) {
         errorStop();
     }
-    return o;
+    return particle;
 }
 
 /* Give the task memory back. */
@@ -546,11 +546,11 @@ void callLaterTask(DelayedCall *);
 
 /* Call func(arg) after this many frames. */
 void callLater(s32 frames, void (*func)(s32), s32 arg) {
-    DelayedCall *o = needTask(sizeof(DelayedCall), callLaterTask);
+    DelayedCall *call = needTask(sizeof(DelayedCall), callLaterTask);
 
-    o->time = frames;
-    o->func = func;
-    o->arg = arg;
+    call->time = frames;
+    call->func = func;
+    call->arg = arg;
 }
 
 /* Every particle of the generator g: `found` runs for it, and can start again from `again` when the list has changed. */
@@ -597,17 +597,17 @@ s32 particleIsLastFrame(Particle *particle) {
     s32 y;
     s32 speed;
     s32 n;
-    s32 a;
+    s32 accel;
 
     if (life != 0 && life - gFrames <= 0) {
         return 1;
     }
     y = particle->y;
     speed = particle->vy;
-    a = particle->ay;
+    accel = particle->ay;
     for (n = gFrames; n != 0; n--) {
         y += speed << gGteShift;
-        speed += a;
+        speed += accel;
         if (particle->drag != 0) {
             speed = ((speed >> 6) * particle->drag) >> 6;
         }
@@ -645,20 +645,20 @@ s32 genCopySize(ParticleGen *gen) {
 /* Put the tasks and generators away; tasksBringBack brings them back. */
 s32 *tasksPutAway(s32 owner) {
     s32 *save = memAlloc(12, owner, 1);
-    s32 a, b, c, n;
+    s32 taskMemory, b, particleGens, n;
 
     memClear(save, 12);
-    a = (s32)gTaskMemory;
+    taskMemory = (s32)gTaskMemory;
     b = (s32)gTaskMemoryEnd;
-    c = (s32)gParticleGens;
+    particleGens = (s32)gParticleGens;
     n = gTasksPutAway;
     gTaskLastBeforeFree = 0;
     gTaskMemory = 0;
     gTaskMemoryEnd = 0;
     gParticleGens = 0;
-    save[0] = a;
+    save[0] = taskMemory;
     save[1] = b;
-    save[2] = c;
+    save[2] = particleGens;
     gTasksPutAway = n + 1;
     return save;
 }
@@ -709,7 +709,7 @@ void taskDrawNothing(void) {
 /* The next particle of a generator after prev; 0: the first one. */
 Particle *genNextParticle(Particle *prev, Resource *res) {
     Task *task;
-    Particle *o;
+    Particle *particle;
     s32 next;
     ParticleGen *gen = resourceData(res);
 
@@ -727,9 +727,9 @@ Particle *genNextParticle(Particle *prev, Resource *res) {
     }
     while (task->next != 0) {
         if (task->used && task->func == (void *)particleTask) {
-            o = (Particle *)task->data;
-            if (o->gen == gen) {
-                return o;
+            particle = (Particle *)task->data;
+            if (particle->gen == gen) {
+                return particle;
             }
         }
         task = taskAt(task->next);
@@ -927,16 +927,16 @@ void particleFirstFrame(void *task) {
 /* PF_FORWARD: turn it to where it flies. */
 void particleTurnForward(Particle *particle) {
     VECTOR v;
-    VECTOR sq;
+    VECTOR squares;
     SVECTOR rot;
-    MATRIX m;
+    MATRIX matrix;
     s32 flat;
 
     v.vx = particle->vx >> 8;
     v.vy = particle->vy >> 8;
     v.vz = particle->vz >> 8;
-    Square0(&v, &sq);
-    flat = SquareRoot0(sq.vx + sq.vz);
+    Square0(&v, &squares);
+    flat = SquareRoot0(squares.vx + squares.vz);
     rot.vx = 0;
     rot.vy = -ratan2(v.vz, v.vx);
     if ((particle->flags >> PF_FORWARD) & 2) {
@@ -944,8 +944,8 @@ void particleTurnForward(Particle *particle) {
     } else {
         rot.vz = ratan2(v.vy, flat);
     }
-    RotMatrix(&rot, &m);
-    MulMatrix0(&m, &particle->m, &particle->m);
+    RotMatrix(&rot, &matrix);
+    MulMatrix0(&matrix, &particle->m, &particle->m);
 }
 
 /* Where a wave is now. */

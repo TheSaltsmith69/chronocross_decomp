@@ -72,7 +72,7 @@ void programFrame(void) {
 /* The ghost rises. Never happens: see soulFadeTask. */
 void soulRiseTask(SoulRise *t) {
     Actor *actor = t->target->actor;
-    u16 sv, c, n;
+    u16 clut, palette, n;
 
     t->time += gFrames;
     if (t->duration < t->time) {
@@ -80,7 +80,7 @@ void soulRiseTask(SoulRise *t) {
         taskFree(t);
         actor->pos.vy = 0;
     } else {
-        sv = actor->clut;
+        clut = actor->clut;
         actor->pos.vy -= 0x4000;
         actorUpdateMotion(actor);
         actorBoneMatrices(actor);
@@ -90,18 +90,18 @@ void soulRiseTask(SoulRise *t) {
         n = actor->tpage;
         actorSetTexture(actor, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
         actorDraw(actor, gOt);
-        c = 0x3D40;
+        palette = 0x3D40;
         if (!((t->target->flags >> 10) & 1)) {
-            c = 0x3CC0;
+            palette = 0x3CC0;
         }
-        actor->whiteClut = c;
-        actor->clut = c;
+        actor->whiteClut = palette;
+        actor->clut = palette;
         actorSetFlags(actor, ACTOR_TRANSLUCENT);
         n = actor->tpage;
         actorSetTexture(actor, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
         actorDraw(actor, gOt);
         actorClearFlags(actor, ACTOR_TRANSLUCENT);
-        actor->clut = sv;
+        actor->clut = clut;
         actor->flags |= 1;
     }
 }
@@ -110,21 +110,21 @@ void soulRiseTask(SoulRise *t) {
  * too, so that never happens. */
 void soulFadeTask(SoulFade *t) {
     Actor *actor = t->target->actor;
-    s32 q;
-    u16 sv, c, n;
+    s32 turnBy;
+    u16 clut, palette, n;
 
     t->time += gFrames;
     if ((s16)t->duration < (s16)t->time) {
         taskSetFunc(t, soulRiseTask);
         taskFree(t);
     } else {
-        sv = actor->clut;
-        q = (s16)t->time * 128 / (s16)t->duration;
-        q = -q;
-        q += 0x80;
-        actor->color.r = q;
-        actor->color.g = q;
-        actor->color.b = q;
+        clut = actor->clut;
+        turnBy = (s16)t->time * 128 / (s16)t->duration;
+        turnBy = -turnBy;
+        turnBy += 0x80;
+        actor->color.r = turnBy;
+        actor->color.g = turnBy;
+        actor->color.b = turnBy;
         actorUpdateMotion(actor);
         actorBoneMatrices(actor);
         actorWorldMatrices(actor);
@@ -133,18 +133,18 @@ void soulFadeTask(SoulFade *t) {
         n = actor->tpage;
         actorSetTexture(actor, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
         actorDraw(actor, gOt);
-        c = 0x3D40;
+        palette = 0x3D40;
         if (!((t->target->flags >> 10) & 1)) {
-            c = 0x3CC0;
+            palette = 0x3CC0;
         }
-        actor->whiteClut = c;
-        actor->clut = c;
+        actor->whiteClut = palette;
+        actor->clut = palette;
         actorSetFlags(actor, ACTOR_TRANSLUCENT);
         n = actor->tpage;
         actorSetTexture(actor, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
         actorDraw(actor, gOt);
         actorClearFlags(actor, ACTOR_TRANSLUCENT);
-        actor->clut = sv;
+        actor->clut = clut;
         actor->flags |= 1;
     }
 }

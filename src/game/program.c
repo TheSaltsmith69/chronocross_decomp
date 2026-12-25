@@ -200,9 +200,9 @@ u16 randomRange(u16 lo, u16 hi) {
 
 /* Text n of a kind; 1 is the names of the characters. */
 u8 *textGet(s32 kind, s32 n) {
-    u8 *p = (u8 *)&gTextArchive + gTextArchive.offsets[kind];
+    u8 *texts = (u8 *)&gTextArchive + gTextArchive.offsets[kind];
 
-    return p + ((u16 *)p)[n];
+    return texts + ((u16 *)texts)[n];
 }
 
 /* Open the places in the grids that the stars so far have brought. load: get the table first,
@@ -261,8 +261,8 @@ void gridOpenStarPlaces(u8 load) {
 void saveDataInit(u8 names) {
     s32 i, j;
     Character *character;
-    u8 *s;
-    ElementUse *e;
+    u8 *letter;
+    ElementUse *use;
     NewCharacter *src = gNewCharacters;
 
     for (i = 0; i < 44; i++, src++) {
@@ -275,13 +275,13 @@ void saveDataInit(u8 names) {
             for (j = 0; j < 16; j++) {
                 gSave.names[i].b[j] = 0;
             }
-            s = textGet(1, i);
+            letter = textGet(1, i);
             for (j = 0; j < 12; j++) {
-                gSave.names[i].b[j] = *s;
-                if (*s == 0) {
+                gSave.names[i].b[j] = *letter;
+                if (*letter == 0) {
                     break;
                 }
-                s++;
+                letter++;
             }
         }
         for (j = 0; j < 8; j++) {
@@ -300,7 +300,7 @@ void saveDataInit(u8 names) {
     for (i = 0; i < 44 * 24; i++) {
         gSave.gridUses[i] = 0;
     }
-    e = gElementUseAtStart;
+    use = gElementUseAtStart;
     gSave.money = 100;
     gFieldBattle = 0;
     gPartyKind = 0;
@@ -311,10 +311,10 @@ void saveDataInit(u8 names) {
         gSave.elementsSeen[i] = 0;
     }
     for (i = 0; i < 0xC0; i++) {
-        if (e->heals & 0x40) {
+        if (use->heals & 0x40) {
             gSave.elementsSeen[i / 8] |= 1 << (i % 8);
         }
-        e++;
+        use++;
     }
     for (i = 0; i < 0x18; i++) {
         gSave.story[i + 0x1E8] = gAiVarsAtStart[i];
@@ -326,9 +326,9 @@ void saveDataInit(u8 names) {
  * its end with the last one, rounded. */
 u32 statGrowth(s32 missing) {
     u32 t = (u16)randomRange(1, 999);
-    u32 m = missing * 1000;
+    u32 thousandfold = missing * 1000;
 
-    t *= m;
+    t *= thousandfold;
     t /= gStarsToGrow;
     t *= 2;
     if (t % 1000000 > 499999) {
@@ -415,15 +415,15 @@ void saveDataInitNewGame(void) {
 
 /* Enter a program into the list. */
 void programAdd(char *name, void *run, u32 number) {
-    Program *p;
+    Program *program;
 
     if (number >= 16) {
         errorStop();
     }
-    p = &gPrograms[number];
-    p->name = name;
-    p->run = run;
-    p->number = number;
+    program = &gPrograms[number];
+    program->name = name;
+    program->run = run;
+    program->number = number;
 }
 
 /* The texts of battles and menus. */
@@ -436,24 +436,24 @@ INCLUDE_RODATA("asm/nonmatchings/game/program", gBuildText);
 void programsRun(void) {
     s32 unused[2];   /* FAKE: for the size of the stack */
     char name[64];
-    void *p;
+    void *soundFile;
     s32 n;
     s32 size;
     s32 file;
 
     fileSetDirectory(8);
-    p = memAlloc(fileSize(FILE_SOUND), 0, 1);
-    fileLoad(FILE_SOUND, p, 0);
+    soundFile = memAlloc(fileSize(FILE_SOUND), 0, 1);
+    fileLoad(FILE_SOUND, soundFile, 0);
     filesWait(0);
-    instrumentsLoad(p, 1);
-    memFree(p);
+    instrumentsLoad(soundFile, 1);
+    memFree(soundFile);
     fileSetDirectory(8);
     n = fileSize(FILE_EFFECTS);
     memNameNext("koukaon");     /* "sound effects" */
-    p = memAlloc(n, 1, 1);
-    fileLoad(FILE_EFFECTS, p, 0);
+    soundFile = memAlloc(n, 1, 1);
+    fileLoad(FILE_EFFECTS, soundFile, 0);
     filesWait(0);
-    soundSetFile(p);
+    soundSetFile(soundFile);
     SpuSetReverb(1);
 next:   /* FAKE: with a real loop the compiler takes constants out of it */
     {
@@ -469,12 +469,12 @@ next:   /* FAKE: with a real loop the compiler takes constants out of it */
             size &= ~3;
             memSetStart((u8 *)programPlace + size);
             if (gProgramsFromPc != 0) {
-                s32 fd;
+                s32 pcFile;
 
                 strcpy(name, fileNameOnPc(RUNNING));
-                fd = PCopen(name, 0, 0);
-                PCread(fd, programPlace, func_8033C948(fd));
-                PCclose(fd);
+                pcFile = PCopen(name, 0, 0);
+                PCread(pcFile, programPlace, func_8033C948(pcFile));
+                PCclose(pcFile);
             } else {
                 size = RUNNING;
                 fileLoad(size, programPlace, 0);
@@ -524,7 +524,7 @@ void filesInit(void) {
     DiscSetup disc;
     s32 unused[2];   /* FAKE: for the size of the stack */
     u8 header[0x38];
-    s32 fd;
+    s32 pcFile;
     s32 n;
 
     if (gFromDisc == 0) {
@@ -542,12 +542,12 @@ void filesInit(void) {
         }
         disc.names = FILE_NAMES;
         if (gDiscNumber == 2) {
-            fd = PCopen("C:\\work\\cdrom2.fnd", 0, 0);
+            pcFile = PCopen("C:\\work\\cdrom2.fnd", 0, 0);
         } else {
-            fd = PCopen("C:\\work\\cdrom.fnd", 0, 0);
+            pcFile = PCopen("C:\\work\\cdrom.fnd", 0, 0);
         }
-        PCread(fd, FILE_NAMES, func_8033C948(fd));
-        PCclose(fd);
+        PCread(pcFile, FILE_NAMES, func_8033C948(pcFile));
+        PCclose(pcFile);
     } else {
         memNameNext("fat");
         disc.fat = memAlloc(0x60E0, 1, 1);

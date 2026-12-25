@@ -6,20 +6,20 @@
 /* No critical hit: who acts and the target. */
 void hitNoCritical(void) {
     BattleChar *who = gBattleChars;
-    s32 a = gHit.target;
+    s32 target = gHit.target;
     s32 b = gHit.who;
 
-    who[a].flags &= ~4;
+    who[target].flags &= ~4;
     who[b].flags &= ~4;
 }
 
 /* Both miss. (hitKind: 0: damage, 1: nothing, 2: misses, 3: heals, 0xFF: not known yet) */
 void hitMissesBoth(void) {
     BattleChar *who = gBattleChars;
-    s32 a = gHit.target;
+    s32 target = gHit.target;
     s32 b = gHit.who;
 
-    who[a].hitKind = 2;
+    who[target].hitKind = 2;
     who[b].hitKind = 2;
 }
 
@@ -45,12 +45,12 @@ void hitMissesTargetIfFailed(void) {
 /* Nothing happens to the target. */
 void hitDoesNothing(void) {
     BattleChar *t = gBattleChars;
-    BattleChar *e;
+    BattleChar *who;
 
     t[gHit.target].hitKind = 1;
-    e = &t[gHit.who];
-    if (e->hitKind == 0xFF) {
-        e->hitKind = 1;
+    who = &t[gHit.who];
+    if (who->hitKind == 0xFF) {
+        who->hitKind = 1;
         hitNoCritical();
     }
 }
@@ -58,10 +58,10 @@ void hitDoesNothing(void) {
 /* It heals. */
 void hitHeals(void) {
     BattleChar *who = gBattleChars;
-    s32 a = gHit.target;
+    s32 target = gHit.target;
     s32 b = gHit.who;
 
-    who[a].hitKind = 3;
+    who[target].hitKind = 3;
     who[b].hitKind = 3;
     hitNoCritical();
 }
@@ -69,10 +69,10 @@ void hitHeals(void) {
 /* It does damage. */
 void hitDamages(void) {
     BattleChar *who = gBattleChars;
-    s32 a = gHit.target;
+    s32 target = gHit.target;
     s32 b = gHit.who;
 
-    who[a].hitKind = 0;
+    who[target].hitKind = 0;
     who[b].hitKind = 0;
 }
 
@@ -154,9 +154,9 @@ void hitWeaponKind(void) {
 
 /* The same for an element. */
 void hitElementKind(void) {
-    u32 m = gHit.toStatus[1] & 0xE007FFFF;
+    u32 statusBits = gHit.toStatus[1] & 0xE007FFFF;
 
-    if (gHit.element->cures2 & m) {
+    if (gHit.element->cures2 & statusBits) {
         gHit.critical = 1;
     }
 }
@@ -213,8 +213,8 @@ void hitColors(s32 a) {
 
 /* The last step: damage, nothing or healing; isElement: the hit is by an element. */
 void hitFinish(u8 isElement) {
-    u8 m = 0;
-    u8 c = 0;
+    u8 isImmune = 0;
+    u8 isAbsorbed = 0;
 
     gHit.damage = gHit.colored * (gHit.percent + 100) / 100;
     if (gHit.damage < 0) {
@@ -222,25 +222,25 @@ void hitFinish(u8 isElement) {
     }
     if (isElement != 0) {
         if (gHit.toStatus[1] & 0x10000) {
-            m = 1;
+            isImmune = 1;
         }
         if (gHit.toStatus[1] & 0x4000) {
-            c = 1;
+            isAbsorbed = 1;
         }
         if (gHit.absorbs != 0) {
             if (gHit.absorbs & gHit.element->color) {
-                c = 1;
+                isAbsorbed = 1;
             }
         }
     } else {
         if (gHit.toStatus[1] & 0x8000) {
-            m = 1;
+            isImmune = 1;
         }
         if (gHit.toStatus[1] & 0x2000) {
-            c = 1;
+            isAbsorbed = 1;
         }
     }
-    if (m != 0) {
+    if (isImmune != 0) {
         gHit.damage = -1;
         hitMissesBoth();
         if (gBattle.kind != 1) {
@@ -252,7 +252,7 @@ void hitFinish(u8 isElement) {
         }
         hitEquipmentBonus();
         if (gHit.damage != 0) {
-            if (c != 0) {
+            if (isAbsorbed != 0) {
                 hitHeals();
             } else {
                 hitDamages();
@@ -271,16 +271,16 @@ void hitFinish(u8 isElement) {
 /* The same for damage that is fixed. */
 void hitFinishFixed(void) {
     BattleHit *hit = &gHit;
-    u8 f1 = 0;
-    u8 f2 = 0;
+    u8 isImmune = 0;
+    u8 isAbsorbed = 0;
 
     if (hit->damage < 0)
         hit->damage = 0;
     if (hit->toStatus[1] & 0x8000)
-        f1 = 1;
+        isImmune = 1;
     if (hit->toStatus[1] & 0x2000)
-        f2 = 1;
-    if (f1) {
+        isAbsorbed = 1;
+    if (isImmune) {
         hit->damage = -1;
         hitMissesBoth();
         if (gBattle.kind != 1)
@@ -288,7 +288,7 @@ void hitFinishFixed(void) {
     } else {
         hitEquipmentBonus();
         if (hit->damage != 0) {
-            if (f2)
+            if (isAbsorbed)
                 hitHeals();
             else
                 hitDamages();
@@ -306,7 +306,7 @@ void hitFinishFixed(void) {
 void hitAttackDamage(void) {
     s32 lo = 0;
     s32 hi = 0xF;
-    u8 c;
+    u8 weaponLuck;
 
     if (gHit.resisted != 0) {
         gHit.reduced = gHit.reducedBefore = gHit.reduced * 3 / 4;
@@ -323,15 +323,15 @@ void hitAttackDamage(void) {
     }
     if (gHit.critical != 0) {
         s32 n = gHit.target;
-        s32 m = gHit.who;
+        s32 who = gHit.who;
 
         gBattleChars[n].flags |= 4;
-        gBattleChars[m].flags |= 4;
-        c = gWeaponLuck[gHit.byStats->weaponKind * 16 + 15];
-        if ((s8)c < 0) {
-            gHit.percent = ~((u8)~c + 1) + 1;
+        gBattleChars[who].flags |= 4;
+        weaponLuck = gWeaponLuck[gHit.byStats->weaponKind * 16 + 15];
+        if ((s8)weaponLuck < 0) {
+            gHit.percent = ~((u8)~weaponLuck + 1) + 1;
         } else {
-            gHit.percent = (u8)c;
+            gHit.percent = (u8)weaponLuck;
         }
     } else {
         hitNoCritical();
@@ -346,7 +346,7 @@ void hitAttackDamage(void) {
 /* Damage of an element. */
 void hitElementDamage(void) {
     u8 v;
-    s32 x, f, g;
+    s32 x, target, g;
 
     v = gFighters[gHit.target].items[1].color;
     if (gHit.resisted != 0) {
@@ -356,9 +356,9 @@ void hitElementDamage(void) {
     gHit.percent = randomRange(0, 5);
     if (gHit.critical != 0) {
         gHit.percent = 0x32;
-        f = gHit.target;
+        target = gHit.target;
         g = gHit.who;
-        gBattleChars[f].flags |= 4;
+        gBattleChars[target].flags |= 4;
         gBattleChars[g].flags |= 4;
     } else {
         hitNoCritical();
@@ -394,13 +394,13 @@ void hitElementDamageFinish(void) {
 void hitFinishHeal(void) {
     BattleHit *hit = &gHit;
     u16 t = hit->strength;
-    s16 a;
+    s16 healed;
     s16 b;
 
     hit->strengthBefore = t;
-    a = ((s16)t * hit->power) / 1000;
-    hit->reduced = a;
-    b = (a * hit->colors) / 1000;
+    healed = ((s16)t * hit->power) / 1000;
+    hit->reduced = healed;
+    b = (healed * hit->colors) / 1000;
     hit->colored = b;
     hit->damage = b;
     if (b >= 1000)
@@ -472,16 +472,16 @@ void hitFinishFixedHeal(void) {
 /* Strength of an attack: a sum of random numbers for each side. */
 void hitAttackStrength(void) {
     s32 i;
-    s32 a;
+    s32 attackSum;
     s32 b;
     s32 t;
 
     i = 0;
-    a = 0;
+    attackSum = 0;
     if (gHit.nattack >= 0) {
         do {
             i++;
-            a += gHit.attack * 100 - gHit.attack * (u16)randomRange(0, gHit.by->items[0].luck);
+            attackSum += gHit.attack * 100 - gHit.attack * (u16)randomRange(0, gHit.by->items[0].luck);
         } while (i <= gHit.nattack);
         i = 0;
     }
@@ -492,7 +492,7 @@ void hitAttackStrength(void) {
             b += gHit.defense * 100 - gHit.defense * (u16)randomRange(0, gHit.to->items[1].luck);
         } while (i <= gHit.ndefense);
     }
-    gHit.strength = (a - b) * gHit.power / 20000;
+    gHit.strength = (attackSum - b) * gHit.power / 20000;
     t = (gHit.attack - gHit.defense) / 2;
     if (gHit.strength < t) {
         gHit.strength = t;
@@ -506,19 +506,19 @@ void hitAttackStrength(void) {
 
 /* Strength of an element. */
 void hitElementStrength(void) {
-    s32 i, s, t, r;
+    s32 i, attackSum, t, r;
 
-    for (i = 0, s = 0; i <= gHit.nmagic + gHit.magic; i++) {
+    for (i = 0, attackSum = 0; i <= gHit.nmagic + gHit.magic; i++) {
         s32 r = (u16)randomRange(0, (u16)gHit.element->luck);
 
-        s += gHit.element->power * 100 - gHit.element->power * r;
+        attackSum += gHit.element->power * 100 - gHit.element->power * r;
     }
     for (i = 0, t = 0; i <= gHit.nmagicDefense; i++) {
         s32 r = (u16)randomRange(0, gHit.to->items[1].luck);
 
         t += gHit.magicDefense * 100 - gHit.magicDefense * r;
     }
-    gHit.strength = (s - t) * gHit.power / 400000;
+    gHit.strength = (attackSum - t) * gHit.power / 400000;
     r = (gHit.element->power - gHit.magicDefense) / 4;
     if (gHit.strength < r) {
         gHit.strength = r;
@@ -561,19 +561,19 @@ void hitHealStrengthC(void) {
 
 /* Strength of an element that uses the attack of the weapon. */
 void hitTechStrengthOf(s16 attack) {
-    s32 i, s, t, v;
+    s32 i, attackSum, t, v;
 
     i = 0;
-    s = 0;
+    attackSum = 0;
     for (; i <= gHit.nattack; i++) {
-        s += attack * 100 - attack * (u16)randomRange(0, (u16)gHit.element->luck);
+        attackSum += attack * 100 - attack * (u16)randomRange(0, (u16)gHit.element->luck);
     }
     i = 0;
     t = 0;
     for (; i <= gHit.ndefense; i++) {
         t += gHit.defense * 100 - gHit.defense * (u16)randomRange(0, gHit.to->items[1].luck);
     }
-    gHit.strength = (s - t) * gHit.power / 400000;
+    gHit.strength = (attackSum - t) * gHit.power / 400000;
     v = (gHit.attack - gHit.defense) / 4;
     if (gHit.strength < v) {
         gHit.strength = v;
@@ -625,20 +625,20 @@ void hitRecoverElements(s16 chance) {
 
 /* The target gets a status (its number and the word it is in), if it is not immune and does not have it. */
 void statusAdd(u8 number, u8 word) {
-    u32 m;
+    u32 bit;
     s32 j;
     BattleHit *hit;
     u8 k;
 
-    m = statusBit(number);
+    bit = statusBit(number);
     hit = &gHit;
     j = word;
-    if (!(m & hit->toStatus[j]) && !(hit->immune[j] & statusBit(number))) {
-        charStatus(hit->toChar)[j + 2] |= m;
-        if (m & gTimedStatus[j]) {
+    if (!(bit & hit->toStatus[j]) && !(hit->immune[j] & statusBit(number))) {
+        charStatus(hit->toChar)[j + 2] |= bit;
+        if (bit & gTimedStatus[j]) {
             k = gStatusTimers[number + (j << 5)];
             hit->toTimers->b[k] = gTimerLengths[k] * hit->time;
-            if (j == 0 && (m & STATUS_FROZEN)) {
+            if (j == 0 && (bit & STATUS_FROZEN)) {
                 gFighters[hit->target].s.defends = 1;
                 gDefendStarts = 1;
                 gFighters[hit->target].s.wait += 3;
@@ -649,14 +649,14 @@ void statusAdd(u8 number, u8 word) {
 
 /* Take a status away again; fromCaster: from who acts, otherwise from the target. */
 void statusRemove(u8 status, u8 word, u8 fromCaster) {
-    u32 m = statusBit(status);
+    u32 mask = statusBit(status);
 
     if (fromCaster != 0) {
-        charStatus(gHit.byChar)[word + 2] &= ~m;
+        charStatus(gHit.byChar)[word + 2] &= ~mask;
     } else {
-        charStatus(gHit.toChar)[word + 2] &= ~m;
+        charStatus(gHit.toChar)[word + 2] &= ~mask;
     }
-    if (m & gTimedStatus[word]) {
+    if (mask & gTimedStatus[word]) {
         if (fromCaster != 0) {
             gFighters[gHit.who].timers[gStatusTimers[status + word * 32]] = 0;
         } else {
@@ -669,16 +669,16 @@ void statusRemove(u8 status, u8 word, u8 fromCaster) {
 u8 statusTry(s32 first, s32 second) {
     s32 v[2];
     u8 r = 0;
-    u8 f = 0;
-    s32 m, i, j, h, p;
+    u8 byItem = 0;
+    s32 kindBits, i, j, h, chance;
 
     if (gHit.toStatus[1] & 0x10000) {
         return 0;
     }
-    m = second & 0xE0000000;
+    kindBits = second & 0xE0000000;
     v[0] = first;
     v[1] = second;
-    if (m != 0) {
+    if (kindBits != 0) {
         Character *character = gHit.toChar;
         u8 g = (u32)(character->accessories[0] - 0xF9) < 3;
 
@@ -689,11 +689,11 @@ u8 statusTry(s32 first, s32 second) {
             g = 1;
         }
         if (g) {
-            if (character->itemStatus2 & m) {
+            if (character->itemStatus2 & kindBits) {
                 character->itemStatus2 &= 0x1FFFFFC0;
             }
             gHit.toStatus[1] &= 0x1FFFFFC0;
-            f = 1;
+            byItem = 1;
             v[1] |= gHit.element->color >> 2;
         } else {
             v[1] = second & 0x1FFFFFC0;
@@ -710,19 +710,19 @@ u8 statusTry(s32 first, s32 second) {
                     u8 ok;
 
                     if (hasStatusBit(gHit.weak[j], (u8)i) != 0) {
-                        p = h << 1;
+                        chance = h << 1;
                     } else {
-                        p = h;
+                        chance = h;
                     }
                     ok = 1;
-                    if (f) {
+                    if (byItem) {
                         if (j == 1 && (i < 6 || i > 0x1C)) {
                             statusAdd((u8)i, 1);
                             ok = 0;
                         }
                     }
                     if (ok) {
-                        if (p >= (u16)randomRange(1, 0x63)) {
+                        if (chance >= (u16)randomRange(1, 0x63)) {
                             statusAdd((u8)i, (u8)j);
                             r = 1;
                         }
@@ -756,14 +756,14 @@ void statusAddAll(u32 bits, u8 word) {
 
 /* Take all of them away. */
 void statusRemoveAll(s32 bits, u32 bits2, s32 ofActor) {
-    u32 m[2];
+    u32 bits12[2];
     s32 i, j;
 
-    m[0] = bits;
-    m[1] = bits2;
+    bits12[0] = bits;
+    bits12[1] = bits2;
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 0x20; i++) {
-            if (hasStatusBit(m[j], i)) {
+            if (hasStatusBit(bits12[j], i)) {
                 statusRemove(i, j, ofActor);
             }
         }

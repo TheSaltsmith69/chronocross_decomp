@@ -102,14 +102,14 @@ static inline void readHead(u16 *dst, u16 *src) {
 
 /* Take a resource out of the list and stop everything that still uses it. */
 void resourceUnuse(Resource *r) {
-    Resource *p, *prev, *other;
+    Resource *res, *prev, *other;
     BattleChar *c;
-    CommandHead a, b;
+    CommandHead commandHead, b;
     s32 i;
 
     prev = 0;
-    for (p = gResources; p != 0; prev = p, p = p->next) {
-        if (p == r) {
+    for (res = gResources; res != 0; prev = res, res = res->next) {
+        if (res == r) {
             switch (typeOf(r)) {
             case RES_SOUNDS:
                 soundStop((s32)resourceData(r), 0);
@@ -147,11 +147,11 @@ void resourceUnuse(Resource *r) {
                     ParticleCommand *k = (ParticleCommand *)((ParticleGen *)resourceData(r))->script;
 
                     while (k) {
-                        readHead((u16 *)&a, (u16 *)k);
-                        if (a.code == 0) {
+                        readHead((u16 *)&commandHead, (u16 *)k);
+                        if (commandHead.code == 0) {
                             break;
                         }
-                        switch (a.code) {
+                        switch (commandHead.code) {
                         case PTC_LMIME:
                             k->v3 = 0;
                             k->v4 = 0;
@@ -165,7 +165,7 @@ void resourceUnuse(Resource *r) {
                         forget(PTC_BORN_SYNC)
                         forget(PTC_EXTEND_DRAW)
                         }
-                        nextCommand(k, a.)
+                        nextCommand(k, commandHead.)
                     }
                 }
                 if (gProgramKind == 0) {
@@ -197,14 +197,14 @@ void resourceUnuse(Resource *r) {
                 break;
             }
             if (prev) {
-                prev->next = p->next;
+                prev->next = res->next;
             } else {
-                gResources = p->next;
+                gResources = res->next;
             }
             break;
         }
     }
-    if (p == 0) {
+    if (res == 0) {
         errorPrint("unlinkResouce\n");
     } else {
         r->flags &= 0x7FFFFFFF;
@@ -298,7 +298,7 @@ void resourceUse(Resource *r) {
         s32 i, count;
         s32 *offset;
         ResourceFile *file;
-        Resource *p;
+        Resource *res;
 
         file = resourceData(r);
         offset = file->offsets;
@@ -306,9 +306,9 @@ void resourceUse(Resource *r) {
         ((Resource *)file)->flags = (((Resource *)file)->flags & ~0x3F) | ownerOf(r);
         count = file->count;
         for (; i != count; i++) {
-            p = (Resource *)(*offset++ + (s32)file);
-            p->flags |= 0x40;
-            link(p, file);
+            res = (Resource *)(*offset++ + (s32)file);
+            res->flags |= 0x40;
+            link(res, file);
         }
         fileUseAll((Resource *)file);
         break;
@@ -425,7 +425,7 @@ void resourceMake(Resource *r) {
         VECTOR pos;
         Resource *made;
         s32 x, y, clutX, clutY;
-        u32 name, c, digit;
+        u32 name, digitCode, digit;
         s32 t;
 
         pos.vx = 0;
@@ -438,41 +438,41 @@ void resourceMake(Resource *r) {
             x = 0x1C0;
             clutX = 0x100;
         } else {
-            c = name & 0xFF;
-            digit = c - '0';
+            digitCode = name & 0xFF;
+            digit = digitCode - '0';
             if (digit < 10) {
                 y = digit << 4;
             }
-            if (c - 'a' < 6) {
-                y = (c - ('a' - 10)) << 4;
+            if (digitCode - 'a' < 6) {
+                y = (digitCode - ('a' - 10)) << 4;
             }
-            c = (name >> 8) & 0xFF;
-            if (c - '0' < 10) {
+            digitCode = (name >> 8) & 0xFF;
+            if (digitCode - '0' < 10) {
                 t = y - '0';
-                y = t + c;
+                y = t + digitCode;
             }
-            if (c - 'a' < 6) {
+            if (digitCode - 'a' < 6) {
                 t = y - ('a' - 10);
-                y = t + c;
+                y = t + digitCode;
             }
-            c = name >> 24;
-            digit = c - '0';
+            digitCode = name >> 24;
+            digit = digitCode - '0';
             if (digit < 10) {
                 x = digit << 6;
             }
-            if (c - 'a' < 6) {
-                x = (c - ('a' - 10)) << 6;
+            if (digitCode - 'a' < 6) {
+                x = (digitCode - ('a' - 10)) << 6;
             }
             digit = (name >> 16) & 0xFF;
-            c = digit - '0';
-            if (c < 10) {
-                clutX = (c & 1) << 8;
+            digitCode = digit - '0';
+            if (digitCode < 10) {
+                clutX = (digitCode & 1) << 8;
             }
             if (digit - 'a' < 6) {
                 clutX = ((digit - ('a' - 10)) & 1) << 8;
             }
-            if (c < 10) {
-                clutY = (c & 8) << 5;
+            if (digitCode < 10) {
+                clutY = (digitCode & 8) << 5;
             }
             if (digit - 'a' < 6) {
                 clutY = ((digit - ('a' - 10)) & 8) << 5;
@@ -500,7 +500,7 @@ void resourceMake(Resource *r) {
         break;
     }
     case RES_FILE: {
-        Resource *p;
+        Resource *res;
 
         file = resourceData(r);
         offset = file->offsets;
@@ -510,12 +510,12 @@ void resourceMake(Resource *r) {
         n &= 0xFF;
         if (n != 0) {
             while (1) {
-                p = (Resource *)(*offset++ + (s32)file);
-                switch ((s32)typeOf(p)) {
+                res = (Resource *)(*offset++ + (s32)file);
+                switch ((s32)typeOf(res)) {
                 case RES_MODEL_DATA:
                 case RES_ACTOR_DATA:
                 case RES_GROUND_DATA:
-                    resourceMake(p);
+                    resourceMake(res);
                     break;
                 }
                 i++;
@@ -530,12 +530,12 @@ void resourceMake(Resource *r) {
         SVECTOR max, min;
         VECTOR pos;    /* not used */
         Resource *made;
-        BoxModel *model, *m;
+        BoxModel *model, *boxModel;
         SVECTOR *verts;
 
-        m = (BoxModel *)modelCreate(resourceData(r), 0, gActorsFromTop);
-        made = resourceWrap(RES_MODEL, r->name, m);
-        model = m;
+        boxModel = (BoxModel *)modelCreate(resourceData(r), 0, gActorsFromTop);
+        made = resourceWrap(RES_MODEL, r->name, boxModel);
+        model = boxModel;
         made->flags = (made->flags & ~0x3F00) | (r->flags & 0x3F00);
         pos.vx = 0;
         pos.vy = 0;
@@ -576,7 +576,7 @@ static inline s32 timSize(TimHeader *tim) {
 void fileDropUsedData(ResourceFile *file) {
     Resource *first = 0;
     Resource *ground = 0;
-    Resource *p, *copy, *old;
+    Resource *res, *copy, *old;
     TimHeader *tim;
     u8 type;
     s32 i, n, size;
@@ -587,19 +587,19 @@ void fileDropUsedData(ResourceFile *file) {
     n = file->count;
     offset = &file->offsets[n - 1];
     for (i = n; i != 0; i--) {
-        p = (Resource *)(*offset-- + (s32)file);
-        if (bits(p).type == RES_GROUND_DATA) {
-            ground = memAlloc(bits(p).size * 4 + sizeof(Resource), 1, 1);
-            memcpy(ground, p, bits(p).size * 4 + sizeof(Resource));
+        res = (Resource *)(*offset-- + (s32)file);
+        if (bits(res).type == RES_GROUND_DATA) {
+            ground = memAlloc(bits(res).size * 4 + sizeof(Resource), 1, 1);
+            memcpy(ground, res, bits(res).size * 4 + sizeof(Resource));
         }
-        if (bits(p).type == RES_TIM || bits(p).type == RES_GROUND_DATA || bits(p).type == RES_WAVE) {
-            resourceUnuse(p);
-            first = p;
+        if (bits(res).type == RES_TIM || bits(res).type == RES_GROUND_DATA || bits(res).type == RES_WAVE) {
+            resourceUnuse(res);
+            first = res;
             if (gDevMachine != 0 && (type = bits(first).type) == RES_TIM) {
                 tim = resourceData(first);
                 size = timSize(tim) + sizeof(Resource);
                 copy = toolsAlloc(size);
-                memcpy(copy, p, size);
+                memcpy(copy, res, size);
                 old = gResources;
                 gResources = copy;
                 copy->next = old;
@@ -633,8 +633,8 @@ void fileDropUsedData(ResourceFile *file) {
 /* Put a file into the list, give it the first free number, and put what is in it into the list of resources. */
 void fileOpen(Resource *r) {
 #define file ((ResourceFile *)r)
-    ResourceFile *f;
-    Resource *p;
+    ResourceFile *each;
+    Resource *res;
     s32 i, n;
     s32 *offset;
     s32 id = 1;
@@ -643,8 +643,8 @@ void fileOpen(Resource *r) {
     gResourceFiles = file;
     if (file->id == 0) {
     again:
-        for (f = gResourceFiles; f != 0; f = f->next) {
-            if (id == f->id) {
+        for (each = gResourceFiles; each != 0; each = each->next) {
+            if (id == each->id) {
                 id++;
                 goto again;
             }
@@ -654,15 +654,15 @@ void fileOpen(Resource *r) {
     offset = file->offsets;
     n = file->count;
     for (i = 0; i != n; i++) {
-        p = (Resource *)(*offset++ + (s32)file);
-        bits(p).ready = 0;
-        p->next = gResources;
-        gResources = p;
-        if (bits(p).owner == 0) {
+        res = (Resource *)(*offset++ + (s32)file);
+        bits(res).ready = 0;
+        res->next = gResources;
+        gResources = res;
+        if (bits(res).owner == 0) {
             if (file != 0) {
-                bits(p).owner = file->id;
+                bits(res).owner = file->id;
             } else {
-                bits(p).owner = 0;
+                bits(res).owner = 0;
             }
         }
     }
@@ -672,15 +672,15 @@ void fileOpen(Resource *r) {
 /* Close a file and drop everything that was loaded or made from it. */
 void fileClose(Resource *r) {
 #define file ((ResourceFile *)r)
-    ResourceFile *f, *prev;
-    Resource *p;
+    ResourceFile *each, *prev;
+    Resource *res;
     s32 *offset;
     s32 i, n;
 
     prev = 0;
-    f = gResourceFiles;
-    while (f != 0) {
-        if (f == file) {
+    each = gResourceFiles;
+    while (each != 0) {
+        if (each == file) {
             if (prev != 0) {
                 prev->next = file->next;
             } else {
@@ -688,10 +688,10 @@ void fileClose(Resource *r) {
             }
             break;
         }
-        prev = f;
-        f = prev->next;
+        prev = each;
+        each = prev->next;
     }
-    if (f == 0) {
+    if (each == 0) {
         errorPrint("closeresource\n");
         return;
     }
@@ -701,31 +701,31 @@ void fileClose(Resource *r) {
         resourceUnuse((Resource *)(*offset++ + (s32)file));
     }
 again:
-    for (p = gResources; p != 0; p = p->next) {
-        if (bits(p).owner == file->id) {
-            if (bits(p).pointer) {
-                switch (bits(p).type) {
+    for (res = gResources; res != 0; res = res->next) {
+        if (bits(res).owner == file->id) {
+            if (bits(res).pointer) {
+                switch (bits(res).type) {
                 case RES_MODEL:
-                    modelFree(resourceData(p));
+                    modelFree(resourceData(res));
                     break;
                 case RES_GROUND:
-                    groundFree(resourceData(p));
+                    groundFree(resourceData(res));
                     break;
                 case RES_ACTOR:
-                    actorFree(resourceData(p));
-                    if (p->name == NAME_ACT0) {
+                    actorFree(resourceData(res));
+                    if (res->name == NAME_ACT0) {
                         gActorMadeLast = 0;
                     }
                     break;
                 }
-                resourceUnwrap(p);
+                resourceUnwrap(res);
             } else {
-                resourceUnuse(p);
-                if (!bits(p).inFile) {
-                    if ((u32)p > 0x80200000) {
-                        func_80336EEC(p);
+                resourceUnuse(res);
+                if (!bits(res).inFile) {
+                    if ((u32)res > 0x80200000) {
+                        func_80336EEC(res);
                     } else {
-                        memFree(p);
+                        memFree(res);
                     }
                 }
             }
@@ -860,26 +860,26 @@ typedef struct {
 
 /* Make a resource for something that is in the memory already. */
 Resource *resourceWrap(u32 type, u32 name, void *data) {
-    PointerResource *o = memAlloc(sizeof(PointerResource), gActorsFromTop, 1);
+    PointerResource *resource = memAlloc(sizeof(PointerResource), gActorsFromTop, 1);
     u32 flags;
 
-    memClear(o, sizeof(PointerResource));
-    o->r.name = '0';
-    bits(&o->r).size = 3;
-    bits(&o->r).type = RES_BIN;
-    bits(&o->r).inFile = 0;
-    bits(&o->r).pointer = 0;
-    o->r.name = name;
-    o->data = data;
-    bits(&o->r).type = type;
-    bits(&o->r).pointer = 1;
-    o->r.next = gResources;
-    gResources = &o->r;
-    flags = o->r.flags;
-    if (bits(&o->r).owner == 0) {
-        o->r.flags = flags & ~0x3F00;
+    memClear(resource, sizeof(PointerResource));
+    resource->r.name = '0';
+    bits(&resource->r).size = 3;
+    bits(&resource->r).type = RES_BIN;
+    bits(&resource->r).inFile = 0;
+    bits(&resource->r).pointer = 0;
+    resource->r.name = name;
+    resource->data = data;
+    bits(&resource->r).type = type;
+    bits(&resource->r).pointer = 1;
+    resource->r.next = gResources;
+    gResources = &resource->r;
+    flags = resource->r.flags;
+    if (bits(&resource->r).owner == 0) {
+        resource->r.flags = flags & ~0x3F00;
     }
-    return &o->r;
+    return &resource->r;
 }
 
 /* Free one that resourceWrap has made. */
@@ -1012,74 +1012,74 @@ void shapeDraw(s16 x, s16 y, void *file, s32 n, void *ot, s32 blend, s32 color) 
             if (1) { /* FAKE */
                 for (; i != count; i++, part++) {
                     if ((part->tpage >> 11) & 1) {
-                        SPRT *s = (SPRT *)gPacket;
+                        SPRT *sprite = (SPRT *)gPacket;
 
                         gPacket += sizeof(SPRT);
-                        *(s32 *)&s->r0 = color;
-                        setlen(s, 4);
-                        s->code = 0x64;
+                        *(s32 *)&sprite->r0 = color;
+                        setlen(sprite, 4);
+                        sprite->code = 0x64;
                         if (blend) {
-                            s->code = 0x66;
+                            sprite->code = 0x66;
                         }
-                        s->x0 = x + part->x;
-                        s->y0 = y + part->y;
-                        s->w = part->w;
-                        s->h = part->h;
-                        s->u0 = part->u;
-                        s->v0 = part->v;
-                        s->clut = part->clut;
-                        AddPrim(ot, s);
+                        sprite->x0 = x + part->x;
+                        sprite->y0 = y + part->y;
+                        sprite->w = part->w;
+                        sprite->h = part->h;
+                        sprite->u0 = part->u;
+                        sprite->v0 = part->v;
+                        sprite->clut = part->clut;
+                        AddPrim(ot, sprite);
                         if ((part->tpage >> 11) & 1) {
-                            DR_TPAGE *d = (DR_TPAGE *)gPacket;
+                            DR_TPAGE *tpage = (DR_TPAGE *)gPacket;
 
                             gPacket += sizeof(DR_TPAGE);
-                            SetDrawTPage(d, 0, 0, (part->tpage & 0xFF) | (abr << 5));
-                            AddPrim(ot, d);
+                            SetDrawTPage(tpage, 0, 0, (part->tpage & 0xFF) | (abr << 5));
+                            AddPrim(ot, tpage);
                         }
                     } else {
-                        POLY_FT4 *p = (POLY_FT4 *)gPacket;
+                        POLY_FT4 *poly = (POLY_FT4 *)gPacket;
 
                         gPacket += sizeof(POLY_FT4);
-                        *(s32 *)&p->r0 = color;
-                        *(u32 *)&p->u0 = *(u32 *)&part->u;
+                        *(s32 *)&poly->r0 = color;
+                        *(u32 *)&poly->u0 = *(u32 *)&part->u;
                         size = *(u32 *)&part->w;
                         uv = *(u16 *)&part->u;
                         size &= 0xFFFF00FF;
                         size |= abr << 21;
                         uv += size;
-                        *(u32 *)&p->u1 = uv;
-                        p->u2 = part->u;
-                        p->v2 = part->v + part->h;
-                        p->u3 = part->u + part->w;
-                        p->v3 = part->v + part->h;
-                        setlen(p, 9);
-                        p->code = 0x2C;
+                        *(u32 *)&poly->u1 = uv;
+                        poly->u2 = part->u;
+                        poly->v2 = part->v + part->h;
+                        poly->u3 = part->u + part->w;
+                        poly->v3 = part->v + part->h;
+                        setlen(poly, 9);
+                        poly->code = 0x2C;
                         if (blend) {
-                            p->code = 0x2E;
+                            poly->code = 0x2E;
                         }
                         if ((part->tpage >> 9) & 1) {
-                            p->x1 = p->x3 = x + part->x;
-                            p->x0 = p->x2 = x + part->x + part->w;
-                            p->u1--;
-                            p->u3--;
-                            p->u0--;
-                            p->u2--;
+                            poly->x1 = poly->x3 = x + part->x;
+                            poly->x0 = poly->x2 = x + part->x + part->w;
+                            poly->u1--;
+                            poly->u3--;
+                            poly->u0--;
+                            poly->u2--;
                         } else {
-                            p->x0 = p->x2 = x + part->x;
-                            p->x1 = p->x3 = x + part->x + part->w;
+                            poly->x0 = poly->x2 = x + part->x;
+                            poly->x1 = poly->x3 = x + part->x + part->w;
                         }
                         if ((part->tpage >> 10) & 1) {
-                            p->y2 = p->y3 = y + part->y;
-                            p->y0 = p->y1 = y + part->y + part->h;
-                            p->v2--;
-                            p->v3--;
-                            p->v0--;
-                            p->v1--;
+                            poly->y2 = poly->y3 = y + part->y;
+                            poly->y0 = poly->y1 = y + part->y + part->h;
+                            poly->v2--;
+                            poly->v3--;
+                            poly->v0--;
+                            poly->v1--;
                         } else {
-                            p->y0 = p->y1 = y + part->y;
-                            p->y2 = p->y3 = y + part->y + part->h;
+                            poly->y0 = poly->y1 = y + part->y;
+                            poly->y2 = poly->y3 = y + part->y + part->h;
                         }
-                        AddPrim(ot, p);
+                        AddPrim(ot, poly);
                     }
                 }
             }

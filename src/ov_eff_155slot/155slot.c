@@ -66,32 +66,32 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 
 /* Turn a reel by one line: scroll its picture and copy the next line of the symbol in. */
 void reelStep(Reel *s, s32 z) {
-    DR_MOVE *nw;
+    DR_MOVE *moveNew;
     s16 y;
     s32 unused[2];
     RECT rect, b;
-    DR_MOVE *p;
-    s32 c;
+    DR_MOVE *move;
+    s32 order;
     s16 k = s->line / 64;
 
     k %= 21;
-    c = s->order[k];
-    gReelResults[s->number] = c;
-    rect = gReelPictures[c];
+    order = s->order[k];
+    gReelResults[s->number] = order;
+    rect = gReelPictures[order];
     rect.h = 1;
     rect.y += s->line % 64;
-    p = (DR_MOVE *)gPacket;
-    gPacket = (u8 *)(p + 1);
-    SetDrawMove(p, &rect, s->window.x, s->window.y + 0xBF);
-    AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, p);
+    move = (DR_MOVE *)gPacket;
+    gPacket = (u8 *)(move + 1);
+    SetDrawMove(move, &rect, s->window.x, s->window.y + 0xBF);
+    AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, move);
     b = s->window;
-    nw = (DR_MOVE *)gPacket;
-    gPacket = (u8 *)(nw + 1);
+    moveNew = (DR_MOVE *)gPacket;
+    gPacket = (u8 *)(moveNew + 1);
     b.h--;
     y = b.y + 1;
     b.y = y;
-    SetDrawMove(nw, &b, b.x, y - 1);
-    AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, nw);
+    SetDrawMove(moveNew, &b, b.x, y - 1);
+    AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, moveNew);
     s->line++;
 }
 
@@ -99,11 +99,11 @@ void reelStep(Reel *s, s32 z) {
 void reelSpinTask(Reel *reel) {
     s32 k;
     u32 v = reel->pos;
-    u16 o = v >> 16;
+    u16 oldPos = v >> 16;
     reel->time++;
     v += reel->speed * gFrames;
     reel->pos = v;
-    for (k = 0; o != (u32)reel->pos >> 16; o++, k++) {
+    for (k = 0; oldPos != (u32)reel->pos >> 16; oldPos++, k++) {
         reelStep(reel, k);
     }
 }
@@ -135,37 +135,37 @@ void reelStopTask(Reel *t) {
 /* Start: start the three reels, one more thing to wait for: until the player has stopped them all. */
 void programStart(void) {
     s32 i;
-    Reel *p;
+    Reel *reel;
     toolsAddCommands(gEffectCommands);
     semaphoreUp();
     timelineStartByName(0x74696E69);
     for (i = 0; i != 3; i++) {
-        p = taskAllocMust(0x1C, reelSpinTask);
-        p->line = 0;
-        p->time = 0;
-        p->order = (u8 *)gReelOrders[i];
-        p->window.x = 0x1C0 + i * 0x20;
-        p->number = i;
-        p->window.y = 0x100;
-        p->window.w = 0x20;
-        p->pos = 0;
-        p->window.h = 0xC0;
-        p->speed = gReelSpeed;
-        reelSpinTask(p);
+        reel = taskAllocMust(0x1C, reelSpinTask);
+        reel->line = 0;
+        reel->time = 0;
+        reel->order = (u8 *)gReelOrders[i];
+        reel->window.x = 0x1C0 + i * 0x20;
+        reel->number = i;
+        reel->window.y = 0x100;
+        reel->window.w = 0x20;
+        reel->pos = 0;
+        reel->window.h = 0xC0;
+        reel->speed = gReelSpeed;
+        reelSpinTask(reel);
     }
 }
 
 /* Every frame: a press of the button stops the next reel. After the third the script goes on. */
 void programFrame(void) {
-    Reel *p;
+    Reel *reel;
     if (gSlotOn == 0) {
         return;
     }
-    p = 0;
+    reel = 0;
     if (gReelsStopped < 3 && (gPadPressed & 0x20)) {
-        while ((p = taskFindNext(p, reelSpinTask)) != 0) {
-            if (p->number == gReelsStopped) {
-                taskSetFunc(p, reelStopTask);
+        while ((reel = taskFindNext(reel, reelSpinTask)) != 0) {
+            if (reel->number == gReelsStopped) {
+                taskSetFunc(reel, reelStopTask);
                 gReelsStopped++;
             }
         }

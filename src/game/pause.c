@@ -244,34 +244,34 @@ void pauseDrawPicture(u32 *ot) {
     for (i = 0; i < w / tileW; i++) {
         for (j = 0; j < h / tileH; j++) {
             s32 x, y;
-            POLY_FT4 *p = (POLY_FT4 *)gPacket;
+            POLY_FT4 *poly = (POLY_FT4 *)gPacket;
 
-            gPacket = (u8 *)(p + 1);
+            gPacket = (u8 *)(poly + 1);
             x = i * tileW;
             y = j * tileH;
-            SetPolyFT4(p);
-            SetShadeTex(p, 0);
-            p->r0 = red - 0x80;
-            p->g0 = 0x80;
-            p->b0 = blue - 0x80;
-            p->u0 = (r.x + x) & 0x3F;
-            p->v0 = r.y + y;
-            p->u1 = ((r.x + x) & 0x3F) + tileW;
-            p->v1 = r.y + y;
-            p->u2 = (r.x + x) & 0x3F;
-            p->v2 = r.y + y + tileH;
-            p->u3 = ((r.x + x) & 0x3F) + tileW;
-            p->v3 = r.y + y + tileH;
-            p->x0 = x;
-            p->y0 = y;
-            p->x1 = x + tileW;
-            p->y1 = y;
-            p->x2 = x;
-            p->y2 = y + tileH;
-            p->x3 = x + tileW;
-            p->y3 = y + tileH;
-            p->tpage = GetTPage(2, 0, r.x + x, r.y);
-            AddPrim(ot + 2, p);
+            SetPolyFT4(poly);
+            SetShadeTex(poly, 0);
+            poly->r0 = red - 0x80;
+            poly->g0 = 0x80;
+            poly->b0 = blue - 0x80;
+            poly->u0 = (r.x + x) & 0x3F;
+            poly->v0 = r.y + y;
+            poly->u1 = ((r.x + x) & 0x3F) + tileW;
+            poly->v1 = r.y + y;
+            poly->u2 = (r.x + x) & 0x3F;
+            poly->v2 = r.y + y + tileH;
+            poly->u3 = ((r.x + x) & 0x3F) + tileW;
+            poly->v3 = r.y + y + tileH;
+            poly->x0 = x;
+            poly->y0 = y;
+            poly->x1 = x + tileW;
+            poly->y1 = y;
+            poly->x2 = x;
+            poly->y2 = y + tileH;
+            poly->x3 = x + tileW;
+            poly->y3 = y + tileH;
+            poly->tpage = GetTPage(2, 0, r.x + x, r.y);
+            AddPrim(ot + 2, poly);
         }
     }
 }
@@ -280,7 +280,7 @@ void pauseDrawPicture(u32 *ot) {
 void pauseMakeGrey(void) {
     DISPENV env;
     RECT r;
-    u16 *p, *even = (u16 *)gPacket, *odd = (u16 *)((u8 *)even + 0x8000);
+    u16 *dot, *even = (u16 *)gPacket, *odd = (u16 *)((u8 *)even + 0x8000);
     s32 i, n;
 
     GetDispEnv(&env);
@@ -290,9 +290,9 @@ void pauseMakeGrey(void) {
     DrawSync(0);
     for (i = 0; i != 5; i++) {
         if (i & 1) {
-            p = odd;
+            dot = odd;
         } else {
-            p = even;
+            dot = even;
         }
         r = env.disp;
         r.x += (i + 1) * 0x40;
@@ -306,16 +306,16 @@ void pauseMakeGrey(void) {
         }
         n = 0;
         do {
-            u16 c = *p;
+            u16 color = *dot;
             /* the GTE's average of three depths, here of red, green and blue */
-            s32 grey = AverageZ3((c & 0x1F) << 2, (c & 0x3E0) >> 3, (c & 0x7C00) >> 8);
+            s32 grey = AverageZ3((color & 0x1F) << 2, (color & 0x3E0) >> 3, (color & 0x7C00) >> 8);
 
-            *p++ = grey | (grey << 5) | (grey << 10) | 0x8000;
+            *dot++ = grey | (grey << 5) | (grey << 10) | 0x8000;
             n++;
         } while (n != 0x4000);
         r.x = i << 6;
         r.y = 0x100;
-        LoadImage(&r, p - 0x4000);
+        LoadImage(&r, dot - 0x4000);
     }
     DrawSync(0);
 }

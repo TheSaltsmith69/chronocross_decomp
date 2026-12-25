@@ -111,7 +111,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 /* Set up the particle group named by the effect's slot: record its count, fetch the
  * camera, build the group matrix, then reset and place each of its particles. */
 void chainStart(EffectMsg *eff) {
-    MATRIX m;
+    MATRIX matrix;
     s32 slot;
     Actor *cam;
     BattleChar *caster;
@@ -124,16 +124,16 @@ void chainStart(EffectMsg *eff) {
     gWho = caster;
     actorBoneMatrices(cam);
     actorWorldMatrices(cam);
-    actorGetPointPos(cam, gChains[slot].point, (VECTOR *)&m);
+    actorGetPointPos(cam, gChains[slot].point, (VECTOR *)&matrix);
     for (i = 0; i < gChainCounts[slot]; i++) {
-        Chain *pt = &gChains[slot * 6 + i];
-        pt->time = 0;
-        pt->duration = eff->h[2];
-        pt->gap = 0;
-        pt->gravity = 0;
-        pt->how = 0;
-        pt->point = eff->h[6];
-        chainPlace(slot * 6 + i, (VECTOR *)&m);
+        Chain *chain = &gChains[slot * 6 + i];
+        chain->time = 0;
+        chain->duration = eff->h[2];
+        chain->gap = 0;
+        chain->gravity = 0;
+        chain->how = 0;
+        chain->point = eff->h[6];
+        chainPlace(slot * 6 + i, (VECTOR *)&matrix);
     }
 }
 
@@ -141,23 +141,23 @@ void chainStart(EffectMsg *eff) {
  * they hang and how they move. */
 void commandLineControl(EffectMsg *a) {
     s32 i, t;
-    EffectMsg *q;
-    q = a;
-    t = q->h[4];
+    EffectMsg *args;
+    args = a;
+    t = args->h[4];
 
     for (i = 0; i < gChainCounts[t]; i++) {
-        s32 e;
+        s32 chainHow;
         s32 n = t * 6 + i;
-        Chain *p = &gChains[n];
+        Chain *chain = &gChains[n];
 
-        p->gap = q->h[6];
-        p->gravity = q->h[5] - rand() % 20;
-        p->point = q->h[8];
-        e = q->h[7];
-        p->shotTime = 0;
-        p->how = e;
-        if (e != 0) {
-            gChainFrames = q->h[2];
+        chain->gap = args->h[6];
+        chain->gravity = args->h[5] - rand() % 20;
+        chain->point = args->h[8];
+        chainHow = args->h[7];
+        chain->shotTime = 0;
+        chain->how = chainHow;
+        if (chainHow != 0) {
+            gChainFrames = args->h[2];
             chainLaunch(n);
         }
     }
@@ -166,11 +166,11 @@ void commandLineControl(EffectMsg *a) {
 /* Start: remember the caster and the targets, no chains yet; add the commands and start the scripts. */
 void programStart(void) {
     s32 i;
-    BattleChar *p, *q;
+    BattleChar *caster, *casterAgain;
     gEffectTime = 0;
-    p = lookupCaster(0);
-    gWho = p;
-    gCasterActor = p->actor;
+    caster = lookupCaster(0);
+    gWho = caster;
+    gCasterActor = caster->actor;
     i = 0;
     while ((gWho = lookupTarget(i)) != 0) {
         gTargetActors[i] = (s32)gWho->actor;
@@ -182,10 +182,10 @@ void programStart(void) {
     }
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    q = lookupCaster(0);
-    gWho = q;
-    q->motion = 0x80;
-    scriptStart(q->actor, 0x80, q->partner);
+    casterAgain = lookupCaster(0);
+    gWho = casterAgain;
+    casterAgain->motion = 0x80;
+    scriptStart(casterAgain->actor, 0x80, casterAgain->partner);
 }
 
 /* Set all 60 points of the chain and their speeds to 0. */
@@ -205,25 +205,25 @@ void chainClear(u8 *parts) {
 
 /* Squared length of the segment from node N-1 to node N; -1 for the first node. */
 s32 chainLengthPrev(ChainPoint *nodes, s32 n) {
-    SVECTOR d;
+    SVECTOR way;
 
     if (n == 0) {
         return -1;
     }
-    d.vx = nodes[n - 1].p.vx - nodes[n].p.vx;
-    d.vy = nodes[n - 1].p.vy - nodes[n].p.vy;
-    d.vz = nodes[n - 1].p.vz - nodes[n].p.vz;
-    return d.vx * d.vx + d.vy * d.vy + d.vz * d.vz;
+    way.vx = nodes[n - 1].p.vx - nodes[n].p.vx;
+    way.vy = nodes[n - 1].p.vy - nodes[n].p.vy;
+    way.vz = nodes[n - 1].p.vz - nodes[n].p.vz;
+    return way.vx * way.vx + way.vy * way.vy + way.vz * way.vz;
 }
 
 /* Squared length of the link between point n and point n + 1. */
 s32 chainLengthNext(ChainPoint *parts, s32 i) {
-    s16 d[4];
+    s16 way[4];
 
-    d[0] = parts[i + 1].p.vx - parts[i].p.vx;
-    d[1] = parts[i + 1].p.vy - parts[i].p.vy;
-    d[2] = parts[i + 1].p.vz - parts[i].p.vz;
-    return d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+    way[0] = parts[i + 1].p.vx - parts[i].p.vx;
+    way[1] = parts[i + 1].p.vy - parts[i].p.vy;
+    way[2] = parts[i + 1].p.vz - parts[i].p.vz;
+    return way[0] * way[0] + way[1] * way[1] + way[2] * way[2];
 }
 
 /* Is the link before point i at least limit long (squared)? */
@@ -238,56 +238,56 @@ s32 chainTooLong(ChainPoint *parts, s32 limit, s32 i) {
    first node (otherwise no return value, as in the original). */
 s32 chainPullToPrev(ChainPoint *nodes, s32 len, s32 i) {
     SVECTOR b;
-    SVECTOR a;
-    SVECTOR d;
+    SVECTOR ownPos;
+    SVECTOR way;
     s32 scale;
 
     if (i == 0) {
         return -1;
     }
-    a = nodes[i].p;
+    ownPos = nodes[i].p;
     b = nodes[i - 1].p;
-    d.vx = a.vx - b.vx;
-    d.vy = a.vy - b.vy;
-    d.vz = a.vz - b.vz;
+    way.vx = ownPos.vx - b.vx;
+    way.vy = ownPos.vy - b.vy;
+    way.vz = ownPos.vz - b.vz;
     scale = (len << 12) / SquareRoot0(chainLengthPrev(nodes, i));
-    d.vx = (d.vx * scale) >> 12;
-    d.vy = (d.vy * scale) >> 12;
-    d.vz = (d.vz * scale) >> 12;
-    nodes[i].p.vx = b.vx + d.vx;
-    nodes[i].p.vy = b.vy + d.vy;
-    nodes[i].p.vz = b.vz + d.vz;
+    way.vx = (way.vx * scale) >> 12;
+    way.vy = (way.vy * scale) >> 12;
+    way.vz = (way.vz * scale) >> 12;
+    nodes[i].p.vx = b.vx + way.vx;
+    nodes[i].p.vy = b.vy + way.vy;
+    nodes[i].p.vz = b.vz + way.vz;
 }
 
 /* Pulls node i to exactly `len` away from node i + 1, along the line between them. */
 s32 chainPullToNext(ChainPoint *nodes, s32 len, s32 i) {
     SVECTOR b;
-    SVECTOR a;
-    SVECTOR d;
+    SVECTOR ownPos;
+    SVECTOR way;
     s32 scale;
 
-    a = nodes[i].p;
+    ownPos = nodes[i].p;
     b = nodes[i + 1].p;
-    d.vx = a.vx - b.vx;
-    d.vy = a.vy - b.vy;
-    d.vz = a.vz - b.vz;
+    way.vx = ownPos.vx - b.vx;
+    way.vy = ownPos.vy - b.vy;
+    way.vz = ownPos.vz - b.vz;
     scale = (len << 12) / SquareRoot0(chainLengthNext(nodes, i));
-    d.vx = (d.vx * scale) >> 12;
-    d.vy = (d.vy * scale) >> 12;
-    d.vz = (d.vz * scale) >> 12;
-    nodes[i].p.vx = b.vx + d.vx;
-    nodes[i].p.vy = b.vy + d.vy;
-    nodes[i].p.vz = b.vz + d.vz;
+    way.vx = (way.vx * scale) >> 12;
+    way.vy = (way.vy * scale) >> 12;
+    way.vz = (way.vz * scale) >> 12;
+    nodes[i].p.vx = b.vx + way.vx;
+    nodes[i].p.vy = b.vy + way.vy;
+    nodes[i].p.vz = b.vz + way.vz;
 }
 
 /* Particle step: head snaps to ORIGIN, the rest move by their velocity plus gravity, then update. */
 void chainStep(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin) {
-    SVECTOR d;
+    SVECTOR delta;
     s32 i;
 
-    d.vx = gChainTarget.vx - origin->vx;
-    d.vy = gChainTarget.vy - origin->vy;
-    d.vz = gChainTarget.vz - origin->vz;
+    delta.vx = gChainTarget.vx - origin->vx;
+    delta.vy = gChainTarget.vy - origin->vy;
+    delta.vz = gChainTarget.vz - origin->vz;
     parts->p = *origin;
     for (i = 1; i < 0x3C; i++) {
         parts[i].p.vy += gravity * gFrames;
@@ -309,24 +309,24 @@ void chainStretch(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *src) {
     *(SVECTOR *)point = *src;
     for (i = 1; i < 0x3B; i++) {
         s32 dt = gFrames;
-        s32 d5 = dt * 5;
+        s32 pullPart = dt * 5;
 
         point[i].p.vy += gravity * dt;
-        point[i].p.vx += gChainPull.vx * i * d5 >> 24;
-        point[i].p.vy += gChainPull.vy * i * d5 >> 24;
-        point[i].p.vz += gChainPull.vz * i * d5 >> 24;
+        point[i].p.vx += gChainPull.vx * i * pullPart >> 24;
+        point[i].p.vy += gChainPull.vy * i * pullPart >> 24;
+        point[i].p.vz += gChainPull.vz * i * pullPart >> 24;
         chainPullToPrev(point, gap, i);
     }
 }
 
 /* Particle trail: particles 58..1 follow the one before them, then the head moves to ORIGIN. */
 void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin) {
-    SVECTOR d;
+    SVECTOR delta;
     s32 i;
 
-    d.vx = gChainTarget.vx - origin->vx;
-    d.vy = gChainTarget.vy - origin->vy;
-    d.vz = gChainTarget.vz - origin->vz;
+    delta.vx = gChainTarget.vx - origin->vx;
+    delta.vy = gChainTarget.vy - origin->vy;
+    delta.vz = gChainTarget.vz - origin->vz;
     for (i = 0x3A; i > 0; i--) {
         chainPullToNext((ChainPoint *)parts, gap, i);
     }
@@ -336,12 +336,12 @@ void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin) {
 /* Particle step, tail first: each particle moves by its velocity plus gravity, then the head
    snaps to ORIGIN. */
 void chainStepBack(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin) {
-    SVECTOR d;
+    SVECTOR delta;
     s32 i;
 
-    d.vx = gChainTarget.vx - origin->vx;
-    d.vy = gChainTarget.vy - origin->vy;
-    d.vz = gChainTarget.vz - origin->vz;
+    delta.vx = gChainTarget.vx - origin->vx;
+    delta.vy = gChainTarget.vy - origin->vy;
+    delta.vz = gChainTarget.vz - origin->vz;
     for (i = 0x3A; i >= 0; i--) {
         parts[i].p.vy += gravity * gFrames;
         parts[i].p.vx += parts[i].v.vx;
@@ -370,19 +370,19 @@ void chainDrag(ChainPlace *p, s32 gap, s32 gravity, VECTOR *v) {
 
 /* Draw the chain as lines with a brightness that flickers. */
 void chainDraw(VECTOR *a, s32 *ot) {
-    s32 p, flag;
-    s32 dir, cnt, i, mx;
+    s32 depthPart, flag;
+    s32 dir, cnt, i, maxCount;
     ParticleGen *sp;
     u32 v, old, z;
-    LineG2 *l;
-    DrawModePacket *d;
+    LineG2 *line;
+    DrawModePacket *packet;
 
     cnt = 0;
     dir = 1;
     v = (rand() % 10) * 10 + 0x500;
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
-    mx = 12;
+    maxCount = 12;
     i = 0;
     sp = (ParticleGen *)0x1F800000;
     for (; i < 0x3B; i++, cnt++) {
@@ -392,7 +392,7 @@ void chainDraw(VECTOR *a, s32 *ot) {
         } else {
             v += 0x40;
         }
-        if (cnt > mx) {
+        if (cnt > maxCount) {
             if (dir == 0) {
                 dir = 1;
             } else {
@@ -400,25 +400,25 @@ void chainDraw(VECTOR *a, s32 *ot) {
             }
             cnt = 0;
         }
-        l = (LineG2 *)gPacket;
-        gPacket = (u8 *)(l + 1);
-        z = (u32)(RotTransPers(&a[i], &l->xy0, &p, &flag) + RotTransPers(&a[i + 1], &l->xy1, &p, &flag)) >> 1;
+        line = (LineG2 *)gPacket;
+        gPacket = (u8 *)(line + 1);
+        z = (u32)(RotTransPers(&a[i], &line->xy0, &depthPart, &flag) + RotTransPers(&a[i + 1], &line->xy1, &depthPart, &flag)) >> 1;
         z >>= gDepthShift;
-        l->len = 4;
-        l->code = 0x50;
-        l->r0 = old >> 4;
-        l->g0 = old >> 4;
-        l->b0 = old >> 4;
-        l->r1 = v >> 4;
-        l->g1 = v >> 4;
-        l->b1 = v >> 4;
-        SetSemiTrans(l, 1);
-        AddPrim(&ot[z], l);
-        d = (DrawModePacket *)gPacket;
-        gPacket = (u8 *)(d + 1);
-        d->len = 1;
-        d->c = 0xE1000220;
-        AddPrim(&ot[z], d);
+        line->len = 4;
+        line->code = 0x50;
+        line->r0 = old >> 4;
+        line->g0 = old >> 4;
+        line->b0 = old >> 4;
+        line->r1 = v >> 4;
+        line->g1 = v >> 4;
+        line->b1 = v >> 4;
+        SetSemiTrans(line, 1);
+        AddPrim(&ot[z], line);
+        packet = (DrawModePacket *)gPacket;
+        gPacket = (u8 *)(packet + 1);
+        packet->len = 1;
+        packet->c = 0xE1000220;
+        AddPrim(&ot[z], packet);
     }
 }
 
@@ -436,7 +436,7 @@ void chainPlace(s32 slot, VECTOR *place) {
 /* Shoot chain i from point 7 of the caster to point 16 of its target: speed, gap and acceleration for gChainFrames
  * frames. */
 void chainLaunch(s32 i) {
-    SVECTOR a, b;
+    SVECTOR startPos, b;
     s32 unused[6];
     VECTOR v;
     s32 r;
@@ -444,20 +444,20 @@ void chainLaunch(s32 i) {
     actorBoneMatrices((Actor *)gTargetActors[i]);
     actorWorldMatrices((Actor *)gTargetActors[i]);
     actorGetPointPos((Actor *)gTargetActors[i], 0x10, &v);
-    a.vx = v.vx;
-    a.vy = v.vy;
-    a.vz = v.vz;
+    startPos.vx = v.vx;
+    startPos.vy = v.vy;
+    startPos.vz = v.vz;
     actorBoneMatrices(gCasterActor);
     actorWorldMatrices(gCasterActor);
     actorGetPointPos(gCasterActor, 7, &v);
     b.vx = v.vx;
     b.vy = v.vy;
     b.vz = v.vz;
-    gChains[i].speed.vx = ((a.vx - b.vx) << 12) / gChainFrames;
-    gChains[i].speed.vy = ((a.vy - b.vy) << 12) / gChainFrames;
-    gChains[i].speed.vz = ((a.vz - b.vz) << 12) / gChainFrames;
+    gChains[i].speed.vx = ((startPos.vx - b.vx) << 12) / gChainFrames;
+    gChains[i].speed.vy = ((startPos.vy - b.vy) << 12) / gChainFrames;
+    gChains[i].speed.vz = ((startPos.vz - b.vz) << 12) / gChainFrames;
     gChains[i].from = b;
-    r = SquareRoot0((a.vx - b.vx) * (a.vx - b.vx) + (a.vy - b.vy) * (a.vy - b.vy) + (a.vz - b.vz) * (a.vz - b.vz));
+    r = SquareRoot0((startPos.vx - b.vx) * (startPos.vx - b.vx) + (startPos.vy - b.vy) * (startPos.vy - b.vy) + (startPos.vz - b.vz) * (startPos.vz - b.vz));
     gChains[i].shotTime = 0;
     gChains[i].active = 1;
     gChains[i].gap = r / 120;
@@ -466,24 +466,24 @@ void chainLaunch(s32 i) {
 
 /* A chain flies at its target and holds on to it; 1 when it is there. */
 s32 chainAttack(s32 chain) {
-    SVECTOR s;
+    SVECTOR headPos;
     s32 unused[4];
     VECTOR v;
-    s32 m, t;
+    s32 growth, t;
 
     if (gChains[chain].shotTime < 16) {
         gChains[chain].shotTime += gFrames;
         gChainPull = gChains[chain].speed;
-        m = gFrames * 200;
-        gChains[chain].speed.vx += gChains[chain].speed.vx * m >> 12;
-        gChains[chain].speed.vy += gChains[chain].speed.vy * m >> 12;
-        gChains[chain].speed.vz += gChains[chain].speed.vz * m >> 12;
+        growth = gFrames * 200;
+        gChains[chain].speed.vx += gChains[chain].speed.vx * growth >> 12;
+        gChains[chain].speed.vy += gChains[chain].speed.vy * growth >> 12;
+        gChains[chain].speed.vz += gChains[chain].speed.vz * growth >> 12;
         t = gChains[chain].shotTime;
-        s.vx = gChains[chain].from.vx + (gChains[chain].speed.vx * t >> 12);
-        s.vy = gChains[chain].from.vy + (gChains[chain].speed.vy * t >> 12);
-        s.vz = gChains[chain].from.vz + (gChains[chain].speed.vz * t >> 12);
+        headPos.vx = gChains[chain].from.vx + (gChains[chain].speed.vx * t >> 12);
+        headPos.vy = gChains[chain].from.vy + (gChains[chain].speed.vy * t >> 12);
+        headPos.vz = gChains[chain].from.vz + (gChains[chain].speed.vz * t >> 12);
         gChains[chain].gravity = 0;
-        chainStretch(gChains[chain].trail, gChains[chain].gap, 0, &s);
+        chainStretch(gChains[chain].trail, gChains[chain].gap, 0, &headPos);
         return 0;
     }
     if (gScriptSharedVars != 0) {
@@ -493,11 +493,11 @@ s32 chainAttack(s32 chain) {
     actorBoneMatrices((Actor *)gTargetActors[chain]);
     actorWorldMatrices((Actor *)gTargetActors[chain]);
     actorGetPointPos((Actor *)gTargetActors[chain], 0x10, &v);
-    s.vx = v.vx;
-    s.vy = v.vy;
-    s.vz = v.vz;
-    chainStretch(gChains[chain].trail, gChains[chain].gap, gChains[chain].gravity, &s);
-    chainFollow((SVECTOR *)gChains[chain].trail, gChains[chain].gap, gChains[chain].gravity, &s);
+    headPos.vx = v.vx;
+    headPos.vy = v.vy;
+    headPos.vz = v.vz;
+    chainStretch(gChains[chain].trail, gChains[chain].gap, gChains[chain].gravity, &headPos);
+    chainFollow((SVECTOR *)gChains[chain].trail, gChains[chain].gap, gChains[chain].gravity, &headPos);
     return 1;
 }
 
@@ -517,30 +517,30 @@ void genAttachToTarget(Resource *gen, s32 target) {
 
 /* Send sparks along the chain to the target; when they are there, start its "hit1" script. */
 void chainCurrentRun(s32 chain) {
-    SVECTOR p, t, o, d;
-    Resource *h, *s;
+    SVECTOR start, end, pos, step;
+    Resource *h, *res;
     ParticleGen *gen;
     s32 i;
 
-    p.vx = gChains[chain].trail[59].p.vx;
-    p.vy = gChains[chain].trail[59].p.vy;
-    p.vz = gChains[chain].trail[59].p.vz;
-    t.vx = gChains[chain].trail[0].p.vx;
-    t.vy = gChains[chain].trail[0].p.vy;
-    t.vz = gChains[chain].trail[0].p.vz;
-    d.vx = ((t.vx - p.vx) << 5) / 40;
-    d.vy = ((t.vy - p.vy) << 5) / 40;
-    d.vz = ((t.vz - p.vz) << 5) / 40;
-    o.vx = p.vx + ((d.vx * gCurrentTime[chain]) >> 5);
-    o.vy = p.vy + ((d.vy * gCurrentTime[chain]) >> 5);
-    o.vz = p.vz + ((d.vz * gCurrentTime[chain]) >> 5);
+    start.vx = gChains[chain].trail[59].p.vx;
+    start.vy = gChains[chain].trail[59].p.vy;
+    start.vz = gChains[chain].trail[59].p.vz;
+    end.vx = gChains[chain].trail[0].p.vx;
+    end.vy = gChains[chain].trail[0].p.vy;
+    end.vz = gChains[chain].trail[0].p.vz;
+    step.vx = ((end.vx - start.vx) << 5) / 40;
+    step.vy = ((end.vy - start.vy) << 5) / 40;
+    step.vz = ((end.vz - start.vz) << 5) / 40;
+    pos.vx = start.vx + ((step.vx * gCurrentTime[chain]) >> 5);
+    pos.vy = start.vy + ((step.vy * gCurrentTime[chain]) >> 5);
+    pos.vz = start.vz + ((step.vz * gCurrentTime[chain]) >> 5);
     gCurrentTime[chain] += gFrames;
     if (gCurrentTime[chain] > 40 && gCurrentStep[chain] < 2) {
         h = resourceFind(0x10, 0x31746968);
         if (chain != 0) {
-            s = timelineCopy(h, 1);
-            timelineSetTargets(resourceData(s), 0, chain);
-            timelineStartNow(resourceData(s), h->name);
+            res = timelineCopy(h, 1);
+            timelineSetTargets(resourceData(res), 0, chain);
+            timelineStartNow(resourceData(res), h->name);
         } else {
             timelineStartNow(resourceData(h), h->name);
         }
@@ -551,8 +551,8 @@ void chainCurrentRun(s32 chain) {
     }
     if (gCurrentStep[chain] == 0) {
         h = resourceFind(0xA, 0x30303074);
-        particlePointSet(h, &d);
-        genSetPos(h, &p);
+        particlePointSet(h, &step);
+        genSetPos(h, &start);
         if (h != 0) {
             gen = resourceData(h);
             for (i = 0; i < gen->more; i++) {

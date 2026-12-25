@@ -70,81 +70,81 @@ void timelineFrame(SchedulerTask *timeline);
  * base: the character for 0. */
 static inline void num2str(s32 val, u8 *digits, s32 max, u8 zeros, s32 base) {
     u32 *tbl;
-    u32 *q;
-    u8 *p;
+    u32 *power;
+    u8 *dst;
     s32 len;
-    u8 d;
+    u8 digit;
 
     len = 0;
-    p = digits + 1;
+    dst = digits + 1;
     if (val < 0) {
         len = 1;
-        *p++ = '-';
+        *dst++ = '-';
         val = val - val * 2; /* FAKE: -val; one more use decides the registers */
         max--;
     }
     tbl = gDecimalPlaces;
-    q = &tbl[max];
-    while (val = (u32)val % *q, max > 0) {
-        q--;
-        d = (u32)val / *q;
+    power = &tbl[max];
+    while (val = (u32)val % *power, max > 0) {
+        power--;
+        digit = (u32)val / *power;
         max--;
-        if (d) {
+        if (digit) {
             zeros = 1;
         }
         if (zeros) {
-            *p++ = d + base;
+            *dst++ = digit + base;
             len++;
         }
     }
-    *p = val + base;
+    *dst = val + base;
     digits[0] = len + 1;
 }
 /* sprintf with: %d %x (with a width, and 0 in front), %s, %b (TRUE!, FALSE), %B (ON!, OFF), %c (color of the text). */
 void formatText(char *out, ...) {
     char num[0x40];
     char buf[0x40];
-    s32 *ap = (s32 *)&out + 1;
-    char *f, *o = out;
-    u8 zero, c, width;
-    char ch;
+    s32 *args = (s32 *)&out + 1;
+    char *format, *dst = out;
+    u8 zero, kind, width;
+    char letter;
     u32 v;
-    char *q;
+    char *digit;
 
-    ap++;
-    f = (char *)ap[-1];
+    args++;
+    format = (char *)args[-1];
 
-    while (*f != 0) {
-        if (*f == '%') {
+    while (*format != 0) {
+        if (*format == '%') {
             zero = 0;
-            f++;
-            q = num;
-            if (*f == '0') {
+            format++;
+            digit = num;
+            if (*format == '0') {
                 zero = 1;
-                f++;
+                format++;
             }
-            ch = *f;
-            while ((u32)(ch - '0') < 10) {
-                f++;
-                *q = ch;
-                ch = *f;
-                q++;
+            letter = *format;
+            while ((u32)(letter - '0') < 10) {
+                format++;
+                *digit = letter;
+                letter = *format;
+                digit++;
             }
-            c = *f;
-            *q = 0;
+            kind = *format;
+            *digit = 0;
             width = atoi(num);
             strcpy(buf, "");
-            f++;
-            switch (c) {
+            format++;
+            switch (kind) {
             case 'C':
             case 'c':
-                ap++;
-                v = ap[-1];
+                args++;
+                v = args[-1];
                 gDbgColor = v;
                 break;
             case 'B':
-                ap++;
-                v = ap[-1];
+                args++;
+                v = args[-1];
                 if (v) {
                     strcpy(buf, "ON!");
                 } else {
@@ -152,8 +152,8 @@ void formatText(char *out, ...) {
                 }
                 break;
             case 'b':
-                ap++;
-                v = ap[-1];
+                args++;
+                v = args[-1];
                 if (v) {
                     strcpy(buf, "TRUE!");
                 } else {
@@ -162,17 +162,17 @@ void formatText(char *out, ...) {
                 break;
             case 'S':
             case 's':
-                ap++;
-                strcpy(buf, (char *)ap[-1]);
+                args++;
+                strcpy(buf, (char *)args[-1]);
                 break;
             case 'X':
             case 'x': {
                 s32 n, i;
-                char *p;
-                ap++;
-                v = ap[-1];
+                char *src;
+                args++;
+                v = args[-1];
                 n = 0;
-                p = buf;
+                src = buf;
                 for (i = 0; i != 8; i++) {
                     if (v >> 28) {
                         goto nz;
@@ -180,27 +180,27 @@ void formatText(char *out, ...) {
                     v <<= 4;
                 }
                 n++;
-                p[0] = '0';
-                p[1] = 0;
+                src[0] = '0';
+                src[1] = 0;
                 goto done;
 nz:
                 for (; i != 8; i++) {
                     n++;
-                    *p++ = gHexDigits[v >> 28];
+                    *src++ = gHexDigits[v >> 28];
                     v <<= 4;
                 }
-                *p = 0;
+                *src = 0;
 done:
                 num[0] = 0;
-                p = num;
+                src = num;
                 for (; n < width; n++) {
                     if (zero) {
-                        *p++ = '0';
+                        *src++ = '0';
                     } else {
-                        *p++ = ' ';
+                        *src++ = ' ';
                     }
                 }
-                *p = 0;
+                *src = 0;
                 strcat(num, buf);
                 strcpy(buf, num);
                 break;
@@ -208,74 +208,74 @@ done:
             case 'D':
             case 'd': {
                 s32 i, k;
-                char *p, *w;
-                ap++;
-                num2str(ap[-1], num, 8, 0, '0');
-                p = num + 1;
-                w = buf;
+                char *src, *target;
+                args++;
+                num2str(args[-1], num, 8, 0, '0');
+                src = num + 1;
+                target = buf;
                 i = num[0];
                 for (; i < width; i++) {
                     if (zero) {
-                        *w++ = '0';
+                        *target++ = '0';
                     } else {
                         s32 t = ' ';
-                        *w++ = t;
+                        *target++ = t;
                     }
                 }
                 for (k = 0; k != num[0]; k++) {
-                    *w++ = *p++;
+                    *target++ = *src++;
                 }
-                *w = 0;
+                *target = 0;
                 break;
             }
             default:
                 strcpy(num, buf);
                 break;
             }
-            *o = 0;
-            strcat(o, buf);
-            o += strlen(buf);
+            *dst = 0;
+            strcat(dst, buf);
+            dst += strlen(buf);
         } else {
-            *o = *f;
-            f++;
-            o++;
+            *dst = *format;
+            format++;
+            dst++;
         }
     }
-    *o = 0;
+    *dst = 0;
 }
 
 /* The same for the rest of the game. */
 void numberToText(s32 val, u8 *digits, s32 max, u8 zeros, s32 base) {
     u32 *tbl;
-    u32 *q;
-    u8 *p;
+    u32 *power;
+    u8 *dst;
     s32 len;
-    u8 d;
+    u8 digit;
 
     len = 0;
-    p = digits + 1;
+    dst = digits + 1;
     if (val < 0) {
         len = 1;
         digits[1] = '-';
-        p = digits + 2;
+        dst = digits + 2;
         val = -val;
         max--;
     }
     tbl = gDecimalPlaces;
-    q = &tbl[max];
-    while (val = (u32)val % *q, max > 0) {
-        q--;
-        d = (u32)val / *q;
+    power = &tbl[max];
+    while (val = (u32)val % *power, max > 0) {
+        power--;
+        digit = (u32)val / *power;
         max--;
-        if (d) {
+        if (digit) {
             zeros = 1;
         }
         if (zeros) {
-            *p++ = d + base;
+            *dst++ = digit + base;
             len++;
         }
     }
-    *p = val + base;
+    *dst = val + base;
     digits[0] = len + 1;
 }
 
@@ -492,8 +492,8 @@ static inline ScriptCommand *nextCommand(ScriptCommand *c) {
 void timelineFrame(SchedulerTask *timeline) {
     Script *script;
     s32 over = 0;
-    ScriptCommand *q;
-    ScriptCommand *c = timeline->command;
+    ScriptCommand *current;
+    ScriptCommand *command = timeline->command;
 
     gTimelineNow = timeline;
     timeline->wait -= gFrames;
@@ -516,11 +516,11 @@ void timelineFrame(SchedulerTask *timeline) {
             over = -timeline->wait;
             timeline->wait = 0;
         }
-        if (c == NULL && timeline->wait == 0) {
-            Script *s = timeline->data;
+        if (command == NULL && timeline->wait == 0) {
+            Script *testScript = timeline->data;
 
             if (timeline->name == NAME_LOOP) {
-                if (gDevMachine != 0 && s == D_803DEFD0) {
+                if (gDevMachine != 0 && testScript == D_803DEFD0) {
                     timelineRemove(timeline);
                     taskFree(timeline);
                     return;
@@ -528,9 +528,9 @@ void timelineFrame(SchedulerTask *timeline) {
                 timeline->command = timeline->first;
                 timeline->time = 0;
                 timeline->wait = 0;
-                c = timeline->command;
+                command = timeline->command;
             } else {
-                if (s->flags & 1) {
+                if (testScript->flags & 1) {
                     timeline->target++;
                     if (lookupTarget(timeline->target)) {
                         timeline->command = timeline->first;
@@ -570,15 +570,15 @@ void timelineFrame(SchedulerTask *timeline) {
         }
         gTimelineNow = timeline;
         if (timeline->wait == 0) {
-            while (c != NULL) {
-                timeline->wait += c->wait;
-                switch (c->code) {
+            while (command != NULL) {
+                timeline->wait += command->wait;
+                switch (command->code) {
                 default:
                     gTimelineNow = timeline;
-                    effectRunCommand(c->code, (EffectMsg *)c);
+                    effectRunCommand(command->code, (EffectMsg *)command);
                     break;
                 case EFC_FRAME_BLOCK:
-                    c = nextCommand(c);
+                    command = nextCommand(command);
                     TRY_AGAIN(timeline);
                 case EFC_CDWAIT:
                     if (filesLoading() != 0) {
@@ -599,10 +599,10 @@ void timelineFrame(SchedulerTask *timeline) {
                     break;
                 }
                 case EFC_LOOP_TARGET:   /* from here again for each target */
-                    if (c->jump) {
-                        timeline->first = *(ScriptCommand **)((s32)c + ((c->size + 3) & ~3));
+                    if (command->jump) {
+                        timeline->first = *(ScriptCommand **)((s32)command + ((command->size + 3) & ~3));
                     } else {
-                        timeline->first = (ScriptCommand *)((s32)c + c->size);
+                        timeline->first = (ScriptCommand *)((s32)command + command->size);
                     }
                     timeline->target = 0;
                     timeline->timeKept = timeline->time;
@@ -625,45 +625,45 @@ void timelineFrame(SchedulerTask *timeline) {
                     s32 n = 0, i;
                     ScriptCommand *last;
 
-                    q = c;
+                    current = command;
                     while (1) {
-                        s32 code = q->code;
+                        s32 code = current->code;
 
                         if (code == EFC_GEN) {
-                            last = q;
+                            last = current;
                             n++;
                         } else {
-                            last = q;
+                            last = current;
                             gTimelineNow = timeline;
-                            effectRunCommand(q->code, (EffectMsg *)q);
+                            effectRunCommand(current->code, (EffectMsg *)current);
                         }
                         if (last->wait != 0) {
                             break;
                         }
-                        q = nextCommand(q);
+                        current = nextCommand(current);
                     }
                     i = rand() % n;
-                    q = c;
+                    current = command;
                     while (1) {
-                        if (q->code == EFC_GEN) {
+                        if (current->code == EFC_GEN) {
                             if (i == 0) {
                                 gTimelineNow = timeline;
-                                effectRunCommand(q->code, (EffectMsg *)q);
+                                effectRunCommand(current->code, (EffectMsg *)current);
                                 break;
                             }
                             i--;
                         }
-                        q = nextCommand(q);
+                        current = nextCommand(current);
                     }
-                    if (c != last) {
+                    if (command != last) {
                         timeline->wait += last->wait;
                     }
-                    do { do { do { do { c = last; } while (0); } while (0); } while (0); } while (0); /* FAKE: the loops only give last its register first */
+                    do { do { do { do { command = last; } while (0); } while (0); } while (0); } while (0); /* FAKE: the loops only give last its register first */
                     break;
                 }
                 }
-                q = c; /* FAKE: q must live longer than last */
-                c = nextCommand(q);
+                current = command; /* FAKE: current must live longer than last */
+                command = nextCommand(current);
                 if (timeline->wait != 0) {
                     timeline->wait -= over;
                     break;
@@ -671,7 +671,7 @@ void timelineFrame(SchedulerTask *timeline) {
             }
         }
 out:
-        timeline->command = c;
+        timeline->command = command;
     } while (timeline->wait < 0);
 }
 
@@ -692,18 +692,18 @@ static inline ScriptHead *nextHead(ScriptHead *c) {
 
 /* Size of a script. */
 s32 timelineSize(Script *script) {
-    ScriptHead *c = script->commands;
+    ScriptHead *head = script->commands;
     s32 size = 0x14;                    /* of its head */
 
-    if (c != NULL) {
+    if (head != NULL) {
         do {
-            size += c->size;
-            c = nextHead(c);
-            if (c->code == COMMAND_LAST) {
-                size += c->size;
+            size += head->size;
+            head = nextHead(head);
+            if (head->code == COMMAND_LAST) {
+                size += head->size;
                 break;
             }
-        } while (c != NULL);
+        } while (head != NULL);
     }
     return size;
 }
@@ -712,7 +712,7 @@ s32 timelineSize(Script *script) {
 Resource *timelineCopy(Resource *from, s32 top) {
     Script *old = resourceData(from);
     Script *new;
-    ScriptHead *c, *d;
+    ScriptHead *commands, *dst;
     ScriptResource *r;
 
     r = memAlloc(timelineSize(old) + 0x18, top, 1);
@@ -731,18 +731,18 @@ Resource *timelineCopy(Resource *from, s32 top) {
     new->unused8 = old->unused8;
     new->unusedC = old->unusedC;
     new->commands = new->list;
-    d = new->list;
-    c = old->commands;
-    if (c != NULL) {
+    dst = new->list;
+    commands = old->commands;
+    if (commands != NULL) {
         do {
-            memcpy(d, c, c->size);
-            d->jump = 0;
-            c = nextHead(c);
-            if (d->code == COMMAND_LAST) {
+            memcpy(dst, commands, commands->size);
+            dst->jump = 0;
+            commands = nextHead(commands);
+            if (dst->code == COMMAND_LAST) {
                 break;
             }
-            d = (ScriptHead *)((s32)d + d->size);
-        } while (c != NULL);
+            dst = (ScriptHead *)((s32)dst + dst->size);
+        } while (commands != NULL);
     }
     resourceUse((Resource *)r);
     return (Resource *)r;
@@ -751,22 +751,22 @@ Resource *timelineCopy(Resource *from, s32 top) {
 /* Copy a generator; what goes to "a caster" (1) or "a target" (2) goes to these. */
 Resource *effectGenCopyFor(Resource *gen, s32 caster, s32 target) {
     Resource *r;
-    u8 *p;
+    u8 *command;
 
     r = genCopy(gen, 0);
-    p = particleFindCommand(((ParticleGen *)resourceData(r))->script, PTC_HARITUKE);
-    if (p != NULL) {
-        if (p[2] == 1) {
-            p[2] = caster + 9;
+    command = particleFindCommand(((ParticleGen *)resourceData(r))->script, PTC_HARITUKE);
+    if (command != NULL) {
+        if (command[2] == 1) {
+            command[2] = caster + 9;
         }
-        if (p[4] == 1) {
-            p[4] = caster + 9;
+        if (command[4] == 1) {
+            command[4] = caster + 9;
         }
-        if (p[2] == 2) {
-            p[2] = target + 0xD;
+        if (command[2] == 2) {
+            command[2] = target + 0xD;
         }
-        if (p[4] == 2) {
-            p[4] = target + 0xD;
+        if (command[4] == 2) {
+            command[4] = target + 0xD;
         }
     }
     return r;

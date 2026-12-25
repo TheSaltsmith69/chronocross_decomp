@@ -148,50 +148,50 @@ void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 color) {
         color &= 0xFFFFFF;
         if (color != 0) {
             s32 r, g, b, z;
-            PolyF4 *p;
-            DrawModePacket *q;
-            PolyF4 *m0;
-            s32 m;
+            PolyF4 *poly;
+            DrawModePacket *packet;
+            PolyF4 *firstPoly;
+            s32 reach;
 
             z = 0x25400;
-            m0 = (PolyF4 *)gPacket;
-            p = m0;
-            gPacket = (u8 *)m0 + 24;
+            firstPoly = (PolyF4 *)gPacket;
+            poly = firstPoly;
+            gPacket = (u8 *)firstPoly + 24;
             b = color >> 16;
             g = (color >> 8) & 0xFF;
             r = color & 0xFF;
-            m = z - (dx * dx + dy * dy);
+            reach = z - (dx * dx + dy * dy);
             if (r != 0) {
                 r = z / r;
-                r = m / r;
+                r = reach / r;
             }
             if (g != 0) {
                 g = z / g;
-                g = m / g;
+                g = reach / g;
             }
             if (b != 0) {
                 b = z / b;
-                b = m / b;
+                b = reach / b;
             }
-            p->len = 5;
-            p->code = 0x28;
-            p->r0 = r;
-            p->g0 = g;
-            p->b0 = b;
-            p->x0 = 0;
-            p->y0 = 0;
-            p->x1 = 0x140;
-            p->y1 = 0;
-            p->x2 = 0;
-            p->y2 = 0xE0;
-            p->x3 = 0x140;
-            p->y3 = 0xE0;
-            SetSemiTrans(p, 1);
-            AddPrim(ot, p);
-            q = packetAlloc(sizeof(DrawModePacket));
-            q->len = 1;
-            q->code = 0xE1000220;
-            AddPrim(ot, q);
+            poly->len = 5;
+            poly->code = 0x28;
+            poly->r0 = r;
+            poly->g0 = g;
+            poly->b0 = b;
+            poly->x0 = 0;
+            poly->y0 = 0;
+            poly->x1 = 0x140;
+            poly->y1 = 0;
+            poly->x2 = 0;
+            poly->y2 = 0xE0;
+            poly->x3 = 0x140;
+            poly->y3 = 0xE0;
+            SetSemiTrans(poly, 1);
+            AddPrim(ot, poly);
+            packet = packetAlloc(sizeof(DrawModePacket));
+            packet->len = 1;
+            packet->code = 0xE1000220;
+            AddPrim(ot, packet);
         }
     }
 }

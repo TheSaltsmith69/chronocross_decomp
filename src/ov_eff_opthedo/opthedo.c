@@ -31,28 +31,28 @@ void programEnd(void);
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    BattleChar *ac;
-    Actor *k, *m;
+    BattleChar *who;
+    Actor *k, *actor;
     StepOut *t;
 
     switch (mode) {
     case EFC_TARGET_HAKIDASI:
-        ac = lookupCaster(0);
-        k = ac->actor;
-        ac = lookupTarget(gTimelineNow->target);
-        if (ac != 0) {
-            m = ac->actor;
+        who = lookupCaster(0);
+        k = who->actor;
+        who = lookupTarget(gTimelineNow->target);
+        if (who != 0) {
+            actor = who->actor;
             t = taskAllocMust(0xC, stepOutTask);
             t->time = 0;
             t->duration = msg->u[2];
-            t->target = ac;
+            t->target = who;
             t->speed = msg->u[4];
-            m->pos.vx = k->pos.vx;
-            m->pos.vy = k->pos.vy;
-            m->pos.vz = k->pos.vz;
-            m->rot.vx = k->rot.vx;
-            m->rot.vy = k->rot.vy;
-            m->rot.vz = k->rot.vz;
+            actor->pos.vx = k->pos.vx;
+            actor->pos.vy = k->pos.vy;
+            actor->pos.vz = k->pos.vz;
+            actor->rot.vx = k->rot.vx;
+            actor->rot.vy = k->rot.vy;
+            actor->rot.vz = k->rot.vz;
         }
         break;
     case EFC_CASTER_MOTION:
@@ -84,7 +84,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 /* A character steps forward out of the dark. */
 void stepOutTask(StepOut *e) {
     SVECTOR v;
-    MATRIX m;
+    MATRIX matrix;
     Actor *actor = e->target->actor;
     s32 k;
     u16 h;
@@ -92,8 +92,8 @@ void stepOutTask(StepOut *e) {
     v.vx = 0;
     v.vy = 0;
     v.vz = e->speed;
-    RotMatrix(&actor->rot, &m);
-    ApplyMatrixSV(&m, &v, &v);
+    RotMatrix(&actor->rot, &matrix);
+    ApplyMatrixSV(&matrix, &v, &v);
     actor->pos.vx += (v.vx << 8) * gFrames;
     actor->pos.vz += (v.vz << 8) * gFrames;
     e->time += gFrames;
@@ -152,13 +152,13 @@ void programFrame(void) {
 
 /* End: put the targets back in their places. */
 void programEnd(void) {
-    MatrixWords b, a;
+    MatrixWords b, placeWords;
     SVECTOR v, w;
     BattleChar *target;
     Actor *actor;
     s32 i;
     toolsRemoveCommands(gEffectCommands);
-    charPlace((MATRIX *)&a, 3, 0);
+    charPlace((MATRIX *)&placeWords, 3, 0);
     charPlace((MATRIX *)&b, 4, 0);
     v.vx = 0;
     v.vy = 0;

@@ -92,11 +92,11 @@ void drawSpeedSign(void) {
     if (gFontsLoaded && gTimeShifterNow) {
         fontSelect(0xB0);
         if (gSpeedButtonsWork) {
-            u16 f = gControllers->held;
+            u16 held = gControllers->held;
 
-            if (f & 2) {
+            if (held & 2) {
                 fontDraw(0xE8, 0x90, 1, 3, 0x80808080);
-            } else if (f & 1) {
+            } else if (held & 1) {
                 fontDraw(0xE8, 0x90, 2, 3, 0x80808080);
             }
         }
@@ -135,12 +135,12 @@ s32 drawPanels(void) {
     u8 neg;
     s32 t;
     u8 on = 1;
-    s32 k, j, xo, xp, base;
+    s32 k, j, value, count, base;
     u8 col;
     s16 v, w;
     PanelPos *pos;
     FighterState *state;
-    s32 d, n;
+    s32 digitBase, n;
 
     blinkColors();
     t = (s32)gPacket;
@@ -151,15 +151,15 @@ s32 drawPanels(void) {
         return;
     if (gBattle.displayOn != 0) {
         for (i = 0; i < 3; i++) {
-            FighterStates *q = gFighterStates;
-            s32 *a;
+            FighterStates *states = gFighterStates;
+            s32 *hpColor;
 
             {
-                PanelPos *first = (PanelPos *)&q->s.panelX; /* FAKE: own block, gcc then moves `q` out of the loop */
+                PanelPos *first = (PanelPos *)&states->s.panelX; /* FAKE: own block, gcc then moves `states` out of the loop */
 
                 pos = (PanelPos *)(i * sizeof(Fighter) + (s32)first); /* &state->pos */
             }
-            a = &gPanelHpColors[i];
+            hpColor = &gPanelHpColors[i];
             state = &gFighterStates[i].s;
             if (state->panelOn == 0)
                 continue;
@@ -167,7 +167,7 @@ s32 drawPanels(void) {
                 countFieldColor(0x40);
                 gPanelHp[i] = gFighters[i].c.hp;
                 gPanelMostHp[i] = gFighters[i].c.maxHp;
-                *a = 0x80808080;
+                *hpColor = 0x80808080;
                 gBattleChars[i].flags &= 0x7FFFFFFF;
                 if (gPanelMostHp[i] / 4 >= gPanelHp[i]) {
                     gPanelHpColors[i] = 0x4080;
@@ -201,13 +201,13 @@ s32 drawPanels(void) {
                 }
             }
             splitDigits(gPanelMostHp[i]);
-            xp = 0;
+            count = 0;
             for (j = 0, k = 0; j < 3; j++) {
                 if (gDigits[j + 6] != 0xFF || k != 0) {
                     k++;
-                    n = xp * 8 + 0x20; /* FAKE: own variable, so that gcc counts it up by 8 */
+                    n = count * 8 + 0x20; /* FAKE: own variable, so that gcc counts it up by 8 */
                     fontDrawColored(pos->x + gPanelHpX + n, pos->y + gPanelHpY, gDigits[j + 6] + 1, gPanelHpColors[i]);
-                    xp++;
+                    count++;
                 }
             }
             neg = 0;
@@ -226,17 +226,17 @@ s32 drawPanels(void) {
             splitDigits(w);
             k = 0;
             if (gDigits[6] != 0xFF) {
-                s32 d = base + 0xF;
+                s32 digitBase = base + 0xF;
 
-                fontDrawColored(pos->x + gPanelHpX + 0x26, pos->y + gPanelHpY + 0xB, gDigits[6] + d, 0x80808080);
+                fontDrawColored(pos->x + gPanelHpX + 0x26, pos->y + gPanelHpY + 0xB, gDigits[6] + digitBase, 0x80808080);
                 k = 1;
             }
             if (gDigits[7] == 0xFF)
                 gDigits[7] = 0;
-            d = base + 0xF;
-            fontDrawColored(pos->x + gPanelHpX + (s16)(k * 5 + 0x26), pos->y + gPanelHpY + 0xB, gDigits[7] + d, 0x80808080);
+            digitBase = base + 0xF;
+            fontDrawColored(pos->x + gPanelHpX + (s16)(k * 5 + 0x26), pos->y + gPanelHpY + 0xB, gDigits[7] + digitBase, 0x80808080);
             fontDrawColored(pos->x + gPanelHpX + (s16)((k + 1) * 5 + 0x26), pos->y + gPanelHpY + 0xB, base + 0x19, 0x80808080);
-            fontDrawColored(pos->x + gPanelHpX + (s16)((k + 2) * 5 + 0x26), pos->y + gPanelHpY + 0xB, gDigits[8] + d, 0x80808080);
+            fontDrawColored(pos->x + gPanelHpX + (s16)((k + 2) * 5 + 0x26), pos->y + gPanelHpY + 0xB, gDigits[8] + digitBase, 0x80808080);
             fontDrawPlain(pos->x + gPanelHpX + 0x1E, pos->y + gPanelHpY + 0xB, col);
             if (neg && w > 70) {
                 v = 70;
@@ -248,19 +248,19 @@ s32 drawPanels(void) {
             PANEL_BAR(pos->x + gPanelStaminaX + 1, pos->y + gPanelStaminaY + 1, 0x32, 2, 0);
             if (state->gridRow > state->topRow)
                 state->gridRow = state->topRow;
-            xo = state->gridRow + 1;
+            value = state->gridRow + 1;
             v = state->gridRow;
-            splitDigits(xo);
+            splitDigits(value);
             fontDrawColored(pos->x + gPanelLevelX, pos->y + gPanelLevelY, gDigits[8] + 1, 0x408040);
             fontDrawColored(pos->x + gPanelLevelX - 5, pos->y + gPanelLevelY + 6, 0xD, 0x408040);
             fontSelect(4);
-            xo = 0;
+            value = 0;
             for (j = 0; j < 6; j++) {
-                fontDrawPlain(pos->x + gPanelNameX + xo, pos->y + gPanelNameY, gFighters[i].nameGlyphs[j]);
+                fontDrawPlain(pos->x + gPanelNameX + value, pos->y + gPanelNameY, gFighters[i].nameGlyphs[j]);
                 if (gFighters[i].nameGlyphs[j] >= 100)
-                    xo += gGlyphWidths[gFighters[i].nameGlyphs[j] - 0x5A];
+                    value += gGlyphWidths[gFighters[i].nameGlyphs[j] - 0x5A];
                 else
-                    xo += 4;
+                    value += 4;
             }
             fontSelect(8);
             for (j = 0; j < 8; j++) {
@@ -336,9 +336,9 @@ void drawWindows(void) {
 /* Does nothing. */
 void battleStartEmpty(void) {
     u8 unused[0x50];
-    s32 a = 1;
+    s32 one = 1;
 
-    long long c = a;
+    long long c = one;
     if (c) {
     }
 }

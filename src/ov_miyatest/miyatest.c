@@ -134,35 +134,35 @@ void miyatestBlurScreen(void) {
     h = r.h;
     for (i = 0; i < w / size; i++) {
         for (j = 0; j < h / size; j++) {
-            POLY_FT4 *p = (POLY_FT4 *)gPacket;
+            POLY_FT4 *poly = (POLY_FT4 *)gPacket;
             s32 x = i * size;
             s32 y = j * size;
 
-            gPacket = (u8 *)(p + 1);
-            SetPolyFT4(p);
-            SetShadeTex(p, 0);
-            p->r0 = 0x80;
-            p->g0 = 0x80;
-            p->b0 = 0x80;
-            p->code |= 2;
-            p->u0 = (r.x + x) & 0x3F;
-            p->v0 = r.y + y;
-            p->u1 = ((r.x + x) & 0x3F) + size;
-            p->v1 = r.y + y;
-            p->u2 = (r.x + x) & 0x3F;
-            p->v2 = r.y + y + size;
-            p->u3 = ((r.x + x) & 0x3F) + size;
-            p->v3 = r.y + y + size;
-            p->x0 = x;
-            p->y0 = y;
-            p->x1 = x + size;
-            p->y1 = y;
-            p->x2 = x;
-            p->y2 = y + size;
-            p->x3 = x + size;
-            p->y3 = y + size;
-            p->tpage = GetTPage(2, 3, r.x + x, r.y);
-            AddPrim(gOt, p);
+            gPacket = (u8 *)(poly + 1);
+            SetPolyFT4(poly);
+            SetShadeTex(poly, 0);
+            poly->r0 = 0x80;
+            poly->g0 = 0x80;
+            poly->b0 = 0x80;
+            poly->code |= 2;
+            poly->u0 = (r.x + x) & 0x3F;
+            poly->v0 = r.y + y;
+            poly->u1 = ((r.x + x) & 0x3F) + size;
+            poly->v1 = r.y + y;
+            poly->u2 = (r.x + x) & 0x3F;
+            poly->v2 = r.y + y + size;
+            poly->u3 = ((r.x + x) & 0x3F) + size;
+            poly->v3 = r.y + y + size;
+            poly->x0 = x;
+            poly->y0 = y;
+            poly->x1 = x + size;
+            poly->y1 = y;
+            poly->x2 = x;
+            poly->y2 = y + size;
+            poly->x3 = x + size;
+            poly->y3 = y + size;
+            poly->tpage = GetTPage(2, 3, r.x + x, r.y);
+            AddPrim(gOt, poly);
         }
     }
 }
@@ -181,18 +181,18 @@ void miyatestBlurScreen(void) {
 
 /* The screen: two buffers of 320 * 224. */
 void miyatestScreenInit(void) {
-    DrawBuffer *p, *q;
+    DrawBuffer *buffer0, *buffer1;
 
     SetGeomOffset(0xA0, 0x70);
     cameraSetLens(0x200);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0x140, 0, 0x140, 0xE0);
-    q = &gDrawBuffers[1];
-    SetDefDrawEnv(&q->draw, 0x140, 0, 0x140, 0xE0);
-    p = &gDrawBuffers[0];
-    SetDefDrawEnv(&p->draw, 0, 0, 0x140, 0xE0);
+    buffer1 = &gDrawBuffers[1];
+    SetDefDrawEnv(&buffer1->draw, 0x140, 0, 0x140, 0xE0);
+    buffer0 = &gDrawBuffers[0];
+    SetDefDrawEnv(&buffer0->draw, 0, 0, 0x140, 0xE0);
     SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x140, 0xE0);
-    SET_BUFFER(p)
-    SET_BUFFER(q)
+    SET_BUFFER(buffer0)
+    SET_BUFFER(buffer1)
 }
 
 /* Picture on, then frame after frame without end. */

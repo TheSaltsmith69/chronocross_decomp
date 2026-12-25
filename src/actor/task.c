@@ -12,11 +12,11 @@ void actorTaskRunAll(void);             /* run them */
 /* Begin: no tasks, the light from above. */
 void initActors(void) {
     s32 i;
-    s8 *p;
+    s8 *entry;
 
     actorTaskInit();
     i = 3;
-    p = gLightTasks + i;
+    entry = gLightTasks + i;
     gAttackResources = NULL;
     gAttackScripts = 0;
     gAttackHand = 1;
@@ -35,7 +35,7 @@ void initActors(void) {
     gLightDirection.vy = 0x1000;
     gLightDirection.vz = 0;
     for (; i >= 0; i--) {
-        *p-- = 0;
+        *entry-- = 0;
     }
     if (gProgramKind == 1) {
         loadWhiteCluts(0, 0xF3);
@@ -44,18 +44,18 @@ void initActors(void) {
 
 /* Each frame: the tasks, then the scripts of all characters. */
 void updateActors(void) {
-    DR_STP *p;
+    DR_STP *stp;
     s32 i;
     BattleChar *who;
 
     gEyePlace = gCameraPos;
-    p = (DR_STP *)gPacket;
-    if ((u8 *)(p + 1) < gPacketEnd) {
-        gPacket = (u8 *)(p + 1);
-        setlen(p, 2);
-        p->code[0] = 0xE6000000;
-        p->code[1] = 0;
-        addPrim(gOt, p);
+    stp = (DR_STP *)gPacket;
+    if ((u8 *)(stp + 1) < gPacketEnd) {
+        gPacket = (u8 *)(stp + 1);
+        setlen(stp, 2);
+        stp->code[0] = 0xE6000000;
+        stp->code[1] = 0;
+        addPrim(gOt, stp);
     }
     if (gProgramKind == 1) {
         updateBlinks();
@@ -63,25 +63,25 @@ void updateActors(void) {
     actorTaskRunAll();
     i = 0;
     while ((who = lookupChar(i)) != NULL) {
-        Actor *a = who->actor;
+        Actor *actor = who->actor;
 
-        if (a != NULL) {
+        if (actor != NULL) {
             /* half between two key frames, and the game is slow: go on only to the next key frame */
-            if (*(u8 *)&a->time == 0x80 && gFrames == 4) {
-                actorSetMotionSpeed(a, a->scriptSpeed * 2);
+            if (*(u8 *)&actor->time == 0x80 && gFrames == 4) {
+                actorSetMotionSpeed(actor, actor->scriptSpeed * 2);
             } else {
-                actorSetMotionSpeed(a, gFrames * a->scriptSpeed);
+                actorSetMotionSpeed(actor, gFrames * actor->scriptSpeed);
             }
-            scriptRun(a);
+            scriptRun(actor);
         }
         i++;
     }
     i = 0;
     while ((who = lookupChar(i)) != NULL) {
-        Actor *a = who->actor;
+        Actor *actor = who->actor;
 
-        if (a != NULL) {
-            trailsDraw(a);
+        if (actor != NULL) {
+            trailsDraw(actor);
         }
         i++;
     }
@@ -89,10 +89,10 @@ void updateActors(void) {
         i = 0;
         while ((who = lookupChar(i)) != NULL) {
             s32 blinks = (who->flags >> 12) & 1;
-            Actor *a = who->actor;
+            Actor *actor = who->actor;
 
-            if (blinks && a != NULL) {
-                actorBlink(a);
+            if (blinks && actor != NULL) {
+                actorBlink(actor);
             }
             i++;
         }
@@ -118,12 +118,12 @@ extern s32 gUnusedLitFace;                  /* number of the face; nothing reads
 
 /* Put a node into a list behind another, ... */
 void listInsert(void *after, void *node) {
-    ActorTask *a = after;
+    ActorTask *task = after;
     ActorTask *t = node;
-    ActorTask *next = a->next;
+    ActorTask *next = task->next;
 
     t->next = next;
-    a->next = t;
+    task->next = t;
     t->prev = next->prev;
     next->prev = t;
 }
@@ -198,10 +198,10 @@ void *actorTaskFind(void *func) {
     ActorTask *t = gActorTasks.next;
 
     while (t != (ActorTask *)&gActorTasks) {
-        void *f = t->func;
+        void *taskFunc = t->func;
         ActorTask *next = t->next;
 
-        if (f == func) {
+        if (taskFunc == func) {
             return t;
         }
         t = next;
@@ -220,10 +220,10 @@ void *actorTaskNext(void *prev, void *func) {
     }
     t = t->next;
     while (t != (ActorTask *)&gActorTasks) {
-        void *f = t->func;
+        void *taskFunc = t->func;
         ActorTask *next = t->next;
 
-        if (f == func) {
+        if (taskFunc == func) {
             return t;
         }
         t = next;
@@ -262,28 +262,28 @@ void actorDrawMeshesFading(Actor *, u32 *ot);
 /* Draw a character. */
 void actorDrawNormal(Actor *actor, u32 *ot) {
     VECTOR v;
-    SVECTOR s;
+    SVECTOR rot;
     s32 i, n;
-    u8 f;
+    u8 codes;
 
     gVertsOut = gVertsDrawn = gVertBuffer;
     gDepthsOut = gDepthsDrawn = gDepthBuffer;
     if (!(actor->flags & ACTOR_HIDDEN)) {
         if (actor->flags & LIGHTING) {
             actorGetPointPos(actor, 9, &v);
-            s.vx = v.vx;
-            s.vy = v.vy;
-            s.vz = v.vz;
-            lightsApply(&s, 0);
+            rot.vx = v.vx;
+            rot.vy = v.vy;
+            rot.vz = v.vz;
+            lightsApply(&rot, 0);
         }
         if (actor->flags & LIGHTING) {
             actorSkin(actor, gVertsOut, gDepthsOut);
         } else {
             n = actorFileCountMeshes(actor->model);
-            for (i = 0, f = 0; i < n; i++) {
-                f |= actor->colors[i].cd;
+            for (i = 0, codes = 0; i < n; i++) {
+                codes |= actor->colors[i].cd;
             }
-            if (f & MESH_LIGHTING) {
+            if (codes & MESH_LIGHTING) {
                 actorSkin(actor, gVertsOut, gDepthsOut);
             } else {
                 actorTransformVerts(actor, &gVertsOut);
@@ -319,31 +319,31 @@ void actorDrawMeshFT4Far(Actor *, void *data, s32 count, u32 *ot);
 
 /* Draw the meshes of an actor, all that are not hidden, with light if they have any. */
 void actorDrawMeshes(Actor *actor, u32 *ot) {
-    CVECTOR c;
-    s32 *p;
+    CVECTOR color;
+    s32 *list;
     s32 i, n, type, count;
     void *data;
 
     for (i = *actor->model->meshes - 1; i >= 0; i--) {
-        actorMeshPrims(actor, i, &p);
-        n = *p++;
-        c = actor->colors[i];
-        MESH_COLOR(actor, c)
-        MESH_PAGE(actor, c)
-        if (!(c.cd & MESH_HIDDEN)) {
+        actorMeshPrims(actor, i, &list);
+        n = *list++;
+        color = actor->colors[i];
+        MESH_COLOR(actor, color)
+        MESH_PAGE(actor, color)
+        if (!(color.cd & MESH_HIDDEN)) {
             do {
-                type = *p++;
-                data = (void *)*p++;
+                type = *list++;
+                data = (void *)*list++;
                 count = type >> 16;
                 type &= 0xFFFF;
-                gModelColor.cd = (c.cd | actor->flags) & ACTOR_TRANSLUCENT;
+                gModelColor.cd = (color.cd | actor->flags) & ACTOR_TRANSLUCENT;
                 switch (type) {
                 case 0x24:
-                    if ((actor->flags & LIGHTING) || (c.cd & MESH_LIGHTING)) {
-                        gModelColor.cd = c.cd;
+                    if ((actor->flags & LIGHTING) || (color.cd & MESH_LIGHTING)) {
+                        gModelColor.cd = color.cd;
                         actorDrawFT3(actor, data, count, ot);
                     } else if (gPacket + count * sizeof(POLY_FT3) < gPacketEnd) {
-                        if (c.cd & MESH_FARTHEST) {
+                        if (color.cd & MESH_FARTHEST) {
                             actorDrawMeshFT3Far(actor, data, count, ot);
                         } else {
                             actorDrawMeshFT3(actor, data, count, ot);
@@ -351,11 +351,11 @@ void actorDrawMeshes(Actor *actor, u32 *ot) {
                     }
                     break;
                 case 0x2C:
-                    if ((actor->flags & LIGHTING) || (c.cd & MESH_LIGHTING)) {
-                        gModelColor.cd = c.cd;
+                    if ((actor->flags & LIGHTING) || (color.cd & MESH_LIGHTING)) {
+                        gModelColor.cd = color.cd;
                         actorDrawFT4(actor, data, count, ot);
                     } else if (gPacket + count * sizeof(POLY_FT4) < gPacketEnd) {
-                        if (c.cd & MESH_FARTHEST) {
+                        if (color.cd & MESH_FARTHEST) {
                             actorDrawMeshFT4Far(actor, data, count, ot);
                         } else {
                             actorDrawMeshFT4(actor, data, count, ot);
@@ -402,26 +402,26 @@ void actorDrawMirroredFT4Far(Actor *, void *data, s32 count, u32 *ot);
 
 /* The same for a mirrored one. */
 void actorDrawMeshesMirrored(Actor *actor, u32 *ot) {
-    CVECTOR c;
-    s32 *p;
+    CVECTOR color;
+    s32 *list;
     s32 i, n;
 
     for (i = *actor->model->meshes - 1; i >= 0; i--) {
-        actorMeshPrims(actor, i, &p);
-        n = *p++;
-        c = actor->colors[i];
-        MESH_COLOR(actor, c)
-        MESH_PAGE(actor, c)
-        if (!(c.cd & MESH_HIDDEN)) {
+        actorMeshPrims(actor, i, &list);
+        n = *list++;
+        color = actor->colors[i];
+        MESH_COLOR(actor, color)
+        MESH_PAGE(actor, color)
+        if (!(color.cd & MESH_HIDDEN)) {
             do {
-                s32 type = *p++;
-                void *data = (void *)*p++;
+                s32 type = *list++;
+                void *data = (void *)*list++;
                 s32 count = type >> 16;
 
                 switch (type & 0xFFFF) {
                 case 0x24:
                     if (gPacket + count * sizeof(POLY_FT3) < gPacketEnd) {
-                        if (c.cd & MESH_FARTHEST) {
+                        if (color.cd & MESH_FARTHEST) {
                             actorDrawMirroredFT3Far(actor, data, count, ot);
                         } else {
                             actorDrawMirroredFT3(actor, data, count, ot);
@@ -430,7 +430,7 @@ void actorDrawMeshesMirrored(Actor *actor, u32 *ot) {
                     break;
                 case 0x2C:
                     if (gPacket + count * sizeof(POLY_FT4) < gPacketEnd) {
-                        if (c.cd & MESH_FARTHEST) {
+                        if (color.cd & MESH_FARTHEST) {
                             actorDrawMirroredFT4Far(actor, data, count, ot);
                         } else {
                             actorDrawMirroredFT4(actor, data, count, ot);
@@ -464,27 +464,27 @@ void actorDrawFadingFT4Far(Actor *, void *data, s32 count, u32 *ot);
 
 /* The same for a fading one: each polygon twice. */
 void actorDrawMeshesFading(Actor *actor, u32 *ot) {
-    CVECTOR c;
-    s32 *p;
+    CVECTOR color;
+    s32 *list;
     s32 i, n;
 
     for (i = *actor->model->meshes - 1; i >= 0; i--) {
-        actorMeshPrims(actor, i, &p);
-        n = *p++;
-        c = actor->colors[i];
-        MESH_COLOR(actor, c)
+        actorMeshPrims(actor, i, &list);
+        n = *list++;
+        color = actor->colors[i];
+        MESH_COLOR(actor, color)
         gModelColor.cd = ACTOR_TRANSLUCENT;
         gModelTPage = actor->tpage & 0xFF9F;
-        if (!(c.cd & MESH_HIDDEN)) {
+        if (!(color.cd & MESH_HIDDEN)) {
             do {
-                s32 type = *p++;
-                void *data = (void *)*p++;
+                s32 type = *list++;
+                void *data = (void *)*list++;
                 s32 count = type >> 16;
 
                 switch (type & 0xFFFF) {
                 case 0x24:
                     if (gPacket + count * (sizeof(POLY_FT3) * 2) < gPacketEnd) {
-                        if (c.cd & MESH_FARTHEST) {
+                        if (color.cd & MESH_FARTHEST) {
                             actorDrawFadingFT3Far(actor, data, count, ot);
                         } else {
                             actorDrawFadingFT3(actor, data, count, ot);
@@ -493,7 +493,7 @@ void actorDrawMeshesFading(Actor *actor, u32 *ot) {
                     break;
                 case 0x2C:
                     if (gPacket + count * (sizeof(POLY_FT4) * 2) < gPacketEnd) {
-                        if (c.cd & MESH_FARTHEST) {
+                        if (color.cd & MESH_FARTHEST) {
                             actorDrawFadingFT4Far(actor, data, count, ot);
                         } else {
                             actorDrawFadingFT4(actor, data, count, ot);
@@ -637,23 +637,23 @@ void drawLitF3(Model *model, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2;
     s32 flag, opz, otz;
     s32 n = list->count;
-    ModelF3 *f = list->data;
+    ModelF3 *face = list->data;
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
     s32 i0, i1, i2;
-    POLY_G3 *p;
+    POLY_G3 *poly;
 
-    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
-        TRIANGLE(f->i[0], f->i[2])
-        NEW_PACKET(p, POLY_G3)
+    for (n = n - 1; n != -1; face++, gUnusedLitFace++, n--) {
+        TRIANGLE(face->i[0], face->i[2])
+        NEW_PACKET(poly, POLY_G3)
         gte_ldv3(&n0, &n1, &n2);
-        gte_ldrgb(&f->c);
+        gte_ldrgb(&face->c);
         gte_ncct();
-        gte_strgb3(&p->r0, &p->r1, &p->r2);
-        p->code = f->c.cd | 0x30;
-        gte_stsxy3(&p->x0, &p->x1, &p->x2);
+        gte_strgb3(&poly->r0, &poly->r1, &poly->r2);
+        poly->code = face->c.cd | 0x30;
+        gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         gte_avsz3();
-        ADD_PACKET(ot, p, 0x600)
+        ADD_PACKET(ot, poly, 0x600)
     }
 }
 
@@ -662,26 +662,26 @@ void drawLitFT3(Model *model, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2;
     s32 flag, opz, otz;
     s32 n = list->count;
-    ModelFT3 *f = list->data;
+    ModelFT3 *face = list->data;
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
     s32 i0, i1, i2;
-    POLY_GT3 *p;
+    POLY_GT3 *poly;
 
-    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
-        TRIANGLE(f->i0, f->i2)
-        NEW_PACKET(p, POLY_GT3)
+    for (n = n - 1; n != -1; face++, gUnusedLitFace++, n--) {
+        TRIANGLE(face->i0, face->i2)
+        NEW_PACKET(poly, POLY_GT3)
         gte_ldv3(&n0, &n1, &n2);
-        gte_ldrgb(&f->c);
+        gte_ldrgb(&face->c);
         gte_ncct();
-        gte_strgb3(&p->r0, &p->r1, &p->r2);
-        gte_stsxy3(&p->x0, &p->x1, &p->x2);
+        gte_strgb3(&poly->r0, &poly->r1, &poly->r2);
+        gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         gte_avsz3();
-        p->code = f->c.cd | 0x34;
-        *(u32 *)&p->u0 = *(u32 *)f->uv0;
-        *(u32 *)&p->u1 = *(u32 *)f->uv1;
-        *(u16 *)&p->u2 = *(u16 *)f->uv2;
-        ADD_PACKET(ot, p, 0x900)
+        poly->code = face->c.cd | 0x34;
+        *(u32 *)&poly->u0 = *(u32 *)face->uv0;
+        *(u32 *)&poly->u1 = *(u32 *)face->uv1;
+        *(u16 *)&poly->u2 = *(u16 *)face->uv2;
+        ADD_PACKET(ot, poly, 0x900)
     }
 }
 
@@ -690,24 +690,24 @@ void drawLitGT3(Model *model, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2;
     s32 flag, opz, otz;
     s32 n = list->count;
-    ModelGT3 *f = list->data;
+    ModelGT3 *face = list->data;
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
     s32 i0, i1, i2;
-    POLY_GT3 *p;
+    POLY_GT3 *poly;
 
-    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
-        TRIANGLE(f->i0, f->i2)
-        NEW_PACKET(p, POLY_GT3)
-        LIGHT_CORNER(n0, f->c[0], p->r0)
-        LIGHT_CORNER(n1, f->c[1], p->r1)
-        LIGHT_CORNER(n2, f->c[2], p->r2)
-        gte_stsxy3(&p->x0, &p->x1, &p->x2);
+    for (n = n - 1; n != -1; face++, gUnusedLitFace++, n--) {
+        TRIANGLE(face->i0, face->i2)
+        NEW_PACKET(poly, POLY_GT3)
+        LIGHT_CORNER(n0, face->c[0], poly->r0)
+        LIGHT_CORNER(n1, face->c[1], poly->r1)
+        LIGHT_CORNER(n2, face->c[2], poly->r2)
+        gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         gte_avsz3();
-        *(u32 *)&p->u0 = *(u32 *)f->uv0;
-        *(u32 *)&p->u1 = *(u32 *)f->uv1;
-        *(u16 *)&p->u2 = *(u16 *)f->uv2;
-        ADD_PACKET(ot, p, 0x900)
+        *(u32 *)&poly->u0 = *(u32 *)face->uv0;
+        *(u32 *)&poly->u1 = *(u32 *)face->uv1;
+        *(u16 *)&poly->u2 = *(u16 *)face->uv2;
+        ADD_PACKET(ot, poly, 0x900)
     }
 }
 
@@ -721,21 +721,21 @@ void drawLitF4(Model *model, PrimList *list, u32 *ot) {
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
     s32 i0, i1, i2, i3;
-    POLY_G4 *p;
+    POLY_G4 *poly;
 
     for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
         QUADRANGLE()
-        NEW_PACKET(p, POLY_G4)
+        NEW_PACKET(poly, POLY_G4)
         gte_ldv3(&n1, &n2, &n3);
         gte_ldrgb(&f->c);
         gte_ncct();
-        gte_strgb3(&p->r1, &p->r2, &p->r3);
-        LIGHT_CORNER(n0, f->c, p->r0)
-        p->code = f->c.cd | 0x38;
-        gte_stsxy3(&p->x1, &p->x2, &p->x3);
-        *(s32 *)&p->x0 = xy0;
+        gte_strgb3(&poly->r1, &poly->r2, &poly->r3);
+        LIGHT_CORNER(n0, f->c, poly->r0)
+        poly->code = f->c.cd | 0x38;
+        gte_stsxy3(&poly->x1, &poly->x2, &poly->x3);
+        *(s32 *)&poly->x0 = xy0;
         gte_avsz4();
-        ADD_PACKET(ot, p, 0x800)
+        ADD_PACKET(ot, poly, 0x800)
     }
 }
 
@@ -749,25 +749,25 @@ void drawLitFT4(Model *model, PrimList *list, u32 *ot) {
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
     s32 i0, i1, i2, i3;
-    POLY_GT4 *p;
+    POLY_GT4 *poly;
 
     for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
         QUADRANGLE()
-        NEW_PACKET(p, POLY_GT4)
+        NEW_PACKET(poly, POLY_GT4)
         gte_ldv3(&n1, &n2, &n3);
         gte_ldrgb(&f->c);
         gte_ncct();
-        gte_strgb3(&p->r1, &p->r2, &p->r3);
-        LIGHT_CORNER(n0, f->c, p->r0)
-        gte_stsxy3(&p->x1, &p->x2, &p->x3);
+        gte_strgb3(&poly->r1, &poly->r2, &poly->r3);
+        LIGHT_CORNER(n0, f->c, poly->r0)
+        gte_stsxy3(&poly->x1, &poly->x2, &poly->x3);
         gte_avsz4();
-        p->code = f->c.cd | 0x3C;
-        *(s32 *)&p->x0 = xy0;
-        *(u32 *)&p->u0 = *(u32 *)f->uv0;
-        *(u32 *)&p->u1 = *(u32 *)f->uv1;
-        *(u16 *)&p->u2 = *(u16 *)f->uv2;
-        *(u16 *)&p->u3 = *(u16 *)f->uv3;
-        ADD_PACKET(ot, p, 0xC00)
+        poly->code = f->c.cd | 0x3C;
+        *(s32 *)&poly->x0 = xy0;
+        *(u32 *)&poly->u0 = *(u32 *)f->uv0;
+        *(u32 *)&poly->u1 = *(u32 *)f->uv1;
+        *(u16 *)&poly->u2 = *(u16 *)f->uv2;
+        *(u16 *)&poly->u3 = *(u16 *)f->uv3;
+        ADD_PACKET(ot, poly, 0xC00)
     }
 }
 
@@ -781,22 +781,22 @@ void drawLitGT4(Model *model, PrimList *list, u32 *ot) {
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
     s32 i0, i1, i2, i3;
-    POLY_GT4 *p;
+    POLY_GT4 *poly;
 
     for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
         QUADRANGLE()
-        NEW_PACKET(p, POLY_GT4)
-        LIGHT_CORNER(n0, f->c[0], p->r0)
-        LIGHT_CORNER(n1, f->c[1], p->r1)
-        LIGHT_CORNER(n2, f->c[2], p->r2)
-        LIGHT_CORNER(n3, f->c[3], p->r3)
-        gte_stsxy3(&p->x1, &p->x2, &p->x3);
+        NEW_PACKET(poly, POLY_GT4)
+        LIGHT_CORNER(n0, f->c[0], poly->r0)
+        LIGHT_CORNER(n1, f->c[1], poly->r1)
+        LIGHT_CORNER(n2, f->c[2], poly->r2)
+        LIGHT_CORNER(n3, f->c[3], poly->r3)
+        gte_stsxy3(&poly->x1, &poly->x2, &poly->x3);
         gte_avsz4();
-        *(s32 *)&p->x0 = xy0;
-        *(u32 *)&p->u0 = *(u32 *)f->uv0;
-        *(u32 *)&p->u1 = *(u32 *)f->uv1;
-        *(u16 *)&p->u2 = *(u16 *)f->uv2;
-        *(u16 *)&p->u3 = *(u16 *)f->uv3;
-        ADD_PACKET(ot, p, 0xC00)
+        *(s32 *)&poly->x0 = xy0;
+        *(u32 *)&poly->u0 = *(u32 *)f->uv0;
+        *(u32 *)&poly->u1 = *(u32 *)f->uv1;
+        *(u16 *)&poly->u2 = *(u16 *)f->uv2;
+        *(u16 *)&poly->u3 = *(u16 *)f->uv3;
+        ADD_PACKET(ot, poly, 0xC00)
     }
 }

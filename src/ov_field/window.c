@@ -6,15 +6,15 @@
 /* A variable (0x1A, 0x1C ...) as text. The second argument chooses one of two kinds of digits. */
 u8 *textOfVariable(s32 n, s32 kind) {
     s32 x = variableGet(n * 2 + 0x1A);
-    s32 add, c, i, j;
+    s32 add, minus, i, j;
 
     numberToDigits(x, gNumberTexts[n + kind]);
     if (kind == 0) {
         add = 0xD0;
-        c = 0xF6;
+        minus = 0xF6;
     } else {
         add = 0x28;
-        c = 0x23;
+        minus = 0x23;
     }
     j = 0;
     for (i = 0; i < 4; i++) {
@@ -27,7 +27,7 @@ u8 *textOfVariable(s32 n, s32 kind) {
         gNumberTexts[n + kind][i + 1] += add;
     }
     if (x < 0) {
-        gNumberTexts[n + kind][j] = c;
+        gNumberTexts[n + kind][j] = minus;
         return &gNumberTexts[n + kind][j];
     }
     return &gNumberTexts[n + kind][j + 1];
@@ -35,25 +35,25 @@ u8 *textOfVariable(s32 n, s32 kind) {
 
 /* Draw the hand of the player (or the arrow). */
 void handDraw(s32 x, s32 y, u32 *ot, s32 buffer, s32 frame, s32 arrow) {
-    POLY_FT4 *p = &gHandPolys[buffer + arrow];
+    POLY_FT4 *poly = &gHandPolys[buffer + arrow];
 
-    p->x0 = x;
-    p->y0 = y;
-    p->x1 = x + 16;
-    p->y1 = y;
-    p->x2 = x;
-    p->y2 = y + 16;
-    p->x3 = x + 16;
-    p->y3 = y + 16;
-    p->u0 = frame * 16 + arrow * 32;
-    p->v0 = 0x50;
-    p->u1 = frame * 16 + 16 + arrow * 32;
-    p->v1 = 0x50;
-    p->u2 = frame * 16 + arrow * 32;
-    p->v2 = 0x60;
-    p->u3 = frame * 16 + 16 + arrow * 32;
-    p->v3 = 0x60;
-    addPrim(ot, p);
+    poly->x0 = x;
+    poly->y0 = y;
+    poly->x1 = x + 16;
+    poly->y1 = y;
+    poly->x2 = x;
+    poly->y2 = y + 16;
+    poly->x3 = x + 16;
+    poly->y3 = y + 16;
+    poly->u0 = frame * 16 + arrow * 32;
+    poly->v0 = 0x50;
+    poly->u1 = frame * 16 + 16 + arrow * 32;
+    poly->v1 = 0x50;
+    poly->u2 = frame * 16 + arrow * 32;
+    poly->v2 = 0x60;
+    poly->u3 = frame * 16 + 16 + arrow * 32;
+    poly->v3 = 0x60;
+    addPrim(ot, poly);
 }
 
 /* A copy of the colors of the windows where every color is white, for the light parts. */
@@ -231,32 +231,32 @@ s32 windowFindFree(void) {
 
 /* A number as five digits, from out[1] on. */
 void numberToDigits(s32 v, u8 *out) {
-    s32 a, b, c, d;
+    s32 tenThousands, b, hundreds, tens;
 
     out[0] = 0;
     if (v < 0) {
         v = -v;
     }
-    a = v / 10000;
-    v -= a * 10000;
+    tenThousands = v / 10000;
+    v -= tenThousands * 10000;
     b = v / 1000;
     v -= b * 1000;
-    c = v / 100;
-    v -= c * 100;
-    d = v / 10;
-    v -= d * 10;
+    hundreds = v / 100;
+    v -= hundreds * 100;
+    tens = v / 10;
+    v -= tens * 10;
     out[6] = 0;
-    out[1] = a;
+    out[1] = tenThousands;
     out[2] = b;
-    out[3] = c;
-    out[4] = d;
+    out[3] = hundreds;
+    out[4] = tens;
     out[5] = v;
 }
 
 /* Text n of a group. In group 0 the numbers from 0x200 on are elements (group 4), from 0x400 on key items (group 5).
  * Group 1: the names of the characters as the player has given them. Groups from 7 on: a word as each character says it; n: the model of the character. */
 u8 *fieldTextGet(s32 group, s32 n) {
-    u8 *p, *q;
+    u8 *place, *offset;
     s32 base;
 
     if (group == 0 && n >= 0x200) {
@@ -280,12 +280,12 @@ u8 *fieldTextGet(s32 group, s32 n) {
             n = gDialectOfModel[n] + 1;
         }
     }
-    q = *(u8 **)&gFieldTextArchive;
+    offset = *(u8 **)&gFieldTextArchive;
     base = (s32)*(u8 *volatile *)&gFieldTextArchive;
-    p = (u8 *)base;
-    q += group * 4 + 4;
-    p += *(s32 *)q;
-    return p + *(u16 *)(n * 2 + p);
+    place = (u8 *)base;
+    offset += group * 4 + 4;
+    place += *(s32 *)offset;
+    return place + *(u16 *)(n * 2 + place);
 }
 
 /* The name of a key item. */
@@ -297,7 +297,7 @@ u8 *keyItemName(s32 keyItem) {
 void keyItemLettersMake(s32 keyItem) {
     RECT r;
     s32 i, j, width, k;
-    u32 c;
+    u32 letter;
     u16 *src;
 
     for (i = 0; i < 16; i++) {
@@ -311,15 +311,15 @@ void keyItemLettersMake(s32 keyItem) {
             src = (u16 *)gFieldFont;
         } else {
             src = (u16 *)gWindows[4]->text;
-            c = *(u8 *)src;
-            width = gLetterWidths[(u8)(c - 0x20)];
-            if (c < 0xF8) {
+            letter = *(u8 *)src;
+            width = gLetterWidths[(u8)(letter - 0x20)];
+            if (letter < 0xF8) {
                 gWindows[4]->text = (u8 *)src + 1;
-                src = (u16 *)gFieldFont + (c - 0x20) * 11;
+                src = (u16 *)gFieldFont + (letter - 0x20) * 11;
             } else {
                 k = ((u8 *)src)[1] - 0x20;
                 gWindows[4]->text = (u8 *)src + 2;
-                src = (u16 *)gFieldFont + (((c - 0xF7) << 8) + k) * 11;
+                src = (u16 *)gFieldFont + (((letter - 0xF7) << 8) + k) * 11;
             }
         }
         glyphToPicture(gWindows[4]->dots, (Glyph *)src, gWindows[4]->plane & 3);
@@ -434,12 +434,12 @@ void keyItemListMake(void) {
 /* The list of the key items that opens in the area: the player shows or uses one (variable 0x2A: its number + 0x401). */
 void keyItemListRun(u32 *ot, s32 buffer) {
     s32 unused[4]; /* FAKE: unused stack slot */
-    MATRIX m;
+    MATRIX matrix;
     SVECTOR rot;
     s32 unused2[2]; /* FAKE: unused stack slot */
-    s32 pz, flag, i, n;
+    s32 depthPart, flag, i, n;
     s32 dx, dy; /* FAKE: keep the constant with the half size */
-    u8 *p, *item, *sp2;
+    u8 *packet, *item, *sp2;
 
     if (variableGet(0x46) == 1 && variableGet(0x3C) == 1) {
         gPartyChangeAllowed = 1;
@@ -605,27 +605,27 @@ void keyItemListRun(u32 *ot, s32 buffer) {
             break;
         }
     }
-    p = gPacket;
-    gPacket = p + 0xC;
-    SetDrawArea((DR_AREA *)p, &gWindows[4]->screen[buffer]);
-    addPrim(ot, p);
-    p = gPacket;
-    sp2 = p + 0x1180;
-    gPacket = p + 0x2300;
-    *(SpritePage *)p = *(SpritePage *)(gWindows[4]->letters + gKeyItemTop * 32);
+    packet = gPacket;
+    gPacket = packet + 0xC;
+    SetDrawArea((DR_AREA *)packet, &gWindows[4]->screen[buffer]);
+    addPrim(ot, packet);
+    packet = gPacket;
+    sp2 = packet + 0x1180;
+    gPacket = packet + 0x2300;
+    *(SpritePage *)packet = *(SpritePage *)(gWindows[4]->letters + gKeyItemTop * 32);
     *(SpritePage *)sp2 = *(SpritePage *)(gWindows[4]->letters + gKeyItemTop * 32);
     n = 192;
     if (gKeyItemSlide == 0) {
         n = 224;
     }
-    for (i = 0; i < n; i++, p += 20) {
-        ((SPRT *)p)->y0 -= gKeyItemTop * 13 + gKeyItemScrolled - gKeyItemSlide;
-        addPrim(ot, p);
+    for (i = 0; i < n; i++, packet += 20) {
+        ((SPRT *)packet)->y0 -= gKeyItemTop * 13 + gKeyItemScrolled - gKeyItemSlide;
+        addPrim(ot, packet);
     }
-    p = gPacket;
-    gPacket = p + 0xC;
-    *(DR_MODE *)p = gWindows[4]->mode[0];
-    addPrim(ot, p);
+    packet = gPacket;
+    gPacket = packet + 0xC;
+    *(DR_MODE *)packet = gWindows[4]->mode[0];
+    addPrim(ot, packet);
     for (i = 0; i < n; i++, sp2 += 20) {
         ((SPRT *)sp2)->x0++;
         ((SPRT *)sp2)->y0++;
@@ -635,71 +635,71 @@ void keyItemListRun(u32 *ot, s32 buffer) {
         ((SPRT *)sp2)->b0 = 0;
         addPrim(ot, sp2);
     }
-    p = gPacket;
-    gPacket = p + 0xC;
-    *(DR_MODE *)p = gWindows[4]->mode[1];
-    addPrim(ot, p);
-    p = gPacket;
-    gPacket = p + 0xC;
+    packet = gPacket;
+    gPacket = packet + 0xC;
+    *(DR_MODE *)packet = gWindows[4]->mode[1];
+    addPrim(ot, packet);
+    packet = gPacket;
+    gPacket = packet + 0xC;
     if (gKeyItemSlide == 0) {
-        SetDrawArea((DR_AREA *)p, &gWindows[4]->area[buffer]);
-        addPrim(ot, p);
+        SetDrawArea((DR_AREA *)packet, &gWindows[4]->area[buffer]);
+        addPrim(ot, packet);
     }
     svectorClear(&rot);
-    RotMatrix_gte(&rot, &m);
-    m.t[0] = gWindows[4]->x + (dx = gWindows[4]->width / 2 - 160) + gWindows[4]->offX.h.hi;
-    m.t[1] = gWindows[4]->y + (dy = (gWindows[4]->rows * 13) / 2 - 120) + gWindows[4]->offY.h.hi;
-    m.t[2] = 128;
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    RotMatrix_gte(&rot, &matrix);
+    matrix.t[0] = gWindows[4]->x + (dx = gWindows[4]->width / 2 - 160) + gWindows[4]->offX.h.hi;
+    matrix.t[1] = gWindows[4]->y + (dy = (gWindows[4]->rows * 13) / 2 - 120) + gWindows[4]->offY.h.hi;
+    matrix.t[2] = 128;
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     for (i = 0; i < 10; i++) {
         (gWindows[4]->frame + i)->poly.r0 = 0x80;
         (gWindows[4]->frame + i)->poly.g0 = 0x80;
         (gWindows[4]->frame + i)->poly.b0 = 0x80;
     }
     for (i = 0; i < 8; i++) {
-        RotTransPers4(&gWindows[4]->frame[i].corners[0], &gWindows[4]->frame[i].corners[1], &gWindows[4]->frame[i].corners[2], &gWindows[4]->frame[i].corners[3], (s32 *)&gWindows[4]->frame[i].poly.x0, (s32 *)&gWindows[4]->frame[i].poly.x1, (s32 *)&gWindows[4]->frame[i].poly.x2, (s32 *)&gWindows[4]->frame[i].poly.x3, &pz, &flag);
+        RotTransPers4(&gWindows[4]->frame[i].corners[0], &gWindows[4]->frame[i].corners[1], &gWindows[4]->frame[i].corners[2], &gWindows[4]->frame[i].corners[3], (s32 *)&gWindows[4]->frame[i].poly.x0, (s32 *)&gWindows[4]->frame[i].poly.x1, (s32 *)&gWindows[4]->frame[i].poly.x2, (s32 *)&gWindows[4]->frame[i].poly.x3, &depthPart, &flag);
         gWindows[4]->frame[i].poly.y0 += gKeyItemSlide;
         gWindows[4]->frame[i].poly.y1 += gKeyItemSlide;
         gWindows[4]->frame[i].poly.y2 += gKeyItemSlide;
         gWindows[4]->frame[i].poly.y3 += gKeyItemSlide;
-        p = gPacket;
-        gPacket = p + 0x28;
-        *(POLY_FT4 *)p = (gWindows[4]->frame + i)->poly;
-        addPrim(ot, p);
-        p = gPacket;
-        gPacket = p + 0x28;
-        *(POLY_FT4 *)p = (gWindows[4]->frame + i)->poly;
-        ((POLY_FT4 *)p)->tpage = GetTPage(1, 2, 0x380, 0);
-        ((POLY_FT4 *)p)->clut = GetClut(0x100, 0xFE);
-        addPrim(ot, p);
-        p = gPacket;
-        gPacket = p + 0xC;
-        *(DR_TWIN *)p = (gWindows[4]->frame + i)->window;
-        addPrim(ot, p);
+        packet = gPacket;
+        gPacket = packet + 0x28;
+        *(POLY_FT4 *)packet = (gWindows[4]->frame + i)->poly;
+        addPrim(ot, packet);
+        packet = gPacket;
+        gPacket = packet + 0x28;
+        *(POLY_FT4 *)packet = (gWindows[4]->frame + i)->poly;
+        ((POLY_FT4 *)packet)->tpage = GetTPage(1, 2, 0x380, 0);
+        ((POLY_FT4 *)packet)->clut = GetClut(0x100, 0xFE);
+        addPrim(ot, packet);
+        packet = gPacket;
+        gPacket = packet + 0xC;
+        *(DR_TWIN *)packet = (gWindows[4]->frame + i)->window;
+        addPrim(ot, packet);
     }
     for (i = 8; i < 10; i++) {
-        RotTransPers4(&gWindows[4]->frame[i].corners[0], &gWindows[4]->frame[i].corners[1], &gWindows[4]->frame[i].corners[2], &gWindows[4]->frame[i].corners[3], (s32 *)&gWindows[4]->frame[i].poly.x0, (s32 *)&gWindows[4]->frame[i].poly.x1, (s32 *)&gWindows[4]->frame[i].poly.x2, (s32 *)&gWindows[4]->frame[i].poly.x3, &pz, &flag);
+        RotTransPers4(&gWindows[4]->frame[i].corners[0], &gWindows[4]->frame[i].corners[1], &gWindows[4]->frame[i].corners[2], &gWindows[4]->frame[i].corners[3], (s32 *)&gWindows[4]->frame[i].poly.x0, (s32 *)&gWindows[4]->frame[i].poly.x1, (s32 *)&gWindows[4]->frame[i].poly.x2, (s32 *)&gWindows[4]->frame[i].poly.x3, &depthPart, &flag);
         gWindows[4]->frame[i].poly.y0 += gKeyItemSlide;
         gWindows[4]->frame[i].poly.y1 += gKeyItemSlide;
         gWindows[4]->frame[i].poly.y2 += gKeyItemSlide;
         gWindows[4]->frame[i].poly.y3 += gKeyItemSlide;
-        p = gPacket;
-        gPacket = p + 0x28;
-        *(POLY_FT4 *)p = (gWindows[4]->frame + i)->poly;
-        colorDarken(gWindowFrame, &((POLY_FT4 *)p)->r0, &((POLY_FT4 *)p)->g0, &((POLY_FT4 *)p)->b0);
-        addPrim(ot, p);
-        p = gPacket;
-        gPacket = p + 0x28;
-        *(POLY_FT4 *)p = (gWindows[4]->frame + i)->poly;
-        ((POLY_FT4 *)p)->tpage = GetTPage(1, 2, 0x380, 0);
-        ((POLY_FT4 *)p)->clut = GetClut(0x100, 0xFE);
-        colorDarken(gWindowFrame, &((POLY_FT4 *)p)->r0, &((POLY_FT4 *)p)->g0, &((POLY_FT4 *)p)->b0);
-        addPrim(ot, p);
-        p = gPacket;
-        gPacket = p + 0xC;
-        *(DR_TWIN *)p = (gWindows[4]->frame + i)->window;
-        addPrim(ot, p);
+        packet = gPacket;
+        gPacket = packet + 0x28;
+        *(POLY_FT4 *)packet = (gWindows[4]->frame + i)->poly;
+        colorDarken(gWindowFrame, &((POLY_FT4 *)packet)->r0, &((POLY_FT4 *)packet)->g0, &((POLY_FT4 *)packet)->b0);
+        addPrim(ot, packet);
+        packet = gPacket;
+        gPacket = packet + 0x28;
+        *(POLY_FT4 *)packet = (gWindows[4]->frame + i)->poly;
+        ((POLY_FT4 *)packet)->tpage = GetTPage(1, 2, 0x380, 0);
+        ((POLY_FT4 *)packet)->clut = GetClut(0x100, 0xFE);
+        colorDarken(gWindowFrame, &((POLY_FT4 *)packet)->r0, &((POLY_FT4 *)packet)->g0, &((POLY_FT4 *)packet)->b0);
+        addPrim(ot, packet);
+        packet = gPacket;
+        gPacket = packet + 0xC;
+        *(DR_TWIN *)packet = (gWindows[4]->frame + i)->window;
+        addPrim(ot, packet);
     }
     DrawSync(0);
     VSync(0);
@@ -746,12 +746,12 @@ void polySetUv(POLY_FT4 *p, s32 u, s32 v, s32 w, s32 h) {
  * Each letter goes into the VRAM as it appears; the player presses a button to go on, chooses a line or enters a number (variable 0x18).
  * A name may get a y or an i at its end ("Sergey"), if it does not have one yet. */
 void windowsRun(u32 *ot, s32 buffer) {
-    WindowWork *s = (WindowWork *)0x1F800100;
+    WindowWork *work = (WindowWork *)0x1F800100;
     s32 i, j, num, n, k, id, end, letter;
     s32 dx, dy; /* FAKE: keep the constant with the half size */
-    u8 n8;
+    u8 byteId;
 
-    s->redFrom = s->redTo = 0;
+    work->redFrom = work->redTo = 0;
     gField.bits.bit.windowAsks = 0;
     SetGeomScreen(0x80);
     for (i = 0; i < gFrames; i++) {
@@ -763,7 +763,7 @@ void windowsRun(u32 *ot, s32 buffer) {
     num = gFrames;
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 4; i++) {
-            s->waits = 0;
+            work->waits = 0;
             if (gWindowIsOpen[i] == 0 || gWindows[i]->order != j) {
                 continue;
             }
@@ -804,11 +804,11 @@ void windowsRun(u32 *ot, s32 buffer) {
                         }
                     }
                     gWindows[i]->redLetter = gWindows[i]->firstDigit + gWindows[i]->digit;
-                    s->number = 0;
+                    work->number = 0;
                     for (k = 0; k < gWindows[i]->ndigits; k++) {
-                        s->number += gWindows[i]->digits[k] * gPowersOfTen[k + (8 - gWindows[i]->ndigits)];
+                        work->number += gWindows[i]->digits[k] * gPowersOfTen[k + (8 - gWindows[i]->ndigits)];
                     }
-                    variableSet(0x18, s->number);
+                    variableSet(0x18, work->number);
                 }
                 if (!gWindows[i]->state.bit.noChoice && gWindows[i]->order == 0 && !gWindows[i]->state.bit.busy) {
                     if (gPressed & 0x1000) {
@@ -841,9 +841,9 @@ void windowsRun(u32 *ot, s32 buffer) {
                         gWindows[i]->nletters -= gWindows[i]->lineEnds[0];
                         memcpy(gWindows[i]->letters, (SPRT *)(gWindows[i]->lineEnds[0] * sizeof(SPRT) + (s32)gWindows[i]->letters), gWindows[i]->nletters * sizeof(SPRT));
                         memcpy(gWindows[i]->zeros, (u16 *)(gWindows[i]->lineEnds[0] * sizeof(u16) + (s32)gWindows[i]->zeros), gWindows[i]->nletters * sizeof(u16));
-                        s->scrolled = gWindows[i]->lineEnds[0];
+                        work->scrolled = gWindows[i]->lineEnds[0];
                         for (k = 0; k < gWindows[i]->rows - 1; k++) {
-                            gWindows[i]->lineEnds[k] = gWindows[i]->lineEnds[k + 1] - s->scrolled;
+                            gWindows[i]->lineEnds[k] = gWindows[i]->lineEnds[k + 1] - work->scrolled;
                         }
                         gWindows[i]->row--;
                         gWindows[i]->letterY -= 13;
@@ -900,7 +900,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                                 }
                             }
                             gWindows[i]->state.bit.busy = 0;
-                            s->waits = 1;
+                            work->waits = 1;
                             if (!(gJustPressed & 0x20)) {
                                 goto out;
                             }
@@ -908,7 +908,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                                 gMapObjects[gWindows[i]->object].answer = gWindows[i]->state.bit.choice;
                             }
                             gWindows[i]->pause = 0;
-                            s->waits = 0;
+                            work->waits = 0;
                             gWindows[i]->textEnd = gWindows[i]->text;
                             goto out;
                         case 0x01: /* new line */
@@ -923,7 +923,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                             if (gWindows[i]->order != 0) {
                                 goto out;
                             }
-                            s->waits = 1;
+                            work->waits = 1;
                             if (!(gJustPressed & 0x20)) {
                                 goto out;
                             }
@@ -934,23 +934,23 @@ void windowsRun(u32 *ot, s32 buffer) {
                             gWindows[i]->lineEnds[0] = 0;
                             gWindows[i]->nletters = 0;
                             gWindows[i]->row = 0;
-                            s->waits = 0;
+                            work->waits = 0;
                             goto out;
                         case 0x03: /* wait for a button */
                             if (gWindows[i]->order != 0) {
                                 goto out;
                             }
-                            s->waits = 1;
+                            work->waits = 1;
                             if (!(gJustPressed & 0x20)) {
                                 goto out;
                             }
                             gWindows[i]->text++;
-                            s->waits = 0;
+                            work->waits = 0;
                             goto out;
                         case 0x16: /* wait until variable 0x22 has a value */
                             gWindows[i]->text++;
-                            s->value = variableGet(0x22);
-                            if (*gWindows[i]->text == s->value) {
+                            work->value = variableGet(0x22);
+                            if (*gWindows[i]->text == work->value) {
                                 gWindows[i]->text++;
                             } else {
                                 gWindows[i]->text--;
@@ -995,70 +995,70 @@ void windowsRun(u32 *ot, s32 buffer) {
                         case 0x1B: /* name of a button */
                             gWindows[i]->text++;
                             gWindows[i]->state.bit.nest = 1;
-                            s->text = fieldTextGet(3, buttonForAction(0, *gWindows[i]->text));
+                            work->text = fieldTextGet(3, buttonForAction(0, *gWindows[i]->text));
                             gWindows[i]->text++;
                             gWindows[i]->next = gWindows[i]->text;
                             gWindows[i]->nextEnd = gWindows[i]->textEnd;
                             n--;
-                            gWindows[i]->text = s->text;
-                            gWindows[i]->textEnd = s->text + 0x100;
+                            gWindows[i]->text = work->text;
+                            gWindows[i]->textEnd = work->text + 0x100;
                             break;
                         case 0x19: /* name of the thing in a variable */
                             gWindows[i]->text++;
                             gWindows[i]->state.bit.nest = 1;
-                            s->text = fieldTextGet(0, variableGet(*gWindows[i]->text * 2 + 0x1A));
+                            work->text = fieldTextGet(0, variableGet(*gWindows[i]->text * 2 + 0x1A));
                             gWindows[i]->text++;
                             gWindows[i]->next = gWindows[i]->text;
                             gWindows[i]->nextEnd = gWindows[i]->textEnd;
                             n--;
-                            gWindows[i]->text = s->text;
-                            gWindows[i]->textEnd = s->text + 0x100;
+                            gWindows[i]->text = work->text;
+                            gWindows[i]->textEnd = work->text + 0x100;
                             break;
                         case 0x07: /* name of a thing */
                             gWindows[i]->text++;
                             gWindows[i]->state.bit.nest = 1;
-                            s->text = fieldTextGet(0, gWindows[i]->text[0] | (gWindows[i]->text[1] << 8));
+                            work->text = fieldTextGet(0, gWindows[i]->text[0] | (gWindows[i]->text[1] << 8));
                             gWindows[i]->text++;
                             gWindows[i]->text++;
                             gWindows[i]->next = gWindows[i]->text;
                             gWindows[i]->nextEnd = gWindows[i]->textEnd;
                             n--;
-                            gWindows[i]->text = s->text;
-                            gWindows[i]->textEnd = s->text + 0x100;
+                            gWindows[i]->text = work->text;
+                            gWindows[i]->textEnd = work->text + 0x100;
                             break;
                         case 0x08: /* name of a character; 0x80 + n: the first n letters of Serge's, 0x83: 3 of Razzly's */
                             gWindows[i]->text++;
                             id = *gWindows[i]->text;
-                            n8 = id;
+                            byteId = id;
                             n--;
                             if (id & 0x80) {
-                                if (n8 == 0x83) {
-                                    s->text = fieldTextGet(1, 0xD);
-                                    *(CharName *)gNameEdited = *(CharName *)s->text;
-                                    gNameEdited[textBytes(s->text, 3)] = 0;
-                                    s->text = gNameEdited;
+                                if (byteId == 0x83) {
+                                    work->text = fieldTextGet(1, 0xD);
+                                    *(CharName *)gNameEdited = *(CharName *)work->text;
+                                    gNameEdited[textBytes(work->text, 3)] = 0;
+                                    work->text = gNameEdited;
                                 } else {
                                     if (gSave.chars[0].portrait == 0x31 && gField.bits.bit.ownName == 0) {
-                                        s->text = fieldTextGet(1, 0x31);
+                                        work->text = fieldTextGet(1, 0x31);
                                     } else {
-                                        s->text = fieldTextGet(1, 0);
+                                        work->text = fieldTextGet(1, 0);
                                     }
-                                    *(CharName *)gNameEdited = *(CharName *)s->text;
-                                    gNameEdited[textBytes(s->text, *gWindows[i]->text - 0x80)] = 0;
-                                    s->text = gNameEdited;
+                                    *(CharName *)gNameEdited = *(CharName *)work->text;
+                                    gNameEdited[textBytes(work->text, *gWindows[i]->text - 0x80)] = 0;
+                                    work->text = gNameEdited;
                                 }
                             } else if (id < 0x2C) {
                                 if (gSave.chars[id].portrait == 0x31 && gField.bits.bit.ownName == 0) {
-                                    s->text = fieldTextGet(1, 0x31);
+                                    work->text = fieldTextGet(1, 0x31);
                                 } else {
-                                    s->text = fieldTextGet(1, id);
+                                    work->text = fieldTextGet(1, id);
                                 }
                             } else {
-                                s->text = fieldTextGet(1, 0);
+                                work->text = fieldTextGet(1, 0);
                             }
                             if (gNameEndings[i] != 0) {
-                                *(CharName *)gNameEdited = *(CharName *)s->text;
-                                end = textBytes(s->text, 6);
+                                *(CharName *)gNameEdited = *(CharName *)work->text;
+                                end = textBytes(work->text, 6);
                                 letter = gNameEdited[end - 1];
                                 if ((u8)letter != 0x3A && (u8)letter != 0x4A && (u8)letter != 0x54 && (u8)letter != 0x64) {
                                     if ((u32)(letter - 0x32) < 0x1A) {
@@ -1075,7 +1075,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                                         }
                                     }
                                     gNameEdited[end + 1] = 0;
-                                    s->text = gNameEdited;
+                                    work->text = gNameEdited;
                                 }
                             }
                             gWindows[i]->text++;
@@ -1083,14 +1083,14 @@ void windowsRun(u32 *ot, s32 buffer) {
                                 gWindows[i]->next = gWindows[i]->text;
                                 gWindows[i]->nextEnd = gWindows[i]->textEnd;
                                 gWindows[i]->state.bit.nest = 1;
-                                gWindows[i]->text = s->text;
-                                gWindows[i]->textEnd = s->text + 0x100;
+                                gWindows[i]->text = work->text;
+                                gWindows[i]->textEnd = work->text + 0x100;
                             } else {
                                 gWindows[i]->next2 = gWindows[i]->text;
                                 gWindows[i]->nextEnd2 = gWindows[i]->textEnd;
                                 gWindows[i]->state.bit.nest = 2;
-                                gWindows[i]->text = s->text;
-                                gWindows[i]->textEnd = s->text + 0x100;
+                                gWindows[i]->text = work->text;
+                                gWindows[i]->textEnd = work->text + 0x100;
                             }
                             break;
                         case 0x15: /* name of the character in a variable */
@@ -1100,16 +1100,16 @@ void windowsRun(u32 *ot, s32 buffer) {
                             id = variableGet(*gWindows[i]->text * 2 + 0x1A);
                             if (id < 0x2C) {
                                 if (gSave.chars[id].portrait == 0x31 && gField.bits.bit.ownName == 0) {
-                                    s->text = fieldTextGet(1, 0x31);
+                                    work->text = fieldTextGet(1, 0x31);
                                 } else {
-                                    s->text = fieldTextGet(1, id);
+                                    work->text = fieldTextGet(1, id);
                                 }
                             } else {
-                                s->text = fieldTextGet(1, 0);
+                                work->text = fieldTextGet(1, 0);
                             }
                             if (gNameEndings[i] != 0) {
-                                *(CharName *)gNameEdited = *(CharName *)s->text;
-                                end = textBytes(s->text, 6);
+                                *(CharName *)gNameEdited = *(CharName *)work->text;
+                                end = textBytes(work->text, 6);
                                 letter = gNameEdited[end - 1];
                                 if ((u8)letter != 0x3A && (u8)letter != 0x4A && (u8)letter != 0x54 && (u8)letter != 0x64) {
                                     if ((u32)(letter - 0x32) < 0x1A) {
@@ -1126,14 +1126,14 @@ void windowsRun(u32 *ot, s32 buffer) {
                                         }
                                     }
                                     gNameEdited[end + 1] = 0;
-                                    s->text = gNameEdited;
+                                    work->text = gNameEdited;
                                 }
                             }
                             gWindows[i]->text++;
                             gWindows[i]->next = gWindows[i]->text;
                             gWindows[i]->nextEnd = gWindows[i]->textEnd;
-                            gWindows[i]->text = s->text;
-                            gWindows[i]->textEnd = s->text + 0x100;
+                            gWindows[i]->text = work->text;
+                            gWindows[i]->textEnd = work->text + 0x100;
                             break;
                         case 0x18: /* name of a party member */
                             gWindows[i]->text++;
@@ -1144,13 +1144,13 @@ void windowsRun(u32 *ot, s32 buffer) {
                                 id = 0;
                             }
                             if (gSave.chars[id].portrait == 0x31 && gField.bits.bit.ownName == 0) {
-                                s->text = fieldTextGet(1, 0x31);
+                                work->text = fieldTextGet(1, 0x31);
                             } else {
-                                s->text = fieldTextGet(1, id);
+                                work->text = fieldTextGet(1, id);
                             }
                             if (gNameEndings[i] != 0) {
-                                *(CharName *)gNameEdited = *(CharName *)s->text;
-                                end = textBytes(s->text, 6);
+                                *(CharName *)gNameEdited = *(CharName *)work->text;
+                                end = textBytes(work->text, 6);
                                 letter = gNameEdited[end - 1];
                                 if ((u8)letter != 0x3A && (u8)letter != 0x4A && (u8)letter != 0x54 && (u8)letter != 0x64) {
                                     if ((u32)(letter - 0x32) < 0x1A) {
@@ -1167,14 +1167,14 @@ void windowsRun(u32 *ot, s32 buffer) {
                                         }
                                     }
                                     gNameEdited[end + 1] = 0;
-                                    s->text = gNameEdited;
+                                    work->text = gNameEdited;
                                 }
                             }
                             gWindows[i]->text++;
                             gWindows[i]->next = gWindows[i]->text;
                             gWindows[i]->nextEnd = gWindows[i]->textEnd;
-                            gWindows[i]->text = s->text;
-                            gWindows[i]->textEnd = s->text + 0x100;
+                            gWindows[i]->text = work->text;
+                            gWindows[i]->textEnd = work->text + 0x100;
                             break;
                         case 0x1C: /* capitals */
                             gWindows[i]->text++;
@@ -1192,29 +1192,29 @@ void windowsRun(u32 *ot, s32 buffer) {
                         case 0x0B: /* number, the second kind of digits */
                             n--;
                             if (*gWindows[i]->text == 0xA) {
-                                s->kind = 0;
+                                work->kind = 0;
                             } else {
-                                s->kind = 4;
+                                work->kind = 4;
                             }
                             gWindows[i]->text++;
                             gWindows[i]->state.bit.nest = 1;
-                            s->text = textOfVariable(*gWindows[i]->text, s->kind);
+                            work->text = textOfVariable(*gWindows[i]->text, work->kind);
                             gWindows[i]->text++;
                             gWindows[i]->next = gWindows[i]->text;
                             gWindows[i]->nextEnd = gWindows[i]->textEnd;
-                            gWindows[i]->text = s->text;
-                            gWindows[i]->textEnd = s->text + 0x100;
+                            gWindows[i]->text = work->text;
+                            gWindows[i]->textEnd = work->text + 0x100;
                             break;
                         case 0x12: /* a word as the speaker says it */
                             gWindows[i]->text++;
                             gWindows[i]->state.bit.nest = 1;
-                            s->text = fieldTextGet(*gWindows[i]->text + 6, gMapObjects[gWindows[i]->speaker].speaker);
+                            work->text = fieldTextGet(*gWindows[i]->text + 6, gMapObjects[gWindows[i]->speaker].speaker);
                             gWindows[i]->text++;
                             gWindows[i]->next = gWindows[i]->text;
                             gWindows[i]->nextEnd = gWindows[i]->textEnd;
                             n--;
-                            gWindows[i]->text = s->text;
-                            gWindows[i]->textEnd = s->text + 0x100;
+                            gWindows[i]->text = work->text;
+                            gWindows[i]->textEnd = work->text + 0x100;
                             break;
                         case 0x0E: /* color */
                             gWindows[i]->text++;
@@ -1240,9 +1240,9 @@ void windowsRun(u32 *ot, s32 buffer) {
                             for (k = 0; k < 8; k++) {
                                 gWindows[i]->digits[k] = 0;
                             }
-                            numberToDigits(variableGet(0x18), s->digits);
+                            numberToDigits(variableGet(0x18), work->digits);
                             for (k = 0; k < gWindows[i]->ndigits; k++) {
-                                gWindows[i]->digits[k] = s->digits[k + (6 - gWindows[i]->ndigits)];
+                                gWindows[i]->digits[k] = work->digits[k + (6 - gWindows[i]->ndigits)];
                                 gWindows[i]->text[k + 10] = gWindows[i]->digits[k] + 0x28;
                             }
                             gWindows[i]->redLetter = gWindows[i]->nletters;
@@ -1258,45 +1258,45 @@ void windowsRun(u32 *ot, s32 buffer) {
                                 }
                             }
                             if (gAllCapitals[i] == 1) {
-                                s->width = gLetterWidths[(u8)(letterToCapital(*gWindows[i]->text) - 0x20)];
-                                s->glyph = (Glyph *)((u16 *)gFieldFont + (letterToCapital(*gWindows[i]->text) - 0x20) * 11);
+                                work->width = gLetterWidths[(u8)(letterToCapital(*gWindows[i]->text) - 0x20)];
+                                work->glyph = (Glyph *)((u16 *)gFieldFont + (letterToCapital(*gWindows[i]->text) - 0x20) * 11);
                                 gWindows[i]->text++;
                             } else {
                                 switch (gWordCase[i]) {
                                 case 0:
                                 plain:
-                                    s->width = gLetterWidths[(u8)(*gWindows[i]->text - 0x20)];
-                                    s->glyph = (Glyph *)((u16 *)gFieldFont + (*gWindows[i]->text - 0x20) * 11);
+                                    work->width = gLetterWidths[(u8)(*gWindows[i]->text - 0x20)];
+                                    work->glyph = (Glyph *)((u16 *)gFieldFont + (*gWindows[i]->text - 0x20) * 11);
                                     gWindows[i]->text++;
                                     break;
                                 case 1:
-                                    s->width = gLetterWidths[(u8)(letterToCapital(*gWindows[i]->text) - 0x20)];
-                                    s->glyph = (Glyph *)((u16 *)gFieldFont + (letterToCapital(*gWindows[i]->text) - 0x20) * 11);
+                                    work->width = gLetterWidths[(u8)(letterToCapital(*gWindows[i]->text) - 0x20)];
+                                    work->glyph = (Glyph *)((u16 *)gFieldFont + (letterToCapital(*gWindows[i]->text) - 0x20) * 11);
                                     gWordCase[i] = 0;
                                     gWindows[i]->text++;
                                     break;
                                 case 2:
-                                    s->width = gLetterWidths[(u8)(letterToCapital(*gWindows[i]->text) - 0x20)];
-                                    s->glyph = (Glyph *)((u16 *)gFieldFont + (letterToCapital(*gWindows[i]->text) - 0x20) * 11);
+                                    work->width = gLetterWidths[(u8)(letterToCapital(*gWindows[i]->text) - 0x20)];
+                                    work->glyph = (Glyph *)((u16 *)gFieldFont + (letterToCapital(*gWindows[i]->text) - 0x20) * 11);
                                     gWindows[i]->text++;
                                     break;
                                 case 3:
                                     if (gMapObjects[gWindows[i]->speaker].speaker != 0x23) {
                                         goto plain;
                                     }
-                                    s->width = gLetterWidths[(u8)(letterToCapital(*gWindows[i]->text) - 0x20)];
-                                    s->glyph = (Glyph *)((u16 *)gFieldFont + (letterToCapital(*gWindows[i]->text) - 0x20) * 11);
+                                    work->width = gLetterWidths[(u8)(letterToCapital(*gWindows[i]->text) - 0x20)];
+                                    work->glyph = (Glyph *)((u16 *)gFieldFont + (letterToCapital(*gWindows[i]->text) - 0x20) * 11);
                                     gWordCase[i] = 0;
                                     gWindows[i]->text++;
                                     break;
                                 }
                             }
-                            glyphToPicture(gWindows[i]->dots, s->glyph, gWindows[i]->plane & 3);
-                            s->rect.x = gWindows[i]->texX;
-                            s->rect.y = gWindows[i]->texY;
-                            s->rect.w = 4;
-                            s->rect.h = 0xC;
-                            LoadImage(&s->rect, gWindows[i]->dots);
+                            glyphToPicture(gWindows[i]->dots, work->glyph, gWindows[i]->plane & 3);
+                            work->rect.x = gWindows[i]->texX;
+                            work->rect.y = gWindows[i]->texY;
+                            work->rect.w = 4;
+                            work->rect.h = 0xC;
+                            LoadImage(&work->rect, gWindows[i]->dots);
                             if ((gWindows[i]->plane & 3) == 3) {
                                 DrawSync(0);
                             }
@@ -1317,7 +1317,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                                     gWindows[i]->letters[gWindows[i]->nletters].x0 = gWindows[i]->letterX;
                                 }
                                 gWindows[i]->letters[gWindows[i]->nletters].y0 = gWindows[i]->letterY;
-                                gWindows[i]->letterX += s->width;
+                                gWindows[i]->letterX += work->width;
                                 if (gWindows[i]->x + gWindows[i]->width < gWindows[i]->letterX) {
                                     if (*gWindows[i]->text == 1) {
                                         gWindows[i]->text++;
@@ -1351,7 +1351,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                     } else {
                         handDraw(gWindows[i]->x + 0x11, gWindows[i]->y + gWindows[i]->state.bit.choice * 13 - 2, ot, buffer, gHandFrame >> 3, 0);
                     }
-                } else if (s->waits != 0 && !gWindows[i]->state.bit.noFrame) {
+                } else if (work->waits != 0 && !gWindows[i]->state.bit.noFrame) {
                     if (gWindows[i]->state.bit.face == 1 && gWindows[i]->state.bit.side == 0) {
                         handDraw(gWindows[i]->letterX + 0x40, gWindows[i]->letterY + 4, ot, buffer, gHandFrame >> 3, 2);
                     } else {
@@ -1359,74 +1359,74 @@ void windowsRun(u32 *ot, s32 buffer) {
                     }
                 }
                 gWindows[i]->lineEnds[gWindows[i]->row] = gWindows[i]->nletters;
-                s->prim = gPacket;
+                work->prim = gPacket;
                 gPacket += 0xC;
-                if (gPacketEnd < s->prim + (gWindows[i]->nletters * 40 + 0x754)) {
+                if (gPacketEnd < work->prim + (gWindows[i]->nletters * 40 + 0x754)) {
                     continue;
                 }
-                SetDrawArea((DR_AREA *)s->prim, &gWindows[i]->screen[buffer]);
-                addPrim(ot, s->prim);
-                s->prim = gPacket;
+                SetDrawArea((DR_AREA *)work->prim, &gWindows[i]->screen[buffer]);
+                addPrim(ot, work->prim);
+                work->prim = gPacket;
                 gPacket += gWindows[i]->nletters * 40;
-                s->shadow = s->prim + gWindows[i]->nletters * 20;
-                memcpy(s->prim, gWindows[i]->letters, gWindows[i]->nletters * 20);
-                memcpy(s->shadow, gWindows[i]->letters, gWindows[i]->nletters * 20);
+                work->shadow = work->prim + gWindows[i]->nletters * 20;
+                memcpy(work->prim, gWindows[i]->letters, gWindows[i]->nletters * 20);
+                memcpy(work->shadow, gWindows[i]->letters, gWindows[i]->nletters * 20);
                 if (gWindows[i]->state.bit.asks) {
                     if (!(gWindows[i]->state.w & 0x3FE)) {
-                        s->redFrom = 0;
+                        work->redFrom = 0;
                     } else {
-                        s->redFrom = gWindows[i]->lineEnds[gWindows[i]->state.bit.choice - 1];
+                        work->redFrom = gWindows[i]->lineEnds[gWindows[i]->state.bit.choice - 1];
                     }
-                    s->redTo = gWindows[i]->lineEnds[gWindows[i]->state.bit.choice];
+                    work->redTo = gWindows[i]->lineEnds[gWindows[i]->state.bit.choice];
                 }
                 if (!(gWindows[i]->light & 0x80)) {
-                    s->light = gWindows[i]->light;
+                    work->light = gWindows[i]->light;
                 } else {
-                    s->light = 0x80 - (gWindows[i]->light & 0x7F);
+                    work->light = 0x80 - (gWindows[i]->light & 0x7F);
                 }
                 for (k = 0; k < gWindows[i]->nletters; k++) {
                     if (gWindows[i]->state.bit.fades) {
-                        ((SPRT *)s->prim)->r0 = s->light;
-                        ((SPRT *)s->prim)->g0 = s->light;
-                        ((SPRT *)s->prim)->b0 = s->light;
+                        ((SPRT *)work->prim)->r0 = work->light;
+                        ((SPRT *)work->prim)->g0 = work->light;
+                        ((SPRT *)work->prim)->b0 = work->light;
                     }
-                    if (((gWindows[i]->state.bit.noChoice) ? (1) : (!gWindows[i]->state.bit.busy)) && gWindows[i]->state.bit.asks && k >= s->redFrom && k < s->redTo && (u32)(s->light - 0x7D) < 7) {
-                        ((SPRT *)s->prim)->r0 = 0x80;
-                        ((SPRT *)s->prim)->g0 = 0x50;
-                        ((SPRT *)s->prim)->b0 = 0x28;
+                    if (((gWindows[i]->state.bit.noChoice) ? (1) : (!gWindows[i]->state.bit.busy)) && gWindows[i]->state.bit.asks && k >= work->redFrom && k < work->redTo && (u32)(work->light - 0x7D) < 7) {
+                        ((SPRT *)work->prim)->r0 = 0x80;
+                        ((SPRT *)work->prim)->g0 = 0x50;
+                        ((SPRT *)work->prim)->b0 = 0x28;
                     }
                     if (gWindows[i]->redLetter == k) {
-                        ((SPRT *)s->prim)->r0 = 0x80;
-                        ((SPRT *)s->prim)->g0 = 0x50;
-                        ((SPRT *)s->prim)->b0 = 0x28;
+                        ((SPRT *)work->prim)->r0 = 0x80;
+                        ((SPRT *)work->prim)->g0 = 0x50;
+                        ((SPRT *)work->prim)->b0 = 0x28;
                     }
-                    addPrim(ot, s->prim);
-                    s->prim += 20;
+                    addPrim(ot, work->prim);
+                    work->prim += 20;
                 }
-                s->prim = gPacket;
+                work->prim = gPacket;
                 gPacket += 0xC;
-                *(DR_MODE *)s->prim = gWindows[i]->mode[0];
-                addPrim(ot, s->prim);
+                *(DR_MODE *)work->prim = gWindows[i]->mode[0];
+                addPrim(ot, work->prim);
                 if (gWindows[i]->state.bit.shadow) {
-                    s->light = 0;
+                    work->light = 0;
                 }
                 for (k = 0; k < gWindows[i]->nletters; k++) {
-                    ((SPRT *)s->shadow)->x0++;
-                    ((SPRT *)s->shadow)->y0++;
-                    ((SPRT *)s->shadow)->r0 = s->light;
-                    ((SPRT *)s->shadow)->g0 = s->light;
-                    ((SPRT *)s->shadow)->b0 = s->light;
-                    addPrim(ot, s->shadow);
-                    s->shadow += 20;
+                    ((SPRT *)work->shadow)->x0++;
+                    ((SPRT *)work->shadow)->y0++;
+                    ((SPRT *)work->shadow)->r0 = work->light;
+                    ((SPRT *)work->shadow)->g0 = work->light;
+                    ((SPRT *)work->shadow)->b0 = work->light;
+                    addPrim(ot, work->shadow);
+                    work->shadow += 20;
                 }
-                s->prim = gPacket;
+                work->prim = gPacket;
                 gPacket += 0xC;
-                *(DR_MODE *)s->prim = gWindows[i]->mode[1];
-                addPrim(ot, s->prim);
-                s->prim = gPacket;
+                *(DR_MODE *)work->prim = gWindows[i]->mode[1];
+                addPrim(ot, work->prim);
+                work->prim = gPacket;
                 gPacket += 0xC;
-                SetDrawArea((DR_AREA *)s->prim, &gWindows[i]->area[buffer]);
-                addPrim(ot, s->prim);
+                SetDrawArea((DR_AREA *)work->prim, &gWindows[i]->area[buffer]);
+                addPrim(ot, work->prim);
             }
             for (k = 0; k < gFrames; k++) {
                 if (gWindows[i]->size != 0x1000) {
@@ -1436,17 +1436,17 @@ void windowsRun(u32 *ot, s32 buffer) {
                 }
             }
             if (!gWindows[i]->state.bit.noFrame) {
-                s->scale.vx = gWindows[i]->size;
-                s->scale.vy = gWindows[i]->size;
-                s->scale.vz = 0x1000;
-                svectorClear(&s->rot);
-                RotMatrix_gte(&s->rot, &s->m);
-                s->m.t[0] = gWindows[i]->x + (dx = gWindows[i]->width / 2 - 160) + gWindows[i]->offX.h.hi;
-                s->m.t[1] = gWindows[i]->y + (dy = (gWindows[i]->rows * 13) / 2 - 120) + gWindows[i]->offY.h.hi;
-                s->m.t[2] = 128;
-                ScaleMatrix(&s->m, &s->scale);
-                SetRotMatrix(&s->m);
-                SetTransMatrix(&s->m);
+                work->scale.vx = gWindows[i]->size;
+                work->scale.vy = gWindows[i]->size;
+                work->scale.vz = 0x1000;
+                svectorClear(&work->rot);
+                RotMatrix_gte(&work->rot, &work->m);
+                work->m.t[0] = gWindows[i]->x + (dx = gWindows[i]->width / 2 - 160) + gWindows[i]->offX.h.hi;
+                work->m.t[1] = gWindows[i]->y + (dy = (gWindows[i]->rows * 13) / 2 - 120) + gWindows[i]->offY.h.hi;
+                work->m.t[2] = 128;
+                ScaleMatrix(&work->m, &work->scale);
+                SetRotMatrix(&work->m);
+                SetTransMatrix(&work->m);
                 for (k = 0; k < 10; k++) {
                     if (gWindows[i]->frame[k].poly.r0 + gFrames * 6 < 0x80) {
                         gWindows[i]->frame[k].poly.r0 += gFrames * 6;
@@ -1459,54 +1459,54 @@ void windowsRun(u32 *ot, s32 buffer) {
                     }
                 }
                 for (k = 0; k < 8; k++) {
-                    RotTransPers4(&gWindows[i]->frame[k].corners[0], &gWindows[i]->frame[k].corners[1], &gWindows[i]->frame[k].corners[2], &gWindows[i]->frame[k].corners[3], (s32 *)&gWindows[i]->frame[k].poly.x0, (s32 *)&gWindows[i]->frame[k].poly.x1, (s32 *)&gWindows[i]->frame[k].poly.x2, (s32 *)&gWindows[i]->frame[k].poly.x3, &s->p, &s->flag);
-                    s->prim = gPacket;
+                    RotTransPers4(&gWindows[i]->frame[k].corners[0], &gWindows[i]->frame[k].corners[1], &gWindows[i]->frame[k].corners[2], &gWindows[i]->frame[k].corners[3], (s32 *)&gWindows[i]->frame[k].poly.x0, (s32 *)&gWindows[i]->frame[k].poly.x1, (s32 *)&gWindows[i]->frame[k].poly.x2, (s32 *)&gWindows[i]->frame[k].poly.x3, &work->p, &work->flag);
+                    work->prim = gPacket;
                     gPacket += 0x28;
-                    *(POLY_FT4 *)s->prim = (gWindows[i]->frame + k)->poly;
-                    addPrim(ot, s->prim);
-                    s->prim = gPacket;
+                    *(POLY_FT4 *)work->prim = (gWindows[i]->frame + k)->poly;
+                    addPrim(ot, work->prim);
+                    work->prim = gPacket;
                     gPacket += 0x28;
-                    *(POLY_FT4 *)s->prim = (gWindows[i]->frame + k)->poly;
-                    ((POLY_FT4 *)s->prim)->tpage = GetTPage(1, 2, 0x380, 0);
-                    ((POLY_FT4 *)s->prim)->clut = GetClut(0x100, 0xFE);
-                    addPrim(ot, s->prim);
-                    s->prim = gPacket;
+                    *(POLY_FT4 *)work->prim = (gWindows[i]->frame + k)->poly;
+                    ((POLY_FT4 *)work->prim)->tpage = GetTPage(1, 2, 0x380, 0);
+                    ((POLY_FT4 *)work->prim)->clut = GetClut(0x100, 0xFE);
+                    addPrim(ot, work->prim);
+                    work->prim = gPacket;
                     gPacket += 0xC;
-                    *(DR_TWIN *)s->prim = (gWindows[i]->frame + k)->window;
-                    addPrim(ot, s->prim);
+                    *(DR_TWIN *)work->prim = (gWindows[i]->frame + k)->window;
+                    addPrim(ot, work->prim);
                 }
                 if (gWindows[i]->state.bit.face == 1 && gWindows[i]->state.bit.side == 0) {
-                    s->faceX = -gWindows[i]->width / 2 + 0x1A;
-                    s->corners[0].vx = s->faceX + 0x20;
-                    s->corners[0].vy = -0x20;
-                    s->corners[0].vz = 0;
-                    s->corners[1].vx = s->faceX - 0x20;
-                    s->corners[1].vy = -0x20;
-                    s->corners[1].vz = 0;
-                    s->corners[2].vx = s->faceX + 0x20;
-                    s->corners[2].vy = 0x20;
-                    s->corners[2].vz = 0;
-                    s->corners[3].vx = s->faceX - 0x20;
-                    s->corners[3].vy = 0x20;
-                    s->corners[3].vz = 0;
+                    work->faceX = -gWindows[i]->width / 2 + 0x1A;
+                    work->corners[0].vx = work->faceX + 0x20;
+                    work->corners[0].vy = -0x20;
+                    work->corners[0].vz = 0;
+                    work->corners[1].vx = work->faceX - 0x20;
+                    work->corners[1].vy = -0x20;
+                    work->corners[1].vz = 0;
+                    work->corners[2].vx = work->faceX + 0x20;
+                    work->corners[2].vy = 0x20;
+                    work->corners[2].vz = 0;
+                    work->corners[3].vx = work->faceX - 0x20;
+                    work->corners[3].vy = 0x20;
+                    work->corners[3].vz = 0;
                 } else {
-                    s->faceX = gWindows[i]->width / 2 - 0x1B;
-                    s->corners[0].vx = s->faceX - 0x20;
-                    s->corners[0].vy = -0x20;
-                    s->corners[0].vz = 0;
-                    s->corners[1].vx = s->faceX + 0x20;
-                    s->corners[1].vy = -0x20;
-                    s->corners[1].vz = 0;
-                    s->corners[2].vx = s->faceX - 0x20;
-                    s->corners[2].vy = 0x20;
-                    s->corners[2].vz = 0;
-                    s->corners[3].vx = s->faceX + 0x20;
-                    s->corners[3].vy = 0x20;
-                    s->corners[3].vz = 0;
+                    work->faceX = gWindows[i]->width / 2 - 0x1B;
+                    work->corners[0].vx = work->faceX - 0x20;
+                    work->corners[0].vy = -0x20;
+                    work->corners[0].vz = 0;
+                    work->corners[1].vx = work->faceX + 0x20;
+                    work->corners[1].vy = -0x20;
+                    work->corners[1].vz = 0;
+                    work->corners[2].vx = work->faceX - 0x20;
+                    work->corners[2].vy = 0x20;
+                    work->corners[2].vz = 0;
+                    work->corners[3].vx = work->faceX + 0x20;
+                    work->corners[3].vy = 0x20;
+                    work->corners[3].vz = 0;
                 }
                 polySetUv(&gWindows[i]->facePoly, gWindows[i]->faceU, gWindows[i]->faceV, 0x40, 0x40);
                 if (gWindows[i]->state.bit.face) {
-                    RotTransPers4(&s->corners[0], &s->corners[1], &s->corners[2], &s->corners[3], (s32 *)&gWindows[i]->facePoly.x0, (s32 *)&gWindows[i]->facePoly.x1, (s32 *)&gWindows[i]->facePoly.x2, (s32 *)&gWindows[i]->facePoly.x3, &s->p, &s->flag);
+                    RotTransPers4(&work->corners[0], &work->corners[1], &work->corners[2], &work->corners[3], (s32 *)&gWindows[i]->facePoly.x0, (s32 *)&gWindows[i]->facePoly.x1, (s32 *)&gWindows[i]->facePoly.x2, (s32 *)&gWindows[i]->facePoly.x3, &work->p, &work->flag);
                     if (gWindows[i]->facePoly.r0 + gFrames * 6 < 0x80) {
                         gWindows[i]->facePoly.r0 += gFrames * 6;
                         gWindows[i]->facePoly.g0 += gFrames * 6;
@@ -1516,39 +1516,39 @@ void windowsRun(u32 *ot, s32 buffer) {
                         gWindows[i]->facePoly.g0 = 0x80;
                         gWindows[i]->facePoly.b0 = 0x80;
                     }
-                    s->prim = gPacket;
+                    work->prim = gPacket;
                     gPacket += 0x28;
-                    *(POLY_FT4 *)s->prim = gWindows[i]->facePoly;
-                    addPrim(ot, s->prim);
-                    s->prim = gPacket;
+                    *(POLY_FT4 *)work->prim = gWindows[i]->facePoly;
+                    addPrim(ot, work->prim);
+                    work->prim = gPacket;
                     gPacket += 0x28;
-                    *(POLY_FT4 *)s->prim = gWindows[i]->facePoly;
-                    ((POLY_FT4 *)s->prim)->tpage = GetTPage(1, 2, 0x300, 0);
-                    ((POLY_FT4 *)s->prim)->clut = GetClut(0, gWindows[i]->facePlace + 0xF7);
-                    addPrim(ot, s->prim);
-                    s->prim = gPacket;
+                    *(POLY_FT4 *)work->prim = gWindows[i]->facePoly;
+                    ((POLY_FT4 *)work->prim)->tpage = GetTPage(1, 2, 0x300, 0);
+                    ((POLY_FT4 *)work->prim)->clut = GetClut(0, gWindows[i]->facePlace + 0xF7);
+                    addPrim(ot, work->prim);
+                    work->prim = gPacket;
                     gPacket += 0xC;
-                    *(DR_TWIN *)s->prim = gWindows[i]->faceWindow;
-                    addPrim(ot, s->prim);
+                    *(DR_TWIN *)work->prim = gWindows[i]->faceWindow;
+                    addPrim(ot, work->prim);
                 }
                 for (k = 8; k < 10; k++) {
-                    RotTransPers4(&gWindows[i]->frame[k].corners[0], &gWindows[i]->frame[k].corners[1], &gWindows[i]->frame[k].corners[2], &gWindows[i]->frame[k].corners[3], (s32 *)&gWindows[i]->frame[k].poly.x0, (s32 *)&gWindows[i]->frame[k].poly.x1, (s32 *)&gWindows[i]->frame[k].poly.x2, (s32 *)&gWindows[i]->frame[k].poly.x3, &s->p, &s->flag);
-                    s->prim = gPacket;
+                    RotTransPers4(&gWindows[i]->frame[k].corners[0], &gWindows[i]->frame[k].corners[1], &gWindows[i]->frame[k].corners[2], &gWindows[i]->frame[k].corners[3], (s32 *)&gWindows[i]->frame[k].poly.x0, (s32 *)&gWindows[i]->frame[k].poly.x1, (s32 *)&gWindows[i]->frame[k].poly.x2, (s32 *)&gWindows[i]->frame[k].poly.x3, &work->p, &work->flag);
+                    work->prim = gPacket;
                     gPacket += 0x28;
-                    *(POLY_FT4 *)s->prim = (gWindows[i]->frame + k)->poly;
-                    colorDarken(gWindowFrame, &((POLY_FT4 *)s->prim)->r0, &((POLY_FT4 *)s->prim)->g0, &((POLY_FT4 *)s->prim)->b0);
-                    addPrim(ot, s->prim);
-                    s->prim = gPacket;
+                    *(POLY_FT4 *)work->prim = (gWindows[i]->frame + k)->poly;
+                    colorDarken(gWindowFrame, &((POLY_FT4 *)work->prim)->r0, &((POLY_FT4 *)work->prim)->g0, &((POLY_FT4 *)work->prim)->b0);
+                    addPrim(ot, work->prim);
+                    work->prim = gPacket;
                     gPacket += 0x28;
-                    *(POLY_FT4 *)s->prim = (gWindows[i]->frame + k)->poly;
-                    ((POLY_FT4 *)s->prim)->tpage = GetTPage(1, 2, 0x380, 0);
-                    ((POLY_FT4 *)s->prim)->clut = GetClut(0x100, 0xFE);
-                    colorDarken(gWindowFrame, &((POLY_FT4 *)s->prim)->r0, &((POLY_FT4 *)s->prim)->g0, &((POLY_FT4 *)s->prim)->b0);
-                    addPrim(ot, s->prim);
-                    s->prim = gPacket;
+                    *(POLY_FT4 *)work->prim = (gWindows[i]->frame + k)->poly;
+                    ((POLY_FT4 *)work->prim)->tpage = GetTPage(1, 2, 0x380, 0);
+                    ((POLY_FT4 *)work->prim)->clut = GetClut(0x100, 0xFE);
+                    colorDarken(gWindowFrame, &((POLY_FT4 *)work->prim)->r0, &((POLY_FT4 *)work->prim)->g0, &((POLY_FT4 *)work->prim)->b0);
+                    addPrim(ot, work->prim);
+                    work->prim = gPacket;
                     gPacket += 0xC;
-                    *(DR_TWIN *)s->prim = (gWindows[i]->frame + k)->window;
-                    addPrim(ot, s->prim);
+                    *(DR_TWIN *)work->prim = (gWindows[i]->frame + k)->window;
+                    addPrim(ot, work->prim);
                 }
             }
         next:;
@@ -1610,9 +1610,9 @@ void rectCorners(SVECTOR *p, s32 x, s32 y, s32 w, s32 h) {
  * flags: 0x10: no frame, 0x20: it is open at once, 0x100, 0x200: the letters fade in, out, 0x400: it stays when the speaker is off the screen, 0x800, 0x1000: the face is on the right, left.
  * It grows from (fromX, fromY), where the speaker is. The frame has ten parts (table gWindowPieces): four corners, four sides and two halves of the inside. */
 void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, s16 texX, s16 texY, u16 flags, s16 speaker, s16 width, s32 fromX, s32 fromY, s32 place, s32 face, s32 under, s32 side) {
-    s32 i, j, n, vx, vy, du, dv, px, py, dw, dh;
-    RECT rc;
-    POLY_FT4 *q;
+    s32 i, j, n, wayX, wayY, du, dv, px, py, dw, dh;
+    RECT rect;
+    POLY_FT4 *poly;
 
     if (window != 4) {
         windowsNumber();
@@ -1704,33 +1704,33 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
     rectClip(&gWindows[window]->area[1], &gWindows[window]->screen[1]);
     if (!(flags & 0x20)) {
         gWindows[window]->size = 0;
-        vx = (fromX - x) << 16;
-        gWindows[window]->offX.w = vx;
-        vy = (fromY - y) << 16;
-        gWindows[window]->offY.w = vy;
-        gWindows[window]->stepX = -vx / 16;
-        gWindows[window]->stepY = -vy / 16;
+        wayX = (fromX - x) << 16;
+        gWindows[window]->offX.w = wayX;
+        wayY = (fromY - y) << 16;
+        gWindows[window]->offY.w = wayY;
+        gWindows[window]->stepX = -wayX / 16;
+        gWindows[window]->stepY = -wayY / 16;
     } else {
         gWindows[window]->size = 0x1000;
         gWindows[window]->offX.w = gWindows[window]->offY.w = gWindows[window]->stepX = gWindows[window]->stepY = 0;
     }
     gWindows[window]->light = 0x7F;
     gWindows[window]->facePlace = place;
-    q = &gWindows[window]->facePoly;
-    SetPolyFT4(q);
-    q->r0 = 0;
-    q->g0 = 0;
-    q->b0 = 0;
-    q->tpage = GetTPage(1, 1, 0x300, 0);
-    q->clut = GetClut(0, place + 0xF3);
-    SetSemiTrans(q, 1);
+    poly = &gWindows[window]->facePoly;
+    SetPolyFT4(poly);
+    poly->r0 = 0;
+    poly->g0 = 0;
+    poly->b0 = 0;
+    poly->tpage = GetTPage(1, 1, 0x300, 0);
+    poly->clut = GetClut(0, place + 0xF3);
+    SetSemiTrans(poly, 1);
     gWindows[window]->faceU = (place & 1) << 6;
     gWindows[window]->faceV = (place >> 1) << 6;
-    rc.x = 0;
-    rc.y = 0;
-    rc.w = 0xFF;
-    rc.h = 0xFF;
-    SetTexWindow(&gWindows[window]->faceWindow, &rc);
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = 0xFF;
+    rect.h = 0xFF;
+    SetTexWindow(&gWindows[window]->faceWindow, &rect);
     if (!(flags & 0x100)) {
         gWindows[window]->state.bit.fadesIn = 0;
     } else {
@@ -1917,12 +1917,12 @@ s32 textBytes(u8 *text, s32 n) {
     s32 i = 0;
 
     do {
-        u8 c = text[off];
+        u8 letter = text[off];
 
-        if (c < 0x20) {
+        if (letter < 0x20) {
             break;
         }
-        if (c < 0xF8) {
+        if (letter < 0xF8) {
             off++;
         } else {
             off += 2;
@@ -1966,29 +1966,29 @@ static __inline__ void cutName(u8 *name, s32 n) {
 /* Width of a name or word in dots, as the window will show it (see windowsRun). */
 s32 wordWidth(s32 group, s32 n, s32 window, s32 speaker) {
     s32 width = 0;
-    u8 *s;
+    u8 *word;
     s32 end, letter;
 
     if (group == 1) {
         if (n & 0x80) {
             if (n == 0x83) {
-                s = fieldTextGet(group, 0xD);
-                cutName(s, 3);
+                word = fieldTextGet(group, 0xD);
+                cutName(word, 3);
             } else {
                 if (gSave.chars[0].portrait == 0x31 && gField.bits.bit.ownName == 0) {
-                    s = fieldTextGet(group, 0x31);
+                    word = fieldTextGet(group, 0x31);
                 } else {
-                    s = fieldTextGet(group, 0);
+                    word = fieldTextGet(group, 0);
                 }
-                cutName(s, n - 0x80);
+                cutName(word, n - 0x80);
             }
-            s = gNameEdited;
+            word = gNameEdited;
         } else {
-            s = fieldTextGet(group, n);
+            word = fieldTextGet(group, n);
         }
         if (gNameEndings[window] != 0) {
-            *(CharName *)gNameEdited = *(CharName *)s;
-            end = textBytes(s, 6);
+            *(CharName *)gNameEdited = *(CharName *)word;
+            end = textBytes(word, 6);
             letter = gNameEdited[end - 1];
             if ((u8)letter != 0x3A && (u8)letter != 0x4A && (u8)letter != 0x54 && (u8)letter != 0x64) {
                 if ((u32)(letter - 0x32) < 0x1A) {
@@ -2005,20 +2005,20 @@ s32 wordWidth(s32 group, s32 n, s32 window, s32 speaker) {
                     }
                 }
                 gNameEdited[end + 1] = 0;
-                s = gNameEdited;
+                word = gNameEdited;
             }
             gNameEndings[window] = 0;
         }
     } else {
-        s = fieldTextGet(group, n);
+        word = fieldTextGet(group, n);
     }
     while (1) {
-        if (*s < 0x20) {
-            switch (*s) {
+        if (*word < 0x20) {
+            switch (*word) {
             case 8:
-                s++;
-                width += wordWidth(1, *s, window, speaker);
-                s++;
+                word++;
+                width += wordWidth(1, *word, window, speaker);
+                word++;
                 break;
             case 4:
             case 5:
@@ -2028,7 +2028,7 @@ s32 wordWidth(s32 group, s32 n, s32 window, s32 speaker) {
             case 0x17:
             case 0x1C:
             case 0x1E:
-                s += 2;
+                word += 2;
                 break;
             default:
                 gWordCase[window] = 0;
@@ -2042,20 +2042,20 @@ s32 wordWidth(s32 group, s32 n, s32 window, s32 speaker) {
             switch (gWordCase[window]) {
             case 0:
             plain:
-                width += gLetterWidths[(*s - 0x20) & 0xFF];
-                s++;
+                width += gLetterWidths[(*word - 0x20) & 0xFF];
+                word++;
                 break;
             case 2:
             kana:
-                width += gLetterWidths[(letterToCapital(*s) - 0x20) & 0xFF];
-                s++;
+                width += gLetterWidths[(letterToCapital(*word) - 0x20) & 0xFF];
+                word++;
                 break;
             case 3:
                 if (speaker != 0x23) {
                     goto plain;
                 }
             case 1:
-                width += gLetterWidths[(letterToCapital(*s++) - 0x20) & 0xFF];
+                width += gLetterWidths[(letterToCapital(*word++) - 0x20) & 0xFF];
                 gWordCase[window] = 0;
                 break;
             }
@@ -2065,10 +2065,10 @@ s32 wordWidth(s32 group, s32 n, s32 window, s32 speaker) {
 
 /* Width of the longest line of a text in dots. Character 8 speaks in capitals only. */
 s32 textWidth(s32 text, s32 speaker, s32 window) {
-    u8 *s, *end;
+    u8 *letter, *end;
     s32 max, width, n;
 
-    s = (u8 *)gAreaTexts + gAreaTexts[text].start;
+    letter = (u8 *)gAreaTexts + gAreaTexts[text].start;
     end = (u8 *)gAreaTexts + gAreaTexts[text + 1].start;
     gWordCase[window] = 0;
     gNameEndings[window] = 0;
@@ -2080,8 +2080,8 @@ s32 textWidth(s32 text, s32 speaker, s32 window) {
     max = 0;
     width = 0;
     do {
-        if (*s < 0x20) {
-            switch (*s) {
+        if (*letter < 0x20) {
+            switch (*letter) {
             case 0:
             case 2:
                 width += 12;
@@ -2090,11 +2090,11 @@ s32 textWidth(s32 text, s32 speaker, s32 window) {
                     max = width;
                 }
                 width = 0;
-                s++;
+                letter++;
                 break;
             case 3:
             case 0x1F:
-                s++;
+                letter++;
                 break;
             case 6:
                 if (width >= max) {
@@ -2108,31 +2108,31 @@ s32 textWidth(s32 text, s32 speaker, s32 window) {
             case 0x16:
             case 0x17:
             skip2:
-                s += 2;
+                letter += 2;
                 break;
             case 7:
-                s++;
-                width += wordWidth(0, s[0] | (s[1] << 8), window, speaker);
-                s += 2;
+                letter++;
+                width += wordWidth(0, letter[0] | (letter[1] << 8), window, speaker);
+                letter += 2;
                 break;
             case 0x19:
-                s++;
-                width += wordWidth(0, variableGet(*s * 2 + 0x1A), window, speaker);
-                s++;
+                letter++;
+                width += wordWidth(0, variableGet(*letter * 2 + 0x1A), window, speaker);
+                letter++;
                 break;
             case 0x1B:
-                s++;
-                width += wordWidth(3, buttonForAction(0, *s), window, speaker);
-                s++;
+                letter++;
+                width += wordWidth(3, buttonForAction(0, *letter), window, speaker);
+                letter++;
                 break;
             case 8:
-                s++;
-                width += wordWidth(1, *s, window, speaker);
-                s++;
+                letter++;
+                width += wordWidth(1, *letter, window, speaker);
+                letter++;
                 break;
             case 0x15:
-                s++;
-                n = variableGet(*s * 2 + 0x1A);
+                letter++;
+                n = variableGet(*letter * 2 + 0x1A);
                 if (n < 0x2C) {
                     if (gSave.chars[n].portrait == 0x31 && gField.bits.bit.ownName == 0) {
                         n = 0x31;
@@ -2141,23 +2141,23 @@ s32 textWidth(s32 text, s32 speaker, s32 window) {
                     n = 0;
                 }
                 width += wordWidth(1, n, window, speaker);
-                s++;
+                letter++;
                 break;
             case 0x18:
-                s++;
-                n = gParty[*s];
+                letter++;
+                n = gParty[*letter];
                 if (n == 0xFF) {
                     n = 0;
                 }
                 if (gSave.chars[n].portrait == 0x31 && gField.bits.bit.ownName == 0) {
                     width += wordWidth(1, 0x31, window, speaker);
                 } else {
-                    width += wordWidth(1, gParty[*s], window, speaker);
+                    width += wordWidth(1, gParty[*letter], window, speaker);
                 }
-                s++;
+                letter++;
                 break;
             case 9:
-                s += 3;
+                letter += 3;
                 break;
             case 0xA:
                 width += 0x48;
@@ -2169,28 +2169,28 @@ s32 textWidth(s32 text, s32 speaker, s32 window) {
                 width -= 0x50;
                 goto skip2;
             case 0x1C:
-                s++;
-                gWordCase[window] = *s++ + 1;
+                letter++;
+                gWordCase[window] = *letter++ + 1;
                 break;
             case 0x1E:
-                s++;
-                gNameEndings[window] = *s++ + 1;
+                letter++;
+                gNameEndings[window] = *letter++ + 1;
                 break;
             case 0x12:
-                s++;
-                width += wordWidth(*s + 6, speaker, window, speaker);
-                s++;
+                letter++;
+                width += wordWidth(*letter + 6, speaker, window, speaker);
+                letter++;
                 break;
             }
         } else {
             if (gAllCapitals[window] == 1) {
-                width += gLetterWidths[(letterToCapital(*s) - 0x20) & 0xFF];
+                width += gLetterWidths[(letterToCapital(*letter) - 0x20) & 0xFF];
             } else {
-                width += gLetterWidths[(*s - 0x20) & 0xFF];
+                width += gLetterWidths[(*letter - 0x20) & 0xFF];
             }
-            s++;
+            letter++;
         }
-    } while (s < end);
+    } while (letter < end);
     return max;
 }
 

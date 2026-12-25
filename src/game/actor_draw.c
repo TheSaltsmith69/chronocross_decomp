@@ -177,7 +177,7 @@ void actorDrawFT4(Actor *actor, void *prims, s16 count, u32 *ot) {
 /* Draw all parts of a character. */
 void actorDrawParts(Actor *actor, u32 *ot) {
     PrimList *prims;
-    s32 i, j, m;
+    s32 i, j, nlists;
     s32 n = *actor->model->meshes;
 
     actor->flags |= 0x100;
@@ -188,9 +188,9 @@ void actorDrawParts(Actor *actor, u32 *ot) {
         actor->colors[i].cd = (actor->colors[i].cd & 0x10) | 4;
         gModelColor = actor->colors[i];
         actorMeshPrims(actor, i, &prims);
-        m = *(s32 *)prims;
+        nlists = *(s32 *)prims;
         prims = (PrimList *)((s32 *)prims + 1);
-        for (j = 0; j < m; j++) {
+        for (j = 0; j < nlists; j++) {
             switch ((s16)prims->type) {
             case 0x24:
                 actorDrawFT3(actor, prims->data, prims->count, ot);

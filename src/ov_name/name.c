@@ -69,18 +69,18 @@ void nameFromAscii(u8 *dst, u8 *src) {
 /* Game text to Shift-JIS. */
 void nameToSjis(u8 *dst, u8 *src) {
     while (*src != 0) {
-        u8 c = *src;
+        u8 letter = *src;
 
-        if (c == 0x20) {
+        if (letter == 0x20) {
             *dst++ = 0x81;
             *dst = 0x40;
-        } else if (c >= 0x28 && c < 0x32) {
+        } else if (letter >= 0x28 && letter < 0x32) {
             *dst++ = 0x82;
             *dst = *src + 0x27;
-        } else if (c >= 0x32 && c < 0x4C) {
+        } else if (letter >= 0x32 && letter < 0x4C) {
             *dst++ = 0x82;
             *dst = *src + 0x2E;
-        } else if (c >= 0x4C && c < 0x66) {
+        } else if (letter >= 0x4C && letter < 0x66) {
             *dst++ = 0x82;
             *dst = *src + 0x35;
         }
@@ -196,14 +196,14 @@ void nameDrawDone(void) {
 /* The main loop, until the name is accepted. */
 void nameLoop(s32 who) {
     s32 unused[2]; /* FAKE: unused stack slot */
-    s32 e[8] = {0x1000, 0, 0x1000, 0, 0x1000, 0, 0x1F4, 0x200};
-    s32 cb[2];
+    s32 camera[8] = {0x1000, 0, 0x1000, 0, 0x1000, 0, 0x1F4, 0x200};
+    s32 call[2];
     void *old;
-    s32 n, i, m;
+    s32 n, i, state;
 
     n = 0;
-    m = 0;
-    cb[0] = (s32)nameShowPicture;
+    state = 0;
+    call[0] = (s32)nameShowPicture;
     gNameButton = 0;
     nameLoadPalette();
     ClearOTagR(gDrawBuffers[0].ot, 0x1008);
@@ -214,7 +214,7 @@ void nameLoop(s32 who) {
     old = DrawSyncCallback(nameDrawDone);
     VSync(0);
     gNamePictureField = GetODE() == 0;
-    vblankCallAdd(cb);
+    vblankCallAdd(call);
     while (1) {
         if (n >= 3) {
             SetDispMask(1);
@@ -226,10 +226,10 @@ void nameLoop(s32 who) {
         gOt = gNameBuffer->ot;
         gOtFront = gNameBuffer->ot;
         dbgSetOt(&gNameBuffer->ot[2]);
-        cameraUse(e);
+        cameraUse(camera);
         frameUpdate();
         nameDrawBackground(gOt + 0xFF);
-        if (m != 6) {
+        if (state != 6) {
             nameDrawOrnament(0x48, 0x187, 0x1000, gOt + 9);
             nameDrawOrnament(0xD9, -0x10, 0xCCC, gOt + 9);
         }
@@ -245,7 +245,7 @@ void nameLoop(s32 who) {
         n++;
     }
     DrawSync(0);
-    vblankCallRemove(cb);
+    vblankCallRemove(call);
     DrawSyncCallback(old);
     DrawSync(0);
     ResetGraph(1);
@@ -255,7 +255,7 @@ void nameLoop(s32 who) {
 /* Take the name the character has now, filled up with spaces. It does not return a value though declared so. */
 s32 nameGet(s32 character) {
     s32 i, n;
-    u8 *p;
+    u8 *letter;
     s32 v;
     s32 unused[6]; /* FAKE: unused stack slot */
 
@@ -266,13 +266,13 @@ s32 nameGet(s32 character) {
         gNameLetters[i] = 0;
     }
     n = 0;
-    p = gSave.names[character].b;
-    while (*p != 0) {
-        if (*p < 0xF8) {
-            gNameLetters[n++] = *p++;
+    letter = gSave.names[character].b;
+    while (*letter != 0) {
+        if (*letter < 0xF8) {
+            gNameLetters[n++] = *letter++;
         } else {
-            v = *p++ << 8;
-            gNameLetters[n++] = v | *p++;
+            v = *letter++ << 8;
+            gNameLetters[n++] = v | *letter++;
         }
     }
     for (; n < 6; n++) {
@@ -333,17 +333,17 @@ void nameCutSpaces(void) {
 void nameMakeText(void) {
     u8 buf[0x18];
     s32 i;
-    u8 *p = gNameText;
+    u8 *dst = gNameText;
 
     for (i = 0; i < 6; i++) {
         if (gNameLetters[i] < 0xF800) {
-            *p++ = gNameLetters[i];
+            *dst++ = gNameLetters[i];
         } else {
-            *p++ = (u32)gNameLetters[i] >> 8;
-            *p++ = gNameLetters[i];
+            *dst++ = (u32)gNameLetters[i] >> 8;
+            *dst++ = gNameLetters[i];
         }
     }
-    *p = 0;
+    *dst = 0;
     nameToSjis(buf, gNameText);
     gNameUploading = 1;
     gNameLetterCount = nameUploadText(buf, 0);
@@ -357,24 +357,24 @@ void nameDrawLines(s32 x, s32 y, s32 n, u32 *ot) {
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < gNameLength; j++) {
-            LINE_F2 *p = (LINE_F2 *)gPacket;
+            LINE_F2 *line = (LINE_F2 *)gPacket;
 
-            gPacket = (u8 *)(p + 1);
-            p->x0 = x + j * 16 + 1;
-            p->y0 = y + 0x10;
-            p->x1 = x + j * 16 + 0xE;
-            p->y1 = y + 0x10;
-            setLineF2(p);
+            gPacket = (u8 *)(line + 1);
+            line->x0 = x + j * 16 + 1;
+            line->y0 = y + 0x10;
+            line->x1 = x + j * 16 + 0xE;
+            line->y1 = y + 0x10;
+            setLineF2(line);
             if (j != n) {
-                p->r0 = 0x80;
-                p->g0 = 0x80;
-                p->b0 = 0x80;
+                line->r0 = 0x80;
+                line->g0 = 0x80;
+                line->b0 = 0x80;
             } else {
-                p->r0 = 0xEE;
-                p->g0 = 0x9C;
-                p->b0 = 0;
+                line->r0 = 0xEE;
+                line->g0 = 0x9C;
+                line->b0 = 0;
             }
-            AddPrim(ot, p);
+            AddPrim(ot, line);
         }
         y++;
     }
@@ -524,21 +524,21 @@ s32 nameFrame(s32 character) {
 
         k = i + 0x2D;
         for (j = 0; j < 5; j++) {
-            s32 c = 0x808080;
+            s32 color = 0x808080;
 
             if (j == gNameColumn && i == gNameRow && gNameOnButtons == 0) {
-                c = 0x4E77;
+                color = 0x4E77;
             }
-            nameDrawTile(j * 0x20 + x0, i * 0x18 + y0, j, k, c);
+            nameDrawTile(j * 0x20 + x0, i * 0x18 + y0, j, k, color);
         }
         k = i + 0x37;
         for (j = 0; j < 5; j++) {
-            s32 c = 0x808080;
+            s32 color = 0x808080;
 
             if (j == gNameColumn - 5 && i == gNameRow && gNameOnButtons == 0) {
-                c = 0x4E77;
+                color = 0x4E77;
             }
-            nameDrawTile(j * 0x20 + x0 + 0xA0, i * 0x18 + y0, j, k, c);
+            nameDrawTile(j * 0x20 + x0 + 0xA0, i * 0x18 + y0, j, k, color);
         }
     }
     return 0;
@@ -551,8 +551,8 @@ void nameGreyPalette(void) {
     u16 clut;
     u16 *src;
     u16 *dst;
-    u16 *s;
-    u16 *d;
+    u16 *from;
+    u16 *to;
     s32 i;
     s32 r;
     s32 g;
@@ -568,20 +568,20 @@ void nameGreyPalette(void) {
     StoreImage(&rect, src);
     DrawSync(0);
     i = 0;
-    d = dst;
-    s = src;
+    to = dst;
+    from = src;
     for (; i < 16; i++) {
-        b = (*s >> 10) & 0x1F;
-        g = (*s >> 5) & 0x1F;
-        r = *s & 0x1F;
+        b = (*from >> 10) & 0x1F;
+        g = (*from >> 5) & 0x1F;
+        r = *from & 0x1F;
         if (i >= 2) {
             b = 10;
             g = 10;
             r = 10;
         }
-        *d = (b << 10) | (g << 5) | r;
-        d++;
-        s++;
+        *to = (b << 10) | (g << 5) | r;
+        to++;
+        from++;
     }
     rect.y++;
     LoadImage(&rect, dst);
@@ -592,38 +592,38 @@ void nameGreyPalette(void) {
 
 /* Draw a letter of the font, with the palette cy lines below its own. */
 void nameDrawLetter(s32 x, s32 y, FontLetter *letter, u32 *ot, s32 cy, s32 col) {
-    u32 cl = letter->clut;
-    POLY_FT4 *p = (POLY_FT4 *)gPacket;
+    u32 clut = letter->clut;
+    POLY_FT4 *poly = (POLY_FT4 *)gPacket;
 
-    gPacket = (u8 *)(p + 1);
-    p->x0 = letter->x + x;
-    p->y0 = letter->y + y;
-    p->x1 = letter->w + (letter->x + x);
-    p->y1 = letter->y + y;
-    p->x2 = letter->x + x;
-    p->y2 = letter->h + (letter->y + y);
-    p->x3 = letter->w + (letter->x + x);
-    p->y3 = letter->h + (letter->y + y);
-    setUVWH(p, letter->u, letter->v, letter->w, letter->h);
-    *(s32 *)&p->r0 = col;
-    p->clut = (((cl >> 6) + cy) << 6) | (cl & 0x3F);
-    p->tpage = letter->tpage;
-    setPolyFT4(p);
-    AddPrim(ot, p);
+    gPacket = (u8 *)(poly + 1);
+    poly->x0 = letter->x + x;
+    poly->y0 = letter->y + y;
+    poly->x1 = letter->w + (letter->x + x);
+    poly->y1 = letter->y + y;
+    poly->x2 = letter->x + x;
+    poly->y2 = letter->h + (letter->y + y);
+    poly->x3 = letter->w + (letter->x + x);
+    poly->y3 = letter->h + (letter->y + y);
+    setUVWH(poly, letter->u, letter->v, letter->w, letter->h);
+    *(s32 *)&poly->r0 = col;
+    poly->clut = (((clut >> 6) + cy) << 6) | (clut & 0x3F);
+    poly->tpage = letter->tpage;
+    setPolyFT4(poly);
+    AddPrim(ot, poly);
 }
 
 /* Draw a string with the menu font (tabs, line breaks and the 0x81 xx symbols included). */
 s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col) {
-    u8 *c;
+    u8 *rgb;
     FontLetter *letter;
     s32 w = 0;
     s32 h = 0;
     s32 g, t;
 
     *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
-    c = (u8 *)&col;
-    c[1] = c[1] * gNameBrightness / 128;
-    c[2] = c[2] * gNameBrightness / 128;
+    rgb = (u8 *)&col;
+    rgb[1] = rgb[1] * gNameBrightness / 128;
+    rgb[2] = rgb[2] * gNameBrightness / 128;
     while (*s != 0) {
         if (*s == 9) {
             s++;
@@ -741,67 +741,67 @@ s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col) {
  * rows at column `col`: first a colour-2 shadow one pixel right and one row down, then the glyph
  * itself in colour 1. */
 void nameMakeGlyph(s32 col, u16 *buf, u16 *src) {
-    u16 *d;
-    u16 *s;
+    u16 *out;
+    u16 *line;
     s32 i;
     s32 j;
     s32 k;
 
-    s = src;
-    d = buf + col * 4;
+    line = src;
+    out = buf + col * 4;
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 4; j++) {
-            *d++ = 0;
+            *out++ = 0;
         }
-        d += 28;
+        out += 28;
     }
-    d = buf + col * 4;
-    d += 32;
+    out = buf + col * 4;
+    out += 32;
     for (i = 0; i < 15; i++) {
         for (j = 7; j >= 4; j--) {
             k = j + 1;
-            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 3; j >= 0; j--) {
             k = j + 1;
-            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 15; j >= 12; j--) {
             k = j + 1;
             if (j == 15) {
                 k = 0;
             }
-            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 11; j >= 8; j--) {
             k = j + 1;
-            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
         }
-        d += 29;
+        out += 29;
         src++;
     }
-    src = s;
-    d = buf + col * 4;
+    src = line;
+    out = buf + col * 4;
     for (i = 0; i < 15; i++) {
         for (j = 7; j >= 4; j--) {
-            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 3; j >= 0; j--) {
-            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 15; j >= 12; j--) {
-            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
         }
-        d++;
+        out++;
         for (j = 11; j >= 8; j--) {
-            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+            *out |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
         }
-        d += 29;
+        out += 29;
         src++;
     }
 }
@@ -883,54 +883,54 @@ s32 nameUploadText(u8 *s, s32 pos) {
 
 /* Draw a row of `n` 16x16 character tiles, dimmed by the menu fade level. */
 void nameDrawTiles(s32 x, s32 y, s32 n, s32 tile, u32 col) {
-    u8 *c;
-    SPRT_16 *p;
-    DR_TPAGE *m;
-    s32 tu, i;
+    u8 *rgb;
+    SPRT_16 *sprite;
+    DR_TPAGE *tpage;
+    s32 tileU, i;
     u32 page;
     s32 w = 16, h = 16;
 
     *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
-    c = (u8 *)&col;
-    c[1] = c[1] * gNameBrightness / 128;
-    c[2] = c[2] * gNameBrightness / 128;
-    tu = (tile >> 4) << 7;
+    rgb = (u8 *)&col;
+    rgb[1] = rgb[1] * gNameBrightness / 128;
+    rgb[2] = rgb[2] * gNameBrightness / 128;
+    tileU = (tile >> 4) << 7;
     tile &= 0xF;
-    page = (tu >> 8) << 6;
-    tu &= 0xFF;
+    page = (tileU >> 8) << 6;
+    tileU &= 0xFF;
     for (i = 0; i < n; i++) {
-        p = (SPRT_16 *)gPacket;
-        gPacket = (u8 *)(p + 1);
-        setSprt16(p);
-        p->x0 = x + i * 16;
-        p->y0 = y;
-        p->u0 = tu + i * w;
-        p->v0 = tile * h;
-        p->clut = 0x3231;
-        setRGB0(p, col, col >> 8, col >> 16);
-        AddPrim(gOt + 5, p);
+        sprite = (SPRT_16 *)gPacket;
+        gPacket = (u8 *)(sprite + 1);
+        setSprt16(sprite);
+        sprite->x0 = x + i * 16;
+        sprite->y0 = y;
+        sprite->u0 = tileU + i * w;
+        sprite->v0 = tile * h;
+        sprite->clut = 0x3231;
+        setRGB0(sprite, col, col >> 8, col >> 16);
+        AddPrim(gOt + 5, sprite);
     }
-    m = (DR_TPAGE *)gPacket;
-    gPacket = (u8 *)(m + 1);
-    setlen(m, 1);
-    m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(gOt + 5, m);
+    tpage = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(tpage + 1);
+    setlen(tpage, 1);
+    tpage->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
+    AddPrim(gOt + 5, tpage);
 }
 
 /* Draw a row of n letters, number sel in another color. */
 void nameDrawTilesSel(s32 x, s32 y, s32 n, s32 sel, s32 tile) {
-    SPRT_16 *p;
-    DR_TPAGE *m;
-    s32 tu, i;
+    SPRT_16 *sprite;
+    DR_TPAGE *tpage;
+    s32 tileU, i;
     u32 page;
     u32 col;
 
     s32 w = 16, h = 16;
 
-    tu = (tile >> 4) << 7;
+    tileU = (tile >> 4) << 7;
     tile &= 0xF;
-    page = (tu >> 8) << 6;
-    tu &= 0xFF;
+    page = (tileU >> 8) << 6;
+    tileU &= 0xFF;
     for (i = 0; i < n; i++) {
         col = 0x808080;
         if (i == sel) {
@@ -939,69 +939,69 @@ void nameDrawTilesSel(s32 x, s32 y, s32 n, s32 sel, s32 tile) {
         *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
         *((u8 *)&col + 1) = *((u8 *)&col + 1) * gNameBrightness / 128;
         *((u8 *)&col + 2) = *((u8 *)&col + 2) * gNameBrightness / 128;
-        p = (SPRT_16 *)gPacket;
-        gPacket = (u8 *)(p + 1);
-        setSprt16(p);
-        p->x0 = x + i * 16;
-        p->y0 = y;
-        p->u0 = tu + i * w;
-        p->v0 = tile * h;
-        p->clut = 0x3231;
-        setRGB0(p, col, col >> 8, col >> 16);
-        AddPrim(gOt + 5, p);
+        sprite = (SPRT_16 *)gPacket;
+        gPacket = (u8 *)(sprite + 1);
+        setSprt16(sprite);
+        sprite->x0 = x + i * 16;
+        sprite->y0 = y;
+        sprite->u0 = tileU + i * w;
+        sprite->v0 = tile * h;
+        sprite->clut = 0x3231;
+        setRGB0(sprite, col, col >> 8, col >> 16);
+        AddPrim(gOt + 5, sprite);
     }
-    m = (DR_TPAGE *)gPacket;
-    gPacket = (u8 *)(m + 1);
-    setlen(m, 1);
-    m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(gOt + 5, m);
+    tpage = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(tpage + 1);
+    setlen(tpage, 1);
+    tpage->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
+    AddPrim(gOt + 5, tpage);
 }
 
 /* Draw one 16x16 character tile, dimmed by the menu fade level. */
 void nameDrawTile(s32 x, s32 y, s32 n, s32 tile, u32 col) {
-    u8 *c;
-    SPRT_16 *p;
-    DR_TPAGE *m;
-    s32 tu;
+    u8 *rgb;
+    SPRT_16 *sprite;
+    DR_TPAGE *tpage;
+    s32 tileU;
     u32 page;
 
     *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
-    c = (u8 *)&col;
-    c[1] = c[1] * gNameBrightness / 128;
-    c[2] = c[2] * gNameBrightness / 128;
-    tu = (tile >> 4) << 7;
+    rgb = (u8 *)&col;
+    rgb[1] = rgb[1] * gNameBrightness / 128;
+    rgb[2] = rgb[2] * gNameBrightness / 128;
+    tileU = (tile >> 4) << 7;
     tile &= 0xF;
-    page = (tu >> 8) << 6;
-    tu &= 0xFF;
-    p = (SPRT_16 *)gPacket;
-    gPacket = (u8 *)(p + 1);
-    setSprt16(p);
-    p->x0 = x;
-    p->y0 = y;
-    p->u0 = n * 16 + tu;
-    p->v0 = tile * 16;
-    p->clut = 0x3231;
-    setRGB0(p, col, col >> 8, col >> 16);
-    AddPrim(gOt + 5, p);
-    m = (DR_TPAGE *)gPacket;
-    gPacket = (u8 *)(m + 1);
-    setlen(m, 1);
-    m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(gOt + 5, m);
+    page = (tileU >> 8) << 6;
+    tileU &= 0xFF;
+    sprite = (SPRT_16 *)gPacket;
+    gPacket = (u8 *)(sprite + 1);
+    setSprt16(sprite);
+    sprite->x0 = x;
+    sprite->y0 = y;
+    sprite->u0 = n * 16 + tileU;
+    sprite->v0 = tile * 16;
+    sprite->clut = 0x3231;
+    setRGB0(sprite, col, col >> 8, col >> 16);
+    AddPrim(gOt + 5, sprite);
+    tpage = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(tpage + 1);
+    setlen(tpage, 1);
+    tpage->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
+    AddPrim(gOt + 5, tpage);
 }
 
 /* Convert game text to Shift-JIS. */
 void nameTextToSjis(u8 *dst, u8 *src) {
-    s32 c, k;
+    s32 letter, k;
 
     while (*src != 0) {
-        c = *src++;
-        if (c >= 0x20) {
-            if (c >= 0xF8) {
-                c = *src++ + ((c - 0xF7) << 8);
+        letter = *src++;
+        if (letter >= 0x20) {
+            if (letter >= 0xF8) {
+                letter = *src++ + ((letter - 0xF7) << 8);
             }
-            c -= 0x20;
-            k = c * 2;
+            letter -= 0x20;
+            k = letter * 2;
             if (k < 0xDA2) {
                 *dst++ = gNameSjisCodes[k];
                 *dst = gNameSjisCodes[k + 1];
@@ -1042,23 +1042,23 @@ void nameDrawDigits(s32 x, s32 y, u8 *s, u32 *ot) {
 
 /* Draw small digits, commas and colons, 8 pixels each. */
 void nameDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, u32 *ot) {
-    u8 *p;
-    s32 c;
+    u8 *rgb;
+    s32 letter;
     s32 glyph;
 
     *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
-    p = (u8 *)&col;
-    p[1] = p[1] * gNameBrightness / 128;
-    p[2] = p[2] * gNameBrightness / 128;
-    c = *s;
-    if (c != 0) {
+    rgb = (u8 *)&col;
+    rgb[1] = rgb[1] * gNameBrightness / 128;
+    rgb[2] = rgb[2] * gNameBrightness / 128;
+    letter = *s;
+    if (letter != 0) {
         do {
-            if ((u32)(c - '0') < 11 || c == ',') {
-                if ((u8)c == '0') {
+            if ((u32)(letter - '0') < 11 || letter == ',') {
+                if ((u8)letter == '0') {
                     glyph = 0;
-                } else if ((u8)c == ':') {
+                } else if ((u8)letter == ':') {
                     glyph = 14;
-                } else if ((u8)c == ',') {
+                } else if ((u8)letter == ',') {
                     glyph = 11;
                 } else {
                     glyph = *s - '0';
@@ -1066,9 +1066,9 @@ void nameDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, u32 *ot) {
                 shapeDraw(x, y, gNameTextures, glyph + 0x15, ot, 0, col);
             }
             s++;
-            c = *s;
+            letter = *s;
             x += 8;
-        } while (c != 0);
+        } while (letter != 0);
     }
 }
 
@@ -1082,14 +1082,14 @@ void nameDrawFontDigits(s32 x, s32 y, u8 *text, u32 *ot, u32 color) {
     s32 w = 0x10;
     s32 h = 0x10;
     s32 n, row, i;
-    CVECTOR *q;
-    SPRT_16 *p;
+    CVECTOR *rgb;
+    SPRT_16 *sprite;
     DR_TPAGE *t;
 
     ((CVECTOR *)&color)->r = ((CVECTOR *)&color)->r * gNameBrightness / 128;
-    q = (CVECTOR *)&color;
-    q->g = q->g * gNameBrightness / 128;
-    q->b = q->b * gNameBrightness / 128;
+    rgb = (CVECTOR *)&color;
+    rgb->g = rgb->g * gNameBrightness / 128;
+    rgb->b = rgb->b * gNameBrightness / 128;
     for (i = 0; *text != 0; i++) {
         row = 3;
         if (*text >= '0' && *text <= '9') {
@@ -1098,18 +1098,18 @@ void nameDrawFontDigits(s32 x, s32 y, u8 *text, u32 *ot, u32 color) {
                 n = *text - '5';
                 row = 4;
             }
-            p = (SPRT_16 *)gPacket;
-            gPacket = (u8 *)(p + 1);
-            setSprt16(p);
-            p->u0 = n * w;
-            p->v0 = row * h;
-            p->r0 = color;
-            p->g0 = color >> 8;
-            p->b0 = color >> 16;
-            p->x0 = x + i * w;
-            p->y0 = y;
-            p->clut = 0x3231;
-            AddPrim(ot, p);
+            sprite = (SPRT_16 *)gPacket;
+            gPacket = (u8 *)(sprite + 1);
+            setSprt16(sprite);
+            sprite->u0 = n * w;
+            sprite->v0 = row * h;
+            sprite->r0 = color;
+            sprite->g0 = color >> 8;
+            sprite->b0 = color >> 16;
+            sprite->x0 = x + i * w;
+            sprite->y0 = y;
+            sprite->clut = 0x3231;
+            AddPrim(ot, sprite);
         }
         text++;
     }
@@ -1139,29 +1139,29 @@ s32 nameMessage(s32 list, s32 n) {
 
 /* Draw with the colour (packed r, g, b bytes) dimmed by the menu fade level (gNameBrightness / 128). */
 void nameDrawPart(s32 x, s32 y, void *parts, s32 n, u32 *ot, s32 blend, s32 col) {
-    u8 *c;
+    u8 *rgb;
 
     *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
-    c = (u8 *)&col;
-    c[1] = c[1] * gNameBrightness / 128;
-    c[2] = c[2] * gNameBrightness / 128;
+    rgb = (u8 *)&col;
+    rgb[1] = rgb[1] * gNameBrightness / 128;
+    rgb[2] = rgb[2] * gNameBrightness / 128;
     shapeDraw(x, y, parts, n, ot, blend, col);
 }
 
 /* An arrow; its red goes up and down while it is active. */
 void nameDrawCursor(s32 x, s32 y, s32 flag, u32 *ot) {
-    POLY_F3 *p = (POLY_F3 *)gPacket;
+    POLY_F3 *poly = (POLY_F3 *)gPacket;
 
-    gPacket = (u8 *)(p + 1);
-    setPolyF3(p);
-    p->x0 = x;
-    p->y0 = y;
-    p->x1 = x;
-    p->y1 = y + 0xC;
-    p->x2 = x + 0x17;
-    p->y2 = y + 6;
+    gPacket = (u8 *)(poly + 1);
+    setPolyF3(poly);
+    poly->x0 = x;
+    poly->y0 = y;
+    poly->x1 = x;
+    poly->y1 = y + 0xC;
+    poly->x2 = x + 0x17;
+    poly->y2 = y + 6;
     if (flag != 0) {
-        setRGB0(p, gNameCursorRed, gNameCursorRed - 0x80, gNameCursorRed - 0x80);
+        setRGB0(poly, gNameCursorRed, gNameCursorRed - 0x80, gNameCursorRed - 0x80);
         if (gNameCursorRed > 0xF0) {
             gNameCursorRedStep = -1;
         } else if (gNameCursorRed < 0x90) {
@@ -1169,9 +1169,9 @@ void nameDrawCursor(s32 x, s32 y, s32 flag, u32 *ot) {
         }
         gNameCursorRed += gNameCursorRedStep * 2;
     } else {
-        setRGB0(p, 0x80, 0, 0);
+        setRGB0(poly, 0x80, 0, 0);
     }
-    AddPrim(ot, p);
+    AddPrim(ot, poly);
 }
 
 /* The second byte of a color. */
@@ -1179,57 +1179,57 @@ static __inline__ u8 ColG(u32 color) { return color >> 8; }
 static __inline__ u8 ColB(u32 color) { return color >> 16; }
 /* Draw a large portrait (0x80 x 0xE0 pixels) in two halves. */
 void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 color) {
-    CVECTOR *q;
-    SPRT *p, *o;
-    DR_TPAGE *m;
+    CVECTOR *rgb;
+    SPRT *left, *right;
+    DR_TPAGE *tpage;
     s32 k = i;
     u8 r, g, b;
 
     ((CVECTOR *)&color)->r = ((CVECTOR *)&color)->r * gNameBrightness / 128;
-    q = (CVECTOR *)&color;
-    q->g = q->g * gNameBrightness / 128;
-    q->b = q->b * gNameBrightness / 128;
+    rgb = (CVECTOR *)&color;
+    rgb->g = rgb->g * gNameBrightness / 128;
+    rgb->b = rgb->b * gNameBrightness / 128;
     if (i >= 3) {
         k = i - 3;
         i = 1;
     }
     x += gNamePortraitX[i];
     y += gNamePortraitY[i];
-    p = (SPRT *)gPacket;
-    o = p + 1;
-    gPacket = (u8 *)(p + 2);
-    setSprt(p);
-    setSprt(o);
-    p->x0 = x;
-    p->y0 = y;
-    o->x0 = x;
-    o->y0 = y + 0xE0;
-    p->u0 = 0;
-    p->v0 = 0;
-    o->u0 = 0x40;
-    o->v0 = 0;
-    p->w = 0x40;
+    left = (SPRT *)gPacket;
+    right = left + 1;
+    gPacket = (u8 *)(left + 2);
+    setSprt(left);
+    setSprt(right);
+    left->x0 = x;
+    left->y0 = y;
+    right->x0 = x;
+    right->y0 = y + 0xE0;
+    left->u0 = 0;
+    left->v0 = 0;
+    right->u0 = 0x40;
+    right->v0 = 0;
+    left->w = 0x40;
     r = ColB(color);
     g = ColG(color);
     b = color;
-    p->h = 0xE0;
-    o->w = 0x40;
-    o->h = 0xE0;
-    p->r0 = r;
-    p->g0 = g;
-    p->b0 = b;
-    o->r0 = r;
-    o->g0 = g;
-    o->b0 = b;
-    p->clut = (k + 0x1C0) << 6;
-    o->clut = (k + 0x1C0) << 6;
-    AddPrim(ot, p);
-    AddPrim(ot, o);
-    m = (DR_TPAGE *)gPacket;
-    gPacket = (u8 *)(m + 1);
-    setlen(m, 1);
-    m->code[0] = (((i * 64 + 0x240) & 0x3FF) >> 6) | 0xE1000280;
-    AddPrim(ot, m);
+    left->h = 0xE0;
+    right->w = 0x40;
+    right->h = 0xE0;
+    left->r0 = r;
+    left->g0 = g;
+    left->b0 = b;
+    right->r0 = r;
+    right->g0 = g;
+    right->b0 = b;
+    left->clut = (k + 0x1C0) << 6;
+    right->clut = (k + 0x1C0) << 6;
+    AddPrim(ot, left);
+    AddPrim(ot, right);
+    tpage = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(tpage + 1);
+    setlen(tpage, 1);
+    tpage->code[0] = (((i * 64 + 0x240) & 0x3FF) >> 6) | 0xE1000280;
+    AddPrim(ot, tpage);
 }
 
 /* Draw the needle at this angle. */
@@ -1244,7 +1244,7 @@ void nameDrawButtons(s32 sel, u32 *ot, s32 flags) {
     s32 y;
     s32 b;
     s32 n;
-    s32 c;
+    s32 color;
 
     if (flags & 1) {
         if (sel != gNameNeedleButton) {
@@ -1265,11 +1265,11 @@ void nameDrawButtons(s32 sel, u32 *ot, s32 flags) {
         nameDrawPart(0x1BE, 0x16F, gNameTextures, 0x70, ot, 0, 0x808080);
         nameDrawOrnament(0x1BE, 0x16F, 0x800, ot);
         for (i = 0; i < n; i++) {
-            c = 0x808080;
+            color = 0x808080;
             if (i == sel) {
-                c = 0x4E77;
+                color = 0x4E77;
             }
-            nameDrawPart(0x1BE, 0x16F, gNameTextures, b + i, ot, 0, c);
+            nameDrawPart(0x1BE, 0x16F, gNameTextures, b + i, ot, 0, color);
         }
     }
 }
@@ -1278,7 +1278,7 @@ void nameDrawButtons(s32 sel, u32 *ot, s32 flags) {
 void nameDrawBackground(u32 *ot) {
     u32 col;
     s32 i, j;
-    SPRT *p;
+    SPRT *sprite;
     DR_TPAGE *t;
 
     col = 0x808080;
@@ -1287,18 +1287,18 @@ void nameDrawBackground(u32 *ot) {
     ((u8 *)&col)[2] = ((u8 *)&col)[2] * gNameBrightness / 128;
     for (j = 0; j < 7; j++) {
         for (i = 0; i < 8; i++) {
-            p = (SPRT *)gPacket;
-            gPacket = (u8 *)(p + 1);
-            p->y0 = j << 6;
-            p->x0 = i << 6;
-            p->u0 = 0;
-            p->v0 = 0x80;
-            p->w = 0x40;
-            p->h = 0x40;
-            p->clut = GetClut(0x380, 0xC0);
-            *(u32 *)&p->r0 = col;
-            setSprt(p);
-            AddPrim(ot, p);
+            sprite = (SPRT *)gPacket;
+            gPacket = (u8 *)(sprite + 1);
+            sprite->y0 = j << 6;
+            sprite->x0 = i << 6;
+            sprite->u0 = 0;
+            sprite->v0 = 0x80;
+            sprite->w = 0x40;
+            sprite->h = 0x40;
+            sprite->clut = GetClut(0x380, 0xC0);
+            *(u32 *)&sprite->r0 = col;
+            setSprt(sprite);
+            AddPrim(ot, sprite);
         }
     }
     t = (DR_TPAGE *)gPacket;
@@ -1312,21 +1312,21 @@ void nameDrawBackground(u32 *ot) {
 void nameDrawOrnament(s32 x, s32 y, s32 size, u32 *ot) {
     VECTOR t;
     SVECTOR rot = {0};
-    VECTOR sc = {0xD99, 0x1000, 0x1000};
+    VECTOR scale = {0xD99, 0x1000, 0x1000};
     CVECTOR col = {0x80, 0x80, 0x80};
-    MATRIX m;
+    MATRIX matrix;
 
     t.vx = x - 0x140;
     t.vy = y - 0xF0;
     t.vz = 0x200;
-    sc.vx = sc.vx * size >> 12;
-    sc.vy = sc.vy * size >> 12;
-    sc.vz = sc.vz * size >> 12;
-    RotMatrix(&rot, &m);
-    ScaleMatrix(&m, &sc);
-    TransMatrix(&m, &t);
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    scale.vx = scale.vx * size >> 12;
+    scale.vy = scale.vy * size >> 12;
+    scale.vz = scale.vz * size >> 12;
+    RotMatrix(&rot, &matrix);
+    ScaleMatrix(&matrix, &scale);
+    TransMatrix(&matrix, &t);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     modelSetFlags(gNameOrnament, 2);
     modelSetBlend(gNameOrnament, 3);
     modelSetDepth(gNameOrnament, 0xFE00);
@@ -1341,25 +1341,25 @@ void nameDrawOrnament(s32 x, s32 y, s32 size, u32 *ot) {
 void nameDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, u32 *unused, u32 rgb) {
     VECTOR t;
     SVECTOR rot = {0};
-    VECTOR sc = {0x1000, 0x1000, 0x1000};
+    VECTOR scale = {0x1000, 0x1000, 0x1000};
     CVECTOR col = *(CVECTOR *)&rgb;
-    MATRIX m;
+    MATRIX matrix;
 
     t.vx = x - 0x140;
     t.vy = y - 0xF0;
     t.vz = 0x200;
     if (narrow) {
-        sc.vx = 0xCCC;
+        scale.vx = 0xCCC;
     }
     rot.vz = rz;
-    sc.vx = sc.vx * size >> 12;
-    sc.vy = sc.vy * size >> 12;
-    sc.vz = sc.vz * size >> 12;
-    RotMatrix(&rot, &m);
-    ScaleMatrix(&m, &sc);
-    TransMatrix(&m, &t);
-    SetRotMatrix(&m);
-    SetTransMatrix(&m);
+    scale.vx = scale.vx * size >> 12;
+    scale.vy = scale.vy * size >> 12;
+    scale.vz = scale.vz * size >> 12;
+    RotMatrix(&rot, &matrix);
+    ScaleMatrix(&matrix, &scale);
+    TransMatrix(&matrix, &t);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
     if (anim) {
         modelSetFlags(model, 2);
     }

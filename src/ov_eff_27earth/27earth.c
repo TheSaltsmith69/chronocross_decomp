@@ -65,40 +65,40 @@ void programStart(void) {
 
 /* Turn vector 8 of the model by angle gTurn. */
 void genTurnDirection(Resource *res) {
-    SVECTOR a, b;
-    PlaceCommand *q = particleFindCommand(((ParticleGen *)resourceData(res))->script, 8);
+    SVECTOR dir, b;
+    PlaceCommand *command = particleFindCommand(((ParticleGen *)resourceData(res))->script, 8);
 
-    a.vx = q->x;
-    a.vy = q->y;
-    a.vz = q->z;
-    b.vx = (a.vz * rsin(gTurn) + a.vx * rcos(gTurn)) >> 12;
-    b.vz = (a.vz * rcos(gTurn) - a.vx * rsin(gTurn)) >> 12;
-    b.vy = a.vy;
-    q->x = b.vx;
-    q->y = b.vy;
-    q->z = b.vz;
+    dir.vx = command->x;
+    dir.vy = command->y;
+    dir.vz = command->z;
+    b.vx = (dir.vz * rsin(gTurn) + dir.vx * rcos(gTurn)) >> 12;
+    b.vz = (dir.vz * rcos(gTurn) - dir.vx * rsin(gTurn)) >> 12;
+    b.vy = dir.vy;
+    command->x = b.vx;
+    command->y = b.vy;
+    command->z = b.vz;
 }
 
 /* If the particles have a turn of their own (command 0x19), turn it around too for a caster on the other side. */
 void genTurnRotation(Resource *gen) {
     Turn v;
     FlagWord u;
-    u8 *d;
-    u8 *s = (u8 *)((u16 *)particleFindCommand(((ParticleGen *)resourceData(gen))->script, 6) + 2);
-    d = (u8 *)&u;
-    d[0] = s[0];
-    d[1] = s[1];
-    d[2] = s[2];
-    d[3] = s[3];
+    u8 *turnBytes;
+    u8 *command = (u8 *)((u16 *)particleFindCommand(((ParticleGen *)resourceData(gen))->script, 6) + 2);
+    turnBytes = (u8 *)&u;
+    turnBytes[0] = command[0];
+    turnBytes[1] = command[1];
+    turnBytes[2] = command[2];
+    turnBytes[3] = command[3];
     if (u.f) {
-        u16 *q = particleFindCommand(((ParticleGen *)resourceData(gen))->script, 0x19);
-        v.x = q[1];
-        v.y = q[2];
-        v.z = q[3];
+        u16 *turnCommand = particleFindCommand(((ParticleGen *)resourceData(gen))->script, 0x19);
+        v.x = turnCommand[1];
+        v.y = turnCommand[2];
+        v.z = turnCommand[3];
         v.y += gTurn;
-        q[1] = v.x;
-        q[2] = v.y;
-        q[3] = v.z;
+        turnCommand[1] = v.x;
+        turnCommand[2] = v.y;
+        turnCommand[3] = v.z;
     }
 }
 

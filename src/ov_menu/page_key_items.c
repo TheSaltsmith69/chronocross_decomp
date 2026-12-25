@@ -68,16 +68,16 @@ void keyItemPageInit(void) {
 
 /* The picture of a key item, 256 x 256. */
 void keyItemDrawPicture(s32 x, s32 y, void *ot, s32 col) {
-    POLY_FT4 *p = (POLY_FT4 *)gPacket;
+    POLY_FT4 *poly = (POLY_FT4 *)gPacket;
 
-    gPacket = (u8 *)(p + 1);
-    setXY4(p, x, y, x + 0xFF, y, x, y + 0xFF, x + 0xFF, y + 0xFF);
-    setUV4(p, 0, 0, 0xFF, 0, 0, 0xFF, 0xFF, 0xFF);
-    p->tpage = 0x89;
-    p->clut = 0x7000;
-    *(s32 *)&p->r0 = col;
-    setPolyFT4(p);
-    AddPrim(ot, p);
+    gPacket = (u8 *)(poly + 1);
+    setXY4(poly, x, y, x + 0xFF, y, x, y + 0xFF, x + 0xFF, y + 0xFF);
+    setUV4(poly, 0, 0, 0xFF, 0, 0, 0xFF, 0xFF, 0xFF);
+    poly->tpage = 0x89;
+    poly->clut = 0x7000;
+    *(s32 *)&poly->r0 = col;
+    setPolyFT4(poly);
+    AddPrim(ot, poly);
 }
 
 /* Run the key item page for one frame. The picture of the item is loaded when the cursor stands still.
