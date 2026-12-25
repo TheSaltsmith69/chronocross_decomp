@@ -728,7 +728,7 @@ extern u8 D_8006B3F9;
 extern u8 D_8006B457;
 extern u8 D_8006B47A;            /* the disc that is in the drive */
 extern s32 D_800712DC;
-extern u8 D_800724E4;
+extern u8 D_800724E4;            /* the world map shows which world it is, home or another */
 extern void *D_800724E8;
 extern void *D_80072518;
 extern VoiceSound D_80072530[8];
@@ -751,7 +751,7 @@ extern s32 D_8007E6E4;
 extern s32 D_8007E768[];
 extern s32 D_8007E774;
 extern s32 D_8007E784;
-extern u8 D_8007E788;
+extern u8 D_8007E788;            /* that can be switched on and off in the pause screen */
 extern u8 D_8006EBC0, D_8006EBC1; /* in a battle; its end */
 extern u8 D_8007E7A8;
 extern u16 D_8007E7AA;
