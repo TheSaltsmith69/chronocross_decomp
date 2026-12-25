@@ -394,8 +394,8 @@ void func_8009630C(Actor *);
 void func_80098864(Actor *);
 void func_80099118(Actor *, void *mem, void *end);   /* make the models of its weapons in this memory */
 extern Controller D_8007E9E8[];  /* the controllers */
-extern u8 D_8009DC00[];          /* func_80096178: ways to draw a character */
-extern u8 D_8009EAA8[];
+extern u8 D_8009DC00[];          /* functions for func_80096178, ways to draw a character: mirrored, ... */
+extern u8 D_8009EAA8[];          /* ... while it fades. The linker only knows them by these names. */
 extern char *D_800A0F00[3];      /* "GET_CASTER", "GET_TARGET", "GET_ACTOR" */
 extern s32 D_800A32CC;           /* hand of the attack */
 extern s8 D_800A32D0[];          /* for each light, how many tasks change it */

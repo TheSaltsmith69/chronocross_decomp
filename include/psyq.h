@@ -436,6 +436,11 @@ u32 strtoul(char *s, char **end, u32 base);
 #define gte_rt() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 0, 0")
 #define gte_stlvsv(r0) __asm__ volatile ("mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; andi $12, $12, 0xFFFF; sll $13, $13, 16; or $12, $12, $13; sw $12, 0(%0); sh $14, 4(%0)" : : "r"(r0) : "$12", "$13", "$14", "memory")
 #define gte_SetBackColor(r, g, b) __asm__ volatile ("sll $12, %0, 4; sll $13, %1, 4; sll $14, %2, 4; ctc2 $12, $13; ctc2 $13, $14; ctc2 $14, $15" : : "r"(r), "r"(g), "r"(b) : "$12", "$13", "$14")
+#define gte_ldrgb(r0) __asm__ volatile ("lwc2 $6, 0(%0)" : : "r"(r0))
+#define gte_strgb(r0) __asm__ volatile ("swc2 $22, 0(%0)" : : "r"(r0) : "memory")
+#define gte_strgb3(r0, r1, r2) __asm__ volatile ("swc2 $20, 0(%0); swc2 $21, 0(%1); swc2 $22, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+#define gte_nccs() __asm__ volatile ("nop; nop; nccs")
+#define gte_ncct() __asm__ volatile ("nop; nop; ncct")
 /* addPrim that sets the length as well: n is length << 8 */
 #define gte_AddPrim(ot, p, n) __asm__ volatile ("lw $12, 0(%0); lui $13, " #n "; or $12, $12, $13; lui $13, 0x00FF; ori $13, $13, 0xFFFF; and $13, %1, $13; sw $13, 0(%0); sw $12, 0(%1)" : : "r"(ot), "r"(p) : "$12", "$13", "memory")
 
