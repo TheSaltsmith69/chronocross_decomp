@@ -18729,10 +18729,10 @@ void func_800DDE50(s32 x, s32 y, s32 n, s32 down, void *parts) {
 
     switch (down) {
     case 0:
-        func_8004257C((s16)x, (s16)(y - way), parts, 5, (s32)(D_8007EE0C + 4), 0, 0x808080);
+        func_8004257C((s16)x, (s16)(y - way), parts, 5, D_8007EE0C + 4, 0, 0x808080);
         break;
     case 1:
-        func_8004257C((s16)x, (s16)(y + way), parts, 7, (s32)(D_8007EE0C + 4), 0, 0x808080);
+        func_8004257C((s16)x, (s16)(y + way), parts, 7, D_8007EE0C + 4, 0, 0x808080);
         break;
     }
     if (D_800E6810[n].w > 0x40000) {
@@ -18757,22 +18757,22 @@ void func_800DDF50(s32 x, s32 y, void *parts) {
             }
         }
         left = x + 0x10;
-        func_8004257C((s16)left, (s16)(y + 0x20), parts, 0xA9, (s32)D_8007EE0C, 0, colors[0]);
-        func_8004257C((s16)left, (s16)(y + 0x20), parts, 0xAA, (s32)D_8007EE0C, 0, colors[1]);
-        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA3, (s32)D_8007EE0C, 0, colors[2]);
-        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA4, (s32)D_8007EE0C, 0, colors[3]);
-        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA5, (s32)D_8007EE0C, 0, colors[4]);
-        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA6, (s32)D_8007EE0C, 0, colors[5]);
+        func_8004257C((s16)left, (s16)(y + 0x20), parts, 0xA9, D_8007EE0C, 0, colors[0]);
+        func_8004257C((s16)left, (s16)(y + 0x20), parts, 0xAA, D_8007EE0C, 0, colors[1]);
+        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA3, D_8007EE0C, 0, colors[2]);
+        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA4, D_8007EE0C, 0, colors[3]);
+        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA5, D_8007EE0C, 0, colors[4]);
+        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA6, D_8007EE0C, 0, colors[5]);
         left = x + 0x2E;
-        func_8004257C((s16)left, (s16)(y + 0x50), parts, 0xA7, (s32)D_8007EE0C, 0, colors[6]);
-        func_8004257C((s16)(x + 0x42), (s16)(y + 0x50), parts, 0xA8, (s32)D_8007EE0C, 0, colors[7]);
+        func_8004257C((s16)left, (s16)(y + 0x50), parts, 0xA7, D_8007EE0C, 0, colors[6]);
+        func_8004257C((s16)(x + 0x42), (s16)(y + 0x50), parts, 0xA8, D_8007EE0C, 0, colors[7]);
         left = x + 0x4C;
-        func_8004257C((s16)(x + 0x74), (s16)(y + 0x34), parts, 0x7C, (s32)D_8007EE0C, 0, colors[8]);
-        func_8004257C((s16)(x + 0x60), (s16)(y + 0x48), parts, 0x7D, (s32)D_8007EE0C, 0, colors[9]);
-        func_8004257C((s16)left, (s16)(y + 0x34), parts, 0x7E, (s32)D_8007EE0C, 0, colors[0xA]);
-        func_8004257C((s16)(x + 0x60), (s16)(y + 0x20), parts, 0x7F, (s32)D_8007EE0C, 0, colors[0xB]);
-        func_8004257C((s16)(x + 0x6A), (s16)(y + 0x20), parts, 0xAB, (s32)D_8007EE0C, 0, colors[0xC]);
-        func_8004257C((s16)(x + 0x6A), (s16)(y + 0x20), parts, 0xAC, (s32)D_8007EE0C, 0, colors[0xD]);
+        func_8004257C((s16)(x + 0x74), (s16)(y + 0x34), parts, 0x7C, D_8007EE0C, 0, colors[8]);
+        func_8004257C((s16)(x + 0x60), (s16)(y + 0x48), parts, 0x7D, D_8007EE0C, 0, colors[9]);
+        func_8004257C((s16)left, (s16)(y + 0x34), parts, 0x7E, D_8007EE0C, 0, colors[0xA]);
+        func_8004257C((s16)(x + 0x60), (s16)(y + 0x20), parts, 0x7F, D_8007EE0C, 0, colors[0xB]);
+        func_8004257C((s16)(x + 0x6A), (s16)(y + 0x20), parts, 0xAB, D_8007EE0C, 0, colors[0xC]);
+        func_8004257C((s16)(x + 0x6A), (s16)(y + 0x20), parts, 0xAC, D_8007EE0C, 0, colors[0xD]);
     }
 }
 

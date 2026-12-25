@@ -38,7 +38,7 @@ void func_803395E8(void);
 #define pushStack(top) __asm__ ("move $t0, %0\nsw $sp, 0($t0)\naddiu $t0, $t0, -4\nmove $sp, $t0" : : "r"(top) : "t0", "memory")
 #define popStack() __asm__ ("addiu $sp, $sp, 4\nlw $sp, 0($sp)\nnop" : : : "memory")
 
-#define drawText(x, y, n) func_80042928(x, y, (s32)text, n, ot, 3, 0x808080);
+#define drawText(x, y, n) func_80042928(x, y, text, n, ot, 3, 0x808080);
 
 /* Pause until start is pressed. The buffers for packets, which nobody needs now, keep what was in the video
  * memory where the grey picture goes. */

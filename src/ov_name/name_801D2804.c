@@ -1024,7 +1024,7 @@ void func_801D4D6C(s32 x, s32 y, u8 *s, u32 *ot) {
             if (*s != '0') {
                 n = *s - '0';
             }
-            func_8004257C((s16)x, (s16)y, D_801D6418, n + 9, (s32)ot, 0, col);
+            func_8004257C(x, y, D_801D6418, n + 9, ot, 0, col);
         }
         s++;
         x += 0xC;
@@ -1053,7 +1053,7 @@ void func_801D4EA8(s32 x, s32 y, u8 *s, s32 col, u32 *ot) {
                 } else {
                     glyph = *s - '0';
                 }
-                func_8004257C((s16)x, (s16)y, D_801D6418, glyph + 0x15, (s32)ot, 0, col);
+                func_8004257C(x, y, D_801D6418, glyph + 0x15, ot, 0, col);
             }
             s++;
             c = *s;
@@ -1132,7 +1132,7 @@ void func_801D5264(s32 x, s32 y, void *a2, s32 a3, u32 *ot, s32 a5, s32 col) {
     c = (u8 *)&col;
     c[1] = c[1] * D_801D63B4 / 128;
     c[2] = c[2] * D_801D63B4 / 128;
-    func_8004257C((s16)x, (s16)y, a2, a3, (s32)ot, a5, col);
+    func_8004257C(x, y, a2, a3, ot, a5, col);
 }
 
 /* An arrow; its red goes up and down while it is active. */

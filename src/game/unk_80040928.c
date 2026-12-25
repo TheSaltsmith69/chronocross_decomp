@@ -1,381 +1,344 @@
 #include "common.h"
+#include "battle.h"
+#include "game.h"
+#include "battle_effect.h"
 
-typedef struct Unk8006B490 {
-    struct Unk8006B490 *next;
-    s32 unk4;
-    u32 unk8;
-    s32 unkC;
-} Unk8006B490;
-extern Unk8006B490 *D_8006B490;
+/* Resources: everything that comes out of the data files, with a type and a name of four letters. */
 
-typedef struct Nd_h0928 { struct Nd_h0928 *next; s32 id4; u32 w8; s32 oC[5]; u8 *w20; } Nd_h0928;
-typedef struct { s32 *w0; u8 p[0x16]; u8 b1A; } Ob_h0928;
-typedef struct { u8 p[0x14]; u32 *w14; } Hs_h0928;
-typedef struct { u32 k : 9, n : 6, f : 1, r : 16; } Hd_h0928;
-typedef struct { u32 k : 9, n : 6, f : 1, r : 16; u16 h4, h6, h8, hA; } Cm_h0928;
-extern void *func_80041F6C_h0928(Nd_h0928 *) asm("func_80041F6C");
-extern Ob_h0928 *func_8003099C_h0928(s32) asm("func_8003099C");
-extern Ob_h0928 *func_800309D0_h0928(s32) asm("func_800309D0");
-extern void func_8004A26C_h0928(void *, s32) asm("func_8004A26C");
-extern void func_80097800_h0928(s32 *) asm("func_80097800");
-extern void func_8009B0D0_h0928(s32 *) asm("func_8009B0D0");
-extern void func_80032C5C_h0928(Nd_h0928 *) asm("func_80032C5C");
-extern void func_80029F58_h0928(Nd_h0928 *) asm("func_80029F58");
-extern void func_8002EE4C_h0928(Nd_h0928 *) asm("func_8002EE4C");
-extern void func_8003B8C8_h0928(Nd_h0928 *) asm("func_8003B8C8");
-extern void func_8003BEC4_h0928(void *, s32) asm("func_8003BEC4");
-extern void func_80336EEC_h0928(Cm_h0928 *) asm("func_80336EEC");
-extern void func_8003C42C_h0928(Nd_h0928 *) asm("func_8003C42C");
-extern Nd_h0928 *func_8004208C_h0928(Nd_h0928 *, u32, s32) asm("func_8004208C");
-extern void func_80029DD8_h0928(char *) asm("func_80029DD8");
-extern Nd_h0928 *D_8006B490_h0928 asm("D_8006B490");
-extern s32 D_800A32F8_h0928 asm("D_800A32F8");
-extern u8 D_8006B479_h0928 asm("D_8006B479");
-static __inline__ void get_tag(u16 *d, u16 *s) {
-    *d = *s;
+extern Resource *D_8006B490;          /* all resources */
+extern void (*D_8006B494)(Resource *);    /* gets those with a type that is not known here */
+extern u32 D_8006B498[6];             /* "tech", "tec1" to "tec5" */
+extern u8 D_8006B3E0;                 /* memory for new ones comes from the end */
+extern s32 D_800A32F8;                /* the scripts of the characters stay as they are */
+extern Resource D_80086FD0[5];        /* those that are only a name */
+
+/* A file: a resource of type RES_FILE has one inside. */
+typedef struct ResourceFile {
+    struct ResourceFile *next;
+    u32 name;
+    u32 id : 6;                       /* what the resources from it have as `owner` */
+    u32 count : 8;
+    u32 r14 : 18;
+    s32 offsets[1];
+} ResourceFile;
+extern ResourceFile *D_8006B4B0;      /* all files */
+
+#define bits(r) (*(ResourceFlags *)&(r)->flags)
+#define typeOf(r) ((r)->flags & 0x3F)
+#define ownerOf(r) (((r)->flags >> 8) & 0x3F)
+#define sizeOf(r) (((r)->flags >> 14 & 0x1FFFF) * 4 + sizeof(Resource))
+#define idOf(r) ((r)->flags & 0x3F)   /* the r is a file */
+#define NAME_ACT0 0x30746361
+
+typedef struct {
+    Resource r;
+    ParticleGen gen;
+} GenResource;
+/* A command of a particle script, see func_800342B0. */
+typedef struct { u32 code : 9, size : 6, jump : 1, r16 : 16; } CommandHead;
+typedef struct {
+    u32 code : 9, size : 6, jump : 1, r16 : 16;
+    u16 v1, v2, v3, v4;
+} ParticleCommand;
+#define nextCommand(k, head) \
+    if (head jump) { \
+        k = *(ParticleCommand **)((u8 *)k + ((k->size + 3) & ~3)); \
+    } else { \
+        k = (ParticleCommand *)((u8 *)k + head size); \
+    }
+
+/* A model with a box around it (five points, the sixth is its middle). */
+typedef struct {
+    Model m;
+    SVECTOR middle;
+    SVECTOR box[5];
+} BoxModel;
+
+typedef struct { s32 magic, flags, size; } TimHeader;    /* size: of the palette or picture that follows */
+
+void func_800413F8(Resource *);
+void func_8004206C(Resource *);
+void func_80042004(Resource *);
+void func_80042A10(ShapeFile *);
+void func_8002AA00();
+void func_80033324();
+void func_8003BBC8();
+void func_8003C42C(Resource *);
+void func_8008EBEC(void *);
+Model *func_8008ED38(void *, s32, s32 top);
+void func_8008EEC8(Model *);
+void func_8009B0D0(Actor *);          /* back to its own scripts */
+/* Developers' tools, not on the disc. */
+void func_8031E298(void *);
+void func_803207E8(void *);
+void func_8033362C(void *);
+void func_80336EEC(void *);
+void func_80340544(void *);
+
+static inline void readHead(u16 *dst, u16 *src) {
+    *dst = *src;
 }
 
+#define forget(code) \
+    case code: \
+        k->v1 = 0; \
+        k->v2 = 0; \
+        break;
+#define forgetThis(code) \
+    case code: \
+        if ((Resource *)(k->v1 | (k->v2 << 16)) == r) { \
+            k->v1 = 0; \
+            k->v2 = 0; \
+        } \
+        break;
+#define forEverybody(what) \
+    for (i = 0; (c = func_8003099C(i)) != 0; i++) { \
+        what; \
+    } \
+    for (i = 0; (c = func_800309D0(i)) != 0; i++) { \
+        what; \
+    }
+
 /* Take a resource out of the list and stop everything that still uses it. */
-void func_80040928(Nd_h0928 *n) {
-    Nd_h0928 *c, *prev, *m;
-    Ob_h0928 *o;
-    Hd_h0928 a, b;
+void func_80040928(Resource *r) {
+    Resource *p, *prev, *other;
+    BattleChar *c;
+    CommandHead a, b;
     s32 i;
 
     prev = 0;
-    for (c = D_8006B490_h0928; c != 0; prev = c, c = c->next) {
-        if (c == n) {
-            switch (n->w8 & 0x3F) {
-            case 22:
-                func_8004A26C_h0928(func_80041F6C_h0928(n), 0);
+    for (p = D_8006B490; p != 0; prev = p, p = p->next) {
+        if (p == r) {
+            switch (typeOf(r)) {
+            case RES_SOUNDS:
+                func_8004A26C((s32)func_80041F6C(r), 0);
                 break;
-            case 25:
-                for (i = 0; (o = func_8003099C_h0928(i)) != 0; i++) {
-                    func_80097800_h0928(o->w0);
-                }
-                for (i = 0; (o = func_800309D0_h0928(i)) != 0; i++) {
-                    func_80097800_h0928(o->w0);
-                }
+            case RES_MOTIONS:
+                forEverybody(func_80097800(c->actor))
                 break;
-            case 26:
-                if (D_800A32F8_h0928 == 0) {
-                    for (i = 0; (o = func_8003099C_h0928(i)) != 0; i++) {
-                        func_8009B0D0_h0928(o->w0);
-                    }
-                    for (i = 0; (o = func_800309D0_h0928(i)) != 0; i++) {
-                        func_8009B0D0_h0928(o->w0);
-                    }
+            case RES_ACTOR_SCRIPTS:
+                if (D_800A32F8 == 0) {
+                    forEverybody(func_8009B0D0(c->actor))
                 }
                 break;
-            case 12:
-                func_80032C5C_h0928(n);
+            case RES_CAMERA:
+                func_80032C5C(r);
                 break;
-            case 16:
-                func_80029F58_h0928(n);
+            case RES_SCRIPT:
+                func_80029F58(r);
                 break;
-            case 24:
-                func_8002EE4C_h0928(n);
+            case RES_PATH:
+                func_8002EE4C(r);
                 break;
-            case 10:
-                func_8003B8C8_h0928(n);
-                func_8003BEC4_h0928(func_80041F6C_h0928(n), 1);
-                if ((u32)((Hs_h0928 *)func_80041F6C_h0928(n))->w14 > 0x80200000) {
-                    Cm_h0928 *q = (Cm_h0928 *)n->w20;
+            case RES_GENERATOR:
+                func_8003B8C8(r);
+                func_8003BEC4(func_80041F6C(r), 1);
+                if ((u32)((ParticleGen *)func_80041F6C(r))->script > 0x80200000) {
+                    /* made with the tools: the commands are pieces of memory */
+                    ParticleCommand *k = (ParticleCommand *)((GenResource *)r)->gen.script;
 
-                    while (q) {
-                        func_80336EEC_h0928(q);
-                        if (q->f) {
-                            q = *(Cm_h0928 **)((u8 *)q + ((q->n + 3) & ~3));
-                        } else {
-                            q = (Cm_h0928 *)((u8 *)q + q->n);
-                        }
+                    while (k) {
+                        func_80336EEC(k);
+                        nextCommand(k, k->)
                     }
-                } else if (D_8006B479_h0928 == 0) {
-                    Cm_h0928 *q = (Cm_h0928 *)((Hs_h0928 *)func_80041F6C_h0928(n))->w14;
+                } else if (D_8006B479 == 0) {
+                    /* the field uses the file again: forget the addresses that func_800342B0 has written */
+                    ParticleCommand *k = (ParticleCommand *)((ParticleGen *)func_80041F6C(r))->script;
 
-                    while (q) {
-                        get_tag((u16 *)&a, (u16 *)q);
-                        if (a.k == 0) {
+                    while (k) {
+                        readHead((u16 *)&a, (u16 *)k);
+                        if (a.code == 0) {
                             break;
                         }
-                        switch (a.k) { /* FAKE: one body per case, gcc merges them */
-                        case 55:
-                            q->h8 = 0;
-                            q->hA = 0;
+                        switch (a.code) {
+                        case PTC_LMIME:
+                            k->v3 = 0;
+                            k->v4 = 0;
                             break;
-                        case 5:
-                            q->h4 = 0;
-                            q->h6 = 0;
-                            break;
-                        case 48:
-                            q->h4 = 0;
-                            q->h6 = 0;
-                            break;
-                        case 51:
-                            q->h4 = 0;
-                            q->h6 = 0;
-                            break;
-                        case 60:
-                            q->h4 = 0;
-                            q->h6 = 0;
-                            break;
-                        case 61:
-                            q->h4 = 0;
-                            q->h6 = 0;
-                            break;
-                        case 62:
-                            q->h4 = 0;
-                            q->h6 = 0;
-                            break;
-                        case 69:
-                            q->h4 = 0;
-                            q->h6 = 0;
-                            break;
-                        case 72:
-                            q->h4 = 0;
-                            q->h6 = 0;
-                            break;
+                        forget(PTC_GRA_RESOURCE)
+                        forget(PTC_REF_MATRIX)
+                        forget(PTC_REBORN)
+                        forget(PTC_MOVE_SYNC)
+                        forget(PTC_GPATHLINE)
+                        forget(PTC_PPATHLINE)
+                        forget(PTC_BORN_SYNC)
+                        forget(PTC_EXTEND_DRAW)
                         }
-                        if (a.f) {
-                            q = *(Cm_h0928 **)((u8 *)q + ((q->n + 3) & ~3));
-                        } else {
-                            q = (Cm_h0928 *)((u8 *)q + a.n);
-                        }
+                        nextCommand(k, a.)
                     }
                 }
-                if (D_8006B479_h0928 == 0) {
-                    func_8003C42C_h0928(n);
-                    m = 0;
-                    while ((m = func_8004208C_h0928(m, 10, 0)) != 0) {
-                        Cm_h0928 *q;
+                if (D_8006B479 == 0) {
+                    /* and the others forget this one */
+                    func_8003C42C(r);
+                    other = 0;
+                    while ((other = func_8004208C(other, RES_GENERATOR, 0)) != 0) {
+                        ParticleCommand *k;
 
-                        if (((m->w8 >> 8) & 0x3F) == ((n->w8 >> 8) & 0x3F)) {
+                        if (ownerOf(other) == ownerOf(r)) {
                             continue;
                         }
-                        q = (Cm_h0928 *)((Hs_h0928 *)func_80041F6C_h0928(m))->w14;
-                        while (q) {
-                            get_tag((u16 *)&b, (u16 *)q);
-                            if (b.k == 0) {
+                        k = (ParticleCommand *)((ParticleGen *)func_80041F6C(other))->script;
+                        while (k) {
+                            readHead((u16 *)&b, (u16 *)k);
+                            if (b.code == 0) {
                                 break;
                             }
-                            switch (b.k) { /* FAKE: one body per case, gcc merges them */
-                            case 51:
-                                if ((Nd_h0928 *)(q->h4 | (q->h6 << 16)) == n) {
-                                    q->h4 = 0;
-                                    q->h6 = 0;
-                                }
-                                break;
-                            case 60:
-                                if ((Nd_h0928 *)(q->h4 | (q->h6 << 16)) == n) {
-                                    q->h4 = 0;
-                                    q->h6 = 0;
-                                }
-                                break;
-                            case 69:
-                                if ((Nd_h0928 *)(q->h4 | (q->h6 << 16)) == n) {
-                                    q->h4 = 0;
-                                    q->h6 = 0;
-                                }
-                                break;
+                            switch (b.code) {
+                            forgetThis(PTC_REBORN)
+                            forgetThis(PTC_MOVE_SYNC)
+                            forgetThis(PTC_BORN_SYNC)
                             }
-                            if (b.f) {
-                                q = *(Cm_h0928 **)((u8 *)q + ((q->n + 3) & ~3));
-                            } else {
-                                q = (Cm_h0928 *)((u8 *)q + b.n);
-                            }
+                            nextCommand(k, b.)
                         }
                     }
                 }
-                n->w20 = 0;
+                ((GenResource *)r)->gen.script = 0;
                 break;
             }
             if (prev) {
-                prev->next = c->next;
+                prev->next = p->next;
             } else {
-                D_8006B490_h0928 = c->next;
+                D_8006B490 = p->next;
             }
             break;
         }
     }
-    if (c == 0) {
-        func_80029DD8_h0928("unlinkResouce\n");
+    if (p == 0) {
+        func_80029DD8("unlinkResouce\n");
     } else {
-        n->w8 &= 0x7FFFFFFF;
-        n->w8 &= ~0x3F00;
+        r->flags &= 0x7FFFFFFF;
+        r->flags &= ~0x3F00;
     }
 }
 
-typedef struct Nd_h0DD0 { struct Nd_h0DD0 *next; s32 id4; u32 w8; s32 oC[5]; u8 *w20; } Nd_h0DD0;
-typedef struct { s32 *w0; u8 p[0x16]; u8 b1A; } Ob_h0DD0;
-typedef struct { u8 p[0x14]; u8 *w14; } Hs_h0DD0;
-typedef struct { s32 a[2]; u32 k : 6, cnt : 8, own : 17, top : 1; } Pk_h0DD0;
-typedef void (*Fp)(Unk8006B490 *);
-extern Ob_h0DD0 *func_8003099C_h0DD0(s32) asm("func_8003099C");
-extern Ob_h0DD0 *func_800309D0_h0DD0(s32) asm("func_800309D0");
-extern void func_8004206C_h0DD0(Unk8006B490 *) asm("func_8004206C");
-extern Nd_h0DD0 *func_80029B50_h0DD0(s32) asm("func_80029B50");
-extern void memcpy_h0DD0(void *, void *, s32) asm("memcpy");
-extern void func_80042004_h0DD0(Nd_h0DD0 *) asm("func_80042004");
-extern void func_8009B098_h0DD0(s32 *, s32 *) asm("func_8009B098");
-extern void func_800977C4_h0DD0(s32 *, s32 *) asm("func_800977C4");
-extern s32 *func_80041F6C_h0DD0(Unk8006B490 *) asm("func_80041F6C");
-extern void func_8031E298_h0DD0(s32 *) asm("func_8031E298");
-extern void func_8002F05C_h0DD0(s32 *) asm("func_8002F05C");
-extern void func_803207E8_h0DD0(s32 *) asm("func_803207E8");
-extern void func_8002AA00_h0DD0(s32 *) asm("func_8002AA00");
-extern void func_8003C304_h0DD0(s32, s32, s32) asm("func_8003C304");
-extern void func_80340544_h0DD0(s32 *) asm("func_80340544");
-extern void func_80033324_h0DD0(s32 *) asm("func_80033324");
-extern void func_8033362C_h0DD0(s32 *) asm("func_8033362C");
-extern void func_8003BBC8_h0DD0(s32 *) asm("func_8003BBC8");
-extern void func_80042A10_h0DD0(s32 *) asm("func_80042A10");
-extern void func_80033530_h0DD0(s32 *) asm("func_80033530");
-extern void func_8004AC00_h0DD0(s32 *, s32) asm("func_8004AC00");
-extern void func_8003332C_h0DD0(s32 *, s32, s32, s32, s32, s32, s32) asm("func_8003332C");
-extern void func_8008EBEC_h0DD0(s32 *) asm("func_8008EBEC");
-extern void func_80094C38_h0DD0(s32 *) asm("func_80094C38");
-extern u8 D_8006B3F4_h0DD0 asm("D_8006B3F4");
-extern Nd_h0DD0 *D_8006B490_h0DD0 asm("D_8006B490");
-extern s32 D_800A32F8_h0DD0 asm("D_800A32F8");
-extern s32 D_8006B498_h0DD0[] asm("D_8006B498");
-extern Fp D_8006B494_h0DD0 asm("D_8006B494");
-/* Which resource kind frees a copy of this kind? */
-static __inline__ s32 kept_kind(u8 k) {
-    switch (k) {
-    case 3:
+/* The type for the tools' copy of a resource. */
+static inline s32 copyType(u8 type) {
+    switch (type) {
+    case RES_SHAPE:
         return 0x23;
-    case 1:
+    case RES_FILE:
         return 0x22;
-    case 18:
+    case RES_GROUND_DATA:
         return 0x21;
-    case 25:
+    case RES_MOTIONS:
         return 0x1B;
-    case 26:
+    case RES_ACTOR_SCRIPTS:
         return 0x1C;
-    case 2:
+    case RES_MODEL_DATA:
         return 0x1D;
-    case 11:
+    case RES_ACTOR_DATA:
         return 0x1E;
-    case 22:
+    case RES_SOUNDS:
         return 0x1F;
-    case 5:
+    case RES_WAVE:
         return 0x20;
     default:
         return 0;
     }
 }
 
-/* Put a node at the head of the resource list. */
-static __inline__ void link_node(Nd_h0DD0 *p, Nd_h0DD0 *own) {
-    p->next = D_8006B490_h0DD0;
-    D_8006B490_h0DD0 = p;
-    if (((p->w8 >> 8) & 0x3F) == 0) {
-        if (own) {
-            p->w8 = (p->w8 & ~0x3F00) | ((own->w8 & 0x3F) << 8);
+static inline void link(Resource *r, ResourceFile *file) {
+    r->next = D_8006B490;
+    D_8006B490 = r;
+    if (ownerOf(r) == 0) {
+        if (file) {
+            r->flags = (r->flags & ~0x3F00) | (idOf((Resource *)file) << 8);
         } else {
-            p->w8 = p->w8 & ~0x3F00;
+            r->flags = r->flags & ~0x3F00;
         }
     }
 }
 
-static __inline__ void link_as(Nd_h0DD0 *p, u32 w) {
-    Nd_h0DD0 *h = D_8006B490_h0DD0;
+static inline void linkAs(Resource *r, u32 flags) {
+    Resource *first = D_8006B490;
 
-    D_8006B490_h0DD0 = p;
-    p->next = h;
-    p->w8 = (p->w8 & ~0x3F00) | (w & 0x3F00);
+    D_8006B490 = r;
+    r->next = first;
+    r->flags = (r->flags & ~0x3F00) | (flags & 0x3F00);
 }
 
-/* Start using a loaded resource: hand its data to the part that owns this kind. */
-void func_80040DD0(Unk8006B490 *n) {
-    if ((s32)n->unk8 < 0) {
+/* It is loaded: give it to the part of the program that needs it. */
+void func_80040DD0(Resource *r) {
+    if ((s32)r->flags < 0) {
         return;
     }
-    func_8004206C_h0DD0(n);
-    if (D_8006B3F4_h0DD0) {
-        switch (n->unk8 & 0x3F) {
-        case 1:
-        case 2:
-        case 3:
-        case 5:
-        case 11:
-        case 18:
-        case 22:
-        case 25:
-        case 26:
-            if (!((n->unk8 >> 7) & 1)) {
-                Nd_h0DD0 *c;
+    func_8004206C(r);
+    if (D_8006B3F4) {
+        switch (typeOf(r)) {
+        case RES_FILE:
+        case RES_MODEL_DATA:
+        case RES_SHAPE:
+        case RES_WAVE:
+        case RES_ACTOR_DATA:
+        case RES_GROUND_DATA:
+        case RES_SOUNDS:
+        case RES_MOTIONS:
+        case RES_ACTOR_SCRIPTS:
+            if (!((r->flags >> 7) & 1)) {
+                Resource *copy;
 
-                c = func_80029B50_h0DD0(((n->unk8 >> 14) & 0x1FFFF) * 4 + 12);
-                memcpy_h0DD0(c, n, ((n->unk8 >> 14) & 0x1FFFF) * 4 + 12);
-                c->w8 = kept_kind(n->unk8 & 0x3F) | (c->w8 & ~0x3F);
-                link_as(c, n->unk8);
+                copy = func_80029B50(sizeOf(r));
+                memcpy(copy, r, sizeOf(r));
+                copy->flags = copyType(r->flags & 0x3F) | (copy->flags & ~0x3F);
+                linkAs(copy, r->flags);
             }
             break;
         }
     }
-    switch (n->unk8 & 0x3F) {
-    case 0:
-    case 6:
-    case 9:
-    case 18:
+    switch (typeOf(r)) {
+    case RES_NULL:
+    case RES_SE:
+    case RES_CTD:
+    case RES_GROUND_DATA:
         break;
-    case 1: {
-        s32 i, cnt;
-        s32 *t;
-        Nd_h0DD0 *c, *p;
+    case RES_FILE: {
+        s32 i, count;
+        s32 *offset;
+        ResourceFile *file;
+        Resource *p;
 
-        c = (Nd_h0DD0 *)func_80041F6C_h0DD0(n);
-        t = c->oC;
+        file = func_80041F6C(r);
+        offset = file->offsets;
         i = 0;
-        c->w8 = (c->w8 & ~0x3F) | ((n->unk8 >> 8) & 0x3F);
-        cnt = ((Pk_h0DD0 *)c)->cnt;
-        for (; i != cnt; i++) {
-            p = (Nd_h0DD0 *)(*t++ + (s32)c);
-            p->w8 |= 0x40;
-            link_node(p, c);
+        ((Resource *)file)->flags = (((Resource *)file)->flags & ~0x3F) | ownerOf(r);
+        count = file->count;
+        for (; i != count; i++) {
+            p = (Resource *)(*offset++ + (s32)file);
+            p->flags |= 0x40;
+            link(p, file);
         }
-        func_80042004_h0DD0(c);
+        func_80042004((Resource *)file);
         break;
     }
-    case 26: {
+    case RES_ACTOR_SCRIPTS: {
         s32 i;
-        s32 *d;
-        Ob_h0DD0 *o;
+        void *scripts;
+        BattleChar *c;
 
-        if (D_800A32F8_h0DD0 == 0) {
-            d = func_80041F6C_h0DD0(n);
-            for (i = 0; (o = func_8003099C_h0DD0(i)) != 0; i++) {
-                func_8009B098_h0DD0(o->w0, d);
-            }
-            for (i = 0; (o = func_800309D0_h0DD0(i)) != 0; i++) {
-                func_8009B098_h0DD0(o->w0, d);
-            }
+        if (D_800A32F8 == 0) {
+            scripts = func_80041F6C(r);
+            forEverybody(func_8009B098(c->actor, (s32)scripts))
         }
         break;
     }
-    case 25: {
+    case RES_MOTIONS: {
         s32 i, k;
-        s32 *d, *t, *e;
-        Ob_h0DD0 *o;
+        void *motions, *own;
+        Actor *a;
+        BattleChar *c;
 
-        d = func_80041F6C_h0DD0(n);
-        if ((n->unk4 & 0xFFFFFF) != 0x636574) {
-            for (i = 0; (o = func_8003099C_h0DD0(i)) != 0; i++) {
-                func_800977C4_h0DD0(o->w0, d);
-            }
-            for (i = 0; (o = func_800309D0_h0DD0(i)) != 0; i++) {
-                func_800977C4_h0DD0(o->w0, d);
-            }
+        motions = func_80041F6C(r);
+        if ((r->name & 0xFFFFFF) != 0x636574) {    /* "tec" */
+            forEverybody(func_800977C4(c->actor, motions))
         } else {
             for (k = 0; k < 6; k++) {
-                if (n->unk4 == D_8006B498_h0DD0[k]) {
-                    for (i = 0; (o = func_8003099C_h0DD0(i)) != 0; i++) {
-                        if (o->b1A == k) {
-                            t = o->w0;
-                            e = func_80041F6C_h0DD0(n);
-                            t[3] = (s32)e;
-                            func_800977C4_h0DD0(t, e);
+                if (r->name == D_8006B498[k]) {
+                    for (i = 0; (c = func_8003099C(i)) != 0; i++) {
+                        if (c->b1A == k) {
+                            a = c->actor;
+                            own = func_80041F6C(r);
+                            a->motions = own;
+                            func_800977C4(a, own);
                         }
                     }
                 }
@@ -383,289 +346,264 @@ void func_80040DD0(Unk8006B490 *n) {
         }
         break;
     }
-    case 24:
-        if (D_8006B3F4_h0DD0) {
-            func_8031E298_h0DD0(func_80041F6C_h0DD0(n));
+    case RES_PATH:
+        if (D_8006B3F4) {
+            func_8031E298(func_80041F6C(r));
         } else {
-            func_8002F05C_h0DD0(func_80041F6C_h0DD0(n));
+            func_8002F05C(func_80041F6C(r));
         }
         break;
-    case 16:
-        if (D_8006B3F4_h0DD0) {
-            func_803207E8_h0DD0(func_80041F6C_h0DD0(n));
+    case RES_SCRIPT:
+        if (D_8006B3F4) {
+            func_803207E8(func_80041F6C(r));
         } else {
-            func_8002AA00_h0DD0(func_80041F6C_h0DD0(n));
+            func_8002AA00(func_80041F6C(r));
         }
         break;
-    case 36: {
-        u8 *d;
+    case RES_BACK_COLOR: {
+        u8 *color;
 
-        d = (u8 *)func_80041F6C_h0DD0(n);
-        func_8003C304_h0DD0(d[0], d[1], d[2]);
+        color = func_80041F6C(r);
+        func_8003C304(color[0], color[1], color[2]);
         break;
     }
-    case 12:
-        if (D_8006B3F4_h0DD0) {
-            func_80340544_h0DD0(func_80041F6C_h0DD0(n));
+    case RES_CAMERA:
+        if (D_8006B3F4) {
+            func_80340544(func_80041F6C(r));
         } else {
-            func_80033324_h0DD0(func_80041F6C_h0DD0(n));
+            func_80033324(func_80041F6C(r));
         }
         break;
-    case 10:
-        if (D_8006B3F4_h0DD0) {
-            func_8033362C_h0DD0(func_80041F6C_h0DD0(n));
+    case RES_GENERATOR:
+        if (D_8006B3F4) {
+            func_8033362C(func_80041F6C(r));
         } else {
-            func_8003BBC8_h0DD0(func_80041F6C_h0DD0(n));
+            func_8003BBC8(func_80041F6C(r));
         }
         break;
-    case 3:
-    case 21:
-        func_80042A10_h0DD0(func_80041F6C_h0DD0(n));
+    case RES_SHAPE:
+    case 0x15:
+        func_80042A10(func_80041F6C(r));
         break;
-    case 4:
-        func_80033530_h0DD0(func_80041F6C_h0DD0(n));
+    case RES_TIM:
+        func_80033530(func_80041F6C(r));
         break;
-    case 5:
-        func_8004AC00_h0DD0(func_80041F6C_h0DD0(n), 1);
+    case RES_WAVE:
+        func_8004AC00(func_80041F6C(r), 1);
         break;
-    case 8:
-        func_8003332C_h0DD0(func_80041F6C_h0DD0(n), 0, 0, 0, 0, 0, 0);
+    case RES_LTD:
+        func_8003332C(func_80041F6C(r), 0, 0, 0, 0, 0, 0);
         break;
-    case 2:
-        func_8008EBEC_h0DD0(func_80041F6C_h0DD0(n));
+    case RES_MODEL_DATA:
+        func_8008EBEC(func_80041F6C(r));
         break;
-    case 11:
-        func_80094C38_h0DD0(func_80041F6C_h0DD0(n));
+    case RES_ACTOR_DATA:
+        func_80094C38(func_80041F6C(r));
         break;
     default:
-        if (D_8006B494_h0DD0) {
-            D_8006B494_h0DD0(n);
+        if (D_8006B494) {
+            D_8006B494(r);
         }
         break;
     }
 }
 
-typedef struct { s16 x, y, z, p; } Sv_h13F8;
-typedef struct { u8 p0[4]; u32 w4; u32 w8; s32 wC[1]; } Nh_h13F8;
-typedef struct { u8 p[4]; Sv_h13F8 *w4; u8 p1[0xC]; u16 h14; u8 p2[0x12]; Sv_h13F8 v28; Sv_h13F8 v30[5]; } Hd_h13F8;
-typedef struct { s32 x, y, z, w; } V4_h13F8;
-extern void func_800413F8_h13F8(Nh_h13F8 *) asm("func_800413F8");
-extern Nh_h13F8 *func_80041F6C_h13F8(Nh_h13F8 *) asm("func_80041F6C");
-extern Hd_h13F8 *func_800954BC_h13F8(Nh_h13F8 *, s32) asm("func_800954BC");
-extern void func_80096270_h13F8(Hd_h13F8 *, V4_h13F8 *) asm("func_80096270");
-extern void func_800961E4_h13F8(Hd_h13F8 *, s32, s32, s16, s16) asm("func_800961E4");
-extern void func_80096238_h13F8(Hd_h13F8 *, s16, s16) asm("func_80096238");
-extern void func_800961A4_h13F8(Hd_h13F8 *, s32) asm("func_800961A4");
-extern void func_8009635C_h13F8(Hd_h13F8 *, s32, s32) asm("func_8009635C");
-extern void func_80096888_h13F8(Hd_h13F8 *) asm("func_80096888");
-extern void func_80094140_h13F8(Hd_h13F8 *) asm("func_80094140");
-extern void func_80094318_h13F8(Hd_h13F8 *) asm("func_80094318");
-extern Nh_h13F8 *func_800420FC_h13F8(s32, s32, Hd_h13F8 *) asm("func_800420FC");
-extern void func_800A9EE0_h13F8(Hd_h13F8 *, s32) asm("func_800A9EE0");
-extern Hd_h13F8 *func_8008ED38_h13F8(Nh_h13F8 *, s32, s32) asm("func_8008ED38");
-extern void func_8002B070_h13F8(Sv_h13F8 *, s32, Sv_h13F8 *, Sv_h13F8 *, Sv_h13F8 *) asm("func_8002B070");
-extern Hd_h13F8 *D_8006B480_h13F8 asm("D_8006B480");
-extern u8 D_8006B3E0_h13F8 asm("D_8006B3E0");
-void func_800413F8_h13F8(Nh_h13F8 *a0) {
+/* Make what can be drawn: actors and models from their data. For a file: from everything in it.
+ * The name of an actor says where its picture is: two hexadecimal digits for the line of the palettes, then one
+ * for the page and one for x (in 64 pixels). */
+void func_800413F8(Resource *r) {
     s32 i, n;
-    Nh_h13F8 *b;
-    Hd_h13F8 *o;
-    s32 *tb;
-    switch ((s32)(a0->w8 & 0x3F)) {
-    case 0xB: {
-        V4_h13F8 v;
-        Nh_h13F8 *r;
-        s32 px, py, cx, cy;
-        u32 id, c, d;
+    ResourceFile *file;
+    Actor *a;
+    s32 *offset;
+
+    switch ((s32)typeOf(r)) {
+    case RES_ACTOR_DATA: {
+        VECTOR pos;
+        Resource *made;
+        s32 x, y, clutX, clutY;
+        u32 name, c, digit;
         s32 t;
-        v.x = 0;
-        v.y = 0;
-        v.z = 0;
-        id = a0->w4;
-        if (id == 0x30746361) {
-            cy = 0x100;
-            py = 0xEE;
-            px = 0x1C0;
-            cx = 0x100;
+
+        pos.vx = 0;
+        pos.vy = 0;
+        pos.vz = 0;
+        name = r->name;
+        if (name == NAME_ACT0) {
+            clutY = 0x100;
+            y = 0xEE;
+            x = 0x1C0;
+            clutX = 0x100;
         } else {
-            c = id & 0xFF;
-            d = c - 0x30;
-            if (d < 10) {
-                py = d << 4;
+            c = name & 0xFF;
+            digit = c - '0';
+            if (digit < 10) {
+                y = digit << 4;
             }
-            if (c - 0x61 < 6) {
-                py = (c - 0x57) << 4;
+            if (c - 'a' < 6) {
+                y = (c - ('a' - 10)) << 4;
             }
-            c = (id >> 8) & 0xFF;
-            if (c - 0x30 < 10) {
-                t = py - 0x30;
-                py = t + c;
+            c = (name >> 8) & 0xFF;
+            if (c - '0' < 10) {
+                t = y - '0';
+                y = t + c;
             }
-            if (c - 0x61 < 6) {
-                t = py - 0x57;
-                py = t + c;
+            if (c - 'a' < 6) {
+                t = y - ('a' - 10);
+                y = t + c;
             }
-            c = id >> 24;
-            d = c - 0x30;
-            if (d < 10) {
-                px = d << 6;
+            c = name >> 24;
+            digit = c - '0';
+            if (digit < 10) {
+                x = digit << 6;
             }
-            if (c - 0x61 < 6) {
-                px = (c - 0x57) << 6;
+            if (c - 'a' < 6) {
+                x = (c - ('a' - 10)) << 6;
             }
-            d = (id >> 16) & 0xFF;
-            c = d - 0x30;
+            digit = (name >> 16) & 0xFF;
+            c = digit - '0';
             if (c < 10) {
-                cx = (c & 1) << 8;
+                clutX = (c & 1) << 8;
             }
-            if (d - 0x61 < 6) {
-                cx = ((d - 0x57) & 1) << 8;
+            if (digit - 'a' < 6) {
+                clutX = ((digit - ('a' - 10)) & 1) << 8;
             }
             if (c < 10) {
-                cy = (c & 8) << 5;
+                clutY = (c & 8) << 5;
             }
-            if (d - 0x61 < 6) {
-                cy = ((d - 0x57) & 8) << 5;
+            if (digit - 'a' < 6) {
+                clutY = ((digit - ('a' - 10)) & 8) << 5;
             }
         }
-        o = func_800954BC_h13F8(func_80041F6C_h13F8(a0), D_8006B3E0_h13F8);
-        func_80096270_h13F8(o, &v);
-        func_800961E4_h13F8(o, 1, 0, px, cx);
-        func_80096238_h13F8(o, cy, py);
-        func_800961A4_h13F8(o, 0x200);
-        func_8009635C_h13F8(o, 0, 0);
-        func_80096888_h13F8(o);
-        func_80094140_h13F8(o);
-        func_80094318_h13F8(o);
-        func_8009635C_h13F8(o, 0, 1);
-        func_80096888_h13F8(o);
-        func_80094140_h13F8(o);
-        func_80094318_h13F8(o);
-        r = func_800420FC_h13F8(0x14, a0->w4, o);
-        r->w8 = (r->w8 & ~0x3F00) | (a0->w8 & 0x3F00);
-        if (a0->w4 == 0x30746361) {
-            D_8006B480_h13F8 = o;
-            func_800A9EE0_h13F8(o, 0);
+        a = func_800954BC(func_80041F6C(r), D_8006B3E0);
+        func_80096270(a, &pos);
+        func_800961E4(a, 1, 0, (s16)x, (s16)clutX);
+        func_80096238(a, (s16)clutY, (s16)y);
+        func_800961A4(a, 0x200);
+        func_8009635C(a, 0, 0);
+        func_80096888(a);
+        func_80094140(a);
+        func_80094318(a);
+        func_8009635C(a, 0, 1);
+        func_80096888(a);
+        func_80094140(a);
+        func_80094318(a);
+        made = func_800420FC(RES_ACTOR, r->name, a);
+        made->flags = (made->flags & ~0x3F00) | (r->flags & 0x3F00);
+        if (r->name == NAME_ACT0) {
+            D_8006B480 = a;
+            func_800A9EE0(a, 0);
         }
         break;
     }
-    case 1: {
-        Nh_h13F8 *r;
-        b = func_80041F6C_h13F8(a0);
-        tb = b->wC;
+    case RES_FILE: {
+        Resource *p;
+
+        file = func_80041F6C(r);
+        offset = file->offsets;
         i = 0;
-        b->w8 = (b->w8 & ~0x3F) | ((a0->w8 >> 8) & 0x3F);
-        n = b->w8 >> 6;
+        ((Resource *)file)->flags = (((Resource *)file)->flags & ~0x3F) | ownerOf(r);
+        n = ((Resource *)file)->flags >> 6;
         n &= 0xFF;
         if (n != 0) {
-        while (1) {
-            r = (Nh_h13F8 *)(*tb++ + (s32)b);
-            switch ((s32)(r->w8 & 0x3F)) {
-            case 2:
-            case 0xB:
-            case 0x12:
-                func_800413F8_h13F8(r);
-                break;
+            while (1) {
+                p = (Resource *)(*offset++ + (s32)file);
+                switch ((s32)typeOf(p)) {
+                case RES_MODEL_DATA:
+                case RES_ACTOR_DATA:
+                case RES_GROUND_DATA:
+                    func_800413F8(p);
+                    break;
+                }
+                i++;
+                if (i == n) {
+                    break;
+                }
             }
-            i++;
-            if (i == n) {
-                break;
-            }
-        }
         }
         break;
     }
-    case 2: {
-        Sv_h13F8 mx, mn;
-        V4_h13F8 w;
-        Nh_h13F8 *r;
-        Hd_h13F8 *q;
-        s32 w4;
+    case RES_MODEL_DATA: {
+        SVECTOR max, min;
+        VECTOR pos;    /* not used */
+        Resource *made;
+        BoxModel *model, *m;
+        SVECTOR *verts;
 
-        q = func_8008ED38_h13F8(func_80041F6C_h13F8(a0), 0, D_8006B3E0_h13F8);
-        r = func_800420FC_h13F8(0xE, a0->w4, q);
-        do {} while (0); /* FAKE: only steers scheduling */
-        o = q;
-        r->w8 = (r->w8 & ~0x3F00) | (a0->w8 & 0x3F00);
-        w.x = 0;
-        w.y = 0;
-        w.z = 0;
-        w4 = o->w4;
-        func_8002B070_h13F8(w4, o->h14, &o->v28, &mx, &mn);
-        o->v30[0].x = mx.x;
-        o->v30[0].y = 0;
-        o->v30[0].z = 0;
-        o->v30[1].x = mn.x;
-        o->v30[1].y = 0;
-        o->v30[1].z = 0;
-        o->v30[2].x = 0;
-        o->v30[2].y = 0;
-        o->v30[2].z = mx.z;
-        o->v30[3].x = 0;
-        o->v30[3].y = 0;
-        o->v30[3].z = mn.z;
-        o->v30[4].x = 0;
-        o->v30[4].y = mn.y;
-        o->v30[4].z = 0;
+        m = (BoxModel *)func_8008ED38(func_80041F6C(r), 0, D_8006B3E0);
+        made = func_800420FC(RES_MODEL, r->name, m);
+        model = m;
+        made->flags = (made->flags & ~0x3F00) | (r->flags & 0x3F00);
+        pos.vx = 0;
+        pos.vy = 0;
+        pos.vz = 0;
+        verts = model->m.verts;
+        func_8002B070(verts, model->m.nverts, &model->middle, &max, &min);
+        model->box[0].vx = max.vx;
+        model->box[0].vy = 0;
+        model->box[0].vz = 0;
+        model->box[1].vx = min.vx;
+        model->box[1].vy = 0;
+        model->box[1].vz = 0;
+        model->box[2].vx = 0;
+        model->box[2].vy = 0;
+        model->box[2].vz = max.vz;
+        model->box[3].vx = 0;
+        model->box[3].vy = 0;
+        model->box[3].vz = min.vz;
+        model->box[4].vx = 0;
+        model->box[4].vy = min.vy;
+        model->box[4].vz = 0;
         break;
     }
     }
-    a0->w8 |= 0x80000000;
+    r->flags |= 0x80000000;
 }
 
-typedef struct { s32 w0, w4; union { struct { u32 k : 6; u32 n : 8; u32 sz : 17; u32 f31 : 1; } a; struct { u32 k : 6; u32 b : 2; u32 pk : 6; u32 r : 18; } b; } u; s32 o[1]; } Nh_h1820;
-typedef struct { s32 w0, w4, w8; } Hd_h1820;
-extern void func_80041820_h1820(Nh_h1820 *) asm("func_80041820");
-extern void *func_8003D8F4_h1820(s32, s32, s32) asm("func_8003D8F4");
-extern void memcpy_h1820(void *, void *, s32) asm("memcpy");
-extern void func_80040928_h1820(Nh_h1820 *) asm("func_80040928");
-extern u8 D_8006B3F4_h1820 asm("D_8006B3F4");
-extern Hd_h1820 *func_80041F6C_h1820(Nh_h1820 *) asm("func_80041F6C");
-extern void *func_80029B50_h1820(s32) asm("func_80029B50");
-extern Nh_h1820 *D_8006B490_h1820 asm("D_8006B490");
-extern void func_8003D370_h1820(Nh_h1820 *, s32) asm("func_8003D370");
-extern void func_8008EBEC_h1820(Hd_h1820 *) asm("func_8008EBEC");
-extern Hd_h1820 *func_8008ED38_h1820(Hd_h1820 *, s32, s32) asm("func_8008ED38");
-extern s32 func_800A80B8_h1820(Hd_h1820 *, s32) asm("func_800A80B8");
-extern Nh_h1820 *func_800420FC_h1820(s32, s32, s32) asm("func_800420FC");
-extern void func_8008EEC8_h1820(Hd_h1820 *) asm("func_8008EEC8");
-extern void func_8003D504_h1820(void *) asm("func_8003D504");
-static __inline__ s32 hsz_h1820(Hd_h1820 *o) { if (o->w4 & 8) { return ((Hd_h1820 *)((s32)o + o->w8))->w8 + o->w8 + 8; } return o->w8 + 8; }
-void func_80041820_h1820(Nh_h1820 *a) {
-    Nh_h1820 *l = 0;
-    Nh_h1820 *r = 0;
-    Nh_h1820 *p, *q, *t;
-    Hd_h1820 *o;
-    u8 k2;
-    s32 i, n, sz, len;
-    Nh_h1820 *e;
-    Hd_h1820 *o2;
-    s32 *op;
+static inline s32 timSize(TimHeader *tim) {
+    if (tim->flags & 8) {    /* with a palette */
+        return ((TimHeader *)((s32)tim + tim->size))->size + tim->size + 8;
+    }
+    return tim->size + 8;
+}
 
-    n = a->u.a.n;
-    op = &a->o[n - 1];
+/* What is at the end of a file and has gone to the video or sound memory is not needed any more: give its memory
+ * back. A ground is made from its data first. */
+void func_80041820(ResourceFile *file) {
+    Resource *first = 0;
+    Resource *ground = 0;
+    Resource *p, *copy, *old;
+    TimHeader *tim;
+    u8 type;
+    s32 i, n, unused, size;
+    Resource *made;
+    Model *model;
+    s32 *offset;
+
+    n = file->count;
+    offset = &file->offsets[n - 1];
     for (i = n; i != 0; i--) {
-        p = (Nh_h1820 *)(*op-- + (s32)a);
-        if (p->u.a.k == 0x12) {
-            r = func_8003D8F4_h1820(p->u.a.sz * 4 + 0xC, 1, 1);
-            memcpy_h1820(r, p, p->u.a.sz * 4 + 0xC);
+        p = (Resource *)(*offset-- + (s32)file);
+        if (bits(p).type == RES_GROUND_DATA) {
+            ground = func_8003D8F4(bits(p).size * 4 + sizeof(Resource), 1, 1);
+            memcpy(ground, p, bits(p).size * 4 + sizeof(Resource));
         }
-        if (p->u.a.k == 4 || p->u.a.k == 0x12 || p->u.a.k == 5) {
-            func_80040928_h1820(p);
-            l = p;
-            if (D_8006B3F4_h1820 != 0 && (k2 = l->u.a.k) == 4) {
-                o = func_80041F6C_h1820(l);
-                len = hsz_h1820(o) + 0xC;
-                q = func_80029B50_h1820(len);
-                memcpy_h1820(q, p, len);
-                t = D_8006B490_h1820;
-                D_8006B490_h1820 = q;
-                q->w0 = (s32)t;
-                if (q->u.b.pk == 0) {
-                    if (a != 0) {
-                        q->u.b.pk = a->u.b.k;
+        if (bits(p).type == RES_TIM || bits(p).type == RES_GROUND_DATA || bits(p).type == RES_WAVE) {
+            func_80040928(p);
+            first = p;
+            if (D_8006B3F4 != 0 && (type = bits(first).type) == RES_TIM) {
+                tim = func_80041F6C(first);
+                size = timSize(tim) + sizeof(Resource);
+                copy = func_80029B50(size);
+                memcpy(copy, p, size);
+                old = D_8006B490;
+                D_8006B490 = copy;
+                copy->next = old;
+                if (bits(copy).owner == 0) {
+                    if (file != 0) {
+                        bits(copy).owner = file->id;
                     } else {
-                        q->u.b.pk = 0;
+                        bits(copy).owner = 0;
                     }
                 }
             }
@@ -674,568 +612,522 @@ void func_80041820_h1820(Nh_h1820 *a) {
             break;
         }
     }
-    a->u.a.n = n;
-    if (l != 0) {
-        func_8003D370_h1820(a, (s32)l - (s32)a);
+    file->count = n;
+    if (first != 0) {
+        func_8003D370(file, (s32)first - (s32)file);
     }
-    if (r != 0) {
-        func_8008EBEC_h1820(func_80041F6C_h1820(r));
-        o2 = func_8008ED38_h1820(func_80041F6C_h1820(r), 0, 1);
-        e = func_800420FC_h1820(0x13, r->w4, func_800A80B8_h1820(o2, 0));
-        e->u.b.pk = a->u.b.k;
-        func_8008EEC8_h1820(o2);
-        func_8003D504_h1820(r);
+    if (ground != 0) {
+        func_8008EBEC(func_80041F6C(ground));
+        model = func_8008ED38(func_80041F6C(ground), 0, 1);
+        made = func_800420FC(RES_GROUND, ground->name, func_800A80B8(model, 0));
+        bits(made).owner = file->id;
+        func_8008EEC8(model);
+        func_8003D504(ground);
     }
 }
 
-typedef struct Set_h1AEC { struct Set_h1AEC *next; s32 x4; u32 id : 6; u32 n : 8; u32 r : 18; s32 off[1]; } Set_h1AEC;
-typedef struct Ent_h1AEC { struct Ent_h1AEC *next; s32 x4; u32 id : 8; u32 grp : 6; u32 r : 17; u32 on : 1; } Ent_h1AEC;
-extern Set_h1AEC *D_8006B4B0_h1AEC asm("D_8006B4B0");
-extern Ent_h1AEC *D_8006B490_h1AEC asm("D_8006B490");
-/* Link a set into the list, give it the first free id, and link its entries. */
-void func_80041AEC(Set_h1AEC *s) {
-    Set_h1AEC *p;
-    Ent_h1AEC *e;
+/* Put a file into the list, give it the first free number, and put what is in it into the list of resources. */
+void func_80041AEC(Resource *r) {
+#define file ((ResourceFile *)r)
+    ResourceFile *f;
+    Resource *p;
     s32 i, n;
-    s32 *off;
+    s32 *offset;
     s32 id = 1;
 
-    s->next = D_8006B4B0_h1AEC;
-    D_8006B4B0_h1AEC = s;
-    if (s->id == 0) {
+    file->next = D_8006B4B0;
+    D_8006B4B0 = file;
+    if (file->id == 0) {
     again:
-        for (p = D_8006B4B0_h1AEC; p != 0; p = p->next) {
-            if (id == p->id) {
+        for (f = D_8006B4B0; f != 0; f = f->next) {
+            if (id == f->id) {
                 id++;
                 goto again;
             }
         }
-        s->id = id;
+        file->id = id;
     }
-    off = s->off;
-    n = s->n;
+    offset = file->offsets;
+    n = file->count;
     for (i = 0; i != n; i++) {
-        e = (Ent_h1AEC *)(*off++ + (s32)s);
-        e->on = 0;
-        e->next = D_8006B490_h1AEC;
-        D_8006B490_h1AEC = e;
-        if (e->grp == 0) {
-            if (s != 0) {
-                e->grp = s->id;
+        p = (Resource *)(*offset++ + (s32)file);
+        bits(p).ready = 0;
+        p->next = D_8006B490;
+        D_8006B490 = p;
+        if (bits(p).owner == 0) {
+            if (file != 0) {
+                bits(p).owner = file->id;
             } else {
-                e->grp = 0;
+                bits(p).owner = 0;
             }
         }
     }
+#undef file
 }
 
-typedef struct Rs_h1C0C { struct Rs_h1C0C *next; s32 id; u32 type : 6, n : 8, r : 18; s32 ofs[1]; } Rs_h1C0C;
-typedef struct Tk_h1C0C { struct Tk_h1C0C *next; s32 id; u32 type : 6, b6 : 1, b7 : 1, grp : 6, r : 18; } Tk_h1C0C;
-extern Rs_h1C0C *D_8006B4B0_h1C0C asm("D_8006B4B0");
-extern Tk_h1C0C *D_8006B490_h1C0C asm("D_8006B490");
-extern s32 D_8006B480_h1C0C asm("D_8006B480");
-extern void func_80029DD8_h1C0C() asm("func_80029DD8");
-extern void func_80040928_h1C0C(Tk_h1C0C *) asm("func_80040928");
-extern s32 func_80041F6C_h1C0C(Tk_h1C0C *) asm("func_80041F6C");
-extern void func_8008EEC8_h1C0C(s32) asm("func_8008EEC8");
-extern void func_800A8048_h1C0C(s32) asm("func_800A8048");
-extern void func_80095578_h1C0C(s32) asm("func_80095578");
-extern void func_800421E8_h1C0C(Tk_h1C0C *) asm("func_800421E8");
-extern void func_80336EEC_h1C0C(Tk_h1C0C *) asm("func_80336EEC");
-extern void func_8003D504_h1C0C(Tk_h1C0C *) asm("func_8003D504");
-/* Close a resource file and drop everything that was loaded from it. */
-void func_80041C0C(Rs_h1C0C *p) {
-    Rs_h1C0C *c, *prev;
-    Tk_h1C0C *t;
-    s32 *q;
+/* Close a file and drop everything that was loaded or made from it. */
+void func_80041C0C(Resource *r) {
+#define file ((ResourceFile *)r)
+    ResourceFile *f, *prev;
+    Resource *p;
+    s32 *offset;
     s32 i, n;
 
     prev = 0;
-    c = D_8006B4B0_h1C0C;
-    while (c != 0) {
-        if (c == p) {
+    f = D_8006B4B0;
+    while (f != 0) {
+        if (f == file) {
             if (prev != 0) {
-                prev->next = p->next;
+                prev->next = file->next;
             } else {
-                D_8006B4B0_h1C0C = p->next;
+                D_8006B4B0 = file->next;
             }
             break;
         }
-        prev = c;
-        c = prev->next;
+        prev = f;
+        f = prev->next;
     }
-    if (c == 0) {
-        func_80029DD8_h1C0C("closeresource\n");
+    if (f == 0) {
+        func_80029DD8("closeresource\n");
         return;
     }
-    n = p->n;
-    q = p->ofs;
+    n = file->count;
+    offset = file->offsets;
     for (i = 0; i != n; i++) {
-        func_80040928_h1C0C((Tk_h1C0C *)(*q++ + (s32)p));
+        func_80040928((Resource *)(*offset++ + (s32)file));
     }
-    again:
-    for (t = D_8006B490_h1C0C; t != 0; t = t->next) {
-        if (t->grp == p->type) {
-            if (t->b7) {
-                switch (t->type) {
-                case 0xE:
-                    func_8008EEC8_h1C0C(func_80041F6C_h1C0C(t));
+again:
+    for (p = D_8006B490; p != 0; p = p->next) {
+        if (bits(p).owner == file->id) {
+            if (bits(p).pointer) {
+                switch (bits(p).type) {
+                case RES_MODEL:
+                    func_8008EEC8(func_80041F6C(p));
                     break;
-                case 0x13:
-                    func_800A8048_h1C0C(func_80041F6C_h1C0C(t));
+                case RES_GROUND:
+                    func_800A8048(func_80041F6C(p));
                     break;
-                case 0x14:
-                    func_80095578_h1C0C(func_80041F6C_h1C0C(t));
-                    if (t->id == 0x30746361) {
-                        D_8006B480_h1C0C = 0;
+                case RES_ACTOR:
+                    func_80095578(func_80041F6C(p));
+                    if (p->name == NAME_ACT0) {
+                        D_8006B480 = 0;
                     }
                     break;
                 }
-                func_800421E8_h1C0C(t);
+                func_800421E8(p);
             } else {
-                func_80040928_h1C0C(t);
-                if (!t->b6) {
-                    if ((u32)t > 0x80200000) {
-                        func_80336EEC_h1C0C(t);
+                func_80040928(p);
+                if (!bits(p).inFile) {
+                    if ((u32)p > 0x80200000) {
+                        func_80336EEC(p);
                     } else {
-                        func_8003D504_h1C0C(t);
+                        func_8003D504(p);
                     }
                 }
             }
             goto again;
         }
     }
-    p->type = 0;
+    file->id = 0;
+#undef file
 }
 
-s32 func_80041E2C(u8 arg0) {
-    switch (arg0) {
-    case 3:
+/* As copyType. */
+s32 func_80041E2C(u8 type) {
+    switch (type) {
+    case RES_SHAPE:
         return 0x23;
-    case 1:
+    case RES_FILE:
         return 0x22;
-    case 18:
+    case RES_GROUND_DATA:
         return 0x21;
-    case 25:
+    case RES_MOTIONS:
         return 0x1B;
-    case 26:
+    case RES_ACTOR_SCRIPTS:
         return 0x1C;
-    case 2:
+    case RES_MODEL_DATA:
         return 0x1D;
-    case 11:
+    case RES_ACTOR_DATA:
         return 0x1E;
-    case 22:
+    case RES_SOUNDS:
         return 0x1F;
-    case 5:
+    case RES_WAVE:
         return 0x20;
     }
     return 0;
 }
 
-void func_80041EAC(s32 *arg0, s32 arg1) {
-    arg0[1] = arg1;
+/* Give it another name. */
+void func_80041EAC(Resource *r, u32 name) {
+    r->name = name;
 }
 
-void func_80041EB4(Unk8006B490 *arg0, Unk8006B490 *arg1) {
-    Unk8006B490 *head = D_8006B490;
-    u32 flags = arg0->unk8;
-    D_8006B490 = arg0;
-    arg0->next = head;
+/* Put it into the list, as one of the file. */
+void func_80041EB4(Resource *r, Resource *file) {
+    Resource *first = D_8006B490;
+    u32 flags = r->flags;
+
+    D_8006B490 = r;
+    r->next = first;
     if (((flags >> 8) & 0x3F) == 0) {
-        if (arg1 != NULL) {
-            arg0->unk8 = (flags & ~0x3F00) | ((arg1->unk8 & 0x3F) << 8);
+        if (file != 0) {
+            r->flags = (flags & ~0x3F00) | (idOf(file) << 8);
         } else {
-            arg0->unk8 = flags & ~0x3F00;
+            r->flags = flags & ~0x3F00;
         }
     }
 }
 
-Unk8006B490 *func_80041F0C(u32 arg0, s32 arg1) {
-    Unk8006B490 *n;
-    for (n = D_8006B490; n != NULL; n = n->next) {
-        if ((n->unk8 & 0x3F) == arg0 && (arg1 == 0 || n->unk4 == arg1)) {
-            return n;
+/* Find a resource by type and name; name 0: any. */
+Resource *func_80041F0C(u32 type, u32 name) {
+    Resource *r;
+
+    for (r = D_8006B490; r != 0; r = r->next) {
+        if (typeOf(r) == type && (name == 0 || r->name == name)) {
+            return r;
         }
     }
-    return NULL;
+    return 0;
 }
 
-typedef struct {
-    u8 pad0[8];
-    u8 unk8;
-    u8 pad9[3];
-    s32 unkC;
-} Unk80041F6C;
-void *func_80041F6C(Unk80041F6C *arg0) {
-    if (!(arg0->unk8 >> 7)) {
-        return &arg0->unkC;
+/* Its data. */
+void *func_80041F6C(Resource *r) {
+    if (!(*(u8 *)&r->flags >> 7)) {
+        return r + 1;
     }
-    return (void *)arg0->unkC;
+    return *(void **)(r + 1);
 }
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    u32 lo : 6;
-    u32 b6 : 1;
-    u32 b7 : 1;
-    u32 mid : 6;
-    u32 f14 : 17;
-    u32 top : 1;
-} Bf41F94;
-void func_80041F94(Bf41F94 *arg0) {
-    arg0->unk4 = 0x30;
-    arg0->f14 = 3;
-    arg0->lo = 7;
-    arg0->b6 = 0;
-    arg0->b7 = 0;
+/* Start values for a new one. */
+void func_80041F94(Resource *r) {
+    r->name = '0';
+    bits(r).size = 3;
+    bits(r).type = RES_BIN;
+    bits(r).inFile = 0;
+    bits(r).pointer = 0;
 }
 
-void DrawSync(s32);
-void func_80041820(s32);
-void func_80041FD4(s32 arg0) {
+void func_80041FD4(Resource *file) {
     DrawSync(0);
-    func_80041820(arg0);
+    func_80041820((ResourceFile *)file);
 }
 
-void func_80040DD0(Unk8006B490 *);
-void func_80042004(Unk8006B490 *arg0) {
-    Unk8006B490 *n;
-    for (n = D_8006B490; n != NULL; n = n->next) {
-        if (((n->unk8 >> 8) & 0x3F) == (arg0->unk8 & 0x3F)) {
-            func_80040DD0(n);
+/* Give everything from the file to the parts of the program that need it. */
+void func_80042004(Resource *file) {
+    Resource *r;
+
+    for (r = D_8006B490; r != 0; r = r->next) {
+        if (ownerOf(r) == idOf(file)) {
+            func_80040DD0(r);
         }
     }
 }
 
-void func_8004206C(s32 *arg0) {
-    arg0[2] |= 0x80000000;
+void func_8004206C(Resource *r) {
+    r->flags |= 0x80000000;
 }
 
-extern s32 D_8006B494_t asm("D_8006B494");
-void func_80042080(s32 arg0) {
-    D_8006B494_t = arg0;
+void func_80042080(void (*func)(Resource *)) {
+    D_8006B494 = func;
 }
 
-Unk8006B490 *func_8004208C(Unk8006B490 *arg0, u32 arg1, s32 arg2) {
-    if (arg0 != NULL) {
-        arg0 = arg0->next;
+/* The next one after prev; 0: the first. */
+Resource *func_8004208C(Resource *prev, u32 type, u32 name) {
+    if (prev != 0) {
+        prev = prev->next;
     } else {
-        arg0 = D_8006B490;
+        prev = D_8006B490;
     }
-    for (; arg0 != NULL; arg0 = arg0->next) {
-        if ((arg0->unk8 & 0x3F) == arg1 && (arg2 == 0 || arg0->unk4 == arg2)) {
-            return arg0;
+    for (; prev != 0; prev = prev->next) {
+        if (typeOf(prev) == type && (name == 0 || prev->name == name)) {
+            return prev;
         }
     }
-    return NULL;
-}
-
-typedef struct Obj800420FC {
-    struct Obj800420FC *next;
-    s32 unk4;
-    u32 id : 6;
-    u32 f6 : 1;
-    u32 f7 : 1;
-    u32 parent : 6;
-    u32 cnt : 17;
-    u32 top : 1;
-    s32 unkC;
-} Obj800420FC;
-extern u8 D_8006B3E0;
-s32 func_8003D8F4(s32, s32, s32);
-void func_8003F884(void *, s32);
-
-Obj800420FC *func_800420FC(s32 id, s32 a1, s32 a2) {
-    Obj800420FC *o = (Obj800420FC *)func_8003D8F4(0x10, D_8006B3E0, 1);
-    u32 flags;
-    func_8003F884(o, 0x10);
-    o->unk4 = 0x30;
-    o->cnt = 3;
-    o->id = 7;
-    o->f6 = 0;
-    o->f7 = 0;
-    o->unk4 = a1;
-    o->unkC = a2;
-    o->id = id;
-    o->f7 = 1;
-    o->next = (Obj800420FC *)D_8006B490;
-    D_8006B490 = (Unk8006B490 *)o;
-    flags = ((u32 *)o)[2];
-    if (o->parent == 0) {
-        ((u32 *)o)[2] = flags & ~0x3F00;
-    }
-    return o;
-}
-
-void f_40928_t(s32) asm("func_80040928");
-void f_3D504_u(s32) asm("func_8003D504");
-void func_800421E8(s32 arg0) {
-    f_40928_t(arg0);
-    f_3D504_u(arg0);
-}
-
-void func_800413F8(Unk8006B490 *);
-void func_80042214(Unk8006B490 *arg0) {
-    Unk8006B490 *n;
-    for (n = D_8006B490; n != NULL; n = n->next) {
-        if (((n->unk8 >> 8) & 0x3F) == (arg0->unk8 & 0x3F)) {
-            func_800413F8(n);
-        }
-    }
-}
-
-Unk8006B490 *func_8004227C(u32 arg0, s32 arg1, u32 arg2) {
-    Unk8006B490 *n;
-    for (n = D_8006B490; n != NULL; n = n->next) {
-        u32 f = n->unk8;
-        if ((f & 0x3F) == arg0 && (arg1 == 0 || (n->unk4 == arg1 && ((f >> 8) & 0x3F) == arg2))) {
-            return n;
-        }
-    }
-    return NULL;
-}
-
-Unk8006B490 *func_800422E8(Unk8006B490 *arg0, u32 arg1, s32 arg2, u32 arg3) {
-    Unk8006B490 *n;
-    if (arg0 != NULL) {
-        n = arg0->next;
-    } else {
-        n = D_8006B490;
-    }
-    for (; n != NULL; n = n->next) {
-        u32 f = n->unk8;
-        if (((f >> 8) & 0x3F) == arg3 && (f & 0x3F) == arg1 && (arg2 == 0 || n->unk4 == arg2)) {
-            return n;
-        }
-    }
-    return NULL;
+    return 0;
 }
 
 typedef struct {
-    void *next;
-    s32 tag;
-    u32 flags;
-} Node80042364;
-extern Node80042364 D_80086FD0[5];
-extern Unk8006B490 *D_8006B4B0;
-void func_8003F884(void *, s32);
+    Resource r;
+    void *data;
+} PointerResource;
 
+/* Make a resource for something that is in the memory already. */
+Resource *func_800420FC(u32 type, u32 name, void *data) {
+    PointerResource *o = func_8003D8F4(sizeof(PointerResource), D_8006B3E0, 1);
+    u32 flags;
+
+    func_8003F884(o, sizeof(PointerResource));
+    o->r.name = '0';
+    bits(&o->r).size = 3;
+    bits(&o->r).type = RES_BIN;
+    bits(&o->r).inFile = 0;
+    bits(&o->r).pointer = 0;
+    o->r.name = name;
+    o->data = data;
+    bits(&o->r).type = type;
+    bits(&o->r).pointer = 1;
+    o->r.next = D_8006B490;
+    D_8006B490 = &o->r;
+    flags = o->r.flags;
+    if (bits(&o->r).owner == 0) {
+        o->r.flags = flags & ~0x3F00;
+    }
+    return &o->r;
+}
+
+/* Free one that func_800420FC has made. */
+void func_800421E8(Resource *r) {
+    func_80040928(r);
+    func_8003D504(r);
+}
+
+/* func_800413F8 for everything from the file. */
+void func_80042214(Resource *file) {
+    Resource *r;
+
+    for (r = D_8006B490; r != 0; r = r->next) {
+        if (ownerOf(r) == idOf(file)) {
+            func_800413F8(r);
+        }
+    }
+}
+
+/* Find one of a file. */
+Resource *func_8004227C(u32 type, u32 name, u32 owner) {
+    Resource *r;
+
+    for (r = D_8006B490; r != 0; r = r->next) {
+        u32 flags = r->flags;
+
+        /* bug: without a name the owner is not looked at */
+        if ((flags & 0x3F) == type && (name == 0 || (r->name == name && ((flags >> 8) & 0x3F) == owner))) {
+            return r;
+        }
+    }
+    return 0;
+}
+
+Resource *func_800422E8(Resource *prev, u32 type, u32 name, u32 owner) {
+    Resource *r;
+
+    if (prev != 0) {
+        r = prev->next;
+    } else {
+        r = D_8006B490;
+    }
+    for (; r != 0; r = r->next) {
+        u32 flags = r->flags;
+
+        if (((flags >> 8) & 0x3F) == owner && (flags & 0x3F) == type && (name == 0 || r->name == name)) {
+            return r;
+        }
+    }
+    return 0;
+}
+
+/* Start with empty lists and the resources that are only a name. */
 void func_80042364(void) {
     s32 i;
-    Node80042364 *p = D_80086FD0;
-    D_8006B490 = NULL;
-    D_8006B4B0 = NULL;
-    for (i = 0; i != 5; i++, p++) {
-        func_8003F884(p, 12);
-        p->flags = (p->flags & ~0x3F) | 0xF;
+    Resource *r = D_80086FD0;
+
+    D_8006B490 = 0;
+    D_8006B4B0 = 0;
+    for (i = 0; i != 5; i++, r++) {
+        func_8003F884(r, sizeof(Resource));
+        r->flags = (r->flags & ~0x3F) | RES_BUILTIN;
         switch (i) {
         case 0:
-            p->tag = 0x656E696C;
+            r->name = 0x656E696C; /* "line" */
             break;
         case 1:
-            p->tag = 0x74616C66;
+            r->name = 0x74616C66; /* "flat" */
             break;
         case 2:
-            p->tag = 0x306E7573;
+            r->name = 0x306E7573; /* "sun0" */
             break;
         case 3:
-            p->tag = 0x7467696C;
-            p->flags = (p->flags & ~0x3F) | 0x11;
+            r->name = 0x7467696C; /* "ligt" */
+            r->flags = (r->flags & ~0x3F) | RES_LIGHT;
             break;
         case 4:
-            p->tag = 0x6F726373;
+            r->name = 0x6F726373; /* "scro" */
             break;
         }
-        func_80041EB4((Unk8006B490 *)p, NULL);
+        func_80041EB4(r, 0);
     }
 }
 
-typedef struct Bf247C {
-    struct Bf247C *next;
-    s32 unk4;
-    u32 lo : 8;
-    u32 b8 : 6;
-    u32 hi : 18;
-} Bf247C;
-extern Bf247C *D_8006B490_b asm("D_8006B490");
-void func_8004247C(Bf247C *arg0, s32 arg1) {
-    Bf247C *head = D_8006B490_b;
-    D_8006B490_b = arg0;
-    arg0->next = head;
-    arg0->b8 = arg1;
+void func_8004247C(Resource *r, s32 owner) {
+    Resource *first = D_8006B490;
+
+    D_8006B490 = r;
+    r->next = first;
+    bits(r).owner = owner;
 }
 
-typedef struct S424AC { struct S424AC *next; s32 unk4; u32 b0 : 6; u32 b6 : 1; u32 b7 : 1; u32 b8 : 6; u32 b14 : 17; u32 b31 : 1; s32 unkC; } S424AC;
-extern S424AC *D_8006B490_z6 asm("D_8006B490");
-void f_3F884_z6(void *, s32) asm("func_8003F884");
-void func_800424AC(S424AC *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    f_3F884_z6(arg0, 0x10);
-    arg0->unkC = arg3;
-    arg0->b14 = 3;
-    arg0->b0 = 7;
-    arg0->b6 = 0;
-    arg0->b7 = 0;
-    arg0->unk4 = 0x30;
-    arg0->b0 = arg1;
-    arg0->b7 = 1;
-    arg0->unk4 = arg2;
-    arg0->next = D_8006B490_z6;
-    D_8006B490_z6 = arg0;
-    if (arg0->b8 == 0) {
-        arg0->b8 = 0;
+/* As func_800420FC, in memory that is there already. */
+void func_800424AC(Resource *r, u32 type, u32 name, void *data) {
+    func_8003F884(r, sizeof(PointerResource));
+    ((PointerResource *)r)->data = data;
+    bits(r).size = 3;
+    bits(r).type = RES_BIN;
+    bits(r).inFile = 0;
+    bits(r).pointer = 0;
+    r->name = '0';
+    bits(r).type = type;
+    bits(r).pointer = 1;
+    r->name = name;
+    r->next = D_8006B490;
+    D_8006B490 = r;
+    if (bits(r).owner == 0) {
+        bits(r).owner = 0;
     }
 }
 
-typedef struct { u16 x, y; u8 u, v; u16 clut; u8 w, h; u16 fl; } En_h257C;
-typedef struct { u8 b0, b1, b2, len; s32 col; s16 x, y; u8 u, v; u16 clut; s16 w, h; } Sp_h257C;
-typedef struct { u8 b0, b1, b2, len; s32 col; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 p1; s16 x3, y3; u8 u3, v3; u16 p2; } Ft_h257C;
-typedef struct { u16 h0, h2; u8 p[8]; u16 o[1]; } Tb_h257C;
-extern void func_8004257C_h257C(s16, s16, Tb_h257C *, s32, void *, s32, s32) asm("func_8004257C");
-extern u8 *D_1F800014_h257C asm("D_1F800014");
-extern void AddPrim_h257C(void *, void *) asm("AddPrim");
-extern void SetDrawTPage_h257C(void *, s32, s32, s32) asm("SetDrawTPage");
-#define CODE(p) ((u8 *)(p))[7]
-void func_8004257C_h257C(s16 x, s16 y, Tb_h257C *t, s32 n, void *ot, s32 semi, s32 col) {
-    s32 i, cnt, abr;
-    u32 o, w1, c1;
-    u8 *q;
-    En_h257C *e;
+/* Draw picture n, from 1 on, of a shape file. blend: 0: none, else 1 + the way to do it. */
+void func_8004257C(s16 x, s16 y, void *file, s32 n, void *ot, s32 blend, s32 color) {
+#define shapes ((ShapeFile *)file)
+    s32 i, count, abr;
+    u32 size, uv;
+    Shape *shape;
+    ShapePart *part;
 
-    abr = (semi - 1) & 3;
-    if (t->h2 >= n) {
+    abr = (blend - 1) & 3;
+    if (shapes->count >= n) {
         n--;
         if (n != -1) {
             i = 0;
-            q = (u8 *)(t->o[n] + (s32)t);
-            cnt = *(u16 *)q;
-            e = (En_h257C *)(q + 4);
-            if (1) {
-                for (; i != cnt; i++, e++) {
-                    if ((e->fl >> 11) & 1) {
-                        Sp_h257C *s = (Sp_h257C *)D_1F800014_h257C;
-                        D_1F800014_h257C += sizeof(Sp_h257C);
-                        s->col = col;
-                        s->len = 4;
-                        CODE(s) = 0x64;
-                        if (semi) {
-                            CODE(s) = 0x66;
+            shape = (Shape *)(shapes->offsets[n] + (s32)shapes);
+            count = shape->count;
+            part = shape->parts;
+            if (1) { /* FAKE */
+                for (; i != count; i++, part++) {
+                    if ((part->tpage >> 11) & 1) {
+                        SPRT *s = (SPRT *)D_1F800014;
+
+                        D_1F800014 += sizeof(SPRT);
+                        *(s32 *)&s->r0 = color;
+                        setlen(s, 4);
+                        s->code = 0x64;
+                        if (blend) {
+                            s->code = 0x66;
                         }
-                        s->x = x + e->x;
-                        s->y = y + e->y;
-                        s->w = e->w;
-                        s->h = e->h;
-                        s->u = e->u;
-                        s->v = e->v;
-                        s->clut = e->clut;
-                        AddPrim_h257C(ot, s);
-                        if ((e->fl >> 11) & 1) {
-                            void *d = D_1F800014_h257C;
-                            D_1F800014_h257C += 8;
-                            SetDrawTPage_h257C(d, 0, 0, (e->fl & 0xFF) | (abr << 5));
-                            AddPrim_h257C(ot, d);
+                        s->x0 = x + part->x;
+                        s->y0 = y + part->y;
+                        s->w = part->w;
+                        s->h = part->h;
+                        s->u0 = part->u;
+                        s->v0 = part->v;
+                        s->clut = part->clut;
+                        AddPrim(ot, s);
+                        if ((part->tpage >> 11) & 1) {
+                            DR_TPAGE *d = (DR_TPAGE *)D_1F800014;
+
+                            D_1F800014 += sizeof(DR_TPAGE);
+                            SetDrawTPage(d, 0, 0, (part->tpage & 0xFF) | (abr << 5));
+                            AddPrim(ot, d);
                         }
                     } else {
-                        Ft_h257C *p = (Ft_h257C *)D_1F800014_h257C;
-                        D_1F800014_h257C += sizeof(Ft_h257C);
-                        p->col = col;
-                        *(u32 *)&p->u0 = *(u32 *)&e->u;
-                        w1 = *(u32 *)&e->w;
- c1 = *(u16 *)&e->u;
- w1 &= 0xFFFF00FF;
- w1 |= abr << 21;
- c1 += w1;
- *(u32 *)&p->u1 = c1;
-                        p->u2 = e->u;
-                        p->v2 = e->v + e->h;
-                        p->u3 = e->u + e->w;
-                        p->v3 = e->v + e->h;
-                        p->len = 9;
-                        CODE(p) = 0x2C;
-                        if (semi) {
-                            CODE(p) = 0x2E;
+                        POLY_FT4 *p = (POLY_FT4 *)D_1F800014;
+
+                        D_1F800014 += sizeof(POLY_FT4);
+                        *(s32 *)&p->r0 = color;
+                        *(u32 *)&p->u0 = *(u32 *)&part->u;
+                        size = *(u32 *)&part->w;
+                        uv = *(u16 *)&part->u;
+                        size &= 0xFFFF00FF;
+                        size |= abr << 21;
+                        uv += size;
+                        *(u32 *)&p->u1 = uv;
+                        p->u2 = part->u;
+                        p->v2 = part->v + part->h;
+                        p->u3 = part->u + part->w;
+                        p->v3 = part->v + part->h;
+                        setlen(p, 9);
+                        p->code = 0x2C;
+                        if (blend) {
+                            p->code = 0x2E;
                         }
-                        if ((e->fl >> 9) & 1) {
-                            p->x1 = p->x3 = x + e->x;
-                            p->x0 = p->x2 = x + e->x + e->w;
+                        if ((part->tpage >> 9) & 1) {
+                            p->x1 = p->x3 = x + part->x;
+                            p->x0 = p->x2 = x + part->x + part->w;
                             p->u1--;
                             p->u3--;
                             p->u0--;
                             p->u2--;
                         } else {
-                            p->x0 = p->x2 = x + e->x;
-                            p->x1 = p->x3 = x + e->x + e->w;
+                            p->x0 = p->x2 = x + part->x;
+                            p->x1 = p->x3 = x + part->x + part->w;
                         }
-                        if ((e->fl >> 10) & 1) {
-                            p->y2 = p->y3 = y + e->y;
-                            p->y0 = p->y1 = y + e->y + e->h;
+                        if ((part->tpage >> 10) & 1) {
+                            p->y2 = p->y3 = y + part->y;
+                            p->y0 = p->y1 = y + part->y + part->h;
                             p->v2--;
                             p->v3--;
                             p->v0--;
                             p->v1--;
                         } else {
-                            p->y0 = p->y1 = y + e->y;
-                            p->y2 = p->y3 = y + e->y + e->h;
+                            p->y0 = p->y1 = y + part->y;
+                            p->y2 = p->y3 = y + part->y + part->h;
                         }
-                        AddPrim_h257C(ot, p);
+                        AddPrim(ot, p);
                     }
                 }
             }
         }
     }
+#undef shapes
 }
 
-void f_4257C_a(s32, s32, void *, s32, s32, s32, s32) asm("func_8004257C");
-void func_80042928(s16 arg0, s16 arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    f_4257C_a(arg0, arg1, func_80041F6C(arg2), arg3, arg4, arg5, arg6);
+void func_80042928(s16 x, s16 y, Resource *font, s32 n, void *ot, s32 blend, s32 color) {
+    func_8004257C(x, y, func_80041F6C(font), n, ot, blend, color);
 }
 
-typedef struct { u16 h0; u16 cnt; u16 pad[4]; u16 offs[1]; } S429B4;
-s32 func_800429B4(void *arg0, s32 arg1) {
-    S429B4 *p = func_80041F6C(arg0);
-    if (arg1 <= p->cnt) {
-        arg1--;
-        if (arg1 != -1) {
-            return p->offs[arg1] + (s32)p;
+/* Address of picture n. */
+s32 func_800429B4(Resource *font, s32 n) {
+    ShapeFile *shapes = func_80041F6C(font);
+
+    if (n <= shapes->count) {
+        n--;
+        if (n != -1) {
+            return shapes->offsets[n] + (s32)shapes;
         }
     }
 }
 
-typedef struct { u8 u, v; u8 p[4]; u16 h6; u8 p1[4]; } Sp_h2A10;
-typedef struct { u16 n; u8 p[6]; Sp_h2A10 e[1]; } Fr_h2A10;
-typedef struct { u16 h0, n; u8 b4, b5, b6, b7; u8 p[4]; u16 ofs[1]; } Ss_h2A10;
-/* Move every sprite's UV to where its texture page was loaded, once. */
-void func_80042A10(Ss_h2A10 *s)
-{
-  s32 i;
-  s32 j;
-  s32 x;
-  Fr_h2A10 *f;
-  Sp_h2A10 *e;
-  if (s->n & 0x8000)
-  {
-    s->n &= 0x7FFF;
-    for (i = 0; i != s->n; i++)
-    {
-      f = (Fr_h2A10 *) (s->ofs[i] + ((s32) s));
-      for (j = 0; j != f->n; j++)
-      {
-        e = f->e;
-        if ((e[j].h6 >> 7) & 3)
-        {
-          x = (s->b4 & 0x3F) * 2;
-        }
-        else
-        {
-          x = (s->b4 & 0x3F) * 4;
-        }
-        e[j].v += s->b6;
-        e[j].u += x;
-      }
+/* FAKE: a ShapePart from its third field to the second of the next one; only this gives the right code. */
+typedef struct {
+    u8 u, v;
+    u16 clut;
+    u8 w, h;
+    u16 tpage;
+    s16 nextX, nextY;
+} MovedPart;
 
+/* Move the parts of all pictures to where the texture is, once. */
+void func_80042A10(ShapeFile *shapes) {
+    s32 i;
+    s32 j;
+    s32 x;
+    Shape *shape;
+    MovedPart *part;
+
+    if (shapes->count & 0x8000) {
+        shapes->count &= 0x7FFF;
+        for (i = 0; i != shapes->count; i++) {
+            shape = (Shape *)(shapes->offsets[i] + (s32)shapes);
+            for (j = 0; j != shape->count; j++) {
+                part = (MovedPart *)&shape->parts[0].u;
+                if ((part[j].tpage >> 7) & 3) {
+                    x = (shapes->x & 0x3F) * 2;
+                } else {
+                    x = (shapes->x & 0x3F) * 4;
+                }
+                part[j].v += shapes->y;
+                part[j].u += x;
+            }
+        }
     }
-
-  }
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", func_80042AE0);
@@ -1246,7 +1138,7 @@ void func_80042B10(void *sp) {
     __asm__ volatile("addu $sp, %0, $zero\n\taddu $fp, $sp, $zero" : : "r"(sp));
 }
 
-/* 4 KB of nops ending in a return: likely a reserved patch area. */
+/* Empties the instruction cache: it is as large as that, see func_8003FA64. func_80033588 uses it as memory. */
 void func_80042B20(void) {
     __asm__ volatile ("nop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop");
 }

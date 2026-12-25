@@ -157,7 +157,60 @@ void func_8003C304(s32 r, s32 g, s32 b);           /* set D_8006B308 */
 void func_8003C988(s32 near, s32 far, s32 h);      /* set the fog */
 void func_8003C9C8(s32 r, s32 g, s32 b);           /* its color */
 void func_8003F9D8(s32 x, s32 y, s32 frames);      /* shake the picture */
-void func_80040DD0(Resource *);
+/* The flags of a Resource. */
+typedef struct {
+    u32 type : 6;
+    u32 inFile : 1;          /* its memory belongs to a file */
+    u32 pointer : 1;         /* the word after it points to the data; else the data comes there */
+    u32 owner : 6;           /* number of the file it came from */
+    u32 size : 17;           /* of the data, in words */
+    u32 ready : 1;           /* func_80040DD0 has seen it */
+} ResourceFlags;
+
+/* Types. The first eleven have these names in the developers' effect editor. */
+enum ResourceType {
+    RES_NULL, RES_FILE, RES_MODEL_DATA, RES_SHAPE, RES_TIM, RES_WAVE, RES_SE, RES_BIN, RES_LTD, RES_CTD,
+    RES_GENERATOR,           /* "generater" */
+    RES_ACTOR_DATA,
+    RES_CAMERA,
+    RES_MODEL = 0xE,         /* made from RES_MODEL_DATA */
+    RES_BUILTIN,             /* only a name, see func_80038554 */
+    RES_SCRIPT,              /* of an effect */
+    RES_LIGHT,
+    RES_GROUND_DATA,
+    RES_GROUND,              /* made from it */
+    RES_ACTOR,               /* made from RES_ACTOR_DATA */
+    RES_SOUNDS = 0x16,
+    RES_PATH = 0x18,
+    RES_MOTIONS,             /* for everybody in the battle, or (names tech, tec1 to tec5) for one character */
+    RES_ACTOR_SCRIPTS,
+    RES_COPY,                /* 0x1B to 0x23: copies for the developers' tools, see func_80041E2C */
+    RES_BACK_COLOR = 0x24    /* for func_8003C304 */
+};
+
+/* RES_SHAPE: a file with pictures; each has some parts. */
+typedef struct {
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+    u8 w, h;
+    u16 tpage;        /* bits 9 and 10: turned around, left and right, up and down; 11: draw it as a SPRT */
+} ShapePart;
+typedef struct {
+    u16 count, h2;
+    ShapePart parts[1];
+} Shape;
+typedef struct {
+    u16 h0;
+    u16 count;        /* 0x8000: the parts do not know yet where the texture is */
+    u8 x, b5, y, b7;  /* there: x in 16 pixels, y in 1 */
+    u8 pad8[4];
+    u16 offsets[1];
+} ShapeFile;
+
+void func_80040DD0(Resource *);  /* it is loaded: give it to the part of the program that needs it */
+Resource *func_800420FC(u32 type, u32 name, void *data);   /* make a resource */
+void func_800421E8(Resource *);  /* free it */
 
 extern void *func_80042AE0;      /* where programs 1 to 7 are loaded: a word in the code */
 extern s32 D_80042AE4;

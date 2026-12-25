@@ -226,12 +226,12 @@ void func_801EE178(void) {
 
 /* The font whose name is at this place of the list; the result is the caller's D_800DA620. */
 void func_801EE2F4(u8 ofs) {
-    s32 h;
+    Resource *h;
 
-    h = (s32)func_80041F0C(3, D_801F4D9C[ofs] + (D_801F4D9C[ofs + 1] << 8)
+    h = func_80041F0C(3, D_801F4D9C[ofs] + (D_801F4D9C[ofs + 1] << 8)
                                 + (D_801F4D9C[ofs + 2] << 16) + (D_801F4D9C[ofs + 3] << 24));
     D_800DA620 = h;
-    func_80041F6C((Resource *)h);
+    func_80041F6C(h);
 }
 #define findFont(ofs) ((s32(*)(s32))func_801EE2F4)(ofs)   /* it returns what func_80041F6C has left in $v0 */
 
@@ -268,7 +268,7 @@ void func_801EE364(void) {
     D_800DAE08[17] = findFont(3 * 4);
     D_800DAE08[18] = findFont(42 * 4);
     for (i = 0; i < 47; i++) {
-        D_800DA620 = D_800DAB08[i] = (s32)func_80041F0C(3, D_801F4D9C[i * 4] + (D_801F4D9C[i * 4 + 1] << 8) + (D_801F4D9C[i * 4 + 2] << 16) + (D_801F4D9C[i * 4 + 3] << 24));
+        D_800DA620 = D_800DAB08[i] = func_80041F0C(3, D_801F4D9C[i * 4] + (D_801F4D9C[i * 4 + 1] << 8) + (D_801F4D9C[i * 4 + 2] << 16) + (D_801F4D9C[i * 4 + 3] << 24));
     }
     D_800DA611 = 1;
 }
@@ -1157,7 +1157,7 @@ void func_801F0CEC(void) {
         }
         if (f) {
             func_8003DB78(D_80355D94);
-            D_800DA6D8[i] = (s32)func_8003D8F4(0x10, 0, 3);
+            D_800DA6D8[i] = func_8003D8F4(0x10, 0, 3);
         }
     }
     f = 1;

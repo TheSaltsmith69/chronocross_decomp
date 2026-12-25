@@ -2072,7 +2072,6 @@ extern void *D_8006B25C[];            /* what draws a particle: by the type of t
 extern s16 D_8006B2C0;                /* the voice for the last sound, a bit */
 extern VECTOR D_8007EDA0;             /* where the last one started */
 void ScaleMatrixL(MATRIX *m, VECTOR *v);
-Resource *func_800420FC(u32 type, u32 name, void *data);   /* make a resource */
 void func_8003B258(ParticleGen *);
 s32 func_8003C8CC(Wave *, ParticleGen *);
 void func_800395D4(ParticleEx *);
@@ -4045,23 +4044,6 @@ void func_800399FC(Particle *o) {
 #define gteDpcs() __asm__ volatile ("nop; nop; dpcs")
 #define gteStrgb(r0) { ASM_REG(12, r0); ASM_M("swc2 $22, 0($12)"); }
 
-/* A file with pictures (what the developers called shapes); each has some parts. */
-typedef struct {
-    s16 x, y;
-    u8 u, v;
-    u16 clut;
-    u8 w, h;
-    u16 tpage;        /* bits 9 and 10: turned around, left and right, up and down */
-} ShapePart;
-typedef struct {
-    u16 count, h2;
-    ShapePart parts[1];
-} Shape;
-typedef struct {
-    u16 h0, count;
-    u8 pad4[8];
-    u16 offsets[1];
-} ShapeFile;
 extern SVECTOR D_8006B3A0[4];
 
 /* Draw picture n, from 1 on. 0: there is none with that number. */
@@ -4219,9 +4201,6 @@ typedef struct {
     u8 script[4];
 } NewGen;
 typedef struct {
-    u32 type : 6, b6 : 1, b7 : 1, owner : 6, r14 : 17, b31 : 1;
-} ResourceFlags;
-typedef struct {
     Resource *next;
     u32 name;
     ResourceFlags flags;
@@ -4286,9 +4265,9 @@ GenResource *func_8003A1F8(Resource *from, s32 owner) {
     n = r->data;
     r->flags.type = ((ResourceFlags *)&from->flags)->type;
     r->flags.owner = ((ResourceFlags *)&from->flags)->owner;
-    r->flags.b7 = 1;
+    r->flags.pointer = 1;
     r->name = 0x6F646173; /* "sado" */
-    r->flags.b31 = 0;
+    r->flags.ready = 0;
     func_80041EB4((Resource *)r, 0);
     n->start = g->start;
     n->length = g->length;
@@ -4962,8 +4941,6 @@ void func_8003C138(Resource *r) {
     turnOff(g);
     eachParticle(g, endSoon)
 }
-
-void func_800421E8(Resource *);       /* free it */
 
 /* End a particle. */
 void func_8003C22C(void *task) {

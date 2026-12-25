@@ -555,7 +555,7 @@ Resource *func_8004208C(Resource *prev, u32 type, u32 name);
 void func_80042214(Resource *);
 Resource *func_8004227C(u32 type, u32 name, u32 owner);
 Resource *func_800422E8(Resource *prev, u32 type, u32 name, u32 owner);
-void func_8004257C(s32, s32, void *, s32, s32, s32, s32);
+void func_8004257C(s16 x, s16 y, void *shapes, s32 n, void *ot, s32 blend, s32 color);
 void func_80043B30(Particle *);
 s32 func_80044924(s32 file);                   /* size of a file */
 s32 func_80044DD4(void);

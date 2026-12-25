@@ -1969,7 +1969,7 @@ void func_800201C4(u16 *images, SVECTOR *pos, u32 *ot, u32 color) {
         for (i = 0; i < n; i++) {
             SetRotMatrix(D_8007ED6C);
             SetTransMatrix(D_8007ED6C);
-            func_8004257C((s16)(x >> 12), (s16)(y >> 12), images, i + 1, (s32)(ot + 1), 2, 0x808080);
+            func_8004257C((s16)(x >> 12), (s16)(y >> 12), images, i + 1, ot + 1, 2, 0x808080);
             x += stepX;
             y += stepY;
         }

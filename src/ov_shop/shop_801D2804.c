@@ -3954,7 +3954,7 @@ void func_801DDA04(s32 x, s32 y, u8 *s, void *ot, s32 col) {
             if (*s != '0') {
                 d = *s - '0';
             }
-            func_8004257C((s16)x, (s16)y, D_801DFE30[0], d + 9, (s32)ot, 0, col);
+            func_8004257C(x, y, D_801DFE30[0], d + 9, ot, 0, col);
         }
     }
 }
@@ -3986,7 +3986,7 @@ void func_801DDB60(s32 x, s32 y, u8 *s, s32 col, void *ot) {
                 } else {
                     glyph = *s - '0';
                 }
-                func_8004257C((s16)x, (s16)y, D_801DFE30[0], glyph + 0x15, (s32)ot, 0, col);
+                func_8004257C(x, y, D_801DFE30[0], glyph + 0x15, ot, 0, col);
             }
             s++;
             c = *s;
@@ -4049,7 +4049,7 @@ void func_801DDEA4(s32 x, s32 y, void *parts, s32 n, void *ot, s32 a5, s32 col) 
     c = (u8 *)&col;
     c[1] = (c[1] * D_801DFDFC) / 128;
     c[2] = (c[2] * D_801DFDFC) / 128;
-    func_8004257C((s16)x, (s16)y, parts, n, (s32)ot, a5, col);
+    func_8004257C(x, y, parts, n, ot, a5, col);
 }
 
 /* Draw the cursor; lit: it glows. */

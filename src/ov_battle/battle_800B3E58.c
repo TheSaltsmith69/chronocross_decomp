@@ -2915,10 +2915,10 @@ void func_800BC274(s32 x, s32 y, s32 w, s32 h) {
 
 /* Use font i / 4. */
 void func_800BC368(u8 i) {
-    s32 v = D_800DAB08[i >> 2];
+    Resource *font = D_800DAB08[i >> 2];
 
-    D_800DA620 = v;
-    func_80041F6C((Resource *)v);
+    D_800DA620 = font;
+    func_80041F6C(font);
 }
 
 /* Draw sprite n of the font: ... */

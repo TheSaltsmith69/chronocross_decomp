@@ -194,12 +194,12 @@ void func_801EADE0(u8 ofs) {
 
 /* Draw sprite arg2 of the font that is set. */
 void func_801EAE50(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    func_80042928(arg0, arg1, (s32)D_8006EB1C, arg2, D_80086FB4->ot, arg3, arg4);
+    func_80042928(arg0, arg1, D_8006EB1C, arg2, D_80086FB4->ot, arg3, arg4);
 }
 
 /* The same with the usual color. */
 void func_801EAEA8(s16 arg0, s16 arg1, s32 arg2) {
-    func_80042928(arg0, arg1, (s32)D_8006EB1C, arg2, D_80086FB4->ot, 0, 0x80808080);
+    func_80042928(arg0, arg1, D_8006EB1C, arg2, D_80086FB4->ot, 0, 0x80808080);
 }
 
 /* Is bit n set? */

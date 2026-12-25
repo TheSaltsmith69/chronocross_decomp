@@ -56,10 +56,6 @@ typedef struct { s32 w0, w4, w8, wC; } PadRecord;
 #define NAME_MAIN 0x6E69616D
 
 /* Types of resources. */
-#define RES_GENERATOR 10
-#define RES_SCRIPT    0x10
-#define RES_LIGHT     0x11
-#define RES_SOUNDS    0x16
 
 extern u8 D_8006AF2C;                 /* the semaphore has just become free */
 extern s32 D_8006AF34;                /* the semaphore: for how many things the battle waits */

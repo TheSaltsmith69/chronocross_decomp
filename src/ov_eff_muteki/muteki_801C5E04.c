@@ -127,7 +127,7 @@ void func_801C60C0(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
         for (i = 0; i < n; i++) {
             SetRotMatrix(D_8007ED6C);
             SetTransMatrix(D_8007ED6C);
-            func_8004257C((s16)(x >> 12), (s16)(y >> 12), e, i + 1, (s32)ot + 4, 2, 0x808080);
+            func_8004257C((s16)(x >> 12), (s16)(y >> 12), e, i + 1, ot + 1, 2, 0x808080);
             x += sx;
             y += sy;
         }

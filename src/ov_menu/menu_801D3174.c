@@ -1410,7 +1410,7 @@ void func_801D61CC(s32 x, s32 y, u8 *s, void *ot, s32 col) {
             if (*s != '0') {
                 d = *s - '0';
             }
-            func_8004257C((s16)x, (s16)y, D_801F4000[0], d + 9, (s32)ot, 0, col);
+            func_8004257C(x, y, D_801F4000[0], d + 9, ot, 0, col);
         }
     }
 }
@@ -1442,7 +1442,7 @@ void func_801D6328(s32 x, s32 y, u8 *s, s32 col, void *ot) {
                 } else {
                     glyph = *s - '0';
                 }
-                func_8004257C((s16)x, (s16)y, D_801F4000[0], glyph + 0x15, (s32)ot, 0, col);
+                func_8004257C(x, y, D_801F4000[0], glyph + 0x15, ot, 0, col);
             }
             s++;
             c = *s;
@@ -1467,7 +1467,7 @@ void func_801D64B8(s32 x, s32 y, u8 *s, s32 unused, s32 col) {
     while (*s != 0) {
         if (*s >= '0' && *s <= '9') {
             g = (FontLetter *)(D_800E6908->letters[*s - 0x29] + (s32)D_800E6908);
-            func_8004257C((s16)(x + n + 4), (s16)y, D_800E6908, *s - 0x28, (s32)(D_8007EE0C + 5), 0, col);
+            func_8004257C((s16)(x + n + 4), y, D_800E6908, *s - 0x28, D_8007EE0C + 5, 0, col);
             t = n + 2;
             n = t + (g->x + g->w);
         }
@@ -1565,7 +1565,7 @@ void func_801D68BC(s32 x, s32 y, void *parts, s32 n, void *ot, s32 a5, s32 col) 
     c = (u8 *)&col;
     c[1] = c[1] * D_801F40D4 / 128;
     c[2] = c[2] * D_801F40D4 / 128;
-    func_8004257C((s16)x, (s16)y, parts, n, (s32)ot, a5, col);
+    func_8004257C(x, y, parts, n, ot, a5, col);
 }
 
 /* An arrow pointing right; its red goes up and down while it is lit. */

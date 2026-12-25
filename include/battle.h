@@ -374,7 +374,7 @@ void func_8002E2EC(s32, s32, s32, s32, s32);
 void func_8002E430(s32, s32, s32, s32, s32);
 u8 func_80032A08(s32);
 void func_80033074(s32);
-void func_80042928(s16 x, s16 y, s32 font, s32 n, void *ot, s32, s32 color);   /* draw a sprite of a font */
+void func_80042928(s16 x, s16 y, Resource *font, s32 n, void *ot, s32 blend, s32 color);   /* draw a sprite of a font */
 void func_8004A18C(u16 sound, s32 volume, s32, s32);
 extern Actor *D_800723B4;
 extern Actor *D_800723BC;
@@ -383,9 +383,9 @@ s32 func_80019690(s32 a, s32 b);             /* a random number from a to b */
 void func_8002B34C(void);
 void func_80033588(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);
 void *func_8003D704(void *, s32);
-void func_80040928(s32);
-void func_800424AC(s32, s32, s32 name, Model *);
-s32 func_800429B4(s32, s32);
+void func_80040928(Resource *);        /* take it out of the list */
+void func_800424AC(Resource *, u32 type, u32 name, void *data);   /* make one here */
+s32 func_800429B4(Resource *font, s32 n);
 void func_8008F378(Model *, s32 x, s32 y);
 void func_8008F554(Model *);
 Model *func_8009552C(void *model, Actor *, void *);
@@ -587,7 +587,7 @@ extern u32 D_800D9DC8[4];                    /* colors of the four lines of the 
 extern u16 D_800DDBA8;                       /* place in the grid */
 extern u8 D_800DDC96;                        /* who acts */
 extern u8 D_800DAA50;
-extern s32 D_800DAB08[];                     /* fonts */
+extern Resource *D_800DAB08[];                     /* fonts */
 extern u8 D_800DABD8[];                      /* windows: 0: none, 1: opens or closes, 2: open */
 extern BattleWindow D_800DAC50[5];           /* 3, 4: for text */
 extern TextWindow D_800DAA58[2];
@@ -688,7 +688,7 @@ extern u8 D_8006EBB0[];
 extern s32 D_8006EBB8;
 extern struct Unk76698 { u8 pad0[0x176]; s16 h176; } D_80076698;
 extern ScriptFile *D_800DDB5C;
-extern s32 D_800DADF8;                       /* a font */
+extern Resource *D_800DADF8;                       /* a font */
 extern u8 D_800DDFA4[];                      /* places in the grids of the partners */
 extern u8 D_800DDFA7;
 extern u8 D_800DDC94;
@@ -713,8 +713,8 @@ extern u8 D_800DDD30;
 extern u8 D_800DA5F0;
 extern u8 D_800DA612[3];                     /* the characters of the party, 0xFF: none */
 extern BattleAction D_800DA61C;
-extern s32 D_800DA620;                       /* the font */
-extern s32 D_800DA6D8[];
+extern Resource *D_800DA620;                       /* the font */
+extern Resource *D_800DA6D8[];
 extern s16 D_800DA6EE;
 extern u8 D_800DA6F0;                        /* how many fighters, ... */
 extern u8 D_800DA718[10];                    /* ... and which */
