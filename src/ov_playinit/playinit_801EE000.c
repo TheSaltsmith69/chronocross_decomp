@@ -2,7 +2,7 @@
 
 /* Start of a New Game+: what the new game takes over from the finished one. */
 
-extern u8 D_801EE4F8[];           /* items that are not taken over */
+extern u8 gNotTakenOver[];           /* items that are not taken over */
 
 /* The item in place a0 of the old list, or -1. */
 s32 newGamePlusItem(s32 a0) {
@@ -13,7 +13,7 @@ s32 newGamePlusItem(s32 a0) {
         return -1;
     }
     for (i = 0; i < 11; i++) {
-        if (D_801EE4F8[i] == v) {
+        if (gNotTakenOver[i] == v) {
             return -1;
         }
     }
@@ -99,7 +99,7 @@ void newGamePlusStart(void) {
         for (i = 0; i < 0x10; i++) {
             gSave.h2310[i + 0x1F0] |= gOldSave->h2310[i + 0x1F0];
         }
-        D_800E581E = 2;
+        gScriptVar3F = 2;
         gSave.h2310[0x3F] = 2;
         memFree(gOldSave);
         gSave.w2710[1] |= 0x30000000; /* Relief Charm, Time Shifter */

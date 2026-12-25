@@ -2,8 +2,8 @@
 
 /* Memory card, and what a saved game consists of. */
 
-extern char D_801F3110[];         /* "*" */
-extern char D_801F3114[];         /* "bu%d%d:%s" */
+extern char gCardAllFiles[];         /* "*" */
+extern char gCardPathFormat[];         /* "bu%d%d:%s" */
 
 /* An entry of file 0x7D. */
 typedef struct {
@@ -14,10 +14,10 @@ typedef struct {
 
 /* Forget the events of the hardware. */
 void cardEventsClear(void) {
-    TestEvent(D_801F4B80);
-    TestEvent(D_801F4B84);
-    TestEvent(D_801F4B88);
-    TestEvent(D_801F4B8C);
+    TestEvent(gCardHwDone);
+    TestEvent(gCardHwError);
+    TestEvent(gCardHwTimeout);
+    TestEvent(gCardHwNew);
 }
 
 /* Is the operation done? a = 0: wait for it. b: which operation it was, c: its result (CardResult). It works like
@@ -28,10 +28,10 @@ s32 cardSync(s32 a, s32 *b, s32 *c) {
 
 loop:
     {
-        if (D_801F3CA8 == 0) {
+        if (gCardStep == 0) {
             return 0;
         }
-        if (D_801F3CA8 == 1) {
+        if (gCardStep == 1) {
             s32 t = cardEventGet();
             r = 1;
             switch (t) {
@@ -54,7 +54,7 @@ loop:
                 cardEventWait();
                 break;
             }
-        } else if (D_801F3CA8 == 2) {
+        } else if (gCardStep == 2) {
             s32 t = cardEventGet();
             r = 1;
             switch (t) {
@@ -74,7 +74,7 @@ loop:
                 k = 2;
                 break;
             }
-        } else if (D_801F3CA8 == 3) {
+        } else if (gCardStep == 3) {
             s32 t = cardEventGet();
             r = 1;
             switch (t) {
@@ -94,7 +94,7 @@ loop:
                 k = 2;
                 break;
             }
-        } else if (D_801F3CA8 == 4) {
+        } else if (gCardStep == 4) {
             s32 t = cardEventGet();
             r = 1;
             switch (t) {
@@ -119,14 +119,14 @@ loop:
             *c = k;
         }
         if (b != 0) {
-            *b = D_801F3CA8;
+            *b = gCardStep;
         }
     }
     if (a == 0 && r == 0) {
         goto loop;
     }
     if (r != 0) {
-        D_801F3CA8 = 0;
+        gCardStep = 0;
     }
     return r;
 }
@@ -135,7 +135,7 @@ loop:
 s32 cardExist(s32 a) {
     s32 r;
 
-    if (D_801F3CA8 != 0) {
+    if (gCardStep != 0) {
         return 0;
     }
 
@@ -143,7 +143,7 @@ s32 cardExist(s32 a) {
 
     r = _card_info(a);
     if (r != 0) {
-        do { D_801F3CA8 = 1; } while (0);
+        do { gCardStep = 1; } while (0);
     }
     return r;
 }
@@ -152,12 +152,12 @@ s32 cardExist(s32 a) {
 s32 cardAccept(s32 a) {
     s32 r;
     s32 k;
-    if (D_801F3CA8 != 0) return 0;
+    if (gCardStep != 0) return 0;
     k = 2;
     cardEventsForget();
     do { r = _card_load(a); } while (0);
     if (r != 0) {
-        do { D_801F3CA8 = k; } while (0);
+        do { gCardStep = k; } while (0);
     }
     return r;
 }
@@ -167,11 +167,11 @@ s32 cardGetFiles(s32 port, char *name, DIRENTRY *d, s32 *count) {
     char buf[0x88];
     s32 i, n;
 
-    if (D_801F3CA8 != 0) {
+    if (gCardStep != 0) {
         return -1;
     }
     formatText(buf, "bu%d%d:", (port >> 4) & 0xF, port & 0xF);
-    strcat(buf, D_801F3110);
+    strcat(buf, gCardAllFiles);
     n = 0;
     for (i = 2; i != -1; i--) {
         if (firstfile(buf, d) == d) {
@@ -194,21 +194,21 @@ s32 cardWriteFile(s32 port, char *name, void *buf, s32 offset, s32 size) {
     s32 fd;
     s32 ret;
 
-    if (D_801F3CA8 != 0) {
+    if (gCardStep != 0) {
         return -1;
     }
-    formatText(path, D_801F3114, (port >> 4) & 0xF, port & 0xF, name);
-    D_801F4668 = 0;
+    formatText(path, gCardPathFormat, (port >> 4) & 0xF, port & 0xF, name);
+    gCardOpenFile = 0;
     fd = open(path, 0x8002);
     if (fd != -1) {
         lseek(fd, offset, 0);
-        D_801F4668 = fd;
+        gCardOpenFile = fd;
         cardEventsForget();
         cardEventsClear();
         ret = write(fd, buf, size);
         if (ret != -1) {
             ret = 0;
-            D_801F3CA8 = 4;
+            gCardStep = 4;
         }
     } else {
         ret = -1;
@@ -223,21 +223,21 @@ s32 cardReadFile(s32 port, char *name, void *buf, s32 offset, s32 size) {
     s32 fd;
     s32 ret;
 
-    if (D_801F3CA8 != 0) {
+    if (gCardStep != 0) {
         return -1;
     }
-    formatText(path, D_801F3114, (port >> 4) & 0xF, port & 0xF, name);
-    D_801F4668 = 0;
+    formatText(path, gCardPathFormat, (port >> 4) & 0xF, port & 0xF, name);
+    gCardOpenFile = 0;
     fd = open(path, 0x8001);
     if (fd != -1) {
         lseek(fd, offset, 0);
-        D_801F4668 = fd;
+        gCardOpenFile = fd;
         cardEventsForget();
         cardEventsClear();
         ret = read(fd, buf, size);
         if (ret != -1) {
             ret = 0;
-            D_801F3CA8 = 3;
+            gCardStep = 3;
         }
     } else {
         ret = -1;
@@ -247,10 +247,10 @@ s32 cardReadFile(s32 port, char *name, void *buf, s32 offset, s32 size) {
 
 /* Close the open file. */
 void cardClose(void) {
-    if (D_801F4668 != 0) {
-        close(D_801F4668);
+    if (gCardOpenFile != 0) {
+        close(gCardOpenFile);
     }
-    D_801F4668 = 0;
+    gCardOpenFile = 0;
 }
 
 /* Create a file. */
@@ -258,7 +258,7 @@ s32 cardCreateFile(s32 port, char *name, s32 blocks) {
     char buf[0x20];
     s32 fd;
 
-    formatText(buf, D_801F3114, (port >> 4) & 0xF, port & 0xF, name);
+    formatText(buf, gCardPathFormat, (port >> 4) & 0xF, port & 0xF, name);
     fd = open(buf, (blocks << 16) | 0x200);
     if (fd == -1) {
         return -1;
@@ -267,9 +267,9 @@ s32 cardCreateFile(s32 port, char *name, s32 blocks) {
     return 0;
 }
 
-INCLUDE_RODATA("asm/ov_menu/nonmatchings/menu_801EEC00", D_801F3110);
+INCLUDE_RODATA("asm/ov_menu/nonmatchings/menu_801EEC00", gCardAllFiles);
 
-INCLUDE_RODATA("asm/ov_menu/nonmatchings/menu_801EEC00", D_801F3114);
+INCLUDE_RODATA("asm/ov_menu/nonmatchings/menu_801EEC00", gCardPathFormat);
 
 /* Memory card event handler: op is the running operation, ev the event that arrived. */
 void cardHandle(s32 op, s32 ev) {
@@ -277,20 +277,20 @@ void cardHandle(s32 op, s32 ev) {
 
     switch (op) {
     case 1:
-        D_801F3CA4 = 0;
+        gCardBusyWith = 0;
         switch ((CardResult)ev) {
         case CARD_OK:
-            D_801F44E0 = 0;
+            gCardHeaderFile = 0;
             gCardStates[gCard] |= 1;
-            D_801F3CC4 = 0;
+            gCardFailures = 0;
             break;
         case CARD_TIMEOUT:
             gCardStates[gCard] = 0;
-            D_801F3CC4++;
+            gCardFailures++;
             break;
         case CARD_ERROR:
             gCardStates[gCard] = 0;
-            D_801F3CC4++;
+            gCardFailures++;
             break;
         case CARD_NEW:
             gCardStates[gCard] = 1;
@@ -304,7 +304,7 @@ void cardHandle(s32 op, s32 ev) {
             if (gCardStates[gCard] & 2) {
                 gCardStates[gCard] |= 4;
             }
-            D_801F44E0 = 0;
+            gCardHeaderFile = 0;
             break;
         case CARD_TIMEOUT:
             gCardStates[gCard] = 0;
@@ -316,77 +316,77 @@ void cardHandle(s32 op, s32 ev) {
             gCardStates[gCard] |= 8;
             break;
         }
-        D_801F3CA4 = 0;
+        gCardBusyWith = 0;
         break;
     case 3:
         cardClose();
         if ((u32)ev < 4) {
             if (ev == 0) {
-                D_801F3CB8 = 10;
-                if (D_801F3CCC) {
+                gCardTriesLeft = 10;
+                if (gCardLoadsGame) {
                     saveUnpack();
                     saveFree();
-                    D_801F3CCC = 0;
+                    gCardLoadsGame = 0;
                 }
-                *(CardSector *)&D_801F44E4[D_801F44E0] = *(CardSector *)&D_801F44E8;
-                D_801F3CA4 = 0;
-                D_801F44E0++;
+                *(CardSector *)&gCardHeaders[gCardHeaderFile] = *(CardSector *)&gCardHeader;
+                gCardBusyWith = 0;
+                gCardHeaderFile++;
                 break;
             }
         }
-        if (D_801F3CB8 != 0 && D_801F3CCC != 0) {
-            cardReadFile(gCard << 4, D_801F46A0, gCardData, 0, 0x2000);
-            D_801F3CB8--;
+        if (gCardTriesLeft != 0 && gCardLoadsGame != 0) {
+            cardReadFile(gCard << 4, gCardFileName, gCardData, 0, 0x2000);
+            gCardTriesLeft--;
         } else {
             saveFree();
-            D_801F44E0 = 0;
-            D_801F3CCC = 0;
-            D_801F3CA4 = 0;
+            gCardHeaderFile = 0;
+            gCardLoadsGame = 0;
+            gCardBusyWith = 0;
             gCardStates[gCard] = 0;
         }
         break;
     case 4:
         if (ev == 0) {
             cardClose();
-            if (D_801F3CC8 < 2) {
-                D_801F3CB8 = 10;
-                if (D_801F4B90 < 0x1E00) {
-                    D_801F44CC = 0x200;
+            if (gCardWriteStep < 2) {
+                gCardTriesLeft = 10;
+                if (gCardWritten < 0x1E00) {
+                    gCardPartSize = 0x200;
                 } else {
-                    D_801F44CC = 0x80;
+                    gCardPartSize = 0x80;
                 }
-                cardWriteFile(gCard << 4, D_801F46A0, &((s32 *)gCardData)[D_801F4B90 / 4], D_801F4B90 + 0x180, D_801F44CC);
-                D_801F4B94 = D_801F4B90;
-                D_801F4B90 += D_801F44CC;
-                if (D_801F4B90 > 0x1E00) {
-                    D_801F3CC8 = 2;
+                cardWriteFile(gCard << 4, gCardFileName, &((s32 *)gCardData)[gCardWritten / 4], gCardWritten + 0x180, gCardPartSize);
+                gCardWrittenBefore = gCardWritten;
+                gCardWritten += gCardPartSize;
+                if (gCardWritten > 0x1E00) {
+                    gCardWriteStep = 2;
                 } else {
-                    D_801F3CC8 = 1;
+                    gCardWriteStep = 1;
                 }
             } else {
-                D_801F3CA4 = 0;
-                D_801F3CAC = 0;
+                gCardBusyWith = 0;
+                gCardError = 0;
                 gCardStates[gCard] = 0;
                 saveFree();
-                D_801F3CC8 = 0;
+                gCardWriteStep = 0;
             }
         } else {
             cardClose();
-            if (D_801F3CB8 != 0) {
-                D_801F3CB8--;
-                if (D_801F3CC8 > 0) {
+            if (gCardTriesLeft != 0) {
+                gCardTriesLeft--;
+                if (gCardWriteStep > 0) {
                     for (i = 9; i != -1; i--) {
-                        if (cardWriteFile(gCard << 4, D_801F46A0, &((s32 *)gCardData)[D_801F4B94 / 4], D_801F4B94 + 0x180, D_801F44CC) == 0) break;
+                        if (cardWriteFile(gCard << 4, gCardFileName, &((s32 *)gCardData)[gCardWrittenBefore / 4], gCardWrittenBefore + 0x180, gCardPartSize) == 0) break;
                     }
                 } else {
                     for (i = 9; i != -1; i--) {
-                        if (cardWriteFile(gCard << 4, D_801F46A0, &D_801F44E8, 0, 0x180) != 0) break;
+                        if (cardWriteFile(gCard << 4, gCardFileName, &gCardHeader, 0, 0x180) != 0) break;
                     }
                 }
                 if (i != 0) break;
             }
-            D_801F3CAC = 3;
-            D_801F3CA4 = 0;
+            gCardError = 3;
+            gCardBusyWith = 0;
             saveFree();
         }
         break;
@@ -402,31 +402,31 @@ void cardStart(void) {
 
     D_8006B43F = 0;
     for (i = 14; i >= 0; i--) {
-        D_801F46D0[i][0].name[0] = 0;
+        gCardFiles[i][0].name[0] = 0;
     }
     gCardStates[1] = 0;
-    D_801F3CA4 = 0;
+    gCardBusyWith = 0;
     gCard = 0;
-    D_801F44E0 = 0;
+    gCardHeaderFile = 0;
     gCardStates[0] = 0;
-    D_801F3D30 = 0;
+    gCardEventsForgotten = 0;
     EnterCriticalSection();
-    D_801F468C = OpenEvent(SwCARD, EvSpIOE, EvMdINTR, cardEventDone);
-    D_801F4690 = OpenEvent(SwCARD, EvSpERROR, EvMdINTR, cardEventError);
-    D_801F4694 = OpenEvent(SwCARD, EvSpTIMOUT, EvMdINTR, cardEventTimeout);
-    D_801F4698 = OpenEvent(SwCARD, EvSpNEW, EvMdINTR, cardEventNew);
-    D_801F4B80 = OpenEvent(HwCARD, EvSpIOE, EvMdNOINTR, 0);
-    D_801F4B84 = OpenEvent(HwCARD, EvSpERROR, EvMdNOINTR, 0);
-    D_801F4B88 = OpenEvent(HwCARD, EvSpTIMOUT, EvMdNOINTR, 0);
-    D_801F4B8C = OpenEvent(HwCARD, EvSpNEW, EvMdNOINTR, 0);
-    EnableEvent(D_801F468C);
-    EnableEvent(D_801F4690);
-    EnableEvent(D_801F4694);
-    EnableEvent(D_801F4698);
-    EnableEvent(D_801F4B80);
-    EnableEvent(D_801F4B84);
-    EnableEvent(D_801F4B88);
-    EnableEvent(D_801F4B8C);
+    gCardSwDone = OpenEvent(SwCARD, EvSpIOE, EvMdINTR, cardEventDone);
+    gCardSwError = OpenEvent(SwCARD, EvSpERROR, EvMdINTR, cardEventError);
+    gCardSwTimeout = OpenEvent(SwCARD, EvSpTIMOUT, EvMdINTR, cardEventTimeout);
+    gCardSwNew = OpenEvent(SwCARD, EvSpNEW, EvMdINTR, cardEventNew);
+    gCardHwDone = OpenEvent(HwCARD, EvSpIOE, EvMdNOINTR, 0);
+    gCardHwError = OpenEvent(HwCARD, EvSpERROR, EvMdNOINTR, 0);
+    gCardHwTimeout = OpenEvent(HwCARD, EvSpTIMOUT, EvMdNOINTR, 0);
+    gCardHwNew = OpenEvent(HwCARD, EvSpNEW, EvMdNOINTR, 0);
+    EnableEvent(gCardSwDone);
+    EnableEvent(gCardSwError);
+    EnableEvent(gCardSwTimeout);
+    EnableEvent(gCardSwNew);
+    EnableEvent(gCardHwDone);
+    EnableEvent(gCardHwError);
+    EnableEvent(gCardHwTimeout);
+    EnableEvent(gCardHwNew);
     ExitCriticalSection();
     cardEventsForget();
 }
@@ -434,29 +434,29 @@ void cardStart(void) {
 /* Stop using the memory cards. */
 void cardStop(void) {
     EnterCriticalSection();
-    CloseEvent(D_801F468C);
-    CloseEvent(D_801F4690);
-    CloseEvent(D_801F4694);
-    CloseEvent(D_801F4698);
-    CloseEvent(D_801F4B80);
-    CloseEvent(D_801F4B84);
-    CloseEvent(D_801F4B88);
-    CloseEvent(D_801F4B8C);
+    CloseEvent(gCardSwDone);
+    CloseEvent(gCardSwError);
+    CloseEvent(gCardSwTimeout);
+    CloseEvent(gCardSwNew);
+    CloseEvent(gCardHwDone);
+    CloseEvent(gCardHwError);
+    CloseEvent(gCardHwTimeout);
+    CloseEvent(gCardHwNew);
     ExitCriticalSection();
     D_8006B43F = 1;
 }
 
 /* Ask whether the card is there. */
 void cardCheck(void) {
-    if ((D_801F3CA4 == 0) && (cardExist(gCard * 0x10) != 0)) {
-        D_801F3CA4 = 7;
+    if ((gCardBusyWith == 0) && (cardExist(gCard * 0x10) != 0)) {
+        gCardBusyWith = 7;
     }
 }
 
 /* Read the file table of a card that is there. */
 void cardReadTable(void) {
-    if (D_801F3CA4 == 0 && (gCardStates[gCard] & 1) && !(gCardStates[gCard] & 4) && cardAccept(gCard << 4)) {
-        D_801F3CA4 = 1;
+    if (gCardBusyWith == 0 && (gCardStates[gCard] & 1) && !(gCardStates[gCard] & 4) && cardAccept(gCard << 4)) {
+        gCardBusyWith = 1;
     }
 }
 
@@ -468,20 +468,20 @@ void cardListFiles(void) {
     s32 i = 0;
     s32 j;
 
-    if (D_801F3CA4 == 0 && (gCardStates[gCard] & 4) && !(gCardStates[gCard] & 0x10)) {
-        D_801F4680[gCard] = 0;
-        cardGetFiles(gCard << 4, D_801F3110, b, &n);
-        D_801F4680[gCard] = n;
-        for (; i < D_801F4680[gCard]; i++) {
-            D_801F46D0[i][gCard] = b[i];
+    if (gCardBusyWith == 0 && (gCardStates[gCard] & 4) && !(gCardStates[gCard] & 0x10)) {
+        gCardFileCounts[gCard] = 0;
+        cardGetFiles(gCard << 4, gCardAllFiles, b, &n);
+        gCardFileCounts[gCard] = n;
+        for (; i < gCardFileCounts[gCard]; i++) {
+            gCardFiles[i][gCard] = b[i];
         }
-        formatText(s, "%2d", D_801F4680[gCard]);
-        D_801F46C8[gCard] = 0;
-        for (i = 0; i < D_801F4680[gCard]; i++) {
-            s32 m = D_801F46D0[i][gCard].size / 8192;
+        formatText(s, "%2d", gCardFileCounts[gCard]);
+        gCardBlocksUsed[gCard] = 0;
+        for (i = 0; i < gCardFileCounts[gCard]; i++) {
+            s32 m = gCardFiles[i][gCard].size / 8192;
             for (j = 0; j < m; j++) {
-                D_801F4B98[D_801F46C8[gCard]][gCard] = i;
-                D_801F46C8[gCard]++;
+                gCardFileOfBlock[gCardBlocksUsed[gCard]][gCard] = i;
+                gCardBlocksUsed[gCard]++;
             }
         }
         gCardStates[gCard] |= 0x10;
@@ -492,34 +492,34 @@ void cardListFiles(void) {
 void cardReadHeader(void) {
     s32 v = gCardStates[gCard];
 
-    if (!(v & 0x20) && D_801F3CA4 == 0 && (v & 0x10)) {
+    if (!(v & 0x20) && gCardBusyWith == 0 && (v & 0x10)) {
 loop:
         {
-            if (D_801F44E0 >= 0xF) {
-                D_801F44E0 = 0;
-                D_801F3CA4 = 0;
+            if (gCardHeaderFile >= 0xF) {
+                gCardHeaderFile = 0;
+                gCardBusyWith = 0;
                 gCardStates[gCard] |= 0x20;
                 return;
             }
-            if (cardReadFile(gCard << 4, D_801F46D0[D_801F44E0][gCard].name, &D_801F44E8, 0, 0x80) != 0) {
-                D_801F44E0++;
+            if (cardReadFile(gCard << 4, gCardFiles[gCardHeaderFile][gCard].name, &gCardHeader, 0, 0x80) != 0) {
+                gCardHeaderFile++;
                 goto loop;
             }
-            D_801F3CA4 = 4;
+            gCardBusyWith = 4;
         }
     }
 }
 
 /* Load file a. */
 void saveLoad(s32 a) {
-    D_801F3C94 = 0;
-    if (D_801F3CA4 == 0 && (gCardStates[gCard] & 0x10)) {
+    gCardLoadResult = 0;
+    if (gCardBusyWith == 0 && (gCardStates[gCard] & 0x10)) {
         gCardData = memAlloc(0x2000, 0, 6);
-        D_801F3CB8 = 3;
-        D_801F3CCC = 1;
-        strcpy(D_801F46A0, D_801F46D0[a][gCard].name);
-        cardReadFile(gCard << 4, D_801F46D0[a][gCard].name, gCardData, 0, 0x2000);
-        D_801F3CA4 = 6;
+        gCardTriesLeft = 3;
+        gCardLoadsGame = 1;
+        strcpy(gCardFileName, gCardFiles[a][gCard].name);
+        cardReadFile(gCard << 4, gCardFiles[a][gCard].name, gCardData, 0, 0x2000);
+        gCardBusyWith = 6;
     }
 }
 
@@ -531,30 +531,30 @@ void saveWrite(s32 a, s32 b) {
     s32 r;
     Resource *res;
 
-    if (D_801F3CA4 == 0 && (gCardStates[gCard] & 0x10)) {
-        strcpy(D_801F46A0, "BASLUSP01041");
-        strcat(D_801F46A0, "USCHRO\0"); /* FAKE: the \0 keeps gcc from sharing cardBlockIsOurs's "USCHRO" */
+    if (gCardBusyWith == 0 && (gCardStates[gCard] & 0x10)) {
+        strcpy(gCardFileName, "BASLUSP01041");
+        strcat(gCardFileName, "USCHRO\0"); /* FAKE: the \0 keeps gcc from sharing cardBlockIsOurs's "USCHRO" */
         formatText(buf, "%02d", a);
-        strcat(D_801F46A0, buf);
-        D_801F44E8.magic = 0x4353;
-        D_801F44E8.type = 0x11;
-        D_801F44E8.blocks = 1;
-        strcpy(D_801F44E8.title, "\202\142\202\147\202\161\202\156\202\155\202\156\201\100\202\142\202\161\202\156\202\162\202\162\201\100");
-        strcat(D_801F44E8.title, D_801F3CD4[a]);
-        D_801F44E8.title[30] = 0;
-        D_801F44E8.title[31] = 0;
-        memset(D_801F44E8.info20, 0, 0xC);
-        memset(D_801F44E8.pad56, 0, 0xA);
-        D_801F44E8.h50 = 1;
-        D_801F44E8.id[0] = 'C';
-        D_801F44E8.id[1] = 'R';
-        D_801F44E8.id[2] = 'D';
-        D_801F44E8.id[3] = '0';
+        strcat(gCardFileName, buf);
+        gCardHeader.magic = 0x4353;
+        gCardHeader.type = 0x11;
+        gCardHeader.blocks = 1;
+        strcpy(gCardHeader.title, "\202\142\202\147\202\161\202\156\202\155\202\156\201\100\202\142\202\161\202\156\202\162\202\162\201\100");
+        strcat(gCardHeader.title, gCardNumbersSjis[a]);
+        gCardHeader.title[30] = 0;
+        gCardHeader.title[31] = 0;
+        memset(gCardHeader.info20, 0, 0xC);
+        memset(gCardHeader.pad56, 0, 0xA);
+        gCardHeader.h50 = 1;
+        gCardHeader.id[0] = 'C';
+        gCardHeader.id[1] = 'R';
+        gCardHeader.id[2] = 'D';
+        gCardHeader.id[3] = '0';
         res = resourceFind(7, 0x7762 + (((a + 1) / 10 + '0') << 16) + (((a + 1) % 10 + '0') << 24));
         if (res != 0) {
-            memcpy(&D_801F44E8.image, resourceData(res), 0x80);
+            memcpy(&gCardHeader.image, resourceData(res), 0x80);
         }
-        bitsBegin(D_801F44E8.info);
+        bitsBegin(gCardHeader.info);
         for (i = 0; i < 12; i++) {
             bitsWrite(gSave.names[0].b[i], 8);
         }
@@ -566,25 +566,25 @@ void saveWrite(s32 a, s32 b) {
         bitsWrite((s16)gSave.h30AC < 100 ? (s16)gSave.h30AC : 99, 8);
         bitsWrite(gSave.h2310[0], 0x10);
         bitsWrite(gSave.h2310[0x3F], 2);
-        bitsEnd(D_801F44E8.info);
-        cardReadFileIcon(a, D_801F44E8.icon, D_801F44E8.clut);
+        bitsEnd(gCardHeader.info);
+        cardReadFileIcon(a, gCardHeader.icon, gCardHeader.clut);
         if (b == 0) {
             i = 3;
             do {
-                r = cardCreateFile(gCard * 16, D_801F46A0, 1);
+                r = cardCreateFile(gCard * 16, gCardFileName, 1);
                 if (r == 0) {
                     break;
                 }
                 if (r == 2) {
                     i--;
                 } else if (r == 7) {
-                    D_801F3CAC = 1;
-                    D_801F3CA4 = 0;
+                    gCardError = 1;
+                    gCardBusyWith = 0;
                     saveFree();
                     return;
                 } else if (r != 0) {
-                    D_801F3CAC = 10;
-                    D_801F3CA4 = 0;
+                    gCardError = 10;
+                    gCardBusyWith = 0;
                     gCardStates[0] = 0;
                     saveFree();
                     return;
@@ -592,26 +592,26 @@ void saveWrite(s32 a, s32 b) {
             } while (i != 0);
         }
         saveSeal();
-        D_801F4B90 = 0;
-        if (cardWriteFile(gCard * 16, D_801F46A0, &D_801F44E8, 0, 0x180) != 0) {
-            D_801F3CAC = 3;
-            D_801F3CA4 = 0;
+        gCardWritten = 0;
+        if (cardWriteFile(gCard * 16, gCardFileName, &gCardHeader, 0, 0x180) != 0) {
+            gCardError = 3;
+            gCardBusyWith = 0;
             gCardStates[0] = 0;
             saveFree();
         } else {
-            D_801F3CA4 = 3;
-            D_801F3CC8 = 0;
-            D_801F3CB4 = 0;
-            D_801F3CB8 = 10;
+            gCardBusyWith = 3;
+            gCardWriteStep = 0;
+            gCardUnused3CB4 = 0;
+            gCardTriesLeft = 10;
         }
     } else {
         saveFree();
-        D_801F3CAC = 10;
+        gCardError = 10;
     }
 }
 
 /* stray byte after the title string in the original rodata */
-const u8 D_801F317B = 0x0D;
+const u8 gCardEndByte = 0x0D;
 
 /* Sum of n bytes. */
 s32 saveSum(void *p, s32 n) {
@@ -630,7 +630,7 @@ void saveSeal(void) {
     s32 sum;
 
     sum = saveSum(p, 0x1E78);
-    sum += saveSum(&D_801F44E8, sizeof(CardHeader));
+    sum += saveSum(&gCardHeader, sizeof(CardHeader));
     p->checksum = sum;
     p->version = 0x106;
 }
@@ -650,9 +650,9 @@ s32 savePack(void) {
     }
     gCardData = memAlloc(0x1E80, 0, 6);
     if (gSave.h2310[0xB8] != 0) {
-        gSave.chars[gSave.b2DE4[0]].portrait = D_801F4054;
-        gSave.chars[gSave.b2DE4[1]].portrait = D_801F4056;
-        gSave.chars[gSave.b2DE4[2]].portrait = D_801F4058;
+        gSave.chars[gSave.b2DE4[0]].portrait = gRealPortrait0;
+        gSave.chars[gSave.b2DE4[1]].portrait = gRealPortrait1;
+        gSave.chars[gSave.b2DE4[2]].portrait = gRealPortrait2;
     }
     gCardData->w0 = gSave.w2710[0];
     gCardData->w4 = gSave.w2710[1];
@@ -817,14 +817,14 @@ s32 savePack(void) {
     bitsWrite(gSave.chars[43].element, 0x8);
     bitsWrite(gSave.w37C8[0], 0x20);
     bitsWrite(gSave.w37C8[1], 0x20);
-    size = ((D_801F44C8 + 4) >> 3) + 0x5A7;
+    size = ((gBitsCount + 4) >> 3) + 0x5A7;
     bitsEnd(gCardData->bits);
     if (gSave.h2310[0xB8] != 0) {
-        D_801F4054 = gSave.chars[gSave.b2DE4[0]].portrait;
+        gRealPortrait0 = gSave.chars[gSave.b2DE4[0]].portrait;
         gSave.chars[gSave.b2DE4[0]].portrait = gSave.h2310[0xB8];
-        D_801F4056 = gSave.chars[gSave.b2DE4[1]].portrait;
+        gRealPortrait1 = gSave.chars[gSave.b2DE4[1]].portrait;
         gSave.chars[gSave.b2DE4[1]].portrait = gSave.h2310[0xB9];
-        D_801F4058 = gSave.chars[gSave.b2DE4[2]].portrait;
+        gRealPortrait2 = gSave.chars[gSave.b2DE4[2]].portrait;
         gSave.chars[gSave.b2DE4[2]].portrait = gSave.h2310[0xBA];
     }
     return size;
@@ -864,11 +864,11 @@ void saveUnpack(void) {
         sum += saveSum(base, 0x180);
     }
     if (sum != p->checksum) {
-        D_801F3C94 = 2;
+        gCardLoadResult = 2;
         gCardData = (CardData *)base;
         return;
     }
-    D_801F3C94 = 1;
+    gCardLoadResult = 1;
     saveSetGrids();
     gSave.w2710[0] = gCardData->w0;
     gSave.w2710[1] = gCardData->w4;

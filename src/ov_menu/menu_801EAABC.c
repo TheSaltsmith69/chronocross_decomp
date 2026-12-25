@@ -103,45 +103,45 @@ void cardSetMessages(s32 page) {
         textQueueAdd("\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xC9", base + 0x21); /* メモリーカード差込口２に */
         textQueueAdd("\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xAA", base + 0x22); /* メモリーカードが */
         textQueueAdd("\x82\xB3\x82\xB3\x82\xC1\x82\xC4\x82\xA2\x82\xDC\x82\xB9\x82\xF1\x81\x42", base + 0x23); /* ささっていません。 */
-        D_801F3C78 = 0;
+        gCardFrames = 0;
         break;
     case PAGE_SAVE_FAILED:
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x20); /* 差込口１のメモリーカードの */
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x21); /* 差込口２のメモリーカードの */
         textQueueAdd("\x83\x5A\x81\x5B\x83\x75\x82\xC9\x8E\xB8\x94\x73\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", base + 0x22); /* セーブに失敗しました。 */
         textQueueAdd("\x8D\xC4\x93\x78\x82\xE2\x82\xE8\x82\xC8\x82\xA8\x82\xB5\x82\xC4\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81\x42", base + 0x23); /* 再度やりなおしてください。 */
-        D_801F3C78 = 0;
+        gCardFrames = 0;
         break;
     case PAGE_LOAD_FAILED:
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x20); /* 差込口１のメモリーカードの */
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x21); /* 差込口２のメモリーカードの */
         textQueueAdd("\x83\x8D\x81\x5B\x83\x68\x82\xC9\x8E\xB8\x94\x73\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", base + 0x22); /* ロードに失敗しました。 */
         textQueueAdd("\x8D\xC4\x93\x78\x82\xE2\x82\xE8\x82\xC8\x82\xA8\x82\xB5\x82\xC4\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81\x42", base + 0x23); /* 再度やりなおしてください。 */
-        D_801F3C78 = 0;
+        gCardFrames = 0;
         break;
     case PAGE_DAMAGED:
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x20); /* 差込口１のメモリーカードの */
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x21); /* 差込口２のメモリーカードの */
         textQueueAdd("\x83\x5A\x81\x5B\x83\x75\x83\x66\x81\x5B\x83\x5E\x82\xAA\x89\xF3\x82\xEA\x82\xC4\x82\xA2\x82\xDC\x82\xB7\x81\x42", base + 0x22); /* セーブデータが壊れています。 */
-        D_801F3C78 = 0;
+        gCardFrames = 0;
         break;
     case PAGE_NO_DATA:
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xC9", base + 0x20); /* 差込口１のメモリーカードに */
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xC9", base + 0x21); /* 差込口２のメモリーカードに */
         textQueueAdd("\x83\x5A\x81\x5B\x83\x75\x83\x66\x81\x5B\x83\x5E\x82\xAA\x82\xA0\x82\xE8\x82\xDC\x82\xB9\x82\xF1", base + 0x23); /* セーブデータがありません */
-        D_801F3C78 = 0;
+        gCardFrames = 0;
         break;
     case PAGE_FORMAT_FAILED:
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x20); /* 差込口１のメモリーカードの */
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x21); /* 差込口２のメモリーカードの */
         textQueueAdd("\x83\x74\x83\x48\x81\x5B\x83\x7D\x83\x62\x83\x67\x82\xC9\x8E\xB8\x94\x73\x82\xB5\x82\xDC\x82\xB5\x82\xBD", base + 0x22); /* フォーマットに失敗しました */
-        D_801F3C78 = 0;
+        gCardFrames = 0;
         break;
     case PAGE_FULL:
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x20); /* 差込口１のメモリーカードの */
         textQueueAdd("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x21); /* 差込口２のメモリーカードの */
         textQueueAdd("\x8B\xF3\x82\xAB\x83\x75\x83\x8D\x83\x62\x83\x4E\x82\xAA\x95\x73\x91\xAB\x82\xB5\x82\xC4\x82\xA2\x82\xDC\x82\xB7", base + 0x22); /* 空きブロックが不足しています */
-        D_801F3C78 = 0;
+        gCardFrames = 0;
         break;
     }
     gDrawBuffers->draw.clip.x = 0;
@@ -192,7 +192,7 @@ void cardDrawBlockFrame(s32 bx, s32 by, s32 n, void *ot) {
 
 /* Does this block hold a saved game of ours? */
 s32 cardBlockIsOurs(s32 block) {
-    return strstr(D_801F46D0[D_801F4B98[block][gCard]][gCard].name, "USCHRO") != 0;
+    return strstr(gCardFiles[gCardFileOfBlock[block][gCard]][gCard].name, "USCHRO") != 0;
 }
 
 /* First save slot number (0-14) not used by a file on the card, or -1. */
@@ -203,9 +203,9 @@ s32 cardFreeNumber(void) {
     for (i = 0xE; i >= 0; i--) {
         use[i] = 0;
     }
-    for (i = 0; i < D_801F46C8[gCard]; i++) {
+    for (i = 0; i < gCardBlocksUsed[gCard]; i++) {
         if (cardBlockIsOurs(i) != 0) {
-            use[strtoul(&D_801F46D0[D_801F4B98[i][gCard]][gCard].name[18], &gMenu.end, 0)] = 1;
+            use[strtoul(&gCardFiles[gCardFileOfBlock[i][gCard]][gCard].name[18], &gMenu.end, 0)] = 1;
         }
     }
     for (i = 0; i < 0xF; i++) {
@@ -220,7 +220,7 @@ s32 cardFreeNumber(void) {
 void cardDrawBlocks(s32 x, s32 y, s32 sel, void *ot) {
     s32 i, c, dy, col;
 
-    for (i = 0; i < D_801F46C8[gCard]; i++) {
+    for (i = 0; i < gCardBlocksUsed[gCard]; i++) {
         c = i;
         dy = 0;
         col = 0x404040;
@@ -238,7 +238,7 @@ void cardDrawBlocks(s32 x, s32 y, s32 sel, void *ot) {
         } else {
             s32 e = dy + 0xE;
 
-            cardDrawFileIcon(x + c * 34 + 8, y + e, strtoul(D_801F46D0[D_801F4B98[i][gCard]][gCard].name + 18, &gMenu.end, 0) + 1, ot, col);
+            cardDrawFileIcon(x + c * 34 + 8, y + e, strtoul(gCardFiles[gCardFileOfBlock[i][gCard]][gCard].name + 18, &gMenu.end, 0) + 1, ot, col);
         }
     }
     cardDrawBlockFrame(x, y, sel, ot);
@@ -263,11 +263,11 @@ void cardDrawProgress(s32 x, s32 y, void *ot) {
         } while (0);
         p[i]->x0 = x + 8;
         p[i]->y0 = y + i * 4 + 0xE;
-        p[i]->x1 = x + (((u32)(D_801F4688 * 5) >> 2) + 8);
+        p[i]->x1 = x + (((u32)(gCardProgressShown * 5) >> 2) + 8);
         p[i]->y1 = y + i * 4 + 0xE;
         p[i]->x2 = x + 8;
         p[i]->y2 = y + i * 4 + 0x12;
-        p[i]->x3 = x + (((u32)(D_801F4688 * 5) >> 2) + 8);
+        p[i]->x3 = x + (((u32)(gCardProgressShown * 5) >> 2) + 8);
         p[i]->y3 = y + i * 4 + 0x12;
         if (i != 0) {
             p[i]->r2 = 0xFF;
@@ -311,35 +311,35 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
 
     nm[12] = 0;
     nm[13] = 0;
-    bitsBegin(D_801F44E4[D_801F4B98[block][gCard]].info);
+    bitsBegin(gCardHeaders[gCardFileOfBlock[block][gCard]].info);
     for (i = 0; i < 12; i++) {
         nm[i] = bitsRead(8);
     }
     for (i = 0; i < 3; i++) {
-        D_801F44B0[i] = bitsRead(8);
+        gCardPortraits[i] = bitsRead(8);
     }
     tm = bitsRead(0x20);
     mon = bitsRead(0x20);
     a = bitsRead(8);
     b = bitsRead(0x10);
-    D_801F44BC = bitsRead(2);
-    bitsEnd(D_801F44E4[D_801F4B98[block][gCard]].info);
-    if (D_801F44BC != 0 && D_801F31A4 == 2) {
+    gCardPlusState = bitsRead(2);
+    bitsEnd(gCardHeaders[gCardFileOfBlock[block][gCard]].info);
+    if (gCardPlusState != 0 && gMenuKind == 2) {
         return;
     }
     if (textQueueAllDone() != 0) {
-        switch (D_801F3C7C) {
+        switch (gCardTextsShown) {
         case 0:
-            D_801F3C7C = 1;
+            gCardTextsShown = 1;
             break;
         case 1:
-            D_801F3C7C = 2;
+            gCardTextsShown = 2;
             break;
         }
     }
     cardDrawPortraits(x + 4, y + 0xC, gOt + 4);
     formatText(buf, "%2d", a & 0xFF);
-    if (D_801F44BC & 1) {
+    if (gCardPlusState & 1) {
         menuDrawPart(x + 0x130, y + 0x14, gMenuWindowParts[0], 6, ot, 0, 0x108080);
         menuDrawDigits(x + 0x13E, y + 0x15, buf, ot, 0x108080);
     } else {
@@ -387,60 +387,60 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
     }
     menuDrawSmallDigitsWhite(x + 0x168, y + 0x1C, buf, ot);
     menuDrawPart(x + 0x1C0, y + 0x1C, gMenuWindowParts[0], 0x21, ot, 0, 0x808080);
-    if (D_801F3C7C >= 2) {
+    if (gCardTextsShown >= 2) {
         j = 0;
         do {
-        } while (*(u8 *)(D_801F4050[j++] + (s32)D_801F4050) <= b);
+        } while (*(u8 *)(gStoryNames[j++] + (s32)gStoryNames) <= b);
         j -= 2;
-        menuDrawText((u8 *)(D_801F4050[j] + (s32)D_801F4050 + 1), x + 0xC8, y + 0x26, 0x808080);
+        menuDrawText((u8 *)(gStoryNames[j] + (s32)gStoryNames + 1), x + 0xC8, y + 0x26, 0x808080);
         menuDrawName(nm, x + 0xC8, y + 0x10, 0x808080);
     }
 }
 
 /* Load the three portraits, once those of the last file are out of the way. */
 void cardLoadPortraits(s32 a, s32 b, s32 c) {
-    if (D_801F3C88 != 0) {
+    if (gCardFileChanged != 0) {
         if (filesLoading() != 0) {
-            if (D_801F4474 == 0) {
+            if (gCardPortraitsStop == 0) {
                 filesCancel();
-                D_801F4474 = 1;
+                gCardPortraitsStop = 1;
             }
         } else {
-            D_801F3C84 = 0;
-            D_801F3C88 = 0;
-            D_801F4474 = 0;
+            gCardPortraitsLeft = 0;
+            gCardFileChanged = 0;
+            gCardPortraitsStop = 0;
             fileSetDirectory(5);
             if (a != 0xFF) {
-                D_801F4490[0].file = a + 0x736;
-                D_801F4490[0].dst = D_801F4480[0];
-                D_801F3C84++;
+                gCardPortraitLoads[0].file = a + 0x736;
+                gCardPortraitLoads[0].dst = gCardPortraitFiles[0];
+                gCardPortraitsLeft++;
             }
             if (b != 0xFF) {
-                D_801F4490[1].file = b + 0x736;
-                D_801F4490[1].dst = D_801F4480[1];
-                D_801F3C84++;
+                gCardPortraitLoads[1].file = b + 0x736;
+                gCardPortraitLoads[1].dst = gCardPortraitFiles[1];
+                gCardPortraitsLeft++;
             }
             if (c != 0xFF) {
-                D_801F4490[2].file = c + 0x736;
-                D_801F4490[2].dst = D_801F4480[2];
-                D_801F3C84++;
+                gCardPortraitLoads[2].file = c + 0x736;
+                gCardPortraitLoads[2].dst = gCardPortraitFiles[2];
+                gCardPortraitsLeft++;
             }
-            D_801F4478 = D_801F3C84;
-            D_801F4490[D_801F3C84].dst = 0;
-            fileListLoad(D_801F4490, 0);
+            gCardPortraitCount = gCardPortraitsLeft;
+            gCardPortraitLoads[gCardPortraitsLeft].dst = 0;
+            fileListLoad(gCardPortraitLoads, 0);
         }
     }
 }
 
 /* Upload one waiting page per call; 0 once none are left. */
 s32 cardUploadPortraits(void) {
-    cardLoadPortraits(D_801F44B0[0], D_801F44B0[1], D_801F44B0[2]);
-    if (D_801F3C84 == 0) {
+    cardLoadPortraits(gCardPortraits[0], gCardPortraits[1], gCardPortraits[2]);
+    if (gCardPortraitsLeft == 0) {
         return 0;
     }
-    if (D_801F4474 == 0 && filesLoading() == 0 && D_801F3C7C >= 2) {
-        timToVram(D_801F4480[D_801F3C84 - 1], 0, D_801F3C84 + 0x1C0, 0x2C0, (D_801F3C84 - 1) << 6);
-        D_801F3C84--;
+    if (gCardPortraitsStop == 0 && filesLoading() == 0 && gCardTextsShown >= 2) {
+        timToVram(gCardPortraitFiles[gCardPortraitsLeft - 1], 0, gCardPortraitsLeft + 0x1C0, 0x2C0, (gCardPortraitsLeft - 1) << 6);
+        gCardPortraitsLeft--;
     }
     return 1;
 }
@@ -452,7 +452,7 @@ void cardDrawPortraits(s32 x, s32 y, void *ot) {
     s32 i;
 
     if (cardUploadPortraits() == 0) {
-        for (i = 0; i < D_801F4478; i++) {
+        for (i = 0; i < gCardPortraitCount; i++) {
             p[i] = t = (POLY_FT4 *)gPacket;
             gPacket = (u8 *)(t + 1);
             p[i]->x0 = x + i * 64;
@@ -491,8 +491,8 @@ void cardMoveCursor(void) {
         if (gCardBlock < 0) {
             gCardBlock = 0xE;
         }
-        D_801F3C7C = 0;
-        D_801F3C88 = 1;
+        gCardTextsShown = 0;
+        gCardFileChanged = 1;
     }
     if (D_8007E9EE & PAD_RIGHT) {
         menuPlaySound(1);
@@ -500,8 +500,8 @@ void cardMoveCursor(void) {
         if (gCardBlock >= 0xF) {
             gCardBlock = 0;
         }
-        D_801F3C7C = 0;
-        D_801F3C88 = 1;
+        gCardTextsShown = 0;
+        gCardFileChanged = 1;
     }
     if (D_8007E9EE & PAD_DOWN) {
         menuPlaySound(1);
@@ -510,8 +510,8 @@ void cardMoveCursor(void) {
         } else if (gCardBlock >= 8) {
             gCardBlock -= 8;
         }
-        D_801F3C7C = 0;
-        D_801F3C88 = 1;
+        gCardTextsShown = 0;
+        gCardFileChanged = 1;
     }
     if (D_8007E9EE & PAD_UP) {
         menuPlaySound(1);
@@ -520,8 +520,8 @@ void cardMoveCursor(void) {
         } else if (gCardBlock >= 8) {
             gCardBlock -= 8;
         }
-        D_801F3C7C = 0;
-        D_801F3C88 = 1;
+        gCardTextsShown = 0;
+        gCardFileChanged = 1;
     }
 }
 
@@ -538,7 +538,7 @@ s32 cardPage(s32 buffer) {
     s32 i, j, k, n, f, g;
     Menu *m = &gMenu;
 
-    D_801F4470 = 0;
+    gCardDelay = 0;
     y1 = 0x140;
     x0 = 0x58;
     x1 = 0x8A;
@@ -598,11 +598,11 @@ s32 cardPage(s32 buffer) {
             menuPlaySound(8);
             gMenu.page++;
             gCardStates[gCard] = 0;
-            D_801F3CC4 = 0;
+            gCardFailures = 0;
             cardSetMessages(gMenu.page);
-            D_801F3C9C = 0;
-            D_801F4688 = 0;
-            D_801F3C78 = 0;
+            gCardProgress = 0;
+            gCardProgressShown = 0;
+            gCardFrames = 0;
         }
         if (gCard < 0) {
             gCard = 1;
@@ -614,7 +614,7 @@ s32 cardPage(s32 buffer) {
 
             menuDrawCursor(x1 + 0x40, y1 + (dy = gCard * 18 + 0x1E), 1, gOt + 4);
         }
-        if (D_801F31A4 == 0) {
+        if (gMenuKind == 0) {
             menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
             menuDrawText(menuMessage(gMenuTexts, gMenu.item + 0x26), x0 + 8, y0 + 12, 0x808080);
         }
@@ -622,13 +622,13 @@ s32 cardPage(s32 buffer) {
         menuDrawText(menuMessage(gMenuTexts, 0x28), x1 + 8, y1 + 12, 0x808080);
         break;
     case PAGE_CHECK:
-        if ((gCardStates[gCard] & 0x20) && D_801F4688 == 0xFF) {
+        if ((gCardStates[gCard] & 0x20) && gCardProgressShown == 0xFF) {
             menuPlaySound(8);
             gMenu.page = (gMenu.item + 1) << 4;
             if (gMenu.page == PAGE_SAVE) {
                 f = 0;
-                if (D_801F46C8[gCard] == 15) {
-                    for (i = 0; i < D_801F46C8[gCard]; i++) {
+                if (gCardBlocksUsed[gCard] == 15) {
+                    for (i = 0; i < gCardBlocksUsed[gCard]; i++) {
                         if (cardBlockIsOurs(i) != 0) {
                             f = 1;
                         }
@@ -640,7 +640,7 @@ s32 cardPage(s32 buffer) {
                     gMenu.page = PAGE_FULL;
                 }
             } else {
-                for (k = 0, g = 0; k < D_801F46C8[gCard]; k++) {
+                for (k = 0, g = 0; k < gCardBlocksUsed[gCard]; k++) {
                     if (cardBlockIsOurs(k) != 0) {
                         g = 1;
                     }
@@ -650,24 +650,24 @@ s32 cardPage(s32 buffer) {
                 }
             }
             cardSetMessages(gMenu.page);
-            D_801F3C7C = 0;
-            D_801F3C88 = 1;
-            D_801F3C9C = 0;
-            D_801F4688 = 0;
-            D_801F3C78 = 0;
+            gCardTextsShown = 0;
+            gCardFileChanged = 1;
+            gCardProgress = 0;
+            gCardProgressShown = 0;
+            gCardFrames = 0;
         } else {
             cardDrawProgress(x0 + 0x80, y0 - 0x20, gOt + 4);
             if ((gCardStates[gCard] & 0x10) || (gCardStates[gCard] & 8)) {
                 if (gCardStates[gCard] & 8) {
-                    D_801F46C8[gCard] = 15;
+                    gCardBlocksUsed[gCard] = 15;
                 }
-                D_801F3C9C += (16 - D_801F46C8[gCard]) * 1500;
-                if (D_801F3C9C > 0xFF00) {
-                    D_801F3C9C = 0xFF00;
+                gCardProgress += (16 - gCardBlocksUsed[gCard]) * 1500;
+                if (gCardProgress > 0xFF00) {
+                    gCardProgress = 0xFF00;
                 }
-                D_801F4688 = D_801F3C9C >> 8;
+                gCardProgressShown = gCardProgress >> 8;
             }
-            D_801F3C78++;
+            gCardFrames++;
             menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
             menuDrawText(menuMessage(gMenuTexts, gCard + 0x29), x0 + 8, y0 + 12, 0x808080);
             menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
@@ -697,10 +697,10 @@ s32 cardPage(s32 buffer) {
         }
         cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
         cardMoveCursor();
-        if (gCardBlock < D_801F46C8[gCard]) {
+        if (gCardBlock < gCardBlocksUsed[gCard]) {
             if (cardBlockIsOurs(gCardBlock) != 0) {
                 cardDrawSummary(x3, y3, gCardBlock, gOt + 4);
-                formatText(buf, "%2d", strtoul(&D_801F46D0[D_801F4B98[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
+                formatText(buf, "%2d", strtoul(&gCardFiles[gCardFileOfBlock[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
                 menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf, gOt + 4);
             } else {
                 menuDrawText(menuMessage(gMenuTexts, 0x2D), x3 + 8, y3 + 12, 0x808080);
@@ -724,7 +724,7 @@ s32 cardPage(s32 buffer) {
                     gMenu.w30[0] = 1;
                 } else {
                     gMenu.page++;
-                    D_801F3C6C = 1;
+                    gCardSaves = 1;
                 }
                 cardSetMessages(gMenu.page);
             }
@@ -749,33 +749,33 @@ s32 cardPage(s32 buffer) {
             cardDrawFileIcon(x2 + i * 34 + 8, y2 + (dy = n + 14), cardFreeNumber() + 1, gOt + 4, 0x808080);
         }
         cardDrawProgress(x0 + 0x80, y0 - 0x20, gOt + 4);
-        if (D_801F3C78 >= 51) {
-            D_801F3C9C += 0x400;
-            if (D_801F3C9C > 0xFF00) {
-                D_801F3C9C = 0xFF00;
+        if (gCardFrames >= 51) {
+            gCardProgress += 0x400;
+            if (gCardProgress > 0xFF00) {
+                gCardProgress = 0xFF00;
             }
-            D_801F4688 = D_801F3C9C >> 8;
+            gCardProgressShown = gCardProgress >> 8;
         }
-        D_801F3C78++;
+        gCardFrames++;
         if (gDevMachine | D_8006B456) {
-            formatText(buf, "%4d", D_801F3C74);
+            formatText(buf, "%4d", gCardPackedSize);
             menuDrawDigitsWhite(x3, y3 - 0x20, buf, gOt + 5);
         }
-        if (D_801F3C6C == 0) {
-            if (D_801F3CAC != 0) {
+        if (gCardSaves == 0) {
+            if (gCardError != 0) {
                 cardButtonsOn();
                 gMenu.page = PAGE_SAVE_FAILED;
-                D_801F3C78 = 0;
+                gCardFrames = 0;
                 cardSetMessages(gMenu.page);
-                D_801F3CAC = 0;
+                gCardError = 0;
                 saveFree();
-            } else if (D_801F3CA4 == 0 && D_801F4688 >= 0xFF) {
+            } else if (gCardBusyWith == 0 && gCardProgressShown >= 0xFF) {
                 cardSync(0, &e0[0], &e0[1]);
-                D_801F3CA4 = 0;
-                D_801F4688 = 0;
+                gCardBusyWith = 0;
+                gCardProgressShown = 0;
                 gCardStates[0] = gCardStates[1] = 0;
-                D_801F4688 = 0;
-                gMenu.page = D_801F3C8C;
+                gCardProgressShown = 0;
+                gMenu.page = gCardPageBack;
                 menuPlaySoundVolume(0x19, 0x20);
                 menuPlaySoundVolume(0x76, 0x40);
                 gMenuResult = 1;
@@ -797,16 +797,16 @@ s32 cardPage(s32 buffer) {
         if (pressedAlone(PAD_OK)) {
             menuPlaySound(8);
             if (gMenu.w30[0] == 0) {
-                D_801F3C6C = 2;
+                gCardSaves = 2;
                 gMenu.page = PAGE_SAVING;
-                D_801F3C78 = 0;
+                gCardFrames = 0;
             } else {
                 gMenu.page = PAGE_SAVE;
-                D_801F3C7C = 0;
-                D_801F3C88 = 1;
-                D_801F3C9C = 0;
-                D_801F4688 = 0;
-                D_801F3C78 = 0;
+                gCardTextsShown = 0;
+                gCardFileChanged = 1;
+                gCardProgress = 0;
+                gCardProgressShown = 0;
+                gCardFrames = 0;
             }
             cardSetMessages(gMenu.page);
         }
@@ -819,7 +819,7 @@ s32 cardPage(s32 buffer) {
         cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
         menuDrawPart(x3, y3, gMenuWindowParts[0], 0x54, gOt + 4, 0, 0x808080);
         cardDrawSummary(x3, y3, gCardBlock, gOt + 4);
-        formatText(buf2, "%2d", strtoul(&D_801F46D0[D_801F4B98[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
+        formatText(buf2, "%2d", strtoul(&gCardFiles[gCardFileOfBlock[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
         menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf2, gOt + 4);
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
@@ -855,26 +855,26 @@ s32 cardPage(s32 buffer) {
         }
         cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
         cardMoveCursor();
-        if (gCardBlock < D_801F46C8[gCard]) {
+        if (gCardBlock < gCardBlocksUsed[gCard]) {
             if (cardBlockIsOurs(gCardBlock) != 0) {
                 cardDrawSummary(x3, y3, gCardBlock, gOt + 4);
-                formatText(buf3, "%2d", strtoul(&D_801F46D0[D_801F4B98[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
+                formatText(buf3, "%2d", strtoul(&gCardFiles[gCardFileOfBlock[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
                 menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf3, gOt + 4);
-                if ((D_801F44BC & 1) && D_801F31A4 == 2) {
+                if ((gCardPlusState & 1) && gMenuKind == 2) {
                     menuDrawText(menuMessage(gMenuTexts, 0x85), x3 + 8, y3 + 12, 0x808080);
-                } else if ((D_801F44BC & 2) && D_801F31A4 == 2) {
+                } else if ((gCardPlusState & 2) && gMenuKind == 2) {
                     menuDrawText(menuMessage(gMenuTexts, 0x84), x3 + 8, y3 + 12, 0x808080);
                 }
             } else {
                 menuDrawText(menuMessage(gMenuTexts, 0x2D), x3 + 8, y3 + 12, 0x808080);
             }
             if (pressedAlone(PAD_OK)) {
-                if (cardBlockIsOurs(gCardBlock) != 0 && (D_801F44BC == 0 || D_801F31A4 != 2)) {
+                if (cardBlockIsOurs(gCardBlock) != 0 && (gCardPlusState == 0 || gMenuKind != 2)) {
                     menuPlaySound(8);
                     gMenu.page++;
                     cardSetMessages(gMenu.page);
-                    D_801F3C70 = 1;
-                    D_801F3C90 = 0;
+                    gCardLoads = 1;
+                    gCardSoundPlayed = 0;
                 } else {
                     menuPlaySound(24);
                 }
@@ -894,32 +894,32 @@ s32 cardPage(s32 buffer) {
         menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
         menuDrawText(menuMessage(gMenuTexts, 0x2B), x1 + 8, y1 + 12, 0x808080);
         cardDrawProgress(x0 + 0x80, y0 - 0x20, gOt + 4);
-        if (D_801F3C78 >= 51) {
-            D_801F3C9C += 0x438;
-            if (D_801F3C9C > 0xFF00) {
-                D_801F3C9C = 0xFF00;
+        if (gCardFrames >= 51) {
+            gCardProgress += 0x438;
+            if (gCardProgress > 0xFF00) {
+                gCardProgress = 0xFF00;
             }
-            D_801F4688 = D_801F3C9C >> 8;
+            gCardProgressShown = gCardProgress >> 8;
         }
-        D_801F3C78++;
-        if (D_801F4688 >= 0xFF && D_801F3C90 == 0) {
+        gCardFrames++;
+        if (gCardProgressShown >= 0xFF && gCardSoundPlayed == 0) {
             menuPlaySoundVolume(0x19, 0x20);
             menuPlaySoundVolume(0x76, 0x40);
-            D_801F3C90 = 1;
+            gCardSoundPlayed = 1;
         }
-        if (D_801F3C70 == 0 && D_801F3CA4 == 0 && D_801F3C94 == 1 && D_801F4688 >= 0xFF) {
-            gMenu.page = D_801F3C8C;
+        if (gCardLoads == 0 && gCardBusyWith == 0 && gCardLoadResult == 1 && gCardProgressShown >= 0xFF) {
+            gMenu.page = gCardPageBack;
             cardSetMessages(gMenu.page);
-            D_801F319C = 1;
-            D_801F3188 = 0;
+            gMenuGameLoaded = 1;
+            gPartyCount = 0;
             for (j = 0; j < 3; j++) {
                 if (gSave.b2DE4[j] < 0x2C) {
-                    D_801F3188++;
+                    gPartyCount++;
                 }
             }
         }
-        if (D_801F3C70 == 0 && D_801F3CA4 == 0 && D_801F3C94 != 1) {
-            if (D_801F3C94 == 0) {
+        if (gCardLoads == 0 && gCardBusyWith == 0 && gCardLoadResult != 1) {
+            if (gCardLoadResult == 0) {
                 gMenu.page = PAGE_LOAD_FAILED;
             } else {
                 gMenu.page = PAGE_DAMAGED;
@@ -940,12 +940,12 @@ s32 cardPage(s32 buffer) {
             menuPlaySound(8);
             if (gMenu.w30[0] == 0) {
                 gMenu.page = PAGE_FORMATTING;
-                D_801F3C78 = 0;
-                D_801F3C98 = 0;
+                gCardFrames = 0;
+                gCardFormatStarted = 0;
             } else {
                 gCardStates[0] = gCardStates[1] = 0;
-                D_801F4688 = 0;
-                gMenu.page = D_801F3C8C;
+                gCardProgressShown = 0;
+                gMenu.page = gCardPageBack;
             }
             cardSetMessages(gMenu.page);
         }
@@ -969,26 +969,26 @@ s32 cardPage(s32 buffer) {
     case PAGE_FORMATTED:
         if ((gCardStates[gCard] & 4) && (gCardStates[gCard] & 0x10)) {
             cardSync(0, &e1[0], &e1[1]);
-            D_801F3CA4 = 0;
+            gCardBusyWith = 0;
             gMenu.page = PAGE_SAVING;
-            D_801F3C6C = 1;
+            gCardSaves = 1;
             cardSetMessages(gMenu.page);
         }
         menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
         menuDrawText(menuMessage(gMenuTexts, gCard + 0x37), x0 + 8, y0 + 12, 0x808080);
         menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
         menuDrawText(menuMessage(gMenuTexts, 0x2B), x1 + 8, y1 + 12, 0x808080);
-        if (textQueueAllDone() != 0 && D_801F3C98 == 0) {
+        if (textQueueAllDone() != 0 && gCardFormatStarted == 0) {
             cardSync(0, &e2[0], &e2[1]);
-            D_801F3CA4 = 0;
+            gCardBusyWith = 0;
             if (_card_format(gCard << 4) != 0) {
-                D_801F3CC4 = 0;
+                gCardFailures = 0;
                 gCardStates[gCard] = 0;
-                D_801F3C98 = 1;
+                gCardFormatStarted = 1;
                 gMenu.page++;
             } else {
                 gMenu.page = PAGE_FORMAT_FAILED;
-                D_801F3C78 = 0;
+                gCardFrames = 0;
                 cardSetMessages(gMenu.page);
             }
         }
@@ -1000,21 +1000,21 @@ s32 cardPage(s32 buffer) {
     case PAGE_NO_DATA:
     case PAGE_FORMAT_FAILED:
     case PAGE_FULL:
-        if (pressedAlone(PAD_OK) || D_801F3C78 >= 181) {
+        if (pressedAlone(PAD_OK) || gCardFrames >= 181) {
             cardSync(0, &e3[0], &e3[1]);
-            D_801F3CA4 = 0;
+            gCardBusyWith = 0;
             gMenu.delay = 10;
             gCardStates[0] = gCardStates[1] = 0;
-            D_801F4688 = 0;
+            gCardProgressShown = 0;
             gCardBlock = 0;
-            D_801F3C6C = 0;
-            D_801F3C70 = 0;
-            D_801F3C74 = 0;
-            D_801F3CA8 = 0;
-            gMenu.page = D_801F3C8C;
+            gCardSaves = 0;
+            gCardLoads = 0;
+            gCardPackedSize = 0;
+            gCardStep = 0;
+            gMenu.page = gCardPageBack;
             cardSetMessages(gMenu.page);
         }
-        D_801F3C78++;
+        gCardFrames++;
         menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
         switch (gMenu.page) {
         case PAGE_NO_CARD:
@@ -1041,42 +1041,42 @@ s32 cardPage(s32 buffer) {
         }
         break;
     }
-    if (D_801F4470 != 0) {
-        D_801F4470--;
+    if (gCardDelay != 0) {
+        gCardDelay--;
     }
     if (gMenu.page == PAGE_START) {
         columnActive();
     } else {
         columnInactive();
     }
-    if (D_801F31A4 == 0) {
+    if (gMenuKind == 0) {
         cardDrawColumn(gMenu.item, gOt + 5, 1, 0);
-    } else if (D_801F31A4 < 3) {
-        menuDrawPart(0x40, 0x50, D_801F44B4, 1, gOt + 20, 0, 0x808080);
-        menuDrawPart(0, 0xE2, D_801F44B4, 2, gOt + 20, 0, 0x808080);
+    } else if (gMenuKind < 3) {
+        menuDrawPart(0x40, 0x50, gCardTitleParts, 1, gOt + 20, 0, 0x808080);
+        menuDrawPart(0, 0xE2, gCardTitleParts, 2, gOt + 20, 0, 0x808080);
     }
-    if (D_801F3C6C != 0 && D_801F3CA4 == 0 && D_801F3C78 >= 16) {
+    if (gCardSaves != 0 && gCardBusyWith == 0 && gCardFrames >= 16) {
         cardSync(0, &e4[0], &e4[1]);
         cardButtonsOff();
-        D_801F3CA4 = 0;
-        D_801F3CAC = 0;
-        D_801F3C74 = savePack();
-        if (D_801F3C6C == 2) {
-            saveWrite(strtoul(&D_801F46D0[D_801F4B98[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0), (s32)&D_801F46D0[D_801F4B98[gCardBlock][gCard]][gCard]);
+        gCardBusyWith = 0;
+        gCardError = 0;
+        gCardPackedSize = savePack();
+        if (gCardSaves == 2) {
+            saveWrite(strtoul(&gCardFiles[gCardFileOfBlock[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0), (s32)&gCardFiles[gCardFileOfBlock[gCardBlock][gCard]][gCard]);
         } else {
             saveWrite(cardFreeNumber(), 0);
         }
-        D_801F3C6C = 0;
+        gCardSaves = 0;
     }
-    if (D_801F3C70 != 0 && D_801F3CA4 == 0) {
+    if (gCardLoads != 0 && gCardBusyWith == 0) {
         gCardStates[gCard] |= 0x14;
-        D_801F3C70 = 0;
-        saveLoad(D_801F4B98[gCardBlock][gCard]);
+        gCardLoads = 0;
+        saveLoad(gCardFileOfBlock[gCardBlock][gCard]);
     }
     switch (gMenu.page) {
     case PAGE_CHECK:
     case PAGE_FORMATTED:
-        if (gMenu.page == PAGE_CHECK && D_801F3C78 < 5) {
+        if (gMenu.page == PAGE_CHECK && gCardFrames < 5) {
             break;
         }
         cardReadHeader();
@@ -1085,16 +1085,16 @@ s32 cardPage(s32 buffer) {
         if (gCardStates[gCard] == 0) {
             cardCheck();
         }
-        if (D_801F3CC4 >= 11) {
+        if (gCardFailures >= 11) {
             gMenu.page = PAGE_NO_CARD;
             cardSetMessages(gMenu.page);
             cardSync(0, &e5[0], &e5[1]);
-            D_801F3CA4 = 0;
+            gCardBusyWith = 0;
         }
         if (gCardStates[gCard] & 8) {
             if (gMenu.item == 0) {
                 gCardStates[gCard] |= 0x20;
-                D_801F46C8[gCard] = 0;
+                gCardBlocksUsed[gCard] = 0;
             } else {
                 gMenu.page = PAGE_NO_DATA;
                 cardSetMessages(gMenu.page);
@@ -1107,34 +1107,34 @@ s32 cardPage(s32 buffer) {
     case PAGE_FORMAT:
     case PAGE_FORMATTING:
         cardCheck();
-        if ((!(gCardStates[gCard] & 0x10) || gCardStates[gCard] == 0) && D_801F3CC4 >= 11) {
+        if ((!(gCardStates[gCard] & 0x10) || gCardStates[gCard] == 0) && gCardFailures >= 11) {
             gMenu.page = PAGE_NO_CARD;
             cardSetMessages(gMenu.page);
             cardSync(0, &e6[0], &e6[1]);
-            D_801F3CA4 = 0;
+            gCardBusyWith = 0;
         }
         break;
     }
     if (cardSync(1, &e7[0], &e7[1]) != 0) {
         cardHandle(e7[0], e7[1]);
-        D_801F3CA0++;
+        gCardSyncCount++;
     }
-    if (D_801F319C != 0) {
+    if (gMenuGameLoaded != 0) {
         gMenu.item = 2;
         gCardStates[0] = gCardStates[1] = 0;
-        D_801F4688 = 0;
-        if (D_801F31A4 == 0) {
-            memFree(D_801F44B8);
+        gCardProgressShown = 0;
+        if (gMenuKind == 0) {
+            memFree(gCardVramKept);
         }
-        memFree(D_801F4480[0]);
-        memFree(D_801F4480[1]);
-        memFree(D_801F4480[2]);
-        memFree(D_801F44E4);
+        memFree(gCardPortraitFiles[0]);
+        memFree(gCardPortraitFiles[1]);
+        memFree(gCardPortraitFiles[2]);
+        memFree(gCardHeaders);
         cardSync(0, &e8[0], &e8[1]);
         cardStop();
         gMenu.firstPage = 0;
-        D_801F3190 = 1;
-        if (D_801F31A4 == 1) {
+        gMenuLeavesPage = 1;
+        if (gMenuKind == 1) {
             startModeSet(1);
         } else {
             startModeSet(3);
@@ -1149,31 +1149,31 @@ s32 cardPage(s32 buffer) {
             menuPlaySound(6);
             gMenu.item = 2;
             gCardStates[0] = gCardStates[1] = 0;
-            D_801F4688 = 0;
-            memFree(D_801F4480[0]);
-            memFree(D_801F4480[1]);
-            memFree(D_801F4480[2]);
-            memFree(D_801F44E4);
+            gCardProgressShown = 0;
+            memFree(gCardPortraitFiles[0]);
+            memFree(gCardPortraitFiles[1]);
+            memFree(gCardPortraitFiles[2]);
+            memFree(gCardHeaders);
             cardSync(0, &e9[0], &e9[1]);
             cardStop();
             gMenu.item = 5;
-            D_801F3190 = 1;
+            gMenuLeavesPage = 1;
             D_800641B8 = gCardBlock;
             D_800641BC = gCard;
             return 1;
         case PAGE_SLOT:
             menuPlaySound(6);
             gCardStates[0] = gCardStates[1] = 0;
-            D_801F4688 = 0;
-            if (D_801F31A4 == 0) {
-                gMenu.page = D_801F3C8C;
+            gCardProgressShown = 0;
+            if (gMenuKind == 0) {
+                gMenu.page = gCardPageBack;
                 cardSetMessages(gMenu.page);
                 break;
             }
-            memFree(D_801F4480[0]);
-            memFree(D_801F4480[1]);
-            memFree(D_801F4480[2]);
-            memFree(D_801F44E4);
+            memFree(gCardPortraitFiles[0]);
+            memFree(gCardPortraitFiles[1]);
+            memFree(gCardPortraitFiles[2]);
+            memFree(gCardHeaders);
             cardSync(0, &e10[0], &e10[1]);
             cardStop();
             D_800641B8 = gCardBlock;
@@ -1183,8 +1183,8 @@ s32 cardPage(s32 buffer) {
         case PAGE_LOAD:
             menuPlaySound(6);
             gCardStates[0] = gCardStates[1] = 0;
-            D_801F4688 = 0;
-            gMenu.page = D_801F3C8C;
+            gCardProgressShown = 0;
+            gMenu.page = gCardPageBack;
             cardSetMessages(gMenu.page);
             break;
         }
@@ -1198,15 +1198,15 @@ s32 cardPage(s32 buffer) {
 
 /* A stream of bits: start. */
 void bitsBegin(void *p) {
-    D_801F44C0 = p;
-    D_801F44C4 = (u8 *)p + 4;
-    D_801F44C8 = 0;
+    gBitsStart = p;
+    gBitsData = (u8 *)p + 4;
+    gBitsCount = 0;
 }
 
 /* End: put the length in front. */
 void bitsEnd(void *p) {
-    *D_801F44C0 = D_801F44C8;
-    D_801F44C8 = 0;
+    *gBitsStart = gBitsCount;
+    gBitsCount = 0;
 }
 
 /* Read n bits. */
@@ -1217,18 +1217,18 @@ s32 bitsRead(s32 a) {
     s32 b, k, v, m;
 
     while (n > 0) {
-        b = D_801F44C8 & 7;
-        v = (D_801F44C4[D_801F44C8 >> 3] >> b) & D_801F3D20[b];
+        b = gBitsCount & 7;
+        v = (gBitsData[gBitsCount >> 3] >> b) & gBitMasksHigh[b];
         k = 8 - b;
         n -= k;
         m = v;
         if (n < 0) {
             k += n;
-            m = D_801F3D28[k];
+            m = gBitMasksLow[k];
             m &= v;
         }
         r |= m << sh;
-        D_801F44C8 += k;
+        gBitsCount += k;
         sh += k;
     }
     return r;
@@ -1237,10 +1237,10 @@ s32 bitsRead(s32 a) {
 /* Write n bits. */
 void bitsWrite(s32 v, s32 n) {
     while (n > 0) {
-        u8 *p = D_801F44C4;
-        u32 pos = D_801F44C8;
+        u8 *p = gBitsData;
+        u32 pos = gBitsCount;
         s32 sh = pos & 7;
-        u8 *m = &D_801F3D28[sh];
+        u8 *m = &gBitMasksLow[sh];
         s32 k = 8 - sh;
 
         p += pos >> 3;
@@ -1250,28 +1250,28 @@ void bitsWrite(s32 v, s32 n) {
             k += n;
         }
         v >>= k;
-        D_801F44C8 += k;
+        gBitsCount += k;
     }
 }
 
 /* Handlers of the four events of a card: done, ... */
 void cardEventDone(void) {
-    D_801F44D0[0] = 1;
+    gCardEventsArrived[0] = 1;
 }
 
 /* ... an error, ... */
 void cardEventError(void) {
-    D_801F44D0[1] = 1;
+    gCardEventsArrived[1] = 1;
 }
 
 /* ... a new card, ... */
 void cardEventNew(void) {
-    D_801F44D0[3] = 1;
+    gCardEventsArrived[3] = 1;
 }
 
 /* ... no answer. */
 void cardEventTimeout(void) {
-    D_801F44D0[2] = 1;
+    gCardEventsArrived[2] = 1;
 }
 
 /* Which of them has come, 0 to 3; -1: none. */
@@ -1279,8 +1279,8 @@ s32 cardEventGet(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (D_801F44D0[i] == 1) {
-            D_801F44D0[i] = 0;
+        if (gCardEventsArrived[i] == 1) {
+            gCardEventsArrived[i] = 0;
             return i;
         }
     }
@@ -1291,9 +1291,9 @@ s32 cardEventGet(void) {
 void cardEventsForget(void) {
     s32 i;
 
-    D_801F3D30 = 0;
+    gCardEventsForgotten = 0;
     for (i = 3; i >= 0; i--) {
-        D_801F44D0[i] = 0;
+        gCardEventsArrived[i] = 0;
     }
     UnDeliverEvent(SwCARD, EvSpIOE);
     UnDeliverEvent(SwCARD, EvSpERROR);
@@ -1304,16 +1304,16 @@ void cardEventsForget(void) {
 /* Wait for an event of the hardware. */
 s32 cardEventWait(void) {
     while (1) {
-        if (TestEvent(D_801F4B80) == 1) {
+        if (TestEvent(gCardHwDone) == 1) {
             return 0;
         }
-        if (TestEvent(D_801F4B84) == 1) {
+        if (TestEvent(gCardHwError) == 1) {
             return 1;
         }
-        if (TestEvent(D_801F4B88) == 1) {
+        if (TestEvent(gCardHwTimeout) == 1) {
             return 2;
         }
-        if (TestEvent(D_801F4B8C) == 1) {
+        if (TestEvent(gCardHwNew) == 1) {
             return 3;
         }
     }

@@ -819,7 +819,7 @@ extern u8 gMonsterMenuRuns;
 extern s32 gBufferIndex;         /* index of the frame buffer being filled */
 extern FieldState gField;
 extern s16 gFieldLeader;
-extern s16 D_800E581E;
+extern s16 gScriptVar3F;
 extern u8 gPartyScreenOpen;          /* a party screen is open */
 extern SaveData *gOldSave;   /* the finished game a New Game+ starts from */
 extern u8 gPartyModelLoading;

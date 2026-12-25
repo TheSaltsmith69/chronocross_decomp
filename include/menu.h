@@ -47,42 +47,42 @@ typedef struct { u8 b[0x80]; } CardSector;
 /* Results of a card operation (cardSync). */
 typedef enum { CARD_OK, CARD_TIMEOUT, CARD_ERROR, CARD_NEW, CARD_UNFORMATTED } CardResult;
 
-extern s32 D_801F3C94;            /* 1: loaded, 2: wrong checksum */
-extern s32 D_801F3CA4;            /* what the card is busy with, 0: nothing */
-extern s32 D_801F3CA8;            /* 1: asked for the card, 2: its file table, 3: read, 4: write */
-extern s32 D_801F3CAC;            /* what went wrong */
+extern s32 gCardLoadResult;            /* 1: loaded, 2: wrong checksum */
+extern s32 gCardBusyWith;            /* what the card is busy with, 0: nothing */
+extern s32 gCardStep;            /* 1: asked for the card, 2: its file table, 3: read, 4: write */
+extern s32 gCardError;            /* what went wrong */
 extern s32 gCard;            /* card, 0 or 1 */
-extern s32 D_801F3CB4;
-extern s32 D_801F3CB8;            /* tries left */
+extern s32 gCardUnused3CB4; /* only cleared */
+extern s32 gCardTriesLeft;            /* tries left */
 extern s32 gCardStates[2];         /* state of each card: 1: there, 4: file table read, 8: not
                                    * formatted, 0x10: files listed, 0x20: headers read */
-extern s32 D_801F3CC4;            /* failures in a row */
-extern s32 D_801F3CC8;            /* writing: 1: data, 2: the last part */
-extern s32 D_801F3CCC;            /* a saved game is being loaded */
+extern s32 gCardFailures;            /* failures in a row */
+extern s32 gCardWriteStep;            /* writing: 1: data, 2: the last part */
+extern s32 gCardLoadsGame;            /* a saved game is being loaded */
 extern CardData *gCardData;      /* while loading, the whole CardFile */
-extern char D_801F3CD4[][5];      /* numbers for the titles, Shift-JIS */
-extern s32 D_801F3D30;
-extern u16 D_801F4054, D_801F4056 asm("D_801F4054+2"), D_801F4058;   /* real portraits of the party while others are shown */
-extern u8 D_801F44B0[3];          /* portraits of the file shown */
-extern s32 D_801F44BC;            /* its h2310[0x3F]: neither 1 nor 2 may be chosen for Continue+ */
-extern s32 *D_801F44C0;           /* the stream of bits: start, */
-extern u8 *D_801F44C4;            /* data after its length, */
-extern u32 D_801F44C8;            /* bits so far */
-extern s32 D_801F44CC;            /* size of the part being written */
-extern s32 D_801F44D0[4];         /* events that arrived: done, error, timeout, new card */
-extern s32 D_801F44E0;            /* file whose header is read */
-extern CardHeader *D_801F44E4;    /* headers of all files */
-extern CardHeader D_801F44E8;
-extern s32 D_801F4668;            /* open file */
-extern s32 D_801F4680[2];         /* files on each card */
-extern s32 D_801F468C, D_801F4690, D_801F4694, D_801F4698;   /* events */
-extern char D_801F46A0[];         /* file name */
-extern s32 D_801F46C8[2];         /* blocks in use on each card */
-extern DIRENTRY D_801F46D0[15][2];
-extern s32 D_801F4B80, D_801F4B84, D_801F4B88, D_801F4B8C;   /* events */
-extern s32 D_801F4B90;            /* bytes written */
-extern s32 D_801F4B94;            /* and before the last part */
-extern s32 D_801F4B98[][2];       /* file in each block */
+extern char gCardNumbersSjis[][5];      /* numbers for the titles, Shift-JIS */
+extern s32 gCardEventsForgotten;
+extern u16 gRealPortrait0, gRealPortrait1 asm("gRealPortrait0+2"), gRealPortrait2;   /* real portraits of the party while others are shown */
+extern u8 gCardPortraits[3];          /* portraits of the file shown */
+extern s32 gCardPlusState;            /* its h2310[0x3F]: neither 1 nor 2 may be chosen for Continue+ */
+extern s32 *gBitsStart;           /* the stream of bits: start, */
+extern u8 *gBitsData;            /* data after its length, */
+extern u32 gBitsCount;            /* bits so far */
+extern s32 gCardPartSize;            /* size of the part being written */
+extern s32 gCardEventsArrived[4];         /* events that arrived: done, error, timeout, new card */
+extern s32 gCardHeaderFile;            /* file whose header is read */
+extern CardHeader *gCardHeaders;    /* headers of all files */
+extern CardHeader gCardHeader;
+extern s32 gCardOpenFile;            /* open file */
+extern s32 gCardFileCounts[2];         /* files on each card */
+extern s32 gCardSwDone, gCardSwError, gCardSwTimeout, gCardSwNew;   /* events */
+extern char gCardFileName[];         /* file name */
+extern s32 gCardBlocksUsed[2];         /* blocks in use on each card */
+extern DIRENTRY gCardFiles[15][2];
+extern s32 gCardHwDone, gCardHwError, gCardHwTimeout, gCardHwNew;   /* events */
+extern s32 gCardWritten;            /* bytes written */
+extern s32 gCardWrittenBefore;            /* and before the last part */
+extern s32 gCardFileOfBlock[][2];       /* file in each block */
 
 /* Pages of the memory card screen. */
 typedef enum {
@@ -128,184 +128,184 @@ typedef struct {
 #define pressedAlone(b) ((PAD.pressed & (b)) && (PAD.held & (0xFFFF ^ (b))) == 0)
 
 extern Menu gMenu;
-extern s32 D_801F3180;            /* the portraits are loaded */
-extern s32 D_801F31A0;            /* how many are, while loading */
+extern s32 gPortraitsLoaded;            /* the portraits are loaded */
+extern s32 gPortraitsReady;            /* how many are, while loading */
 extern s32 gMenuBrightness;            /* brightness of the menu, 0x80: full */
-extern s32 D_801F40B8[4], D_801F40C8[4];
-extern s32 D_801F40D8[4], D_801F40E8[4];   /* offset of each portrait */
-extern s16 D_801F40FC, D_801F40FE;
-extern s32 D_801F3258;            /* first party member to put back, -1: none */
-extern s32 D_801F3188;            /* members of the party */
-extern s32 D_801F3190;            /* a page is being left */
-extern s32 D_801F3194;            /* frames until the next one comes */
-extern s32 D_801F3198;            /* buttons work */
-extern volatile s32 D_801F31AC;   /* a new picture is ready */
-extern volatile s32 D_801F31B0;   /* field (odd or even) of the last picture */
-extern s32 D_801F31B4;            /* time it took to draw */
-extern s32 D_801F31B8;
-extern s32 D_801F31C4;
-extern void (*D_801F3218[8])(void);        /* set a page up */
-extern s32 (*D_801F3238[8])(s32 buffer);   /* a frame of it; the next page + 1, or -1: leave the menu */
-extern DrawBuffer *D_801F405C;    /* buffer being filled */
-extern void *D_801F4060;          /* "gaij", extra letters */
-extern void *D_801F4070;          /* "icon" */
-extern s32 D_801F4078[2];         /* callback for each VSync */
-extern Model *D_801F4080;         /* "deco" */
-extern Model *D_801F4084;         /* "hari", the needle */
-extern Model *D_801F408C;         /* "dec1" */
-extern void *D_801F4090;
-extern void *D_801F409C;          /* "suji", digits */
-extern s32 D_801F319C;            /* a game was loaded */
-extern volatile s32 D_801F3184;   /* no drawing while textures are uploaded */
-extern s32 D_801F31A4;            /* 0: the menu, 1: New Game or Continue, 2: New Game+ or Continue+,
+extern s32 gMemberX[4], gMemberY[4];
+extern s32 gPortraitX[4], gPortraitY[4];   /* offset of each portrait */
+extern s16 gMainAsksTakeOff, gMainAnswerNo;
+extern s32 gFirstMemberBefore;            /* first party member to put back, -1: none */
+extern s32 gPartyCount;            /* members of the party */
+extern s32 gMenuLeavesPage;            /* a page is being left */
+extern s32 gMenuBlackFrames;            /* frames until the next one comes */
+extern s32 gMenuButtonsOn;            /* buttons work */
+extern volatile s32 gMenuPictureReady;   /* a new picture is ready */
+extern volatile s32 gMenuPictureField;   /* field (odd or even) of the last picture */
+extern s32 gMenuDrawTime;            /* time it took to draw */
+extern s32 gMenuDrawStart;
+extern s32 gLetterClutOffset; /* which palettes the letters use */
+extern void (*gPageInits[8])(void);        /* set a page up */
+extern s32 (*gPageRunners[8])(s32 buffer);   /* a frame of it; the next page + 1, or -1: leave the menu */
+extern DrawBuffer *gMenuBuffer;    /* buffer being filled */
+extern void *gMenuExtraLetters;          /* "gaij", extra letters */
+extern void *gMenuIcons;          /* "icon" */
+extern s32 gMenuVblankCall[2];         /* callback for each VSync */
+extern Model *gMenuOrnament;         /* "deco" */
+extern Model *gMenuNeedle;         /* "hari", the needle */
+extern Model *gMenuOrnament1;         /* "dec1" */
+extern void *gPortraitFile;
+extern void *gMenuDigits;          /* "suji", digits */
+extern s32 gMenuGameLoaded;            /* a game was loaded */
+extern volatile s32 gMenuUploading;   /* no drawing while textures are uploaded */
+extern s32 gMenuKind;            /* 0: the menu, 1: New Game or Continue, 2: New Game+ or Continue+,
                                    * 3: a place to save */
 extern void *gMenuWindowParts[9];       /* window parts: main, gree, whit, kuro, red, yell, blue, roll, nije */
-extern s32 *D_801F4050;           /* "stbl", names of the story's parts for the list of files */
+extern s32 *gStoryNames;           /* "stbl", names of the story's parts for the list of files */
 
 /* the memory card screen */
-extern u8 D_801F3D20[8];          /* 0xFF << n */
-extern u8 D_801F3D28[8];          /* 0xFF >> (8 - n) */
+extern u8 gBitMasksHigh[8];          /* 0xFF << n */
+extern u8 gBitMasksLow[8];          /* 0xFF >> (8 - n) */
 extern s32 gCardBlock;            /* block the cursor is on */
-extern s32 D_801F3C6C;            /* to be saved: 1: new file, 2: over an old one */
-extern s32 D_801F3C70;            /* to be loaded */
-extern s32 D_801F3C74;            /* size of the packed data */
-extern s32 D_801F3C78;            /* frames */
-extern s32 D_801F3C7C;            /* the file's texts: 2: shown */
-extern s32 D_801F3C84;            /* portraits to upload */
-extern s32 D_801F3C88;            /* another file: load its portraits */
-extern s32 D_801F3C8C;            /* page to go back to */
-extern s32 D_801F3C90;            /* the sound at the end was played */
-extern s32 D_801F3C98;            /* formatting was started */
-extern s32 D_801F3C9C;            /* progress shown, * 0x100 */
-extern s32 D_801F3CA0;
-extern s32 D_801F4470;
-extern s32 D_801F4474;            /* loading of portraits is being stopped */
-extern s32 D_801F4478;            /* portraits to draw */
-extern void *D_801F4480[3];       /* buffers for them */
-extern FileLoad D_801F4490[];
-extern void *D_801F44B4;          /* "titl", window parts */
-extern void *D_801F44B8;          /* what was in VRAM where the menu's textures went */
-extern u8 D_801F4688;             /* progress shown, 0xFF: done */
+extern s32 gCardSaves;            /* to be saved: 1: new file, 2: over an old one */
+extern s32 gCardLoads;            /* to be loaded */
+extern s32 gCardPackedSize;            /* size of the packed data */
+extern s32 gCardFrames;            /* frames */
+extern s32 gCardTextsShown;            /* the file's texts: 2: shown */
+extern s32 gCardPortraitsLeft;            /* portraits to upload */
+extern s32 gCardFileChanged;            /* another file: load its portraits */
+extern s32 gCardPageBack;            /* page to go back to */
+extern s32 gCardSoundPlayed;            /* the sound at the end was played */
+extern s32 gCardFormatStarted;            /* formatting was started */
+extern s32 gCardProgress;            /* progress shown, * 0x100 */
+extern s32 gCardSyncCount; /* only counted */
+extern s32 gCardDelay;
+extern s32 gCardPortraitsStop;            /* loading of portraits is being stopped */
+extern s32 gCardPortraitCount;            /* portraits to draw */
+extern void *gCardPortraitFiles[3];       /* buffers for them */
+extern FileLoad gCardPortraitLoads[];
+extern void *gCardTitleParts;          /* "titl", window parts */
+extern void *gCardVramKept;          /* what was in VRAM where the menu's textures went */
+extern u8 gCardProgressShown;             /* progress shown, 0xFF: done */
 
 /* the menu's pages */
-extern void (*D_801F31F8[8])(void);
-extern s32 D_801F325C;
-extern s32 D_801F3260;
-extern s32 D_801F3264;
-extern s32 D_801F3268;
-extern s32 D_801F326C;
-extern s32 D_801F3270;
-extern VECTOR D_801F3274;
-extern s32 D_801F3284;
-extern s32 D_801F3288;
-extern s32 D_801F328C;
-extern s32 D_801F3290;
-extern s32 D_801F3294;
-extern s32 D_801F3298;
-extern s32 D_801F329C;
-extern s32 D_801F32A0;
-extern s32 D_801F32A4;
-extern s32 D_801F32A8;
-extern s32 D_801F32AC;
-extern s32 D_801F32B0;
-extern s32 D_801F32B4;
-extern s32 D_801F32B8;
-extern s32 D_801F32BC;
-extern s32 D_801F32C0;
-extern s32 D_801F32C4;
-extern s32 D_801F32C8;
-extern s32 D_801F32CC;
-extern s32 D_801F32D0;
-extern s32 D_801F32D4;
-extern s32 D_801F32D8;
-extern s32 D_801F32DC;
-extern s32 D_801F32E0;
-extern s32 D_801F32E4;
-extern s32 D_801F32E8;
-extern s32 D_801F32EC;
-extern s32 D_801F32F0;
-extern s32 D_801F32F4;
-extern s32 D_801F32F8;
-extern s32 D_801F32FC;
-extern s32 D_801F3300;
-extern s32 D_801F3304;
-extern s32 D_801F3308;
-extern s32 D_801F330C;
-extern s32 D_801F3310;
-extern s32 D_801F3314;
-extern s32 D_801F3318;
-extern s32 D_801F331C;
-extern s32 D_801F3320;
-extern s32 D_801F36C8;
-extern s32 D_801F36CC;
-extern s32 D_801F36D0;
-extern s32 D_801F36D4;
-extern s32 D_801F36D8;
-extern s32 D_801F36DC;
-extern s32 D_801F36E0;
-extern s32 D_801F36E8;
-extern s32 D_801F36EC;
-extern s32 D_801F36F0;
-extern s32 D_801F36F4;
-extern s32 D_801F36F8;
-extern s32 D_801F36FC;
-extern u8 D_801F3700[][0x12];
-extern u8 D_801F391C[][0x12];
-extern u8 D_801F3B28[][0x14];
-extern s32 D_801F3C54;
-extern s32 D_801F3C58;
-extern s32 D_801F3C5C;
-extern s32 D_801F3C60;
-extern s32 D_801F3C80;
-extern SVECTOR *D_801F3FFC;
-extern s32 D_801F40F8;
-extern s32 D_801F4288;
-extern s32 *D_801F4290;
+extern void (*gPageLoaders[8])(void);
+extern s32 gMainPageChosen; /* page of the main menu on which OK was pressed; 4: the list of all characters */
+extern s32 gMainListTop; /* list of all characters: first line shown */
+extern s32 gMainListLine; /* and the cursor's line */
+extern s32 gMainListArrow; /* arrows that move to and fro, * 0x10000 */
+extern s32 gMainArrow1;
+extern s32 gMainArrow3;
+extern VECTOR gShadowPlane;
+extern s32 gShadowUnused; /* only cleared */
+extern s32 gStatusDistance; /* distance of the camera */
+extern s32 gStatusNearest; /* and the smallest one, from the character's text file */
+extern s32 gStatusTurns; /* the model turns by itself */
+extern s32 gStatusMotionOn; /* 0: the page is being left */
+extern s32 gStatusLeaves; /* 1: back, 2, 3: the character before or after */
+extern s32 gStatusTextLines; /* lines of the text about the character, 7 at most */
+extern s32 gStatusBlinkFrames; /* frames until the eyes shut or open */
+extern s32 gStatusEyesShut;
+extern s32 gElemDrawsGrid; /* the two halves of the page are drawn in turns: the grid */
+extern s32 gElemDrawsList; /* and the list */
+extern s32 gItemScrollArrow;
+extern s32 gItemUseArrow;
+extern s32 gItemListArrow;
+extern s32 gElemGridCursorOff; /* the cursor in the grid waits */
+extern s32 gElemListCursorOff; /* the cursor in the list waits */
+extern s32 gElemFromList; /* an element of the list was chosen first */
+extern s32 gElemFromGrid; /* a place in the grid was chosen first */
+extern s32 gElemSlide; /* the column of the grid slides to another level: pixels */
+extern s32 gElemSliding;
+extern s32 gElemSlideStep; /* 0, 1: out, 2, 3: in */
+extern s32 gElemSlideSpeed;
+extern s32 gElemSlideEnd;
+extern s32 gElemListWaits; /* draw the list again soon */
+extern s32 gElemListDelay;
+extern s32 gElemGridEntered;
+extern s32 gElemListX;
+extern s32 gElemListY;
+extern s32 gElemGridX;
+extern s32 gElemGridY;
+extern s32 gElemInfoX;
+extern s32 gElemInfoY;
+extern s32 gElemWasPut; /* show the element that was put last */
+extern s32 gElemQuestion; /* 1: remove all?, 2: fill, 3: fill the blanks, 4: sort by */
+extern s32 gElemSwapping; /* two places of the grid change */
+extern s32 gElemSwapLevel; /* level of the first */
+extern s32 gElemSwapElement; /* and what is in it */
+extern s32 gElemAutoSide; /* the first lines are "Auto Allocate" and "Fill Blanks", not "Remove All" and "Remove" */
+extern s32 gElemFlipDelay;
+extern s32 gElemFlipsSides; /* draw the halves in turns all the time: nothing sets it */
+extern s32 gElemSideArrow;
+extern s32 gElemScrollArrow;
+extern s32 gEquipListNew; /* the list has to be made again */
+extern s32 gEquipShowsChange; /* show in colours what the item would change */
+extern s32 gEquipCanPut;
+extern s32 gEquipDrawsLeft;
+extern s32 gEquipDrawsRight;
+extern s32 gEquipScrollArrow;
+extern s32 gFrameLoading; /* a window frame is being loaded */
+extern s32 gFrameChanging;
+extern s32 gFrameChangeStep; /* 0, 1: to the left, 2, 3: to the right */
+extern s32 gFramePreviewX;
+extern s32 gFrameJustLoaded; /* do not draw the preview in this frame */
+extern u8 gSettingsJapanese[][0x12];
+extern u8 gButtonsJapanese[][0x12];
+extern u8 gFrameNamesJapanese[][0x14];
+extern s32 gLoadingPicture;
+extern s32 gLoadingFrames;
+extern s32 gButtonsArrow;
+extern s32 gFrameArrow;
+extern s32 gCardUnused3C80; /* only cleared */
+extern SVECTOR *gStatusVertBuffer;
+extern s32 gMainPageBefore; /* page to go back to */
+extern s32 gShadowModelH26;
+extern s32 *gStatusTables;
 extern Actor *gMenuActor; /* the character that the menu shows */
-extern s32 D_801F429C;
-extern s32 D_801F42A0;
-extern s32 D_801F42A4;
-extern SVECTOR D_801F42A8;
-extern s32 D_801F42B0;
-extern s32 D_801F42B4;
-extern u32 *D_801F42B8;
-extern s32 D_801F42BC;
-extern void *D_801F42C0;
-extern BattleChar D_801F42C8;
-extern BattleCharFunc D_801F42F8;
-extern FileLoad D_801F4308[4];
-extern u8 *D_801F4328[8];
+extern s32 gStatusArg;
+extern s32 gStatusAngleY;
+extern s32 gStatusAngleX;
+extern SVECTOR gStatusCamera;
+extern s32 gStatusMotion; /* motion shown, 0 to 2 */
+extern s32 gStatusShowsText;
+extern u32 *gStatusWeaponFile;
+extern s32 gStatusTablesSize;
+extern void *gStatusElementFile;
+extern BattleChar gStatusCaster;
+extern BattleCharFunc gStatusFinderBefore; /* the finder that was set before */
+extern FileLoad gStatusLoads[4];
+extern u8 *gStatusTexts[8];
 extern Element *gElements; /* table of all elements */
-extern ElementUse *D_801F4354;
-extern s16 *D_801F4358;
-extern void *D_801F435C;
-extern FileLoad D_801F4360[4];
-extern s32 D_801F4380;
-extern s32 D_801F4384;
-extern s32 D_801F4388;
-extern void *D_801F438C;
-extern s16 D_801F4390[16];
-extern s16 D_801F43B0[12];
-extern void *D_801F43C8;
-extern void *D_801F43CC;
-extern s32 D_801F43D0;
-extern void *D_801F43D4;
-extern s16 *D_801F43E0[8];
-extern u8 D_801F4400[8];
-extern void *D_801F4408;
-extern s16 *D_801F440C;
-extern void *D_801F4410;
-extern FileLoad D_801F4418[4];
-extern s32 D_801F4438;
-extern s32 D_801F443C;
-extern void *D_801F4440;
-extern s16 *D_801F4444;
-extern s32 D_801F4448;
-extern s32 D_801F444C;
-extern void *D_801F4450;
-extern u32 D_801F445C;
-extern s32 D_801F4460;
-extern void *D_801F4468;
+extern ElementUse *gMenuElementUses;
+extern s16 *gMenuElementList;
+extern void *gItemVramKept; /* what was in VRAM where the page's textures went */
+extern FileLoad gElementLoads[4];
+extern s32 gItemListTop; /* list of characters: first line shown */
+extern s32 gItemNamesDrawn; /* names drawn so far, of 12 */
+extern s32 gItemFirstMember; /* first party member before */
+extern void *gElemFile;
+extern s16 gElemLevelNow[16]; /* elements of the level shown, -1: no place */
+extern s16 gElemLevelNext[12]; /* and of the one that slides in */
+extern void *gElemSmallGrid;
+extern void *gElemParts;
+extern s32 gElemLevel; /* level shown */
+extern void *gElemVramKept; /* what was in VRAM where the page's textures went */
+extern s16 *gElemFillLists[8]; /* elements to fill a grid with, a list for each kind */
+extern u8 gElemFillCounts[8];
+extern void *gEquipUses;
+extern s16 *gEquipList;
+extern void *gEquipTexts;
+extern FileLoad gEquipLoads[4];
+extern s32 gEquipHalfWanted; /* half of the page to draw again */
+extern s32 gEquipHalfDelay; /* and in how many frames */
+extern void *gKeyItemTexts;
+extern s16 *gKeyItemLines;
+extern s32 gKeyItemPictureNew; /* another picture has to be loaded */
+extern s32 gKeyItemPictureState; /* 1: loading, 2: shown */
+extern void *gKeyItemPicture;
+extern u32 gKeyItemPictureSize;
+extern s32 gKeyItemLoadOld; /* the picture being loaded is not wanted any more */
+extern void *gFrameFile;
 
 void menuLoop(void);              /* the menu */
 void menuPictureOff(void);

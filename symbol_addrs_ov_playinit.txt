@@ -12,3 +12,5 @@ newGamePlusStart = 0x801EE0B0; // type:func
 // variables
 gNewGamePlusStarting = 0x800E39E1;
 gOldSave = 0x800E4184;
+gNotTakenOver = 0x801EE4F8;
+gScriptVar3F = 0x800E581E;

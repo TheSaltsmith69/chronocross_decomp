@@ -6,13 +6,13 @@
 
 typedef struct { s32 w[3]; } NumText;
 typedef struct { s32 w[6]; } Angles;
-extern const u8 D_801DF458[], D_801DF498[], D_801DF49C[], D_801DF790[];
-extern const u8 D_801DFCAC[], D_801DFCB0[], D_801DFCC0[], D_801DFCD0[], D_801DFCD4[];
-extern const Angles D_801DFC94;   /* of the needle, for each line */
-extern const NumText D_801DFCC4;
+extern const u8 gFormatShopCount[], gFormatTraderCount[], gFormatTraderNumber[], gSmithFormat2[];
+extern const u8 gFormatStars[], gFormatPlayTime[], gFormatMoney[], gShopFormat3[], gShopFormat3Zeros[];
+extern const Angles gShopNeedleAngles;   /* of the needle, for each line */
+extern const NumText gShopBlankNumber;
 
 /* FAKE: loads the pointer before the index */
-#define TRADE(i) ({ Trade *t = D_801E00A4; t + (i); })
+#define TRADE(i) ({ Trade *t = gTraderTable; t + (i); })
 
 /* The element shop: set up the frame buffers, find the resources and run it. */
 void shopMain(s32 mode) {
@@ -43,10 +43,10 @@ void shopMain(s32 mode) {
     packetBuffersMake(0xBB80, 0);
     p = 0;
     while ((p = resourceFindNext(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
-        D_801DFE88 = resourceData(p);
+        gShopOrnament = resourceData(p);
     }
     while ((p = resourceFindNext(p, 0xE, 0x69726168)) != 0) { /* "hari" */
-        D_801DFE8C = resourceData(p);
+        gShopNeedle = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
         gShopWindowParts[0] = resourceData(p);
@@ -73,10 +73,10 @@ void shopMain(s32 mode) {
         gShopWindowParts[7] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
-        D_801DFE90 = resourceData(p);
+        gShopDigits = resourceData(p);
     }
     while ((p = resourceFindNext(p, 7, 0x6A696167)) != 0) { /* "gaij" */
-        D_801DFE80 = resourceData(p);
+        gShopExtraLetters = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
         gMenuFont = resourceData(p);
@@ -116,10 +116,10 @@ void traderMain(s32 mode) {
     packetBuffersMake(0xBB80, 0);
     p = 0;
     while ((p = resourceFindNext(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
-        D_801DFE88 = resourceData(p);
+        gShopOrnament = resourceData(p);
     }
     while ((p = resourceFindNext(p, 0xE, 0x69726168)) != 0) { /* "hari" */
-        D_801DFE8C = resourceData(p);
+        gShopNeedle = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
         gShopWindowParts[0] = resourceData(p);
@@ -146,10 +146,10 @@ void traderMain(s32 mode) {
         gShopWindowParts[7] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
-        D_801DFE90 = resourceData(p);
+        gShopDigits = resourceData(p);
     }
     while ((p = resourceFindNext(p, 7, 0x6A696167)) != 0) { /* "gaij" */
-        D_801DFE80 = resourceData(p);
+        gShopExtraLetters = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
         gMenuFont = resourceData(p);
@@ -189,10 +189,10 @@ void smithMain(s32 mode) {
     packetBuffersMake(0xBB80, 0);
     p = 0;
     while ((p = resourceFindNext(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
-        D_801DFE88 = resourceData(p);
+        gShopOrnament = resourceData(p);
     }
     while ((p = resourceFindNext(p, 0xE, 0x69726168)) != 0) { /* "hari" */
-        D_801DFE8C = resourceData(p);
+        gShopNeedle = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
         gShopWindowParts[0] = resourceData(p);
@@ -219,10 +219,10 @@ void smithMain(s32 mode) {
         gShopWindowParts[7] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
-        D_801DFE90 = resourceData(p);
+        gShopDigits = resourceData(p);
     }
     while ((p = resourceFindNext(p, 7, 0x6A696167)) != 0) { /* "gaij" */
-        D_801DFE80 = resourceData(p);
+        gShopExtraLetters = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
         gMenuFont = resourceData(p);
@@ -237,33 +237,33 @@ void smithMain(s32 mode) {
 void shopShowPicture(void) {
     s32 field;
 
-    if (D_801DFD04 != 0 || DrawSync(1) != 0) {
-        D_801DFD0C = 0;
+    if (gShopUploading != 0 || DrawSync(1) != 0) {
+        gShopPictureReady = 0;
         return;
     }
     do {
         field = GetODE();
-    } while (D_801DFD10 == field);
-    D_801DFD10 = field;
-    PutDispEnv(&D_801DFE98->disp);
-    PutDrawEnv(&D_801DFE98->draw);
-    if (D_801DFD0C != 0) {
-        DrawOTag(&D_801DFE98->ot[0xFF]);
-        D_801DFD18 = VSync(1);
-        D_801DFD0C = 0;
+    } while (gShopPictureField == field);
+    gShopPictureField = field;
+    PutDispEnv(&gShopBuffer->disp);
+    PutDrawEnv(&gShopBuffer->draw);
+    if (gShopPictureReady != 0) {
+        DrawOTag(&gShopBuffer->ot[0xFF]);
+        gShopDrawStart = VSync(1);
+        gShopPictureReady = 0;
         return;
     }
-    if (D_801DFE98 == &gDrawBuffers[0]) {
+    if (gShopBuffer == &gDrawBuffers[0]) {
         DrawOTag(&gDrawBuffers[1].ot[0xFF]);
     } else {
         DrawOTag(&gDrawBuffers[0].ot[0xFF]);
     }
-    D_801DFD18 = VSync(1);
+    gShopDrawStart = VSync(1);
 }
 
 /* Drawing is done: measure the time it took. */
 void shopDrawDone(void) {
-    D_801DFD14 = VSync(1) - D_801DFD18;
+    gShopDrawTime = VSync(1) - gShopDrawStart;
 }
 
 /* The element shop's main loop. */
@@ -277,28 +277,28 @@ void shopLoop(s32 mode) {
     s32 old, i;
 
     cb = shopShowPicture;
-    D_801DFD08 = 0;
+    gShopSells = 0;
     shopLoadPalette();
     ClearOTagR(gDrawBuffers[0].ot, 0x1008);
     ClearOTagR(gDrawBuffers[1].ot, 0x1008);
-    D_801DFE98 = &gDrawBuffers[0];
+    gShopBuffer = &gDrawBuffers[0];
     DrawSync(0);
-    D_801DFD04 = 0;
+    gShopUploading = 0;
     old = (s32)DrawSyncCallback(shopDrawDone);
     VSync(0);
-    D_801DFD10 = GetODE() == 0;
+    gShopPictureField = GetODE() == 0;
     vblankCallAdd((s32 *)&cb);
     while (1) {
         if (n >= 3) {
             SetDispMask(1);
         }
         i = n & 1;
-        D_801DFE98 = &gDrawBuffers[i];
-        ClearOTagR(D_801DFE98->ot, 0x100);
+        gShopBuffer = &gDrawBuffers[i];
+        ClearOTagR(gShopBuffer->ot, 0x100);
         packetBufferUse(i);
-        gOt = D_801DFE98->ot;
-        D_8007EDFC = D_801DFE98->ot;
-        dbgSetOt(D_801DFE98->ot + 2);
+        gOt = gShopBuffer->ot;
+        D_8007EDFC = gShopBuffer->ot;
+        dbgSetOt(gShopBuffer->ot + 2);
         cameraUse(&m);
         frameUpdate();
         shopDrawBackground(gOt + 0xFF);
@@ -311,8 +311,8 @@ void shopLoop(s32 mode) {
         }
         dbgPadDraw(gDrawBuffers[0].draw.clip.x, gDrawBuffers[0].draw.clip.y, gShopWindowParts[0]);
         dbgTextReset();
-        D_801DFD0C = 1;
-        while (D_801DFD0C != 0) {
+        gShopPictureReady = 1;
+        while (gShopPictureReady != 0) {
         }
         VSync(1);
         n++;
@@ -327,21 +327,21 @@ void shopLoop(s32 mode) {
 
 /* Load the tables of the element shop. */
 void shopLoadTables(s32 mode) {
-    D_801DFFB8 = memAlloc(0x180, 0, 6);
+    gShopList = memAlloc(0x180, 0, 6);
     fileSetDirectory(9);
-    D_801DFFBC = memAlloc(fileSize(6), 0, 6);
-    fileLoad(6, D_801DFFBC, 0);
-    D_801DFFC0 = memAlloc(fileSize(7), 0, 6);
-    fileLoad(7, D_801DFFC0, 0);
-    D_801DFE9C = memAlloc(fileSize(0xBE), 0, 6);
-    fileLoad(0xBE, D_801DFE9C, 0);
+    gShopElements = memAlloc(fileSize(6), 0, 6);
+    fileLoad(6, gShopElements, 0);
+    gShopElementUses = memAlloc(fileSize(7), 0, 6);
+    fileLoad(7, gShopElementUses, 0);
+    gShopTables = memAlloc(fileSize(0xBE), 0, 6);
+    fileLoad(0xBE, gShopTables, 0);
     filesWait(0);
-    D_801DFD1C = 0;
-    D_801DFEA4 = 0;
-    D_801DFEAC = 0;
-    D_801E0088 = 0;
-    D_801E008C = 0;
-    D_801DFEA0 = D_801DFE9C + gShopNumber * 0x20;
+    gShopPage = 0;
+    gShopStep = 0;
+    gShopListTop = 0;
+    gShopListHidden = 0;
+    gShopUnused008C = 0;
+    gShopTable = gShopTables + gShopNumber * 0x20;
     lineListStart(0x20, 0xB);
     lineListAllNew();
 }
@@ -406,7 +406,7 @@ s32 shopCountFree(s32 id) {
 
 /* The element the cursor is on, 0: none. */
 s32 shopChosen(void) {
-    s32 v = D_801DFFB8[D_801DFEAC + D_801DFD28];
+    s32 v = gShopList[gShopListTop + gShopLine];
 
     if (v == -1) {
         v = 0;
@@ -416,7 +416,7 @@ s32 shopChosen(void) {
 
 /* Element n of the list, 0: none. */
 s32 shopListItem(s32 i) {
-    s32 v = D_801DFFB8[i];
+    s32 v = gShopList[i];
 
     if (v == -1) {
         v = 0;
@@ -426,15 +426,15 @@ s32 shopListItem(s32 i) {
 
 /* Price of n of the chosen element. */
 s32 shopPrice(s32 n) {
-    return D_801DFFC0[shopChosen()].price * n;
+    return gShopElementUses[shopChosen()].price * n;
 }
 
-/* Fill D_801DFFD8: how many of an element each character uses. */
+/* Fill gShopUsedBy: how many of an element each character uses. */
 void shopFillUsed(s32 a, Element *b) {
     s32 i, *p;
 
     i = 0;
-    p = D_801DFFD8;
+    p = gShopUsedBy;
     do {
         *p++ = shopCountInGrid(i, a, b);
         i++;
@@ -447,7 +447,7 @@ s32 shopSumUsed(void) {
 
     sum = 0;
     i = 0;
-    p = D_801DFFD8;
+    p = gShopUsedBy;
     do {
         if (charIsAvailable(i) != 0) {
             sum += *p;
@@ -455,7 +455,7 @@ s32 shopSumUsed(void) {
         i++;
         p++;
     } while (i < 0x2C);
-    D_801DFFCC = sum;
+    gShopUsedCount = sum;
     return sum;
 }
 
@@ -496,13 +496,13 @@ void shopTakeFromGrid(s32 a, s32 item, Element *tbl, s32 cnt) {
     }
 }
 
-/* Take out what was chosen on the page of the characters: the difference to D_801DFFD8. */
+/* Take out what was chosen on the page of the characters: the difference to gShopUsedBy. */
 void shopTakeFromAll(void) {
     s32 i, d;
 
     for (i = 0; i < 0x2C; i++) {
-        d = shopCountInGrid(i, shopChosen(), D_801DFFBC) - D_801DFFD8[i];
-        shopTakeFromGrid(i, shopChosen(), D_801DFFBC, d);
+        d = shopCountInGrid(i, shopChosen(), gShopElements) - gShopUsedBy[i];
+        shopTakeFromGrid(i, shopChosen(), gShopElements, d);
     }
 }
 
@@ -510,7 +510,7 @@ void shopTakeFromAll(void) {
 void shopMakeBuyList(s16 *a0, s16 *a1) {
     s32 i, m;
 
-    D_801DFFC4 = 0;
+    gShopListLength = 0;
     m = -1;
     for (i = 0xBF; i >= 0; i--)
         a1[i] = m;
@@ -518,11 +518,11 @@ void shopMakeBuyList(s16 *a0, s16 *a1) {
         if (*a0 == 0)
             break;
         *a1++ = *a0;
-        D_801DFFC4++;
+        gShopListLength++;
         a0++;
     }
-    if (D_801DFFC4 < 0xB)
-        D_801DFFC4 = 0xB;
+    if (gShopListLength < 0xB)
+        gShopListLength = 0xB;
 }
 
 /* Make the list of what can be sold: all elements not in use, then those only in grids. It does not return
@@ -531,16 +531,16 @@ s32 shopMakeSellList(s16 *o) {
     s32 i, j, b, n, q, k, m;
     u16 v;
 
-    D_801DFFC4 = 0;
+    gShopListLength = 0;
     for (m = -1, i = 0xBF; i >= 0; i--) {
         o[i] = m;
     }
     for (i = 0; i < 0xC0; i++) {
         if (gSave.h2B98[i] != 0) {
             k = gSave.h2B98[i];
-            if (!(D_801DFFC0[k].heals & 0x20)) {
-                o[D_801DFFC4] = k;
-                D_801DFFC4++;
+            if (!(gShopElementUses[k].heals & 0x20)) {
+                o[gShopListLength] = k;
+                gShopListLength++;
             }
         }
     }
@@ -556,15 +556,15 @@ s32 shopMakeSellList(s16 *o) {
                         v = h[n];
                         if (!(v & 0x4000)) {
                             k = v & 0x3FFF;
-                            if (!(D_801DFFC0[k].heals & 0x20) && !(D_801DFFBC[k].flags & 0x200) && k != 0) {
-                                for (q = 0; q < D_801DFFC4; q++) {
+                            if (!(gShopElementUses[k].heals & 0x20) && !(gShopElements[k].flags & 0x200) && k != 0) {
+                                for (q = 0; q < gShopListLength; q++) {
                                     if (o[q] == k) {
                                         break;
                                     }
                                 }
-                                if (q >= D_801DFFC4) {
-                                    o[D_801DFFC4] = k;
-                                    D_801DFFC4++;
+                                if (q >= gShopListLength) {
+                                    o[gShopListLength] = k;
+                                    gShopListLength++;
                                 }
                             }
                         }
@@ -574,8 +574,8 @@ s32 shopMakeSellList(s16 *o) {
             }
         }
     }
-    if (D_801DFFC4 < 11) {
-        D_801DFFC4 = 11;
+    if (gShopListLength < 11) {
+        gShopListLength = 11;
     }
 }
 
@@ -623,7 +623,7 @@ void shopDrawMoney(s32 x, s32 y, s32 n) {
     shopDrawPart(x + 0x58, y, gShopWindowParts[0], 0x21, gOt + 4, 0, 0x808080);
 }
 
-const u8 D_801DF448[] = "%4d";
+const u8 gFormatPrice[] = "%4d";
 
 /* The window about the chosen element: how many there are, what it does, color, level, target. */
 void shopDrawInfo(void) {
@@ -638,16 +638,16 @@ void shopDrawInfo(void) {
     x = 0x12A;
     shopDrawText(shopMessage(gMenuTexts, 0x96), 0x12E, 0xB0, 0x808080);
     shopChosen();
-    formatText(a, D_801DF448, D_801DFFCC);
+    formatText(a, gFormatPrice, gShopUsedCount);
     shopDrawSmallDigitsWhite(0x1A2, 0xA0, a, gOt + 5);
-    formatText(a, D_801DF448, D_801DFFC8);
+    formatText(a, gFormatPrice, gShopFreeCount);
     shopDrawSmallDigitsWhite(0x1A2, 0xB2, a, gOt + 5);
     id = shopChosen();
     if (id > 0) {
         shopDrawName(shopArchiveText(2, id * 3 + 1), x, 0x72, 0x808080);
         shopDrawName(shopArchiveText(2, id * 3 + 2), x, 0x84, 0x808080);
-        if (D_801DFFBC[id].flags < 0) {
-            s32 f = D_801DFFBC[id].color;
+        if (gShopElements[id].flags < 0) {
+            s32 f = gShopElements[id].color;
 
             for (i = 2; i < 8; i++) {
                 if ((f >> i) & 1) {
@@ -659,32 +659,32 @@ void shopDrawInfo(void) {
             }
             shopDrawText(shopMessage(gMenuTexts, 0xA4), x, y + 0x12, 0x808080);
             shopDrawText(shopMessage(gMenuTexts, k + 0xA5), x + shopTextWidth(shopMessage(gMenuTexts, 0xA4)), y + 0x12, 0x808080);
-        } else if (D_801DFFBC[id].flags & 0x10) {
+        } else if (gShopElements[id].flags & 0x10) {
             shopDrawText(shopMessage(gMenuTexts, 0xA3), 0x12A, 0x60, 0x808080);
         }
         shopDrawText("Lv", x, y, 0x808080);
-        formatText(b, "%1d", D_801DFFBC[id].level);
+        formatText(b, "%1d", gShopElements[id].level);
         shopDrawFontDigits(x + 0x20, y, b, gOt + 5, 0x808080);
-        shopDrawPart(x + 0x34, y - 2, D_801DFE90, 1, gOt + 5, 0, 0x808080);
-        shopDrawPart(x + 0x34, y + 4, D_801DFE90, 2, gOt + 5, 0, 0x808080);
-        formatText(b, "%1d", D_801DFFBC[id].range & 0xF);
+        shopDrawPart(x + 0x34, y - 2, gShopDigits, 1, gOt + 5, 0, 0x808080);
+        shopDrawPart(x + 0x34, y + 4, gShopDigits, 2, gOt + 5, 0, 0x808080);
+        formatText(b, "%1d", gShopElements[id].range & 0xF);
         shopDrawFontDigits(x + 0x3C, y, b, gOt + 5, 0x808080);
         x = 0x17A;
-        if (D_801DFFBC[id].target & 4) {
+        if (gShopElements[id].target & 4) {
             s = shopMessage(gMenuTexts, 0xA1);
-        } else if ((D_801DFFBC[id].target & 0xC0) == 0xC0) {
-            if (D_801DFFBC[id].target & 0x10) {
+        } else if ((gShopElements[id].target & 0xC0) == 0xC0) {
+            if (gShopElements[id].target & 0x10) {
                 s = shopMessage(gMenuTexts, 0x9F);
             } else {
                 s = shopMessage(gMenuTexts, 0xA0);
             }
-        } else if (D_801DFFBC[id].target & 0x80) {
-            if (D_801DFFBC[id].target & 0x10) {
+        } else if (gShopElements[id].target & 0x80) {
+            if (gShopElements[id].target & 0x10) {
                 s = shopMessage(gMenuTexts, 0x9B);
             } else {
                 s = shopMessage(gMenuTexts, 0x9D);
             }
-        } else if (D_801DFFBC[id].target & 0x10) {
+        } else if (gShopElements[id].target & 0x10) {
             s = shopMessage(gMenuTexts, 0x9C);
         } else {
             s = shopMessage(gMenuTexts, 0x9E);
@@ -707,30 +707,30 @@ s32 shopDrawList(s32 sel, s32 md) {
 
     shopDrawPart(x, y, gShopWindowParts[0], 0x84, gOt + 5, 0, 0x808080);
     shopDrawInfo();
-    if (D_801DFEAC + 0xB < D_801DFFC4)
+    if (gShopListTop + 0xB < gShopListLength)
         listArrowDraw(0x11D, 0x133, 0, 1, gShopWindowParts[7]);
-    if (D_801DFEAC > 0)
+    if (gShopListTop > 0)
         listArrowDraw(0x11D, 0x32, 1, 0, gShopWindowParts[7]);
-    if (D_801E0088 == 0) {
+    if (gShopListHidden == 0) {
         for (i = 0; i < 0xB; i++) {
             x2 = x + 0x30;
             y2 = y + i * 0x18 + 0x14;
             k = 0;
             c = 0x909090;
-            if (D_801DFEAC + i >= D_801DFFC4)
+            if (gShopListTop + i >= gShopListLength)
                 break;
             if (i == sel)
                 c = 0x7A6AA5;
-            n = shopListItem(D_801DFEAC + i);
+            n = shopListItem(gShopListTop + i);
             if (n > 0) {
                 q = shopArchiveText(4, n);
                 shopDrawName(q, x2 + (0x80 - shopNameWidth(shopArchiveText(4, n))) / 2, y2, c);
                 if (md == 0)
-                    formatText(s, "%5d", D_801DFFC0[n].price);
+                    formatText(s, "%5d", gShopElementUses[n].price);
                 else
-                    formatText(s, "%5d", D_801DFFC0[n].price / 4);
+                    formatText(s, "%5d", gShopElementUses[n].price / 4);
                 shopDrawDigitsWhite(x2 + 0x98, y2, s, gOt + 5);
-                m = D_801DFFBC[n].color;
+                m = gShopElements[n].color;
                 for (j = 2; j < 8; j++) {
                     if ((m >> j) & 1)
                         k = j - 2;
@@ -740,16 +740,16 @@ s32 shopDrawList(s32 sel, s32 md) {
             }
         }
     }
-    if (D_801DFEA8 < 0xB) {
+    if (gShopNamesDrawn < 0xB) {
         lineListChange();
         lineListChange();
         w[0] = 0;
         if (lineListNextShop(w) == 0)
-            D_801DFEA8 = 0xB;
+            gShopNamesDrawn = 0xB;
         else
-            D_801DFEA8++;
-    } else if (D_801DFEA8 < 0xF)
-        D_801DFEA8++;
+            gShopNamesDrawn++;
+    } else if (gShopNamesDrawn < 0xF)
+        gShopNamesDrawn++;
 }
 
 /* Draw sign 10 and a number of two digits. */
@@ -758,130 +758,130 @@ void shopDrawTimes(s32 x, s32 y, s32 n, s32 col) {
 
     tens = n / 10;
     ones = n - tens * 10;
-    shopDrawPart(x, y, D_801DFE90, 10, gOt + 5, 0, col);
+    shopDrawPart(x, y, gShopDigits, 10, gOt + 5, 0, col);
     if (tens != 0) {
-        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, gOt + 5, 0, col);
+        shopDrawPart(x + 8, y, gShopDigits, tens + 11, gOt + 5, 0, col);
     }
-    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, gOt + 5, 0, col);
+    shopDrawPart(x + 0x10, y, gShopDigits, ones + 11, gOt + 5, 0, col);
 }
 
 /* Buying: 0: choose an element, 1: how many. */
 void shopBuy(void) {
     u8 buf[8];
 
-    switch (D_801DFEA4) {
+    switch (gShopStep) {
     case 0:
-        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 1, gOt + 4);
-        shopDrawText(shopMessage(gMenuTexts, 1), D_801DFD20, D_801DFD24, 0x808080);
-        if ((PAD.repeat & PAD_UP) && D_801DFEA8 >= 11 && D_801DFEAC + D_801DFD28 > 0) {
+        shopDrawCursor(0x14, gShopLine * 24 + 0x34, 1, gOt + 4);
+        shopDrawText(shopMessage(gMenuTexts, 1), gShopMessageX, gShopMessageY, 0x808080);
+        if ((PAD.repeat & PAD_UP) && gShopNamesDrawn >= 11 && gShopListTop + gShopLine > 0) {
             shopSound(1);
-            D_801DFEA8 = 11;
-            D_801DFD28--;
-            if (D_801DFD28 < 0) {
-                D_801DFEAC--;
-                if (D_801DFEAC >= 0) {
-                    D_801DFEA8 = 0;
+            gShopNamesDrawn = 11;
+            gShopLine--;
+            if (gShopLine < 0) {
+                gShopListTop--;
+                if (gShopListTop >= 0) {
+                    gShopNamesDrawn = 0;
                     lineListUp();
                 } else {
-                    D_801DFEAC = 0;
+                    gShopListTop = 0;
                 }
-                D_801DFD28 = 0;
+                gShopLine = 0;
             }
-            D_801DFFC8 = shopCountFree(shopChosen());
-            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            gShopFreeCount = shopCountFree(shopChosen());
+            gShopUsedCount = shopCountUsed(shopChosen(), gShopElements);
         }
-        if ((PAD.repeat & PAD_DOWN) && D_801DFEA8 >= 11 && D_801DFEAC + D_801DFD28 < D_801DFFC4 - 1) {
-            D_801DFD28++;
+        if ((PAD.repeat & PAD_DOWN) && gShopNamesDrawn >= 11 && gShopListTop + gShopLine < gShopListLength - 1) {
+            gShopLine++;
             if (shopChosen()) {
                 shopSound(1);
-                D_801DFEA8 = 11;
+                gShopNamesDrawn = 11;
             }
-            if (D_801DFD28 >= 11) {
-                D_801DFEAC++;
-                if (D_801DFEAC <= D_801DFFC4 - 11) {
-                    D_801DFEA8 = 0;
+            if (gShopLine >= 11) {
+                gShopListTop++;
+                if (gShopListTop <= gShopListLength - 11) {
+                    gShopNamesDrawn = 0;
                     lineListDown();
                 } else {
-                    D_801DFEAC = D_801DFFC4 - 11;
+                    gShopListTop = gShopListLength - 11;
                 }
-                D_801DFD28 = 10;
+                gShopLine = 10;
             } else if (shopChosen() == 0) {
-                D_801DFD28--;
+                gShopLine--;
             }
-            D_801DFFC8 = shopCountFree(shopChosen());
-            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            gShopFreeCount = shopCountFree(shopChosen());
+            gShopUsedCount = shopCountUsed(shopChosen(), gShopElements);
         }
-        if ((PAD.pressed & PAD_OK) && D_801DFEA8 >= 13) {
+        if ((PAD.pressed & PAD_OK) && gShopNamesDrawn >= 13) {
             if (shopPrice(1) > gSave.money) {
                 shopSound(0x18);
             } else {
                 shopSound(8);
-                D_801DFEA4++;
+                gShopStep++;
             }
         }
-        if ((PAD.pressed & PAD_CANCEL) && D_801DFEA8 >= 13) {
+        if ((PAD.pressed & PAD_CANCEL) && gShopNamesDrawn >= 13) {
             shopSound(6);
-            D_801DFD1C = 0;
-            D_801DFEA4 = 0;
+            gShopPage = 0;
+            gShopStep = 0;
         }
-        shopDrawList(D_801DFD28, 0);
+        shopDrawList(gShopLine, 0);
         break;
     case 1:
-        shopDrawList(D_801DFD28, 0);
-        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 0, gOt + 4);
+        shopDrawList(gShopLine, 0);
+        shopDrawCursor(0x14, gShopLine * 24 + 0x34, 0, gOt + 4);
         shopDrawPart(0x156, 0xC8, gShopWindowParts[0], 0x86, gOt + 5, 0, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 0x9A), 0x15E, 0xD4, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 0x97), 0x15E, 0xE8, 0x808080);
-        formatText(buf, D_801DF458, D_801DFD34);
+        formatText(buf, gFormatShopCount, gShopBuyCount);
         shopDrawDigitsWhite(0x19E, 0xD6, buf, gOt + 5);
-        shopDrawMoney(0x16E, 0xED, shopPrice(D_801DFD34));
-        shopDrawText(shopMessage(gMenuTexts, 3), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawMoney(0x16E, 0xED, shopPrice(gShopBuyCount));
+        shopDrawText(shopMessage(gMenuTexts, 3), gShopMessageX, gShopMessageY, 0x808080);
         if (PAD.pressed & PAD_OK) {
-            gSave.money -= shopPrice(D_801DFD34);
-            while (--D_801DFD34 != -1) {
+            gSave.money -= shopPrice(gShopBuyCount);
+            while (--gShopBuyCount != -1) {
                 elementAddOne(shopChosen());
             }
-            D_801DFEA4 = 0;
-            D_801DFFC8 = shopCountFree(shopChosen());
-            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            gShopStep = 0;
+            gShopFreeCount = shopCountFree(shopChosen());
+            gShopUsedCount = shopCountUsed(shopChosen(), gShopElements);
             shopSound(5);
         }
         if (PAD.pressed & PAD_CANCEL) {
-            D_801DFEA4 = 0;
-            D_801DFFC8 = shopCountFree(shopChosen());
-            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            gShopStep = 0;
+            gShopFreeCount = shopCountFree(shopChosen());
+            gShopUsedCount = shopCountUsed(shopChosen(), gShopElements);
             shopSound(6);
         }
         if (PAD.repeat & PAD_UP) {
-            D_801DFD34 += 10;
+            gShopBuyCount += 10;
             shopSound(1);
         }
         if (PAD.repeat & PAD_DOWN) {
-            D_801DFD34 -= 10;
+            gShopBuyCount -= 10;
             shopSound(1);
         }
         if (PAD.repeat & PAD_LEFT) {
-            D_801DFD34 -= 1;
+            gShopBuyCount -= 1;
             shopSound(1);
         }
         if (PAD.repeat & PAD_RIGHT) {
-            D_801DFD34 += 1;
+            gShopBuyCount += 1;
             shopSound(1);
         }
-        if (D_801DFD34 <= 0) {
-            D_801DFD34 = 1;
+        if (gShopBuyCount <= 0) {
+            gShopBuyCount = 1;
         }
-        if (shopCountFree(shopChosen()) + D_801DFD34 >= 100) {
-            D_801DFD34 = 99 - shopCountFree(shopChosen());
+        if (shopCountFree(shopChosen()) + gShopBuyCount >= 100) {
+            gShopBuyCount = 99 - shopCountFree(shopChosen());
         }
-        while (gSave.money < shopPrice(D_801DFD34)) {
-            D_801DFD34--;
+        while (gSave.money < shopPrice(gShopBuyCount)) {
+            gShopBuyCount--;
         }
         break;
     }
 }
 
-const u8 D_801DF458[] = "%2d";
+const u8 gFormatShopCount[] = "%2d";
 
 /* Selling: 0: choose an element, 1: how many; if more are wanted than are free, 2: message, 3, 4: take them
  * from the characters. */
@@ -896,130 +896,130 @@ void shopSell(void) {
     s32 x2 = 0x156;
     s32 y2 = 0xC8;
 
-    switch (D_801DFEA4) {
+    switch (gShopStep) {
     case 0:
-        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 1, gOt + 4);
-        shopDrawText(shopMessage(gMenuTexts, 2), D_801DFD20, D_801DFD24, 0x808080);
-        if ((PAD.repeat & PAD_UP) && D_801DFEA8 >= 11 && D_801DFEAC + D_801DFD28 > 0) {
-            D_801DFD28--;
-            D_801DFEA8 = 11;
-            if (D_801DFD28 < 0) {
-                D_801DFEAC--;
-                if (D_801DFEAC >= 0) {
-                    D_801DFEA8 = 0;
+        shopDrawCursor(0x14, gShopLine * 24 + 0x34, 1, gOt + 4);
+        shopDrawText(shopMessage(gMenuTexts, 2), gShopMessageX, gShopMessageY, 0x808080);
+        if ((PAD.repeat & PAD_UP) && gShopNamesDrawn >= 11 && gShopListTop + gShopLine > 0) {
+            gShopLine--;
+            gShopNamesDrawn = 11;
+            if (gShopLine < 0) {
+                gShopListTop--;
+                if (gShopListTop >= 0) {
+                    gShopNamesDrawn = 0;
                     lineListUp();
                 } else {
-                    D_801DFEAC = 0;
+                    gShopListTop = 0;
                 }
-                D_801DFD28 = 0;
+                gShopLine = 0;
             }
-            D_801DFFC8 = shopCountFree(shopChosen());
-            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            gShopFreeCount = shopCountFree(shopChosen());
+            gShopUsedCount = shopCountUsed(shopChosen(), gShopElements);
             shopSound(1);
         }
-        if ((PAD.repeat & PAD_DOWN) && D_801DFEA8 >= 11) {
-            D_801DFD28++;
+        if ((PAD.repeat & PAD_DOWN) && gShopNamesDrawn >= 11) {
+            gShopLine++;
             if (shopChosen()) {
                 shopSound(1);
-                D_801DFEA8 = 11;
+                gShopNamesDrawn = 11;
             }
-            if (D_801DFD28 >= 11) {
-                D_801DFEAC++;
-                if (D_801DFEAC <= D_801DFFC4 - 11) {
-                    D_801DFEA8 = 0;
+            if (gShopLine >= 11) {
+                gShopListTop++;
+                if (gShopListTop <= gShopListLength - 11) {
+                    gShopNamesDrawn = 0;
                     lineListDown();
                 } else {
-                    D_801DFEAC = D_801DFFC4 - 11;
+                    gShopListTop = gShopListLength - 11;
                 }
-                D_801DFD28 = 10;
+                gShopLine = 10;
             } else if (shopChosen() == 0) {
-                D_801DFD28--;
+                gShopLine--;
             }
-            D_801DFFC8 = shopCountFree(shopChosen());
-            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            gShopFreeCount = shopCountFree(shopChosen());
+            gShopUsedCount = shopCountUsed(shopChosen(), gShopElements);
         }
-        if ((PAD.pressed & PAD_OK) && D_801DFEA8 >= 13) {
-            D_801DFD3C = 0;
-            D_801DFD38 = 0;
-            D_801DFEA4++;
+        if ((PAD.pressed & PAD_OK) && gShopNamesDrawn >= 13) {
+            gShopSellFromGrids = 0;
+            gShopSellCount = 0;
+            gShopStep++;
             shopSound(8);
         }
-        if ((PAD.pressed & PAD_CANCEL) && D_801DFEA8 >= 13) {
-            D_801DFD1C = 0;
+        if ((PAD.pressed & PAD_CANCEL) && gShopNamesDrawn >= 13) {
+            gShopPage = 0;
             shopSound(6);
-            D_801DFEA4 = 0;
+            gShopStep = 0;
         }
-        shopDrawList(D_801DFD28, 1);
+        shopDrawList(gShopLine, 1);
         break;
     case 1:
-        D_801DFFC8 = shopCountFree(shopChosen()) - D_801DFD38;
-        shopDrawList(D_801DFD28, 1);
-        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 0, gOt + 4);
+        gShopFreeCount = shopCountFree(shopChosen()) - gShopSellCount;
+        shopDrawList(gShopLine, 1);
+        shopDrawCursor(0x14, gShopLine * 24 + 0x34, 0, gOt + 4);
         shopDrawPart(0x156, 0xC8, gShopWindowParts[0], 0x86, gOt + 5, 0, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 0x9A), 0x15E, 0xD4, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 0x97), 0x15E, 0xE8, 0x808080);
-        formatText(buf, D_801DF458, D_801DFD38);
+        formatText(buf, gFormatShopCount, gShopSellCount);
         shopDrawDigitsWhite(0x19E, 0xD6, buf, gOt + 5);
-        shopDrawMoney(0x16E, 0xED, shopPrice(D_801DFD38) / 4);
-        shopDrawText(shopMessage(gMenuTexts, 4), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawMoney(0x16E, 0xED, shopPrice(gShopSellCount) / 4);
+        shopDrawText(shopMessage(gMenuTexts, 4), gShopMessageX, gShopMessageY, 0x808080);
         if (PAD.pressed & PAD_OK) {
-            gSave.money += shopPrice(D_801DFD38) / 4;
-            while (--D_801DFD38 != -1) {
+            gSave.money += shopPrice(gShopSellCount) / 4;
+            while (--gShopSellCount != -1) {
                 elementTakeOne(shopChosen());
             }
-            shopMakeSellList(D_801DFFB8);
+            shopMakeSellList(gShopList);
             lineListStart(0x20, 0xB);
             lineListAllNew();
-            D_801DFEA8 = 0;
-            D_801DFEAC = 0;
-            D_801DFD28 = 0;
-            D_801DFD38 = 0;
-            D_801DFEA4 = 0;
-            D_801DFFC8 = shopCountFree(shopChosen());
-            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            gShopNamesDrawn = 0;
+            gShopListTop = 0;
+            gShopLine = 0;
+            gShopSellCount = 0;
+            gShopStep = 0;
+            gShopFreeCount = shopCountFree(shopChosen());
+            gShopUsedCount = shopCountUsed(shopChosen(), gShopElements);
             shopSound(5);
         }
         if (PAD.pressed & PAD_CANCEL) {
-            D_801DFEA4 = 0;
-            D_801DFFC8 = shopCountFree(shopChosen());
-            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            gShopStep = 0;
+            gShopFreeCount = shopCountFree(shopChosen());
+            gShopUsedCount = shopCountUsed(shopChosen(), gShopElements);
             shopSound(6);
         }
         if (PAD.repeat & PAD_UP) {
-            D_801DFD38 += 10;
+            gShopSellCount += 10;
             shopSound(1);
         }
         if (PAD.repeat & PAD_DOWN) {
-            D_801DFD38 -= 10;
+            gShopSellCount -= 10;
             shopSound(1);
         }
         if (PAD.repeat & PAD_LEFT) {
-            D_801DFD38 -= 1;
+            gShopSellCount -= 1;
             shopSound(1);
         }
         if (PAD.repeat & PAD_RIGHT) {
-            D_801DFD38 += 1;
+            gShopSellCount += 1;
             shopSound(1);
         }
-        if (D_801DFD38 <= 0) {
-            D_801DFD38 = 1;
+        if (gShopSellCount <= 0) {
+            gShopSellCount = 1;
         }
-        if (shopCountFree(shopChosen()) < D_801DFD38) {
-            D_801DFD38 = shopCountFree(shopChosen());
-            if (shopCountUsed(shopChosen(), D_801DFFBC) > 0) {
-                shopFillUsed(shopChosen(), D_801DFFBC);
-                D_801DFD3C = 0;
-                D_801DFD40 = 0;
-                D_801DFD30 = 0;
-                D_801DFD2C = 0;
-                D_801DFEA4++;
+        if (shopCountFree(shopChosen()) < gShopSellCount) {
+            gShopSellCount = shopCountFree(shopChosen());
+            if (shopCountUsed(shopChosen(), gShopElements) > 0) {
+                shopFillUsed(shopChosen(), gShopElements);
+                gShopSellFromGrids = 0;
+                gShopSellFrames = 0;
+                gShopOnButton = 0;
+                gShopCharacter = 0;
+                gShopStep++;
             }
         }
         break;
     case 2:
     case 3:
     case 4:
-        D_801DFFC8 = shopCountFree(shopChosen()) - D_801DFD38;
+        gShopFreeCount = shopCountFree(shopChosen()) - gShopSellCount;
         shopSumUsed();
         shopDrawInfo();
         shopDrawPart(x0, y0, gShopWindowParts[0], 0x87, gOt + 5, 0, 0x808080);
@@ -1028,9 +1028,9 @@ void shopSell(void) {
         shopDrawPart(x2, y2, gShopWindowParts[0], 0x86, gOt + 5, 0, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 0x9A), x2 + 8, y2 + 0xC, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 0x97), x2 + 8, y2 + 0x20, 0x808080);
-        formatText(buf2, D_801DF448, D_801DFD38 + D_801DFD3C);
+        formatText(buf2, gFormatPrice, gShopSellCount + gShopSellFromGrids);
         shopDrawDigitsWhite(x2 + 0x30, y2 + 0xE, buf2, gOt + 5);
-        shopDrawMoney(x2 + 0x18, y2 + 0x25, shopPrice(D_801DFD38 + D_801DFD3C) / 4);
+        shopDrawMoney(x2 + 0x18, y2 + 0x25, shopPrice(gShopSellCount + gShopSellFromGrids) / 4);
         for (i = 0; i < 44; i++) {
             col = 0x808080;
             if (charIsAvailable(i)) {
@@ -1040,9 +1040,9 @@ void shopSell(void) {
                     x = x0 + 0x94;
                     y = y0 + (i - 22) * 16 + 0xC;
                 }
-                if (D_801DFFD8[i] != 0) {
+                if (gShopUsedBy[i] != 0) {
                     col = 0x4E77;
-                    shopDrawTimes(x + 0x60, y, D_801DFFD8[i], 0x808080);
+                    shopDrawTimes(x + 0x60, y, gShopUsedBy[i], 0x808080);
                 }
                 if (i == 0 && (gSave.chars[0].element & 0x10)) {
                     shopDrawText("Lynx", x, y, col);
@@ -1051,85 +1051,85 @@ void shopSell(void) {
                 }
             }
         }
-        if (D_801DFEA4 == 3) {
-            if (D_801DFD30 == 0) {
-                if (D_801DFD2C < 22) {
-                    shopDrawCursor(x0 - 4, y0 + D_801DFD2C * 16 + 0xD, 1, gOt + 4);
+        if (gShopStep == 3) {
+            if (gShopOnButton == 0) {
+                if (gShopCharacter < 22) {
+                    shopDrawCursor(x0 - 4, y0 + gShopCharacter * 16 + 0xD, 1, gOt + 4);
                 } else {
-                    shopDrawCursor(x0 + 0x7C, y0 + (D_801DFD2C - 22) * 16 + 0xD, 1, gOt + 4);
+                    shopDrawCursor(x0 + 0x7C, y0 + (gShopCharacter - 22) * 16 + 0xD, 1, gOt + 4);
                 }
             } else {
                 shopDrawCursor(x1 + 2, y1 + 0xD, 1, gOt + 4);
             }
-            shopDrawText(shopMessage(gMenuTexts, 6), D_801DFD20, D_801DFD24, 0x808080);
-            if (D_801DFD30 == 0) {
-                if ((PAD.repeat & PAD_OK) && charIsAvailable(D_801DFD2C) && D_801DFFD8[D_801DFD2C] > 0) {
-                    D_801DFFD8[D_801DFD2C]--;
-                    D_801DFD3C++;
+            shopDrawText(shopMessage(gMenuTexts, 6), gShopMessageX, gShopMessageY, 0x808080);
+            if (gShopOnButton == 0) {
+                if ((PAD.repeat & PAD_OK) && charIsAvailable(gShopCharacter) && gShopUsedBy[gShopCharacter] > 0) {
+                    gShopUsedBy[gShopCharacter]--;
+                    gShopSellFromGrids++;
                     shopSound(1);
                 }
                 if (PAD.repeat & PAD_UP) {
-                    D_801DFD2C--;
-                    if (D_801DFD2C < 0)
-                        D_801DFD30 = 1;
-                    if (D_801DFD2C == 21)
-                        D_801DFD30 = 1;
+                    gShopCharacter--;
+                    if (gShopCharacter < 0)
+                        gShopOnButton = 1;
+                    if (gShopCharacter == 21)
+                        gShopOnButton = 1;
                     shopSound(1);
                 }
                 if (PAD.repeat & PAD_DOWN) {
-                    D_801DFD2C++;
-                    if (D_801DFD2C >= 44)
-                        D_801DFD30 = 1;
-                    if (D_801DFD2C == 22)
-                        D_801DFD30 = 1;
+                    gShopCharacter++;
+                    if (gShopCharacter >= 44)
+                        gShopOnButton = 1;
+                    if (gShopCharacter == 22)
+                        gShopOnButton = 1;
                     shopSound(1);
                 }
                 if (PAD.repeat & (PAD_LEFT | PAD_RIGHT)) {
-                    if (D_801DFD2C < 22)
-                        D_801DFD2C += 22;
+                    if (gShopCharacter < 22)
+                        gShopCharacter += 22;
                     else
-                        D_801DFD2C -= 22;
+                        gShopCharacter -= 22;
                     shopSound(1);
                 }
             } else {
                 if (PAD.pressed & PAD_OK) {
                     shopTakeFromAll();
-                    D_801DFD38 += D_801DFD3C;
-                    gSave.money += shopPrice(D_801DFD38) / 4;
-                    while (--D_801DFD38 != -1) {
+                    gShopSellCount += gShopSellFromGrids;
+                    gSave.money += shopPrice(gShopSellCount) / 4;
+                    while (--gShopSellCount != -1) {
                         elementTakeOne(shopChosen());
                     }
-                    shopMakeSellList(D_801DFFB8);
+                    shopMakeSellList(gShopList);
                     lineListStart(0x20, 0xB);
                     lineListAllNew();
-                    D_801DFEA8 = 0;
-                    D_801DFEAC = 0;
-                    D_801DFD28 = 0;
-                    D_801DFD38 = 0;
-                    D_801DFEA4 = 0;
+                    gShopNamesDrawn = 0;
+                    gShopListTop = 0;
+                    gShopLine = 0;
+                    gShopSellCount = 0;
+                    gShopStep = 0;
                     shopSound(5);
                 }
                 if (PAD.repeat & PAD_UP) {
-                    D_801DFD2C = 43;
-                    D_801DFD30 = 0;
+                    gShopCharacter = 43;
+                    gShopOnButton = 0;
                     shopSound(1);
                 }
                 if (PAD.repeat & PAD_DOWN) {
-                    D_801DFD2C = 0;
-                    D_801DFD30 = 0;
+                    gShopCharacter = 0;
+                    gShopOnButton = 0;
                     shopSound(1);
                 }
             }
         } else {
-            shopDrawText(shopMessage(gMenuTexts, 5), D_801DFD20, D_801DFD24, 0x808080);
-            if (++D_801DFD40 > 120) {
-                D_801DFEA4++;
+            shopDrawText(shopMessage(gMenuTexts, 5), gShopMessageX, gShopMessageY, 0x808080);
+            if (++gShopSellFrames > 120) {
+                gShopStep++;
             }
         }
         if (PAD.pressed & PAD_CANCEL) {
-            D_801DFEA4 = 0;
-            D_801DFFC8 = shopCountFree(shopChosen());
-            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            gShopStep = 0;
+            gShopFreeCount = shopCountFree(shopChosen());
+            gShopUsedCount = shopCountUsed(shopChosen(), gShopElements);
             shopSound(6);
         }
         break;
@@ -1142,7 +1142,7 @@ static const u8 ttl[0x10] = "ELEMENT SHOP\0\314\320h";
 s32 shopFrame(s32 a) {
     s32 k;
 
-    switch (D_801DFD1C) {
+    switch (gShopPage) {
     case 1:
         shopBuy();
         break;
@@ -1152,71 +1152,71 @@ s32 shopFrame(s32 a) {
     case 0:
         shopDrawPart(0x114, 0x84, gShopWindowParts[0], 0x77, gOt + 5, 0, 0x808080);
         shopDrawText(ttl, (0xB8 - shopTextWidth(ttl)) / 2 + 0x114, 0x92, 0x808080);
-        shopDrawText(shopMessage(gMenuTexts, 0), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0), gShopMessageX, gShopMessageY, 0x808080);
         if (PAD.repeat & PAD_UP) {
-            if (--D_801DFD08 < 0) {
-                D_801DFD08 = 1;
+            if (--gShopSells < 0) {
+                gShopSells = 1;
             }
             shopSound(1);
         }
         if (PAD.repeat & PAD_DOWN) {
-            if (++D_801DFD08 >= 2) {
-                D_801DFD08 = 0;
+            if (++gShopSells >= 2) {
+                gShopSells = 0;
             }
             shopSound(1);
         }
         if (PAD.pressed & PAD_OK) {
             shopSound(8);
-            switch (D_801DFD08) {
+            switch (gShopSells) {
             case 0:
-                shopMakeBuyList(D_801DFEA0, D_801DFFB8);
+                shopMakeBuyList(gShopTable, gShopList);
                 lineListStart(0x20, 0xB);
                 lineListAllNew();
-                D_801DFEA8 = 0;
-                D_801DFD1C = 1;
-                D_801DFD28 = 0;
-                D_801DFEAC = 0;
-                D_801DFD34 = 0;
-                D_801DFFC8 = shopCountFree(shopChosen());
-                D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+                gShopNamesDrawn = 0;
+                gShopPage = 1;
+                gShopLine = 0;
+                gShopListTop = 0;
+                gShopBuyCount = 0;
+                gShopFreeCount = shopCountFree(shopChosen());
+                gShopUsedCount = shopCountUsed(shopChosen(), gShopElements);
                 break;
             case 1:
-                shopMakeSellList(D_801DFFB8);
+                shopMakeSellList(gShopList);
                 lineListStart(0x20, 0xB);
                 lineListAllNew();
-                D_801DFEA8 = 0;
-                D_801DFD28 = 0;
-                D_801DFEAC = 0;
-                D_801DFD38 = 0;
-                D_801DFD1C = 2;
-                D_801DFFC8 = shopCountFree(shopChosen());
-                D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+                gShopNamesDrawn = 0;
+                gShopLine = 0;
+                gShopListTop = 0;
+                gShopSellCount = 0;
+                gShopPage = 2;
+                gShopFreeCount = shopCountFree(shopChosen());
+                gShopUsedCount = shopCountUsed(shopChosen(), gShopElements);
                 break;
             }
         }
         if (PAD.pressed & PAD_CANCEL) {
-            memFree(D_801DFFB8);
-            memFree(D_801DFFBC);
-            memFree(D_801DFFC0);
-            memFree(D_801DFE9C);
+            memFree(gShopList);
+            memFree(gShopElements);
+            memFree(gShopElementUses);
+            memFree(gShopTables);
             return 1;
         }
         break;
     }
-    if (D_801DFD1C > 0) {
+    if (gShopPage > 0) {
         columnInactive();
     } else {
         columnActive();
     }
-    if (D_801DFD1C == 2) {
+    if (gShopPage == 2) {
         k = 5;
-        if (D_801DFEA4 >= 2) {
+        if (gShopStep >= 2) {
             k = 1;
         }
     } else {
         k = 5;
     }
-    shopDrawColumn(D_801DFD08, gOt + 6, k);
+    shopDrawColumn(gShopSells, gOt + 6, k);
     return 0;
 }
 
@@ -1224,33 +1224,33 @@ s32 shopFrame(s32 a) {
 void traderShowPicture(void) {
     s32 field;
 
-    if (D_801DFD04 != 0 || DrawSync(1) != 0) {
-        D_801DFD48 = 0;
+    if (gShopUploading != 0 || DrawSync(1) != 0) {
+        gTraderPictureReady = 0;
         return;
     }
     do {
         field = GetODE();
-    } while (D_801DFD4C == field);
-    D_801DFD4C = field;
-    PutDispEnv(&D_801E0098->disp);
-    PutDrawEnv(&D_801E0098->draw);
-    if (D_801DFD48 != 0) {
-        DrawOTag(&D_801E0098->ot[0xFF]);
-        D_801DFD54 = VSync(1);
-        D_801DFD48 = 0;
+    } while (gTraderPictureField == field);
+    gTraderPictureField = field;
+    PutDispEnv(&gTraderBuffer->disp);
+    PutDrawEnv(&gTraderBuffer->draw);
+    if (gTraderPictureReady != 0) {
+        DrawOTag(&gTraderBuffer->ot[0xFF]);
+        gTraderDrawStart = VSync(1);
+        gTraderPictureReady = 0;
         return;
     }
-    if (D_801E0098 == &gDrawBuffers[0]) {
+    if (gTraderBuffer == &gDrawBuffers[0]) {
         DrawOTag(&gDrawBuffers[1].ot[0xFF]);
     } else {
         DrawOTag(&gDrawBuffers[0].ot[0xFF]);
     }
-    D_801DFD54 = VSync(1);
+    gTraderDrawStart = VSync(1);
 }
 
 /* Drawing is done: measure the time it took. */
 void traderDrawDone(void) {
-    D_801DFD50 = VSync(1) - D_801DFD54;
+    gTraderDrawTime = VSync(1) - gTraderDrawStart;
 }
 
 /* The trader's main loop. */
@@ -1265,32 +1265,32 @@ void traderLoop(s32 mode) {
     s32 old, i;
 
     fileSetDirectory(9);
-    D_801E009C = memAlloc(fileSize(0xB), 0, 6);
-    fileLoad(0xB, D_801E009C, 0);
+    gTraderTexts = memAlloc(fileSize(0xB), 0, 6);
+    fileLoad(0xB, gTraderTexts, 0);
     filesWait(0);
     cb = traderShowPicture;
-    D_801DFD44 = 0;
+    gTraderNeedleLine = 0;
     shopLoadPalette();
     ClearOTagR(gDrawBuffers[0].ot, 0x1008);
     ClearOTagR(gDrawBuffers[1].ot, 0x1008);
-    D_801E0098 = &gDrawBuffers[0];
+    gTraderBuffer = &gDrawBuffers[0];
     DrawSync(0);
-    D_801DFD04 = 0;
+    gShopUploading = 0;
     old = (s32)DrawSyncCallback(traderDrawDone);
     VSync(0);
-    D_801DFD4C = GetODE() == 0;
+    gTraderPictureField = GetODE() == 0;
     vblankCallAdd((s32 *)&cb);
     while (1) {
         if (n >= 3) {
             SetDispMask(1);
         }
         i = n & 1;
-        D_801E0098 = &gDrawBuffers[i];
-        ClearOTagR(D_801E0098->ot, 0x100);
+        gTraderBuffer = &gDrawBuffers[i];
+        ClearOTagR(gTraderBuffer->ot, 0x100);
         packetBufferUse(i);
-        gOt = D_801E0098->ot;
-        D_8007EDFC = D_801E0098->ot;
-        dbgSetOt(D_801E0098->ot + 2);
+        gOt = gTraderBuffer->ot;
+        D_8007EDFC = gTraderBuffer->ot;
+        dbgSetOt(gTraderBuffer->ot + 2);
         cameraUse(&m);
         frameUpdate();
         shopDrawBackground(gOt + 0xFF);
@@ -1303,8 +1303,8 @@ void traderLoop(s32 mode) {
         }
         dbgPadDraw(gDrawBuffers[0].draw.clip.x, gDrawBuffers[0].draw.clip.y, gShopWindowParts[0]);
         dbgTextReset();
-        D_801DFD48 = 1;
-        while (D_801DFD48 != 0) {
+        gTraderPictureReady = 1;
+        while (gTraderPictureReady != 0) {
         }
         VSync(1);
         n++;
@@ -1321,24 +1321,24 @@ void traderLoop(s32 mode) {
 void traderLoadTables(s32 mode) {
     void *elements, *uses, *trades;
 
-    D_801E01C4 = memAlloc(0x180, 0, 6);
-    D_801E01C0 = memAlloc(0x180, 0, 6);
-    D_801E01BC = memAlloc(0xC0, 0, 6);
+    gTraderItemList = memAlloc(0x180, 0, 6);
+    gTraderElementList = memAlloc(0x180, 0, 6);
+    gTraderGiven = memAlloc(0xC0, 0, 6);
     fileSetDirectory(9);
     elements = memAlloc(fileSize(6), 0, 6);
-    D_801E01C8 = elements;
+    gTraderElements = elements;
     fileLoad(6, elements, 0);
     uses = memAlloc(fileSize(7), 0, 6);
-    D_801E01CC = uses;
+    gTraderElementUses = uses;
     fileLoad(7, uses, 0);
     trades = memAlloc(fileSize(0xC2), 0, 6);
-    D_801E00A0 = trades;
+    gTraderTables = trades;
     fileLoad(0xC2, trades, 0);
     filesWait(0);
-    D_801DFD70 = 0;
-    D_801E00A8 = 0;
-    D_801E00B0 = 0;
-    D_801E00A4 = D_801E00A0 + gShopNumber * 0x10;
+    gTraderPage = 0;
+    gTraderAsksSure = 0;
+    gTraderListTop = 0;
+    gTraderTable = gTraderTables + gShopNumber * 0x10;
 }
 
 /* As shopCountInGrid. */
@@ -1414,7 +1414,7 @@ s32 traderCountItem(s32 id) {
 
 /* The element the cursor is on, 0: none. */
 s32 traderChosenElement(void) {
-    s32 v = D_801E01C0[D_801E00B0 + D_801DFD80];
+    s32 v = gTraderElementList[gTraderListTop + gTraderLine];
 
     if (v == -1) {
         v = 0;
@@ -1424,7 +1424,7 @@ s32 traderChosenElement(void) {
 
 /* The item chosen, 0: none. */
 s32 traderChosenItem(void) {
-    s32 v = D_801E01C4[D_801DFD7C];
+    s32 v = gTraderItemList[gTraderItem];
 
     if (v == -1) {
         v = 0;
@@ -1434,7 +1434,7 @@ s32 traderChosenItem(void) {
 
 /* Element n of the list, 0: none. */
 s32 traderListElement(s32 i) {
-    s32 v = D_801E01C0[i];
+    s32 v = gTraderElementList[i];
 
     if (v == -1) {
         v = 0;
@@ -1444,7 +1444,7 @@ s32 traderListElement(s32 i) {
 
 /* Price of n of the chosen element; not used. */
 s32 traderPrice(s32 n) {
-    return D_801E01CC[traderChosenElement()].price * n;
+    return gTraderElementUses[traderChosenElement()].price * n;
 }
 
 /* As shopFillUsed; not used. */
@@ -1452,7 +1452,7 @@ void traderFillUsed(s32 a, Element *b) {
     s32 i, *p;
 
     i = 0;
-    p = D_801E01E8;
+    p = gTraderUsedBy;
     do {
         *p++ = traderCountInGrid(i, a, b);
         i++;
@@ -1477,7 +1477,7 @@ s32 traderSumUsed(void) {
 
     sum = 0;
     i = 0;
-    p = D_801E01E8;
+    p = gTraderUsedBy;
     do {
         if (charIsAvailable(i) != 0) {
             sum += *p;
@@ -1485,7 +1485,7 @@ s32 traderSumUsed(void) {
         i++;
         p++;
     } while (i < 0x2C);
-    D_801E01D8 = sum;
+    gTraderUsedCount = sum;
     return sum;
 }
 
@@ -1506,7 +1506,7 @@ void traderTakeElements(u8 *a0) {
 void traderMakeItemList(Trade *a0, s16 *a1) {
     s32 i, m;
 
-    D_801E01D0 = 0;
+    gTraderListLength = 0;
     m = -1;
     for (i = 0xBF; i >= 0; i--)
         a1[i] = m;
@@ -1514,10 +1514,10 @@ void traderMakeItemList(Trade *a0, s16 *a1) {
         if (a0->item == 0)
             return;
         if (a0->levels != 0) {
-            u16 n = D_801E01D0;
+            u16 n = gTraderListLength;
 
             *a1 = a0->item;
-            D_801E01D0 = n + 1;
+            gTraderListLength = n + 1;
         }
         a1++;
         a0++;
@@ -1528,7 +1528,7 @@ void traderMakeItemList(Trade *a0, s16 *a1) {
 void traderMakeElementList(s16 *a0) {
     s32 i, m;
 
-    D_801E01D0 = 0;
+    gTraderListLength = 0;
     m = -1;
     for (i = 0xBF; i >= 0; i--)
         a0[i] = m;
@@ -1536,14 +1536,14 @@ void traderMakeElementList(s16 *a0) {
         if (gSave.h2B98[i] != 0) {
             s32 v = gSave.h2B98[i];
 
-            if (!(D_801E01CC[v].heals & 0x20)) {
-                a0[D_801E01D0] = v;
-                D_801E01D0++;
+            if (!(gTraderElementUses[v].heals & 0x20)) {
+                a0[gTraderListLength] = v;
+                gTraderListLength++;
             }
         }
     }
-    if (D_801E01D0 < 0xB)
-        D_801E01D0 = 0xB;
+    if (gTraderListLength < 0xB)
+        gTraderListLength = 0xB;
 }
 
 /* No elements given. */
@@ -1566,7 +1566,7 @@ s32 traderSumLevels(u8 *counts) {
     for (i = 0; i < 0xC0; i++) {
         item = traderListElement(i);
         if (item != 0 && counts[i] != 0) {
-            sum += D_801E01C8[item].level * counts[i];
+            sum += gTraderElements[item].level * counts[i];
         }
     }
     return sum;
@@ -1578,11 +1578,11 @@ void traderDrawTimes(s32 x, s32 y, s32 n, s32 col) {
 
     tens = n / 10;
     ones = n - tens * 10;
-    shopDrawPart(x, y, D_801DFE90, 10, gOt + 5, 0, col);
+    shopDrawPart(x, y, gShopDigits, 10, gOt + 5, 0, col);
     if (tens != 0) {
-        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, gOt + 5, 0, col);
+        shopDrawPart(x + 8, y, gShopDigits, tens + 11, gOt + 5, 0, col);
     }
-    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, gOt + 5, 0, col);
+    shopDrawPart(x + 0x10, y, gShopDigits, ones + 11, gOt + 5, 0, col);
 }
 
 /* Draw sign 2 and a number of two digits. */
@@ -1591,11 +1591,11 @@ void traderDrawNumber(s32 x, s32 y, s32 n, s32 col) {
 
     tens = n / 10;
     ones = n - tens * 10;
-    shopDrawPart(x, y, D_801DFE90, 2, gOt + 5, 0, col);
+    shopDrawPart(x, y, gShopDigits, 2, gOt + 5, 0, col);
     if (tens != 0) {
-        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, gOt + 5, 0, col);
+        shopDrawPart(x + 8, y, gShopDigits, tens + 11, gOt + 5, 0, col);
     }
-    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, gOt + 5, 0, col);
+    shopDrawPart(x + 0x10, y, gShopDigits, ones + 11, gOt + 5, 0, col);
 }
 
 /* The window about the chosen item: how many there are, what the trader wants for it, what it is. */
@@ -1615,8 +1615,8 @@ void traderDrawInfo(void) {
     shopDrawText(shopMessage(gMenuTexts, 0x88), 0x134, 0xA6, 0x808080);
     formatText(num, "%9d", traderCountItem(traderChosenItem()));
     shopDrawFontDigits(0x17C, 0xA7, num, gOt + 5, 0x808080);
-    p = D_801E00A4;
-    p += D_801DFD7C;
+    p = gTraderTable;
+    p += gTraderItem;
     r = traderColorNumber(p->color);
     if (r != 0) {
         shopDrawText(shopMessage(gMenuTexts, r + 0xAA), 0x14E, 0xD2, 0x808080);
@@ -1626,14 +1626,14 @@ void traderDrawInfo(void) {
         shopDrawText(shopMessage(gMenuTexts, 0x8A), 0x14E, 0xD2, 0x808080);
     }
     shopDrawText(shopMessage(gMenuTexts, 0x8B), x2 + 0x30, y2 + 0x1C, 0x808080);
-    p = D_801E00A4;
-    p += D_801DFD7C;
-    formatText(num2, D_801DF498, p->levels);
+    p = gTraderTable;
+    p += gTraderItem;
+    formatText(num2, gFormatTraderCount, p->levels);
     shopDrawFontDigits(x2, y2 + 0x1C, num2, gOt + 5, 0x808080);
     k = traderChosenItem() * 3;
-    shopDrawName(shopMessage(D_801E009C, k), x1 + 8, y1 + 0x18, 0x808080);
-    shopDrawName(shopMessage(D_801E009C, k + 1), x1 + 8, y1 + 0x28, 0x808080);
-    shopDrawName(shopMessage(D_801E009C, k + 2), x1 + 8, y1 + 0x38, 0x808080);
+    shopDrawName(shopMessage(gTraderTexts, k), x1 + 8, y1 + 0x18, 0x808080);
+    shopDrawName(shopMessage(gTraderTexts, k + 1), x1 + 8, y1 + 0x28, 0x808080);
+    shopDrawName(shopMessage(gTraderTexts, k + 2), x1 + 8, y1 + 0x38, 0x808080);
 }
 
 /* The list of elements to give; those of a wrong color are dark. It does not return a value though declared so. */
@@ -1647,10 +1647,10 @@ s32 traderDrawElements(s32 sel, s32 a) {
     u16 y0 = 0x20;
 
     shopDrawPart(x, 0x20, gShopWindowParts[0], 0x93, gOt + 5, 0, 0x808080);
-    if (D_801E00B0 + 0xB < D_801E01D0) {
+    if (gTraderListTop + 0xB < gTraderListLength) {
         listArrowDraw(0x128, 0x133, 0, 1, gShopWindowParts[7]);
     }
-    if (D_801E00B0 > 0) {
+    if (gTraderListTop > 0) {
         listArrowDraw(0x128, 0x32, 1, 0, gShopWindowParts[7]);
     }
     for (i = 0; i < 0xB; i++) {
@@ -1658,49 +1658,49 @@ s32 traderDrawElements(s32 sel, s32 a) {
         k2 = i * 0x18 + 0xF;
         t = y + 0x18;
         k = 0;
-        if (D_801E00B0 + i >= D_801E01D0) {
+        if (gTraderListTop + i >= gTraderListLength) {
             break;
         }
-        id = traderListElement(D_801E00B0 + i);
+        id = traderListElement(gTraderListTop + i);
         if (id > 0) {
-            if (TRADE(D_801DFD7C)[0].color == 0 || (TRADE(D_801DFD7C)[0].color & D_801E01C8[id].color)) {
+            if (TRADE(gTraderItem)[0].color == 0 || (TRADE(gTraderItem)[0].color & gTraderElements[id].color)) {
                 col = 0x808080;
             } else {
                 col = 0x404040;
             }
             shopDrawPart(x + 0x1E, t, gShopWindowParts[0], 0x92, gOt + 5, 0, col);
-            formatText(buf, D_801DF49C, D_801E01C8[id].level);
+            formatText(buf, gFormatTraderNumber, gTraderElements[id].level);
             shopDrawSmallDigits(x + 0x2E, t, buf, col, gOt + 5);
-            traderDrawTimes(x2 + 0x9C, t, traderCountFree(id) - D_801E01BC[D_801E00B0 + i], col);
-            if (D_801E01BC[D_801E00B0 + i] != 0) {
-                traderDrawNumber(x2 + 0xB4, t, D_801E01BC[D_801E00B0 + i], 0x7A6AA5);
+            traderDrawTimes(x2 + 0x9C, t, traderCountFree(id) - gTraderGiven[gTraderListTop + i], col);
+            if (gTraderGiven[gTraderListTop + i] != 0) {
+                traderDrawNumber(x2 + 0xB4, t, gTraderGiven[gTraderListTop + i], 0x7A6AA5);
             }
             shopDrawName(shopArchiveText(4, id), x2 + (0x80 - shopNameWidth(shopArchiveText(4, id))) / 2, t, col);
             for (j = 2; j < 8; j++) {
-                if ((D_801E01C8[id].color >> j) & 1) {
+                if ((gTraderElements[id].color >> j) & 1) {
                     k = j - 2;
                 }
             }
             shopDrawPart(x + 0x36, y0 + k2 + 4, gShopWindowParts[k + 1], 3, gOt + 5, 0, col);
         }
     }
-    if (D_801E00AC < 0xB) {
+    if (gTraderNamesDrawn < 0xB) {
         lineListChange();
         lineListChange();
         s[0] = 0;
         if (lineListNextShop(s) == 0) {
-            D_801E00AC = 0xB;
+            gTraderNamesDrawn = 0xB;
         } else {
-            D_801E00AC = D_801E00AC + 1;
+            gTraderNamesDrawn = gTraderNamesDrawn + 1;
         }
     }
 }
 
-const u8 D_801DF498[] = "%5d";
+const u8 gFormatTraderCount[] = "%5d";
 
-const u8 D_801DF49C[] = "%d";
+const u8 gFormatTraderNumber[] = "%d";
 
-const u8 D_801DF4A0[4] = ":\0\xAD\xD9";
+const u8 gTimesSign[4] = ":\0\xAD\xD9";
 
 /* The list of items and what they cost. It does not return a value though declared so. */
 s32 traderDrawItems(s32 sel, s32 a) {
@@ -1721,33 +1721,33 @@ s32 traderDrawItems(s32 sel, s32 a) {
     for (; i < 0x10; i++) {
         y = y0 + i * 0x12;
         t = y + 0x24;
-        if (i >= D_801E01D0) {
+        if (i >= gTraderListLength) {
             break;
         }
-        id = D_801E01C4[i];
+        id = gTraderItemList[i];
         if (id == -1) {
             id = 0;
         }
         strcpy(buf, shopArchiveText(0, id) + 1);
         w = shopNameWidth(buf) - 0x5C;
         shopDrawName(buf, k - w, t, 0x808080);
-        shopDrawText(D_801DF4A0, x + 0x7C, t, 0x808080);
+        shopDrawText(gTimesSign, x + 0x7C, t, 0x808080);
         r = traderColorNumber(TRADE(i)[0].color);
         if (r != 0) {
-            shopDrawPart(x + 0x80, t, gShopWindowParts[0], 0x5A, gOt + 5, 0, D_801DFD58[r - 1]);
+            shopDrawPart(x + 0x80, t, gShopWindowParts[0], 0x5A, gOt + 5, 0, gTraderColors[r - 1]);
         }
-        formatText(num, D_801DF49C, TRADE(i)[0].levels);
+        formatText(num, gFormatTraderNumber, TRADE(i)[0].levels);
         shopDrawFontDigits(x + 0x90, t, num, gOt + 5, col);
     }
-    if (D_801E00AC < 0x10) {
+    if (gTraderNamesDrawn < 0x10) {
         s[0] = 0;
         if (lineListNextShop(s) == 0) {
-            D_801E00AC = 0x10;
+            gTraderNamesDrawn = 0x10;
         } else {
-            D_801E00AC = D_801E00AC + 1;
+            gTraderNamesDrawn = gTraderNamesDrawn + 1;
         }
-    } else if (D_801E00AC < 0x13) {
-        D_801E00AC = D_801E00AC + 1;
+    } else if (gTraderNamesDrawn < 0x13) {
+        gTraderNamesDrawn = gTraderNamesDrawn + 1;
     }
 }
 
@@ -1759,99 +1759,99 @@ void traderGive(void) {
     s32 x = 0x14;
     s32 y = 0x20;
 
-    traderDrawElements(D_801DFD80, 0);
+    traderDrawElements(gTraderLine, 0);
     traderDrawInfo();
-    n = traderSumLevels(D_801E01BC);
-    if (n < TRADE(D_801DFD7C)[0].levels) {
+    n = traderSumLevels(gTraderGiven);
+    if (n < TRADE(gTraderItem)[0].levels) {
         shopDrawText(shopMessage(gMenuTexts, 0x8C), 0x53, 0x14E, 0x808080);
-        formatText(buf, D_801DF498, TRADE(D_801DFD7C)[0].levels - n);
+        formatText(buf, gFormatTraderCount, TRADE(gTraderItem)[0].levels - n);
         shopDrawFontDigits(0x26, 0x14E, buf, gOt + 5, 0x808080);
     } else {
         shopDrawText(shopMessage(gMenuTexts, 0x8D), 0x26, 0x14E, 0x808080);
     }
-    switch (D_801E00A8) {
+    switch (gTraderAsksSure) {
     case 0:
-        shopDrawCursor(x, y + D_801DFD80 * 24 + 0x18, 1, gOt + 4);
-        shopDrawText(shopMessage(gMenuTexts, 0xA), D_801DFD74, D_801DFD78, 0x808080);
-        if ((PAD.repeat & PAD_UP) && D_801E00AC >= 0xB) {
+        shopDrawCursor(x, y + gTraderLine * 24 + 0x18, 1, gOt + 4);
+        shopDrawText(shopMessage(gMenuTexts, 0xA), gTraderMessageX, gTraderMessageY, 0x808080);
+        if ((PAD.repeat & PAD_UP) && gTraderNamesDrawn >= 0xB) {
             shopSound(1);
-            D_801E00AC = 0xB;
-            if (--D_801DFD80 < 0) {
-                if (--D_801E00B0 >= 0) {
-                    D_801E00AC = 0;
+            gTraderNamesDrawn = 0xB;
+            if (--gTraderLine < 0) {
+                if (--gTraderListTop >= 0) {
+                    gTraderNamesDrawn = 0;
                     lineListUp();
                 } else {
-                    D_801E00B0 = 0;
+                    gTraderListTop = 0;
                 }
-                D_801DFD80 = 0;
+                gTraderLine = 0;
             }
         }
-        if ((PAD.repeat & PAD_DOWN) && D_801E00AC >= 0xB) {
+        if ((PAD.repeat & PAD_DOWN) && gTraderNamesDrawn >= 0xB) {
             shopSound(1);
-            D_801E00AC = 0xB;
-            if (++D_801DFD80 >= 0xB) {
-                D_801E00B0++;
-                v = D_801E01D0 - 0xB;
-                if (D_801E00B0 <= v) {
-                    D_801E00AC = 0;
+            gTraderNamesDrawn = 0xB;
+            if (++gTraderLine >= 0xB) {
+                gTraderListTop++;
+                v = gTraderListLength - 0xB;
+                if (gTraderListTop <= v) {
+                    gTraderNamesDrawn = 0;
                     lineListDown();
                 } else {
-                    D_801E00B0 = v;
+                    gTraderListTop = v;
                 }
-                D_801DFD80 = 0xA;
+                gTraderLine = 0xA;
             } else if (traderChosenElement() == 0) {
-                D_801DFD80--;
+                gTraderLine--;
             }
         }
-        if ((PAD.repeat & PAD_OK) && D_801E00AC >= 0xB) {
+        if ((PAD.repeat & PAD_OK) && gTraderNamesDrawn >= 0xB) {
             shopSound(8);
-            if (TRADE(D_801DFD7C)[0].color == 0 || (TRADE(D_801DFD7C)[0].color & D_801E01C8[traderChosenElement()].color)) {
-                if (n < TRADE(D_801DFD7C)[0].levels) {
+            if (TRADE(gTraderItem)[0].color == 0 || (TRADE(gTraderItem)[0].color & gTraderElements[traderChosenElement()].color)) {
+                if (n < TRADE(gTraderItem)[0].levels) {
                     id = traderCountFree(traderChosenElement());
-                    p = &D_801E01BC[D_801E00B0 + D_801DFD80];
+                    p = &gTraderGiven[gTraderListTop + gTraderLine];
                     if (id != *p) {
                         (*p)++;
                     }
-                    if (traderSumLevels(D_801E01BC) >= TRADE(D_801DFD7C)[0].levels) {
-                        D_801DFD98 = 0;
-                        D_801E00A8 = 1;
-                        D_801E01B8 = 0;
+                    if (traderSumLevels(gTraderGiven) >= TRADE(gTraderItem)[0].levels) {
+                        gTraderFrames = 0;
+                        gTraderAsksSure = 1;
+                        gTraderAnswerNo = 0;
                     }
                 }
             }
         }
         if (PAD.pressed & PAD_CANCEL) {
             shopSound(6);
-            traderMakeItemList(D_801E00A4, D_801E01C4);
+            traderMakeItemList(gTraderTable, gTraderItemList);
             lineListStart(0x20, 0x10);
             lineListAllNew();
-            D_801E00AC = 0;
-            D_801DFD70 = 1;
+            gTraderNamesDrawn = 0;
+            gTraderPage = 1;
         }
         break;
     case 1:
-        D_801DFD98++;
-        shopDrawCursor(D_801DFD74, D_801DFD78 + ({ s32 t = D_801E01B8 * 16; t + 0x16; }) /* FAKE: load order */, 1, gOt + 4);
-        shopDrawText(shopMessage(gMenuTexts, 0xB), D_801DFD74, D_801DFD78, 0x808080);
+        gTraderFrames++;
+        shopDrawCursor(gTraderMessageX, gTraderMessageY + ({ s32 t = gTraderAnswerNo * 16; t + 0x16; }) /* FAKE: load order */, 1, gOt + 4);
+        shopDrawText(shopMessage(gMenuTexts, 0xB), gTraderMessageX, gTraderMessageY, 0x808080);
         if (PAD.repeat & (PAD_UP | PAD_DOWN)) {
             shopSound(1);
-            D_801E01B8 = (D_801E01B8 + 1) & 1;
+            gTraderAnswerNo = (gTraderAnswerNo + 1) & 1;
         }
-        if ((PAD.pressed & PAD_OK) && D_801DFD98 >= 0x1F) {
-            if (D_801E01B8 == 0) {
-                traderTakeElements(D_801E01BC);
+        if ((PAD.pressed & PAD_OK) && gTraderFrames >= 0x1F) {
+            if (gTraderAnswerNo == 0) {
+                traderTakeElements(gTraderGiven);
                 equipmentAddOne(traderChosenItem());
                 shopSound(0x1B);
             } else {
                 shopSound(8);
             }
-            traderClearGiven(D_801E01BC);
-            D_801E00A8 = 0;
+            traderClearGiven(gTraderGiven);
+            gTraderAsksSure = 0;
         }
         if (PAD.pressed & PAD_CANCEL) {
-            traderClearGiven(D_801E01BC);
+            traderClearGiven(gTraderGiven);
             shopSound(6);
-            D_801E00A8 = 0;
+            gTraderAsksSure = 0;
         }
         break;
     }
@@ -1859,39 +1859,39 @@ void traderGive(void) {
 
 /* Choosing an item. */
 void traderChoose(void) {
-    traderDrawItems(D_801DFD7C, 0);
+    traderDrawItems(gTraderItem, 0);
     traderDrawInfo();
-    shopDrawText(shopMessage(gMenuTexts, 9), D_801DFD74, D_801DFD78, 0x808080);
-    shopDrawCursor(0x1E, D_801DFD7C * 18 + 0x46, 1, gOt + 4);
-    if ((PAD.repeat & PAD_UP) && D_801E00AC >= 0x10) {
-        D_801DFD7C--;
-        if (D_801DFD7C < 0) {
-            D_801DFD7C = 0;
+    shopDrawText(shopMessage(gMenuTexts, 9), gTraderMessageX, gTraderMessageY, 0x808080);
+    shopDrawCursor(0x1E, gTraderItem * 18 + 0x46, 1, gOt + 4);
+    if ((PAD.repeat & PAD_UP) && gTraderNamesDrawn >= 0x10) {
+        gTraderItem--;
+        if (gTraderItem < 0) {
+            gTraderItem = 0;
         }
-        D_801E00AC = 0x10;
+        gTraderNamesDrawn = 0x10;
         shopSound(1);
     }
-    if ((PAD.repeat & PAD_DOWN) && D_801E00AC >= 0x10) {
-        D_801DFD7C++;
-        if (D_801E01D0 - 1 < D_801DFD7C) {
-            D_801DFD7C = D_801E01D0 - 1;
+    if ((PAD.repeat & PAD_DOWN) && gTraderNamesDrawn >= 0x10) {
+        gTraderItem++;
+        if (gTraderListLength - 1 < gTraderItem) {
+            gTraderItem = gTraderListLength - 1;
         }
-        D_801E00AC = 0x10;
+        gTraderNamesDrawn = 0x10;
         shopSound(1);
     }
-    if ((PAD.pressed & PAD_OK) && D_801E00AC >= 0x10) {
+    if ((PAD.pressed & PAD_OK) && gTraderNamesDrawn >= 0x10) {
         shopSound(8);
-        traderMakeElementList(D_801E01C0);
+        traderMakeElementList(gTraderElementList);
         lineListStart(0x20, 0xB);
         lineListAllNew();
-        D_801DFD70 = 2;
-        D_801E00A8 = 0;
-        D_801E00AC = 0;
-        D_801E00B0 = 0;
-        traderClearGiven(D_801E01BC);
+        gTraderPage = 2;
+        gTraderAsksSure = 0;
+        gTraderNamesDrawn = 0;
+        gTraderListTop = 0;
+        traderClearGiven(gTraderGiven);
     }
     if (PAD.pressed & PAD_CANCEL) {
-        D_801DFD70 = 0;
+        gTraderPage = 0;
         shopSound(6);
     }
 }
@@ -1900,7 +1900,7 @@ void traderChoose(void) {
 s32 traderFrame(s32 a) {
     u8 *s;
 
-    switch (D_801DFD70) {
+    switch (gTraderPage) {
     case 2:
         traderGive();
         break;
@@ -1911,30 +1911,30 @@ s32 traderFrame(s32 a) {
         shopDrawPart(0x114, 0x84, gShopWindowParts[0], 0x77, gOt + 5, 0, 0x808080);
         s = shopMessage(gMenuTexts, 0x99);
         shopDrawText(s, (0xB8 - shopTextWidth(shopMessage(gMenuTexts, 0x92))) / 2 + 0x114, 0x92, 0x808080);
-        shopDrawText(shopMessage(gMenuTexts, 8), D_801DFD74, D_801DFD78, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 8), gTraderMessageX, gTraderMessageY, 0x808080);
         if (PAD.pressed & PAD_OK) {
             shopSound(8);
-            traderMakeItemList(D_801E00A4, D_801E01C4);
+            traderMakeItemList(gTraderTable, gTraderItemList);
             lineListStart(0x20, 0x10);
             lineListAllNew();
-            D_801E00AC = 0;
-            D_801DFD70 = 1;
-            D_801DFD7C = 0;
+            gTraderNamesDrawn = 0;
+            gTraderPage = 1;
+            gTraderItem = 0;
         }
         if (PAD.pressed & PAD_CANCEL) {
             shopSound(6);
-            memFree(D_801E009C);
-            memFree(D_801E01BC);
-            memFree(D_801E01C4);
-            memFree(D_801E01C0);
-            memFree(D_801E01C8);
-            memFree(D_801E01CC);
-            memFree(D_801E00A0);
+            memFree(gTraderTexts);
+            memFree(gTraderGiven);
+            memFree(gTraderItemList);
+            memFree(gTraderElementList);
+            memFree(gTraderElements);
+            memFree(gTraderElementUses);
+            memFree(gTraderTables);
             return 1;
         }
         break;
     }
-    shopDrawColumn(D_801DFD44, gOt + 6, 4);
+    shopDrawColumn(gTraderNeedleLine, gOt + 6, 4);
     return 0;
 }
 
@@ -1942,33 +1942,33 @@ s32 traderFrame(s32 a) {
 void smithShowPicture(void) {
     s32 field;
 
-    if (D_801DFD04 != 0 || DrawSync(1) != 0) {
-        D_801DFDA0 = 0;
+    if (gShopUploading != 0 || DrawSync(1) != 0) {
+        gSmithPictureReady = 0;
         return;
     }
     do {
         field = GetODE();
-    } while (D_801DFDA4 == field);
-    D_801DFDA4 = field;
-    PutDispEnv(&D_801E0298->disp);
-    PutDrawEnv(&D_801E0298->draw);
-    if (D_801DFDA0 != 0) {
-        DrawOTag(&D_801E0298->ot[0xFF]);
-        D_801DFDAC = VSync(1);
-        D_801DFDA0 = 0;
+    } while (gSmithPictureField == field);
+    gSmithPictureField = field;
+    PutDispEnv(&gSmithBuffer->disp);
+    PutDrawEnv(&gSmithBuffer->draw);
+    if (gSmithPictureReady != 0) {
+        DrawOTag(&gSmithBuffer->ot[0xFF]);
+        gSmithDrawStart = VSync(1);
+        gSmithPictureReady = 0;
         return;
     }
-    if (D_801E0298 == &gDrawBuffers[0]) {
+    if (gSmithBuffer == &gDrawBuffers[0]) {
         DrawOTag(&gDrawBuffers[1].ot[0xFF]);
     } else {
         DrawOTag(&gDrawBuffers[0].ot[0xFF]);
     }
-    D_801DFDAC = VSync(1);
+    gSmithDrawStart = VSync(1);
 }
 
 /* Drawing is done: measure the time it took. */
 void smithDrawDone(void) {
-    D_801DFDA8 = VSync(1) - D_801DFDAC;
+    gSmithDrawTime = VSync(1) - gSmithDrawStart;
 }
 
 /* The smith's main loop. */
@@ -1982,42 +1982,42 @@ void smithLoop(s32 mode) {
     s32 old;
 
     fileSetDirectory(9);
-    D_801E029C = memAlloc(fileSize(0xB), 0, 6);
-    fileLoad(0xB, D_801E029C, 0);
+    gSmithTexts = memAlloc(fileSize(0xB), 0, 6);
+    fileLoad(0xB, gSmithTexts, 0);
     filesWait(0);
-    D_801E02A0 = memAlloc(fileSize(0xC3), 0, 6);
-    fileLoad(0xC3, D_801E02A0, 0);
+    gSmithFaceFile = memAlloc(fileSize(0xC3), 0, 6);
+    fileLoad(0xC3, gSmithFaceFile, 0);
     filesWait(0);
-    fileOpen(D_801E02A0);
-    fileUseAll(D_801E02A0);
-    fileDropAfterDraw(D_801E02A0);
+    fileOpen(gSmithFaceFile);
+    fileUseAll(gSmithFaceFile);
+    fileDropAfterDraw(gSmithFaceFile);
     n = 0;
     md = 0;
     p = resourceFind(3, 0x65636166); /* "face" */
     if (p)
-        D_801E02A4 = resourceData(p);
+        gSmithFaces = resourceData(p);
     cb = smithShowPicture;
-    D_801DFD9C = 0;
+    gSmithJob = 0;
     shopLoadPalette();
     ClearOTagR(gDrawBuffers[0].ot, 0x1008);
     ClearOTagR(gDrawBuffers[1].ot, 0x1008);
-    D_801E0298 = &gDrawBuffers[0];
+    gSmithBuffer = &gDrawBuffers[0];
     DrawSync(0);
-    D_801DFD04 = 0;
+    gShopUploading = 0;
     old = (s32)DrawSyncCallback(smithDrawDone);
     VSync(0);
-    D_801DFDA4 = GetODE() == 0;
+    gSmithPictureField = GetODE() == 0;
     vblankCallAdd((s32 *)&cb);
     while (1) {
         if (n >= 3)
             SetDispMask(1);
         i = n & 1;
-        D_801E0298 = &gDrawBuffers[i];
-        ClearOTagR(D_801E0298->ot, 0x100);
+        gSmithBuffer = &gDrawBuffers[i];
+        ClearOTagR(gSmithBuffer->ot, 0x100);
         packetBufferUse(i);
-        gOt = D_801E0298->ot;
-        D_8007EDFC = D_801E0298->ot;
-        dbgSetOt(&D_801E0298->ot[2]);
+        gOt = gSmithBuffer->ot;
+        D_8007EDFC = gSmithBuffer->ot;
+        dbgSetOt(&gSmithBuffer->ot[2]);
         cameraUse(&m);
         frameUpdate();
         shopDrawBackground(gOt + 0xFF);
@@ -2029,8 +2029,8 @@ void smithLoop(s32 mode) {
             break;
         dbgPadDraw(gDrawBuffers[0].draw.clip.x, gDrawBuffers[0].draw.clip.y, gShopWindowParts[0]);
         dbgTextReset();
-        D_801DFDA0 = 1;
-        while (D_801DFDA0)
+        gSmithPictureReady = 1;
+        while (gSmithPictureReady)
             ;
         VSync(1);
         n++;
@@ -2063,7 +2063,7 @@ void smithSayJapanese(s32 a) {
         textQueueAdd("\x94\x84\x82\xE8\x82\xDC\x82\xB7\x82\xA9\x81\x48", 0x41); /* will you sell? */
         break;
     case 16:
-        switch (D_801DFDCC) {
+        switch (gSmithKind) {
         case 0:
             textQueueAdd("\x82\xC7\x82\xCC\x95\x90\x8A\xED\x82\xF0", 0x40); /* Which weapon */
             break;
@@ -2082,7 +2082,7 @@ void smithSayJapanese(s32 a) {
         textQueueAdd("\x81\x40\x81\x40\x82\xA2\x82\xA2\x82\xA6", 0x42); /* No */
         break;
     case 18:
-        switch (D_801DFDCC) {
+        switch (gSmithKind) {
         case 0:
             textQueueAdd("\x82\xBB\x82\xCC\x95\x90\x8A\xED\x82\xF0\x8D\xEC\x82\xE9\x82\xC9\x82\xCD\x81\x41", 0x40); /* To make that weapon, */
             break;
@@ -2103,7 +2103,7 @@ void smithSayJapanese(s32 a) {
         textQueueAdd("\x82\xA0\x82\xE8\x82\xAA\x82\xC6\x82\xA4\x82\xB2\x82\xB4\x82\xA2\x82\xDC\x82\xB5\x82\xBD\x81\x42", 0x41); /* Thank you. */
         break;
     case 32:
-        switch (D_801DFDCC) {
+        switch (gSmithKind) {
         case 0:
             textQueueAdd("\x82\xC7\x82\xCC\x95\x90\x8A\xED\x82\xF0", 0x40); /* Which weapon */
             break;
@@ -2137,7 +2137,7 @@ void smithSayJapanese(s32 a) {
         textQueueAdd("\x89\xBA\x8E\xE6\x82\xE8\x82\xB5\x82\xC4\x82\xA8\x82\xAB\x82\xDC\x82\xB5\x82\xBD\x82\xE6\x81\x42", 0x45); /* I have bought from you. */
         break;
     case 48:
-        switch (D_801DFDCC) {
+        switch (gSmithKind) {
         case 0:
             textQueueAdd("\x82\xC7\x82\xCC\x95\x90\x8A\xED\x82\xF0", 0x40); /* Which weapon */
             break;
@@ -2163,36 +2163,36 @@ void smithSayJapanese(s32 a) {
 
 /* Load the tables of the smith. */
 void smithLoadTables(s32 mode) {
-    D_801E045C = memAlloc(0x300, 0, 6);
+    gSmithList = memAlloc(0x300, 0, 6);
     fileSetDirectory(9);
-    D_801E02AC = memAlloc(fileSize(0xBF), 0, 6);
-    fileLoad(0xBF, D_801E02AC, 0);
-    D_801E02B4 = memAlloc(fileSize(0xC0), 0, 6);
-    fileLoad(0xC0, D_801E02B4, 0);
-    D_801E02B8 = memAlloc(fileSize(0xA), 0, 6);
-    fileLoad(0xA, D_801E02B8, 0);
-    D_801E02A8 = memAlloc(fileSize(8), 0, 6);
-    fileLoad(8, D_801E02A8, 0);
+    gSmithTables = memAlloc(fileSize(0xBF), 0, 6);
+    fileLoad(0xBF, gSmithTables, 0);
+    gSmithRecipes = memAlloc(fileSize(0xC0), 0, 6);
+    fileLoad(0xC0, gSmithRecipes, 0);
+    gSmithItems = memAlloc(fileSize(0xA), 0, 6);
+    fileLoad(0xA, gSmithItems, 0);
+    gSmithEquipment = memAlloc(fileSize(8), 0, 6);
+    fileLoad(8, gSmithEquipment, 0);
     filesWait(0);
-    D_801DFDC8 = 0;
-    D_801E0348 = 0;
-    D_801E0350 = 0;
-    D_801E02B0 = D_801E02AC + gShopNumber * 0x40;
+    gSmithPage = 0;
+    gSmithStep = 0;
+    gSmithListTop = 0;
+    gSmithTable = gSmithTables + gShopNumber * 0x40;
     smithSayJapanese(0);
 }
 
-const NumText D_801DF778 = { 0x20202020, 0x20202020, 0x202020 };
+const NumText gSmithBlankNumber = { 0x20202020, 0x20202020, 0x202020 };
 
-const u8 D_801DF784[] = "%3d";
+const u8 gSmithFormat3[] = "%3d";
 
-const u8 D_801DF788[] = "%03d";
+const u8 gSmithFormat3Zeros[] = "%03d";
 
 /* As shopDrawMoney. */
 void smithDrawMoney(s32 x, s32 y, s32 n) {
     u8 s0[8];
     u8 s1[8];
     u8 s2[8];
-    NumText u = D_801DF778;
+    NumText u = gSmithBlankNumber;
     s32 lo, mid, hi;
     s32 unused[2]; /* FAKE: unused stack slot */
 
@@ -2202,16 +2202,16 @@ void smithDrawMoney(s32 x, s32 y, s32 n) {
     n /= 1000;
     hi = n % 1000;
     if (mid == 0 && hi == 0) {
-        formatText(s0, D_801DF784, lo);
+        formatText(s0, gSmithFormat3, lo);
     } else {
-        formatText(s0, D_801DF788, lo);
+        formatText(s0, gSmithFormat3Zeros, lo);
     }
     if (hi == 0) {
-        formatText(s1, D_801DF784, mid);
+        formatText(s1, gSmithFormat3, mid);
     } else {
-        formatText(s1, D_801DF788, mid);
+        formatText(s1, gSmithFormat3Zeros, mid);
     }
-    formatText(s2, D_801DF784, hi);
+    formatText(s2, gSmithFormat3, hi);
     ((u8 *)&u)[8] = s0[0];
     ((u8 *)&u)[9] = s0[1];
     ((u8 *)&u)[10] = s0[2];
@@ -2282,7 +2282,7 @@ s32 smithCountFree(s32 a0) {
 
 /* The item the cursor is on, 0: none. */
 s32 smithChosen(void) {
-    s32 v = D_801E045C[D_801E0350 + D_801DFDD8];
+    s32 v = gSmithList[gSmithListTop + gSmithLine];
 
     if (v == -1) {
         v = 0;
@@ -2298,7 +2298,7 @@ s32 smithForgePrice(void) {
     s32 i, x;
 
     for (i = 0; i < 0x20; i++) {
-        u8 *p = D_801E02B4;
+        u8 *p = gSmithRecipes;
         s32 k = smithChosen() << 5;
         s32 v = p[i + k];
 
@@ -2311,7 +2311,7 @@ s32 smithForgePrice(void) {
     if (last == 0) {
         x = 1000;
     } else {
-        x = D_801E02B8[last].price * 10;
+        x = gSmithItems[last].price * 10;
     }
     x /= 5;
     return x * tot;
@@ -2319,7 +2319,7 @@ s32 smithForgePrice(void) {
 
 /* Item n of the list, 0: none. */
 s32 smithListItem(s32 i) {
-    s32 v = D_801E045C[i];
+    s32 v = gSmithList[i];
 
     if (v == -1) {
         v = 0;
@@ -2331,7 +2331,7 @@ s32 smithListItem(s32 i) {
 void smithMakeForgeList(s16 *a0, s16 *a1, s32 a2) {
     s32 i, m;
 
-    D_801E0460 = 0;
+    gSmithListLength = 0;
     m = -1;
     for (i = 0x17F; i >= 0; i--)
         a1[i] = m;
@@ -2340,13 +2340,13 @@ void smithMakeForgeList(s16 *a0, s16 *a1, s32 a2) {
 
         if (v == 0)
             break;
-        if ((D_801E02B8[v].kind & 0xF) == a2) {
-            a1[D_801E0460] = *a0;
-            D_801E0460++;
+        if ((gSmithItems[v].kind & 0xF) == a2) {
+            a1[gSmithListLength] = *a0;
+            gSmithListLength++;
         }
     }
-    if (D_801E0460 < 0xB)
-        D_801E0460 = 0xB;
+    if (gSmithListLength < 0xB)
+        gSmithListLength = 0xB;
 }
 
 /* Make the list of the items of one kind that can be taken apart or sold, also those in use. It does not
@@ -2355,24 +2355,24 @@ s32 smithMakeItemList(s16 *o, s32 m) {
     s32 v[4];
     s32 i, j, k, n, e;
 
-    D_801E0460 = 0;
+    gSmithListLength = 0;
     e = -1;
     for (i = 0x17F; i >= 0; i--) {
         o[i] = e;
     }
     for (i = 0; i < 0x180; i++) {
-        if (gSave.h2718[i] != 0 && (D_801E02B8[gSave.h2718[i]].kind & 0xF) == m) {
-            if (D_801DFDC8 == 0x20) {
-                if (D_801E02B8[gSave.h2718[i]].flags & 0x20) {
+        if (gSave.h2718[i] != 0 && (gSmithItems[gSave.h2718[i]].kind & 0xF) == m) {
+            if (gSmithPage == 0x20) {
+                if (gSmithItems[gSave.h2718[i]].flags & 0x20) {
                     continue;
                 }
-            } else if (D_801DFDC8 == 0x30) {
-                if (D_801E02B8[gSave.h2718[i]].flags & 0x80) {
+            } else if (gSmithPage == 0x30) {
+                if (gSmithItems[gSave.h2718[i]].flags & 0x80) {
                     continue;
                 }
             }
-            o[D_801E0460] = gSave.h2718[i];
-            D_801E0460++;
+            o[gSmithListLength] = gSave.h2718[i];
+            gSmithListLength++;
         }
     }
     for (i = 0; i < 0x2C; i++) {
@@ -2394,22 +2394,22 @@ s32 smithMakeItemList(s16 *o, s32 m) {
                 break;
             }
             for (j = 0; j < n; j++) {
-                if (v[j] != 0 && !(D_801E02B8[v[j]].flags & 0x20)) {
-                    for (k = 0; k < D_801E0460; k++) {
+                if (v[j] != 0 && !(gSmithItems[v[j]].flags & 0x20)) {
+                    for (k = 0; k < gSmithListLength; k++) {
                         if (o[k] == v[j]) {
                             break;
                         }
                     }
-                    if (k == D_801E0460) {
-                        D_801E0460++;
+                    if (k == gSmithListLength) {
+                        gSmithListLength++;
                         o[k] = v[j];
                     }
                 }
             }
         }
     }
-    if (D_801E0460 < 11) {
-        D_801E0460 = 11;
+    if (gSmithListLength < 11) {
+        gSmithListLength = 11;
     }
 }
 
@@ -2419,11 +2419,11 @@ void smithDrawTimes(s32 x, s32 y, s32 n, s32 col) {
 
     tens = n / 10;
     ones = n - tens * 10;
-    shopDrawPart(x, y, D_801DFE90, 10, gOt + 5, 0, col);
+    shopDrawPart(x, y, gShopDigits, 10, gOt + 5, 0, col);
     if (tens != 0) {
-        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, gOt + 5, 0, col);
+        shopDrawPart(x + 8, y, gShopDigits, tens + 11, gOt + 5, 0, col);
     }
-    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, gOt + 5, 0, col);
+    shopDrawPart(x + 0x10, y, gShopDigits, ones + 11, gOt + 5, 0, col);
 }
 
 /* Draw sign 2 and a number of two digits; not used. */
@@ -2432,11 +2432,11 @@ void smithDrawNumber(s32 x, s32 y, s32 n, s32 col) {
 
     tens = n / 10;
     ones = n - tens * 10;
-    shopDrawPart(x, y, D_801DFE90, 2, gOt + 5, 0, col);
+    shopDrawPart(x, y, gShopDigits, 2, gOt + 5, 0, col);
     if (tens != 0) {
-        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, gOt + 5, 0, col);
+        shopDrawPart(x + 8, y, gShopDigits, tens + 11, gOt + 5, 0, col);
     }
-    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, gOt + 5, 0, col);
+    shopDrawPart(x + 0x10, y, gShopDigits, ones + 11, gOt + 5, 0, col);
 }
 
 /* Draw "needed / there"; needed = -1: a sign. */
@@ -2444,13 +2444,13 @@ void smithDrawNeeded(s32 x, s32 y, s32 a, s32 b, s32 c) {
     u8 buf[0x10];
 
     if (a != -1) {
-        formatText(buf, D_801DF790, a);
+        formatText(buf, gSmithFormat2, a);
         shopDrawSmallDigits(x, y + 2, buf, c, gOt + 5);
     } else {
         shopDrawPart(x + 2, y, gShopWindowParts[0], 0x9E, gOt + 5, 0, c);
     }
     shopDrawPart(x + 0x10, y, gShopWindowParts[0], 0x13, gOt + 5, 0, c);
-    formatText(buf, D_801DF790, b);
+    formatText(buf, gSmithFormat2, b);
     shopDrawSmallDigits(x + 0x18, y + 2, buf, c, gOt + 5);
 }
 
@@ -2463,23 +2463,23 @@ void smithDrawList(s32 a0) {
     shopDrawPart(0x14, 0x20, gShopWindowParts[0], a0 + 0x9A, gOt + 5, 0, 0x808080);
     shopDrawText(shopMessage(gMenuTexts, 0x8E), 0x1E, 0x144, 0x808080);
     shopDrawText(shopMessage(gMenuTexts, 0x8F), 0x1E, 0x154, 0x808080);
-    formatText(buf, D_801DF790, smithCountUsed(smithChosen()));
+    formatText(buf, gSmithFormat2, smithCountUsed(smithChosen()));
     shopDrawSmallDigits(0xA0, 0x148, buf, 0x808080, gOt + 5);
     x = 0x14;
-    formatText(buf, D_801DF790, smithCountFree(smithChosen()));
+    formatText(buf, gSmithFormat2, smithCountFree(smithChosen()));
     shopDrawSmallDigits(0xA0, 0x158, buf, 0x808080, gOt + 5);
-    if (D_801E0350 + 0xB < D_801E0460) {
+    if (gSmithListTop + 0xB < gSmithListLength) {
         listArrowDraw(0xD2, 0x12E, 0, 1, gShopWindowParts[7]);
     }
-    if (D_801E0350 > 0) {
+    if (gSmithListTop > 0) {
         listArrowDraw(0xD2, 0x32, 1, 0, gShopWindowParts[7]);
     }
     i = 0;
     y = 0x20;
 loop: /* FAKE: a for loop gives other registers */
     t = y + 0x10;
-    if (D_801E0350 + i < D_801E0460) {
-        r = smithListItem(D_801E0350 + i);
+    if (gSmithListTop + i < gSmithListLength) {
+        r = smithListItem(gSmithListTop + i);
         if (r > 0) {
             shopDrawName(shopArchiveText(0, r), x + 0x30, t, 0x808080);
         }
@@ -2489,14 +2489,14 @@ loop: /* FAKE: a for loop gives other registers */
             goto loop;
         }
     }
-    if (textQueueAllDone() != 0 && D_801E034C < 0xB) {
+    if (textQueueAllDone() != 0 && gSmithNamesDrawn < 0xB) {
         lineListChange();
         lineListChange();
         s[0] = 0;
         if (lineListNextShop(s) == 0) {
-            D_801E034C = 0xB;
+            gSmithNamesDrawn = 0xB;
         } else {
-            D_801E034C = D_801E034C + 1;
+            gSmithNamesDrawn = gSmithNamesDrawn + 1;
         }
     }
 }
@@ -2507,7 +2507,7 @@ void smithDrawMaterials(s32 f) {
     s32 bx = 0xDC;
     s32 by = 0x20;
 
-    if (D_801DFDC8 == 0x10) {
+    if (gSmithPage == 0x10) {
         shopDrawPart(0xDC, 0x20, gShopWindowParts[0], 0x9D, gOt + 5, 0, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 0x91), 0x174, 0x1C, 0x808080);
         smithDrawMoney(0x174, 0xD8, smithForgePrice());
@@ -2517,7 +2517,7 @@ void smithDrawMaterials(s32 f) {
         shopDrawText(shopMessage(gMenuTexts, 0x93), 0x134, 0x1C, 0x808080);
     }
     for (i = 0, n = 0; i < 0x20; i++) {
-        u8 *q = D_801E02B4;
+        u8 *q = gSmithRecipes;
         s32 c;
 
         q += i + smithChosen() * 32;
@@ -2526,9 +2526,9 @@ void smithDrawMaterials(s32 f) {
             s32 col = 0x808080;
             s32 x = (n & 1) * 0x90;
             s32 y = (n >> 1) * 0x18;
-            s32 m = D_801E02C8[i];
+            s32 m = gSmithMaterials[i];
 
-            if (m < c && D_801DFDC8 == 0x10) {
+            if (m < c && gSmithPage == 0x10) {
                 col = 0x303080;
             }
             shopDrawName(shopArchiveText(0, i) + 1, bx + x + 4, by + y + 0x10, 0x808080);
@@ -2558,9 +2558,9 @@ s32 smithAccessoryOf(s32 c, s32 n) {
 
 static __inline__ s32 bit(s32 id, s32 n) {
     if (n < 32) {
-        return (D_801E02B8[id].users[0] >> n) & 1;
+        return (gSmithItems[id].users[0] >> n) & 1;
     }
-    return (D_801E02B8[id].users[1] >> (n - 32)) & 1;
+    return (gSmithItems[id].users[1] >> (n - 32)) & 1;
 }
 
 /* All characters: those who cannot use the item are dark, the others get a sign if it is better or worse
@@ -2584,18 +2584,18 @@ void smithDrawCharacters(s32 x, s32 y) {
             } else {
                 col = 0;
             }
-            shopDrawPart(sx, y + i * 24, D_801E02A4, k, gOt + 5, 0, col);
+            shopDrawPart(sx, y + i * 24, gSmithFaces, k, gOt + 5, 0, col);
             k = 0;
             id = smithChosen();
             if (id != 0 && col == 0x707070) {
-                switch (D_801E02B8[id].kind & 0xF) {
+                switch (gSmithItems[id].kind & 0xF) {
                 case 0:
                     a = (s16)smithWeaponOf(n);
                     if (a == id) {
                         k = 3;
-                    } else if (D_801E02A8[a].b4 > D_801E02A8[id].b4) {
+                    } else if (gSmithEquipment[a].b4 > gSmithEquipment[id].b4) {
                         k = 2;
-                    } else if (D_801E02A8[a].b4 < D_801E02A8[id].b4) {
+                    } else if (gSmithEquipment[a].b4 < gSmithEquipment[id].b4) {
                         k = 1;
                     }
                     break;
@@ -2603,9 +2603,9 @@ void smithDrawCharacters(s32 x, s32 y) {
                     a = (s16)smithArmorOf(n);
                     if (a == id) {
                         k = 3;
-                    } else if (D_801E02A8[a].b4 > D_801E02A8[id].b4) {
+                    } else if (gSmithEquipment[a].b4 > gSmithEquipment[id].b4) {
                         k = 2;
-                    } else if (D_801E02A8[a].b4 < D_801E02A8[id].b4) {
+                    } else if (gSmithEquipment[a].b4 < gSmithEquipment[id].b4) {
                         k = 1;
                     }
                     break;
@@ -2618,7 +2618,7 @@ void smithDrawCharacters(s32 x, s32 y) {
                     break;
                 }
                 if (k != 0) {
-                    shopDrawPart(sx, y + i * 24, D_801E02A4, k + 0x33, gOt + 4, 0, 0x808080);
+                    shopDrawPart(sx, y + i * 24, gSmithFaces, k + 0x33, gOt + 4, 0, 0x808080);
                 }
             }
         }
@@ -2630,7 +2630,7 @@ void smithCountMaterials(void) {
     s32 i;
 
     for (i = 0; i < 0x20; i++)
-        D_801E02C8[i] = smithCountFree(i);
+        gSmithMaterials[i] = smithCountFree(i);
 }
 
 /* Can the chosen item be forged? 0: yes, 1: not enough material, 2: not enough money. */
@@ -2639,7 +2639,7 @@ s32 smithCheckForge(void) {
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        u8 *p = D_801E02B4;
+        u8 *p = gSmithRecipes;
         s32 k = smithChosen() << 5;
         s32 v = p[i + k];
 
@@ -2656,7 +2656,7 @@ s32 smithDoForge(void) {
     s32 i, j, n;
 
     for (i = 0; i < 0x20; i++) {
-        u8 *p = D_801E02B4;
+        u8 *p = gSmithRecipes;
         s32 k = smithChosen() << 5;
 
         n = p[i + k];
@@ -2671,132 +2671,132 @@ s32 smithDoForge(void) {
     return 1;
 }
 
-const u8 D_801DF790[] = "%2d";
+const u8 gSmithFormat2[] = "%2d";
 
 /* Forging: 0: choose an item, 1: sure?, 2, 3: not enough material or money, 4: done. */
 void smithForge(void) {
     u8 *s;
     s32 x, y;
 
-    smithDrawList(D_801DFDCC);
-    D_801DFD04 = 1;
+    smithDrawList(gSmithKind);
+    gShopUploading = 1;
     textQueueStepNoWait();
     DrawSync(0);
-    D_801DFD04 = 0;
+    gShopUploading = 0;
     x = 0x14;
     y = 0x20;
-    switch (D_801E0348) {
+    switch (gSmithStep) {
     case 0:
-        s = shopMessage(gMenuTexts, D_801DFDCC + 0x11);
-        shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
+        s = shopMessage(gMenuTexts, gSmithKind + 0x11);
+        shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
         smithDrawCharacters(0xE6, 0x13A);
         smithDrawMaterials(1);
-        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
+        shopDrawCursor(x + 10, y + gSmithLine * 24 + 0x10, 1, gOt + 4);
         if (PAD.repeat & PAD_UP) {
-            if (D_801E034C == 0xB) {
+            if (gSmithNamesDrawn == 0xB) {
                 shopSound(1);
-                D_801E034C = 0xB;
-                if (--D_801DFDD8 < 0) {
-                    if (--D_801E0350 >= 0) {
-                        D_801E034C = 0;
+                gSmithNamesDrawn = 0xB;
+                if (--gSmithLine < 0) {
+                    if (--gSmithListTop >= 0) {
+                        gSmithNamesDrawn = 0;
                         lineListUp();
                     } else {
-                        D_801E0350 = 0;
+                        gSmithListTop = 0;
                     }
-                    D_801DFDD8 = 0;
+                    gSmithLine = 0;
                 }
             }
         }
         if (PAD.repeat & PAD_DOWN) {
-            if (D_801E034C == 0xB) {
+            if (gSmithNamesDrawn == 0xB) {
                 shopSound(1);
-                D_801E034C = 0xB;
-                if (++D_801DFDD8 >= 0xB) {
-                    if (++D_801E0350 <= D_801E0460 - 0xB) {
-                        D_801E034C = 0;
+                gSmithNamesDrawn = 0xB;
+                if (++gSmithLine >= 0xB) {
+                    if (++gSmithListTop <= gSmithListLength - 0xB) {
+                        gSmithNamesDrawn = 0;
                         lineListDown();
                     } else {
-                        D_801E0350 = D_801E0460 - 0xB;
+                        gSmithListTop = gSmithListLength - 0xB;
                     }
-                    D_801DFDD8 = 0xA;
+                    gSmithLine = 0xA;
                 } else if (smithChosen() == 0) {
-                    D_801DFDD8--;
+                    gSmithLine--;
                 }
             }
         }
         if (PAD.pressed & PAD_OK) {
-            if (D_801E034C == 0xB) {
+            if (gSmithNamesDrawn == 0xB) {
                 shopSound(8);
                 switch (smithCheckForge()) {
                 case 0:
-                    D_801E0458 = 1;
-                    D_801E0348 = 1;
+                    gSmithAnswerNo = 1;
+                    gSmithStep = 1;
                     break;
                 case 1:
-                    D_801DFDF4 = 0x78;
-                    D_801E0348 = 2;
+                    gSmithMessageFrames = 0x78;
+                    gSmithStep = 2;
                     break;
                 case 2:
-                    D_801DFDF4 = 0x78;
-                    D_801E0348 = 3;
+                    gSmithMessageFrames = 0x78;
+                    gSmithStep = 3;
                     break;
                 }
-                smithSayJapanese(D_801E0348 + 0x10);
+                smithSayJapanese(gSmithStep + 0x10);
             }
         }
         if (PAD.pressed & PAD_CANCEL) {
-            D_801DFDC8 = 1;
+            gSmithPage = 1;
             shopSound(6);
             smithSayJapanese(0);
         }
         break;
     case 1:
         s = shopMessage(gMenuTexts, 0x14);
-        shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
         smithDrawMaterials(1);
-        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 0, gOt + 4);
-        shopDrawCursor(D_801DFDD0, D_801DFDD4 + D_801E0458 * 16 + 0x16, 1, gOt + 4);
+        shopDrawCursor(x + 10, y + gSmithLine * 24 + 0x10, 0, gOt + 4);
+        shopDrawCursor(gSmithMessageX, gSmithMessageY + gSmithAnswerNo * 16 + 0x16, 1, gOt + 4);
         if (PAD.pressed & (PAD_UP | PAD_DOWN)) {
-            D_801E0458 = (D_801E0458 + 1) & 1;
+            gSmithAnswerNo = (gSmithAnswerNo + 1) & 1;
         }
         if (PAD.pressed & PAD_OK) {
-            if (D_801E0458 == 0) {
+            if (gSmithAnswerNo == 0) {
                 shopSound(0xBF);
                 smithDoForge();
-                D_801DFDF4 = 0x78;
-                D_801E0348 = 4;
+                gSmithMessageFrames = 0x78;
+                gSmithStep = 4;
             } else {
                 shopSound(6);
-                D_801E0348 = 0;
+                gSmithStep = 0;
             }
-            smithSayJapanese(D_801E0348 + 0x10);
+            smithSayJapanese(gSmithStep + 0x10);
         }
         break;
     case 2:
     case 3:
-        if (D_801E0348 == 2) {
-            s = shopMessage(gMenuTexts, D_801DFDCC + 0x15);
-            shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
+        if (gSmithStep == 2) {
+            s = shopMessage(gMenuTexts, gSmithKind + 0x15);
+            shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
         } else {
             s = shopMessage(gMenuTexts, 0x18);
-            shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
+            shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
         }
         smithDrawMaterials(1);
-        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
-        D_801DFDF4 -= gFrames;
-        if (D_801DFDF4 <= 0) {
-            D_801E0348 = 0;
+        shopDrawCursor(x + 10, y + gSmithLine * 24 + 0x10, 1, gOt + 4);
+        gSmithMessageFrames -= gFrames;
+        if (gSmithMessageFrames <= 0) {
+            gSmithStep = 0;
             smithSayJapanese(0x10);
         }
         break;
     case 4:
         s = shopMessage(gMenuTexts, 0x19);
-        shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
         smithDrawMaterials(0);
-        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
-        D_801DFDF4 -= gFrames;
-        if (D_801DFDF4 <= 0) {
-            D_801E0348 = 0;
+        shopDrawCursor(x + 10, y + gSmithLine * 24 + 0x10, 1, gOt + 4);
+        gSmithMessageFrames -= gFrames;
+        if (gSmithMessageFrames <= 0) {
+            gSmithStep = 0;
             smithSayJapanese(0x10);
         }
         break;
@@ -2815,17 +2815,17 @@ s32 smithDoTakeApart(void) {
     s32 i, j, n, x;
     u8 *p;
 
-    D_801DFDF8 = 0;
+    gSmithSoldRest = 0;
     for (i = 0; i < 0x20; i++) {
-        p = D_801E02B4;
+        p = gSmithRecipes;
         p += i + smithChosen() * 32;
         n = *p;
         if (n != 0) {
             x = n + smithCountFree(i) - 0x63;
             if (x > 0) {
-                x = x * D_801E02B8[i].price * 10;
+                x = x * gSmithItems[i].price * 10;
                 gSave.money += x / 4;
-                D_801DFDF8 = 1;
+                gSmithSoldRest = 1;
             }
             for (j = 0; j < n; j++) {
                 equipmentAddOne(i);
@@ -2842,125 +2842,125 @@ void smithTakeApart(void) {
     s32 x, y;
     u8 *s;
 
-    smithDrawList(D_801DFDCC);
-    D_801DFD04 = 1;
+    smithDrawList(gSmithKind);
+    gShopUploading = 1;
     textQueueStepNoWait();
     DrawSync(0);
-    D_801DFD04 = 0;
+    gShopUploading = 0;
     x = 0x14;
     y = 0x20;
-    switch (D_801E0348) {
+    switch (gSmithStep) {
     case 0:
-        shopDrawText(shopMessage(gMenuTexts, D_801DFDCC + 0x1A), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, gSmithKind + 0x1A), gSmithMessageX, gSmithMessageY, 0x808080);
         smithDrawMaterials(1);
-        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
-        if ((PAD.repeat & PAD_UP) && D_801E034C == 11) {
+        shopDrawCursor(x | 0xA, y + gSmithLine * 24 + 0x10, 1, gOt + 4);
+        if ((PAD.repeat & PAD_UP) && gSmithNamesDrawn == 11) {
             shopSound(1);
-            D_801E034C = 11;
-            D_801DFDD8--;
-            if (D_801DFDD8 < 0) {
-                D_801E0350--;
-                if (D_801E0350 >= 0) {
-                    D_801E034C = 0;
+            gSmithNamesDrawn = 11;
+            gSmithLine--;
+            if (gSmithLine < 0) {
+                gSmithListTop--;
+                if (gSmithListTop >= 0) {
+                    gSmithNamesDrawn = 0;
                     lineListUp();
                 } else {
-                    D_801E0350 = 0;
+                    gSmithListTop = 0;
                 }
-                D_801DFDD8 = 0;
+                gSmithLine = 0;
             }
         }
-        if ((PAD.repeat & PAD_DOWN) && D_801E034C == 11) {
+        if ((PAD.repeat & PAD_DOWN) && gSmithNamesDrawn == 11) {
             shopSound(1);
-            D_801E034C = 11;
-            D_801DFDD8++;
-            if (D_801DFDD8 >= 11) {
-                D_801E0350++;
-                if (D_801E0350 <= D_801E0460 - 11) {
-                    D_801E034C = 0;
+            gSmithNamesDrawn = 11;
+            gSmithLine++;
+            if (gSmithLine >= 11) {
+                gSmithListTop++;
+                if (gSmithListTop <= gSmithListLength - 11) {
+                    gSmithNamesDrawn = 0;
                     lineListDown();
                 } else {
-                    D_801E0350 = D_801E0460 - 11;
+                    gSmithListTop = gSmithListLength - 11;
                 }
-                D_801DFDD8 = 10;
+                gSmithLine = 10;
             } else if (smithChosen() == 0) {
-                D_801DFDD8--;
+                gSmithLine--;
             }
         }
-        if ((PAD.pressed & PAD_OK) && D_801E034C == 11) {
+        if ((PAD.pressed & PAD_OK) && gSmithNamesDrawn == 11) {
             shopSound(8);
             switch (smithCheckTakeApart()) {
             case 0:
-                D_801E0458 = 1;
-                D_801E0348 = 1;
+                gSmithAnswerNo = 1;
+                gSmithStep = 1;
                 break;
             case 1:
-                D_801DFDF4 = 0x78;
-                D_801E0348 = 2;
+                gSmithMessageFrames = 0x78;
+                gSmithStep = 2;
                 break;
             case 2:
-                D_801DFDF4 = 0x78;
-                D_801E0348 = 3;
+                gSmithMessageFrames = 0x78;
+                gSmithStep = 3;
                 break;
             }
-            smithSayJapanese(D_801E0348 + 0x20);
+            smithSayJapanese(gSmithStep + 0x20);
         }
         if (PAD.pressed & PAD_CANCEL) {
-            D_801DFDC8 = 2;
+            gSmithPage = 2;
             shopSound(6);
             smithSayJapanese(0);
         }
         break;
     case 1:
-        shopDrawText(shopMessage(gMenuTexts, 0x1D), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x1D), gSmithMessageX, gSmithMessageY, 0x808080);
         smithDrawMaterials(1);
-        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 0, gOt + 4);
-        shopDrawCursor(D_801DFDD0, D_801DFDD4 + D_801E0458 * 16 + 0x16, 1, gOt + 4);
+        shopDrawCursor(x | 0xA, y + gSmithLine * 24 + 0x10, 0, gOt + 4);
+        shopDrawCursor(gSmithMessageX, gSmithMessageY + gSmithAnswerNo * 16 + 0x16, 1, gOt + 4);
         if (PAD.pressed & (PAD_UP | PAD_DOWN)) {
-            D_801E0458 = (D_801E0458 + 1) & 1;
+            gSmithAnswerNo = (gSmithAnswerNo + 1) & 1;
         }
         if (PAD.pressed & PAD_OK) {
-            if (D_801E0458 == 0) {
+            if (gSmithAnswerNo == 0) {
                 shopSound(0xBF);
                 smithDoTakeApart();
-                smithMakeItemList(D_801E045C, D_801DFDCC);
+                smithMakeItemList(gSmithList, gSmithKind);
                 lineListAllNew();
-                D_801E034C = 0;
-                D_801DFDF4 = 0x78;
-                D_801E0348 = 4;
+                gSmithNamesDrawn = 0;
+                gSmithMessageFrames = 0x78;
+                gSmithStep = 4;
             } else {
                 shopSound(6);
-                D_801E0348 = 0;
+                gSmithStep = 0;
             }
-            smithSayJapanese(D_801E0348 + 0x20);
+            smithSayJapanese(gSmithStep + 0x20);
         }
         break;
     case 2:
     case 3:
-        if (D_801E0348 == 2) {
+        if (gSmithStep == 2) {
             s = shopMessage(gMenuTexts, 0x1E);
         } else {
             s = shopMessage(gMenuTexts, 0x18);
         }
-        shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(s, gSmithMessageX, gSmithMessageY, 0x808080);
         smithDrawMaterials(1);
-        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
-        D_801DFDF4 -= gFrames;
-        if (D_801DFDF4 <= 0) {
-            D_801E0348 = 0;
+        shopDrawCursor(x | 0xA, y + gSmithLine * 24 + 0x10, 1, gOt + 4);
+        gSmithMessageFrames -= gFrames;
+        if (gSmithMessageFrames <= 0) {
+            gSmithStep = 0;
             smithSayJapanese(0x20);
         }
         break;
     case 4:
-        shopDrawText(shopMessage(gMenuTexts, 0x1F), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x1F), gSmithMessageX, gSmithMessageY, 0x808080);
         smithDrawMaterials(0);
-        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
-        D_801DFDF4 -= gFrames;
-        if (D_801DFDF4 <= 0) {
-            D_801E0348 = 0;
+        shopDrawCursor(x | 0xA, y + gSmithLine * 24 + 0x10, 1, gOt + 4);
+        gSmithMessageFrames -= gFrames;
+        if (gSmithMessageFrames <= 0) {
+            gSmithStep = 0;
             smithSayJapanese(0x20);
         }
-        if (D_801DFDF8) {
-            shopDrawText(shopMessage(gMenuTexts, 0x20), D_801DFDD0, D_801DFDD4 + 0x40, 0x808080);
+        if (gSmithSoldRest) {
+            shopDrawText(shopMessage(gMenuTexts, 0x20), gSmithMessageX, gSmithMessageY + 0x40, 0x808080);
         }
         break;
     }
@@ -2968,7 +2968,7 @@ void smithTakeApart(void) {
 
 /* Price of n of the chosen item. */
 s32 smithPrice(s32 n) {
-    s32 v = D_801E02B8[((s32 (*)(s32))smithChosen)(n)].price;
+    s32 v = gSmithItems[((s32 (*)(s32))smithChosen)(n)].price;
     s32 m = n * 10;
 
     return v * m;
@@ -2983,36 +2983,36 @@ s32 smithDrawSellList(s32 a0) {
 
     shopDrawPart(0x14, 0x20, gShopWindowParts[0], a0 + 0xA0, gOt + 5, 0, 0x808080);
     x = 0x14;
-    if (D_801E0350 + 0xB < D_801E0460) {
+    if (gSmithListTop + 0xB < gSmithListLength) {
         listArrowDraw(0x11C, 0x138, 0, 1, gShopWindowParts[7]);
     }
-    if (D_801E0350 > 0) {
+    if (gSmithListTop > 0) {
         listArrowDraw(0x11C, 0x32, 1, 0, gShopWindowParts[7]);
     }
     for (i = 0, fmt = "%6d", y = 0x20; i < 0xB; i++, y += 0x18) {
         t = y + 0x10;
-        if (D_801E0350 + i >= D_801E0460) {
+        if (gSmithListTop + i >= gSmithListLength) {
             break;
         }
-        r = smithListItem(D_801E0350 + i);
+        r = smithListItem(gSmithListTop + i);
         if (r > 0) {
             shopDrawName(shopArchiveText(0, r), x + 0x30, t, 0x808080);
-            formatText(buf, fmt, (D_801E02B8[r].price * 10) / 4);
+            formatText(buf, fmt, (gSmithItems[r].price * 10) / 4);
             shopDrawDigitsWhite(x + 0xB0, y + 0x12, buf, gOt + 4);
         }
     }
     if (textQueueAllDone() != 0) {
-        if (D_801E034C < 0xB) {
+        if (gSmithNamesDrawn < 0xB) {
             lineListChange();
             lineListChange();
             s[0] = 0;
             if (lineListNextShop(s) == 0) {
-                D_801E034C = 0xB;
+                gSmithNamesDrawn = 0xB;
             } else {
-                D_801E034C = D_801E034C + 1;
+                gSmithNamesDrawn = gSmithNamesDrawn + 1;
             }
-        } else if (D_801E034C < 0xE) {
-            D_801E034C = D_801E034C + 1;
+        } else if (gSmithNamesDrawn < 0xE) {
+            gSmithNamesDrawn = gSmithNamesDrawn + 1;
         }
     }
 }
@@ -3025,135 +3025,135 @@ void smithDrawInfo(void) {
     shopDrawPart(0x126, 0x46, gShopWindowParts[0], 0x85, gOt + 5, 0, 0x808080);
     shopDrawText(shopMessage(gMenuTexts, 0x8E), 0x12E, 0x9D, 0x808080);
     shopDrawText(shopMessage(gMenuTexts, 0x8F), 0x12E, 0xAF, 0x808080);
-    formatText(buf, D_801DF790, smithCountUsed(smithChosen()));
+    formatText(buf, gSmithFormat2, smithCountUsed(smithChosen()));
     shopDrawSmallDigits(0x1AE, 0xA1, buf, 0x808080, gOt + 5);
-    formatText(buf, D_801DF790, smithCountFree(smithChosen()));
+    formatText(buf, gSmithFormat2, smithCountFree(smithChosen()));
     shopDrawSmallDigits(0x1AE, 0xB3, buf, 0x808080, gOt + 5);
     n = smithChosen() * 3;
-    shopDrawName(shopMessage(D_801E029C, n), 0x12E, 0x5E, 0x808080);
-    shopDrawName(shopMessage(D_801E029C, n + 1), 0x12E, 0x6E, 0x808080);
-    shopDrawName(shopMessage(D_801E029C, n + 2), 0x12E, 0x7E, 0x808080);
+    shopDrawName(shopMessage(gSmithTexts, n), 0x12E, 0x5E, 0x808080);
+    shopDrawName(shopMessage(gSmithTexts, n + 1), 0x12E, 0x6E, 0x808080);
+    shopDrawName(shopMessage(gSmithTexts, n + 2), 0x12E, 0x7E, 0x808080);
 }
 
 /* Selling: 0: choose an item, 1: how many, 2: all are in use. */
 void smithSell(void) {
     u8 buf[8];
 
-    smithDrawSellList(D_801DFDCC);
+    smithDrawSellList(gSmithKind);
     smithDrawInfo();
-    D_801DFD04 = 1;
+    gShopUploading = 1;
     textQueueStepNoWait();
     DrawSync(0);
-    D_801DFD04 = 0;
-    switch (D_801E0348) {
+    gShopUploading = 0;
+    switch (gSmithStep) {
     case 0:
-        shopDrawText(shopMessage(gMenuTexts, D_801DFDCC + 0x21), D_801DFDD0, D_801DFDD4, 0x808080);
-        shopDrawCursor(0x1E, D_801DFDD8 * 24 + 0x30, 1, gOt + 4);
-        if ((PAD.repeat & PAD_UP) && D_801E034C >= 11) {
+        shopDrawText(shopMessage(gMenuTexts, gSmithKind + 0x21), gSmithMessageX, gSmithMessageY, 0x808080);
+        shopDrawCursor(0x1E, gSmithLine * 24 + 0x30, 1, gOt + 4);
+        if ((PAD.repeat & PAD_UP) && gSmithNamesDrawn >= 11) {
             shopSound(1);
-            D_801E034C = 11;
-            D_801DFDD8--;
-            if (D_801DFDD8 < 0) {
-                D_801E0350--;
-                if (D_801E0350 >= 0) {
-                    D_801E034C = 0;
+            gSmithNamesDrawn = 11;
+            gSmithLine--;
+            if (gSmithLine < 0) {
+                gSmithListTop--;
+                if (gSmithListTop >= 0) {
+                    gSmithNamesDrawn = 0;
                     lineListUp();
                 } else {
-                    D_801E0350 = 0;
+                    gSmithListTop = 0;
                 }
-                D_801DFDD8 = 0;
+                gSmithLine = 0;
             }
         }
-        if ((PAD.repeat & PAD_DOWN) && D_801E034C >= 11) {
+        if ((PAD.repeat & PAD_DOWN) && gSmithNamesDrawn >= 11) {
             shopSound(1);
-            D_801E034C = 11;
-            D_801DFDD8++;
-            if (D_801DFDD8 >= 11) {
-                D_801E0350++;
-                if (D_801E0350 <= D_801E0460 - 11) {
-                    D_801E034C = 0;
+            gSmithNamesDrawn = 11;
+            gSmithLine++;
+            if (gSmithLine >= 11) {
+                gSmithListTop++;
+                if (gSmithListTop <= gSmithListLength - 11) {
+                    gSmithNamesDrawn = 0;
                     lineListDown();
                 } else {
-                    D_801E0350 = D_801E0460 - 11;
+                    gSmithListTop = gSmithListLength - 11;
                 }
-                D_801DFDD8 = 10;
+                gSmithLine = 10;
             } else if (smithChosen() == 0) {
-                D_801DFDD8--;
+                gSmithLine--;
             }
         }
-        if ((PAD.pressed & PAD_OK) && D_801E034C >= 11) {
+        if ((PAD.pressed & PAD_OK) && gSmithNamesDrawn >= 11) {
             if (smithCountFree(smithChosen())) {
                 shopSound(8);
-                D_801E0348 = 1;
-                D_801DFDEC = 0;
+                gSmithStep = 1;
+                gSmithSellCount = 0;
             } else {
                 shopSound(0x18);
-                D_801E0348 = 2;
-                D_801DFDF4 = 0x78;
+                gSmithStep = 2;
+                gSmithMessageFrames = 0x78;
             }
-            smithSayJapanese(D_801E0348 + 0x30);
+            smithSayJapanese(gSmithStep + 0x30);
         }
         if (PAD.pressed & PAD_CANCEL) {
-            D_801DFDC8 = 3;
+            gSmithPage = 3;
             shopSound(6);
             smithSayJapanese(0);
         }
         break;
     case 1:
-        shopDrawText(shopMessage(gMenuTexts, 0x24), D_801DFDD0, D_801DFDD4, 0x808080);
-        shopDrawCursor(0x1E, D_801DFDD8 * 24 + 0x30, 0, gOt + 4);
+        shopDrawText(shopMessage(gMenuTexts, 0x24), gSmithMessageX, gSmithMessageY, 0x808080);
+        shopDrawCursor(0x1E, gSmithLine * 24 + 0x30, 0, gOt + 4);
         shopDrawPart(0x156, 0xC8, gShopWindowParts[0], 0x86, gOt + 5, 0, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 0x9A), 0x15E, 0xD4, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 0x97), 0x15E, 0xE8, 0x808080);
-        formatText(buf, D_801DF790, D_801DFDEC);
+        formatText(buf, gSmithFormat2, gSmithSellCount);
         shopDrawDigitsWhite(0x19E, 0xD6, buf, gOt + 5);
-        smithDrawMoney(0x16E, 0xED, smithPrice(D_801DFDEC) / 4);
+        smithDrawMoney(0x16E, 0xED, smithPrice(gSmithSellCount) / 4);
         if (PAD.pressed & PAD_OK) {
             shopSound(5);
-            gSave.money += smithPrice(D_801DFDEC) / 4;
-            while (--D_801DFDEC != -1) {
+            gSave.money += smithPrice(gSmithSellCount) / 4;
+            while (--gSmithSellCount != -1) {
                 equipmentTakeOne(smithChosen());
             }
-            smithMakeItemList(D_801E045C, D_801DFDCC);
+            smithMakeItemList(gSmithList, gSmithKind);
             lineListStart(0x10, 0xB);
             lineListAllNew();
-            D_801E034C = 0;
-            D_801DFDEC = 0;
-            D_801E0348 = 0;
+            gSmithNamesDrawn = 0;
+            gSmithSellCount = 0;
+            gSmithStep = 0;
             smithSayJapanese(0x30);
         }
         if (PAD.pressed & PAD_CANCEL) {
-            D_801E0348 = 0;
+            gSmithStep = 0;
             shopSound(6);
         }
         if (PAD.repeat & PAD_UP) {
-            D_801DFDEC += 10;
+            gSmithSellCount += 10;
             shopSound(1);
         }
         if (PAD.repeat & PAD_DOWN) {
-            D_801DFDEC -= 10;
+            gSmithSellCount -= 10;
             shopSound(1);
         }
         if (PAD.repeat & PAD_LEFT) {
-            D_801DFDEC -= 1;
+            gSmithSellCount -= 1;
             shopSound(1);
         }
         if (PAD.repeat & PAD_RIGHT) {
-            D_801DFDEC += 1;
+            gSmithSellCount += 1;
             shopSound(1);
         }
-        if (D_801DFDEC <= 0) {
-            D_801DFDEC = 1;
+        if (gSmithSellCount <= 0) {
+            gSmithSellCount = 1;
         }
-        if (D_801DFDEC > smithCountFree(smithChosen())) {
-            D_801DFDEC = smithCountFree(smithChosen());
+        if (gSmithSellCount > smithCountFree(smithChosen())) {
+            gSmithSellCount = smithCountFree(smithChosen());
         }
         break;
     case 2:
-        shopDrawText(shopMessage(gMenuTexts, 0x25), D_801DFDD0, D_801DFDD4, 0x808080);
-        D_801DFDF4 -= gFrames;
-        if (D_801DFDF4 <= 0) {
-            D_801E0348 = 0;
+        shopDrawText(shopMessage(gMenuTexts, 0x25), gSmithMessageX, gSmithMessageY, 0x808080);
+        gSmithMessageFrames -= gFrames;
+        if (gSmithMessageFrames <= 0) {
+            gSmithStep = 0;
             smithSayJapanese(0x30);
         }
         break;
@@ -3165,7 +3165,7 @@ s32 smithFrame(s32 a) {
     s32 x = 0x114;
     s32 y = 0x84;
 
-    switch (D_801DFDC8) {
+    switch (gSmithPage) {
     case 0x30:
         smithSell();
         goto draw;
@@ -3176,7 +3176,7 @@ s32 smithFrame(s32 a) {
         smithForge();
     draw:
         columnInactive();
-        smithDrawColumn(D_801DFDCC, 1, gOt + 6, 5);
+        smithDrawColumn(gSmithKind, 1, gOt + 6, 5);
         break;
     case 1:
     case 2:
@@ -3184,52 +3184,52 @@ s32 smithFrame(s32 a) {
         shopDrawPart(x, y, gShopWindowParts[0], 0x77, gOt + 5, 0, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 0x92), x + (0xB8 - shopTextWidth(shopMessage(gMenuTexts, 0x92))) / 2, y + 0xE, 0x808080);
         textQueueStepNoWait();
-        switch (D_801DFDC8) {
+        switch (gSmithPage) {
         case 1:
-            shopDrawText(shopMessage(gMenuTexts, 0xE), D_801DFDD0, D_801DFDD4, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, 0xE), gSmithMessageX, gSmithMessageY, 0x808080);
             break;
         case 2:
-            shopDrawText(shopMessage(gMenuTexts, 0xF), D_801DFDD0, D_801DFDD4, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, 0xF), gSmithMessageX, gSmithMessageY, 0x808080);
             break;
         case 3:
-            shopDrawText(shopMessage(gMenuTexts, 0x10), D_801DFDD0, D_801DFDD4, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, 0x10), gSmithMessageX, gSmithMessageY, 0x808080);
             break;
         }
         columnActive();
-        smithDrawColumn(D_801DFDCC, 1, gOt + 6, 5);
+        smithDrawColumn(gSmithKind, 1, gOt + 6, 5);
         if (PAD.repeat & PAD_UP) {
             shopSound(1);
-            if (--D_801DFDCC < 0) {
-                D_801DFDCC = 2;
+            if (--gSmithKind < 0) {
+                gSmithKind = 2;
             }
         }
         if (PAD.repeat & PAD_DOWN) {
             shopSound(1);
-            if (++D_801DFDCC >= 3) {
-                D_801DFDCC = 0;
+            if (++gSmithKind >= 3) {
+                gSmithKind = 0;
             }
         }
         if (PAD.pressed & PAD_OK) {
             shopSound(8);
             lineListStart(0x10, 0xB);
             lineListAllNew();
-            D_801E034C = 0;
-            D_801E0348 = 0;
-            D_801DFDD8 = 0;
-            D_801E0350 = 0;
-            D_801DFDEC = 0;
-            D_801DFDC8 = D_801DFD9C * 0x10 + 0x10;
-            if (D_801DFD9C == 0) {
-                smithMakeForgeList(D_801E02B0, D_801E045C, D_801DFDCC);
+            gSmithNamesDrawn = 0;
+            gSmithStep = 0;
+            gSmithLine = 0;
+            gSmithListTop = 0;
+            gSmithSellCount = 0;
+            gSmithPage = gSmithJob * 0x10 + 0x10;
+            if (gSmithJob == 0) {
+                smithMakeForgeList(gSmithTable, gSmithList, gSmithKind);
             } else {
-                smithMakeItemList(D_801E045C, D_801DFDCC);
+                smithMakeItemList(gSmithList, gSmithKind);
             }
-            smithSayJapanese(D_801DFDC8);
+            smithSayJapanese(gSmithPage);
             smithCountMaterials();
         }
         if (PAD.pressed & PAD_CANCEL) {
             shopSound(6);
-            D_801DFDC8 = 0;
+            gSmithPage = 0;
             smithSayJapanese(0);
         }
         break;
@@ -3237,42 +3237,42 @@ s32 smithFrame(s32 a) {
         shopDrawPart(x, y, gShopWindowParts[0], 0x77, gOt + 5, 0, 0x808080);
         shopDrawText(shopMessage(gMenuTexts, 0x92), x + (0xB8 - shopNameWidth(shopMessage(gMenuTexts, 0x92))) / 2, y + 0xE, 0x808080);
         textQueueStepNoWait();
-        shopDrawText(shopMessage(gMenuTexts, 0xD), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0xD), gSmithMessageX, gSmithMessageY, 0x808080);
         columnActive();
-        smithDrawColumn(D_801DFD9C, 0, gOt + 6, 5);
+        smithDrawColumn(gSmithJob, 0, gOt + 6, 5);
         if (PAD.repeat & PAD_UP) {
             shopSound(1);
-            if (--D_801DFD9C < 0) {
-                D_801DFD9C = 2;
+            if (--gSmithJob < 0) {
+                gSmithJob = 2;
             }
         }
         if (PAD.repeat & PAD_DOWN) {
             shopSound(1);
-            if (++D_801DFD9C >= 3) {
-                D_801DFD9C = 0;
+            if (++gSmithJob >= 3) {
+                gSmithJob = 0;
             }
         }
         if (PAD.pressed & PAD_OK) {
             shopSound(8);
-            D_801DFDC8 = D_801DFD9C + 1;
-            smithSayJapanese(D_801DFDC8);
-            D_801DFDCC = 0;
+            gSmithPage = gSmithJob + 1;
+            smithSayJapanese(gSmithPage);
+            gSmithKind = 0;
         }
         if (PAD.pressed & PAD_CANCEL) {
             shopSound(6);
-            memFree(D_801E029C);
-            memFree(D_801E045C);
-            memFree(D_801E02B8);
-            memFree(D_801E02B4);
-            memFree(D_801E02AC);
-            memFree(D_801E02A8);
-            fileClose(D_801E02A0);
-            memFree(D_801E02A0);
+            memFree(gSmithTexts);
+            memFree(gSmithList);
+            memFree(gSmithItems);
+            memFree(gSmithRecipes);
+            memFree(gSmithTables);
+            memFree(gSmithEquipment);
+            fileClose(gSmithFaceFile);
+            memFree(gSmithFaceFile);
             return 1;
         }
         break;
     }
-    shopDrawColumn(D_801DFD9C, gOt + 6, 4);
+    shopDrawColumn(gSmithJob, gOt + 6, 4);
     return 0;
 }
 
@@ -3280,7 +3280,7 @@ s32 smithFrame(s32 a) {
 void shopExtraLetter(s32 col, u8 *dst, s32 blk) {
     s32 i, *d, *s;
 
-    s = D_801DFE80;
+    s = gShopExtraLetters;
     d = (s32 *)(dst + col * 8);
     i = 0;
     s += 0x10;
@@ -3614,7 +3614,7 @@ s32 shopTextWidth(const u8 *str) {
     return w;
 }
 
-const s32 D_801DFA8C = 0; /* aligns the next jump table */
+const s32 gShopTablePad = 0; /* aligns the next jump table */
 
 /* Draw a text (ASCII with tabs, line breaks and some signs); returns its width. */
 s32 shopDrawText(const u8 *s, s32 x, s32 y, u32 col) {
@@ -3928,8 +3928,8 @@ void shopTextToSjis(u8 *dst, u8 *src) {
                 c = *src++ + ((c - 0xF7) << 8);
             }
             c -= 0x20;
-            *dst++ = D_801DFE24[c * 2];
-            *dst = D_801DFE24[c * 2 + 1];
+            *dst++ = gShopSjisCodes[c * 2];
+            *dst = gShopSjisCodes[c * 2 + 1];
         } else {
             *dst++ = 0x81;
             *dst = 0x40;
@@ -4065,13 +4065,13 @@ void shopDrawCursor(s32 x, s32 y, s32 flag, void *ot) {
     p->x2 = x + 0x17;
     p->y2 = y + 6;
     if (flag != 0) {
-        setRGB0(p, D_801DFE00, D_801DFE00 - 0x80, D_801DFE00 - 0x80);
-        if (D_801DFE00 > 0xF0) {
-            D_801DFE02 = -1;
-        } else if (D_801DFE00 < 0x90) {
-            D_801DFE02 = 1;
+        setRGB0(p, gShopCursorRed, gShopCursorRed - 0x80, gShopCursorRed - 0x80);
+        if (gShopCursorRed > 0xF0) {
+            gShopCursorRedStep = -1;
+        } else if (gShopCursorRed < 0x90) {
+            gShopCursorRedStep = 1;
         }
-        D_801DFE00 += D_801DFE02 * 2;
+        gShopCursorRed += gShopCursorRedStep * 2;
     } else {
         setRGB0(p, 0x80, 0, 0);
     }
@@ -4102,8 +4102,8 @@ void shopDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 c) {
         k = i - 3;
         i = 1;
     }
-    x += D_801E0538[i];
-    y += D_801E0548[i];
+    x += gShopPortraitX[i];
+    y += gShopPortraitY[i];
     p = (SPRT *)gPacket;
     o = p + 1;
     gPacket = (u8 *)(p + 2);
@@ -4139,12 +4139,12 @@ void shopDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 c) {
 
 /* Draw the needle. */
 void shopDrawNeedle(s32 x, s32 y, s16 angle, void *ot) {
-    shopDrawModel(x, y, 0x1000, angle, 0, 0, D_801DFE8C, ot, 0x707070);
+    shopDrawModel(x, y, 0x1000, angle, 0, 0, gShopNeedle, ot, 0x707070);
 }
 
 /* The column on the right: fl & 1: buy or sell with the needle on line a, fl & 4: two numbers, time and money. */
 void shopDrawColumn(s32 a, void *pri, s32 fl) {
-    Angles tb = D_801DFC94;
+    Angles tb = gShopNeedleAngles;
     u8 buf[0x10];
     u8 b1[8];
     u8 b2[8];
@@ -4153,14 +4153,14 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
     s32 i, y, base, cnt, col, sec, min, hr, lo, mid, hi;
 
     if (fl & 1) {
-        if (a != D_801DFE04) {
-            y = ((tb.w[a] - D_801DFE08) / 10) * D_801DFE0C + D_801DFE08;
-            D_801DFE08 = y;
-            if (D_801DFE0C < 10) {
-                D_801DFE0C++;
+        if (a != gShopNeedleLine) {
+            y = ((tb.w[a] - gShopNeedleAngle) / 10) * gShopNeedleSteps + gShopNeedleAngle;
+            gShopNeedleAngle = y;
+            if (gShopNeedleSteps < 10) {
+                gShopNeedleSteps++;
             } else {
-                D_801DFE0C = 0;
-                D_801DFE04 = a;
+                gShopNeedleSteps = 0;
+                gShopNeedleLine = a;
             }
         } else {
             y = tb.w[a];
@@ -4184,10 +4184,10 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
     }
     if (fl & 4) {
         shopDrawPart(0x1E, 0x186, gShopWindowParts[0], 6, pri, 0, 0x808080);
-        formatText(buf, D_801DFCAC, ((s16)gSave.h30AE < 100) ? ((s16)gSave.h30AE) : (99));
+        formatText(buf, gFormatStars, ((s16)gSave.h30AE < 100) ? ((s16)gSave.h30AE) : (99));
         shopDrawDigitsWhite(0x2C, 0x188, buf, pri);
         shopDrawPart(0x42, 0x188, gShopWindowParts[0], 0x13, pri, 0, 0x808080);
-        formatText(buf, D_801DFCAC, ((s16)gSave.h30AC < 100) ? ((s16)gSave.h30AC) : (99));
+        formatText(buf, gFormatStars, ((s16)gSave.h30AC < 100) ? ((s16)gSave.h30AC) : (99));
         shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
         sec = (u32)D_8006B488 / 60;
         min = sec / 60;
@@ -4195,24 +4195,24 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
         hr = min / 60;
         min = min % 60;
         shopDrawPart(0x74, 0x17E, gShopWindowParts[0], 0x24, pri, 0, 0x808080);
-        formatText(buf, D_801DFCB0, hr, min, sec);
+        formatText(buf, gFormatPlayTime, hr, min, sec);
         shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
-        formatText(buf, D_801DFCC0, gSave.money);
+        formatText(buf, gFormatMoney, gSave.money);
         lo = gSave.money % 1000;
         mid = (gSave.money / 1000) % 1000;
         hi = (gSave.money / 1000 / 1000) % 1000;
-        *(NumText *)buf = D_801DFCC4;
+        *(NumText *)buf = gShopBlankNumber;
         if (mid == 0 && hi == 0) {
-            formatText(b1, D_801DFCD0, lo);
+            formatText(b1, gShopFormat3, lo);
         } else {
-            formatText(b1, D_801DFCD4, lo);
+            formatText(b1, gShopFormat3Zeros, lo);
         }
         if (hi == 0) {
-            formatText(b2, D_801DFCD0, mid);
+            formatText(b2, gShopFormat3, mid);
         } else {
-            formatText(b2, D_801DFCD4, mid);
+            formatText(b2, gShopFormat3Zeros, mid);
         }
-        formatText(b3, D_801DFCD0, hi);
+        formatText(b3, gShopFormat3, hi);
         buf[8] = b1[0];
         buf[9] = b1[1];
         buf[0xA] = b1[2];
@@ -4235,7 +4235,7 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
 
 /* The same with the three lines of the smith; b: 0: what to do, 1: the kinds of item. */
 void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
-    Angles tb = D_801DFC94;
+    Angles tb = gShopNeedleAngles;
     u8 buf[0x10];
     u8 b1[8];
     u8 b2[8];
@@ -4244,15 +4244,15 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
     s32 i, y, col, base, cnt, hr, min, sec, lo, mid, hi, n;
 
     if (fl & 1) {
-        if (a != D_801DFE14) {
-            n = (tb.w[a] - D_801DFE18) / 10;
-            y = n * D_801DFE1C + D_801DFE18;
-            D_801DFE18 = y;
-            if (D_801DFE1C < 10) {
-                D_801DFE1C++;
+        if (a != gSmithNeedleLine) {
+            n = (tb.w[a] - gSmithNeedleAngle) / 10;
+            y = n * gSmithNeedleSteps + gSmithNeedleAngle;
+            gSmithNeedleAngle = y;
+            if (gSmithNeedleSteps < 10) {
+                gSmithNeedleSteps++;
             } else {
-                D_801DFE1C = 0;
-                D_801DFE14 = a;
+                gSmithNeedleSteps = 0;
+                gSmithNeedleLine = a;
             }
         } else {
             y = tb.w[a];
@@ -4279,10 +4279,10 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
     }
     if (fl & 4) {
         shopDrawPart(0x1E, 0x186, gShopWindowParts[0], 6, pri, 0, 0x808080);
-        formatText(buf, D_801DFCAC, ((s16)gSave.h30AE < 100) ? ((s16)gSave.h30AE) : (99));
+        formatText(buf, gFormatStars, ((s16)gSave.h30AE < 100) ? ((s16)gSave.h30AE) : (99));
         shopDrawDigitsWhite(0x2C, 0x188, buf, pri);
         shopDrawPart(0x42, 0x188, gShopWindowParts[0], 0x13, pri, 0, 0x808080);
-        formatText(buf, D_801DFCAC, ((s16)gSave.h30AC < 100) ? ((s16)gSave.h30AC) : (99));
+        formatText(buf, gFormatStars, ((s16)gSave.h30AC < 100) ? ((s16)gSave.h30AC) : (99));
         shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
         sec = (u32)D_8006B488 / 60;
         min = sec / 60;
@@ -4290,24 +4290,24 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
         hr = min / 60;
         min = min % 60;
         shopDrawPart(0x74, 0x17E, gShopWindowParts[0], 0x24, pri, 0, 0x808080);
-        formatText(buf, D_801DFCB0, hr, min, sec);
+        formatText(buf, gFormatPlayTime, hr, min, sec);
         shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
-        formatText(buf, D_801DFCC0, gSave.money);
+        formatText(buf, gFormatMoney, gSave.money);
         lo = gSave.money % 1000;
         mid = (gSave.money / 1000) % 1000;
         hi = (gSave.money / 1000 / 1000) % 1000;
-        *(NumText *)buf = D_801DFCC4;
+        *(NumText *)buf = gShopBlankNumber;
         if (mid == 0 && hi == 0) {
-            formatText(b1, D_801DFCD0, lo);
+            formatText(b1, gShopFormat3, lo);
         } else {
-            formatText(b1, D_801DFCD4, lo);
+            formatText(b1, gShopFormat3Zeros, lo);
         }
         if (hi == 0) {
-            formatText(b2, D_801DFCD0, mid);
+            formatText(b2, gShopFormat3, mid);
         } else {
-            formatText(b2, D_801DFCD4, mid);
+            formatText(b2, gShopFormat3Zeros, mid);
         }
-        formatText(b3, D_801DFCD0, hi);
+        formatText(b3, gShopFormat3, hi);
         buf[8] = b1[0];
         buf[9] = b1[1];
         buf[0xA] = b1[2];
@@ -4362,19 +4362,19 @@ void shopDrawBackground(void *ot) {
     AddPrim(ot, t);
 }
 
-const Angles D_801DFC94 = { -0x3C0, -0x44C, -0x4E0 };
+const Angles gShopNeedleAngles = { -0x3C0, -0x44C, -0x4E0 };
 
-const u8 D_801DFCAC[] = "%2d";
+const u8 gFormatStars[] = "%2d";
 
-const u8 D_801DFCB0[] = "%03d:%02d:%02d";
+const u8 gFormatPlayTime[] = "%03d:%02d:%02d";
 
-const u8 D_801DFCC0[] = "%9d";
+const u8 gFormatMoney[] = "%9d";
 
-const NumText D_801DFCC4 = { 0x20202020, 0x20202020, 0x202020 };
+const NumText gShopBlankNumber = { 0x20202020, 0x20202020, 0x202020 };
 
-const u8 D_801DFCD0[] = "%3d";
+const u8 gShopFormat3[] = "%3d";
 
-const u8 D_801DFCD4[] = "%03d";
+const u8 gShopFormat3Zeros[] = "%03d";
 
 /* Draw the ornament. */
 void shopDrawOrnament(s32 x, s32 y, s32 size, void *ot) {
@@ -4395,14 +4395,14 @@ void shopDrawOrnament(s32 x, s32 y, s32 size, void *ot) {
     TransMatrix(&m, &t);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    modelSetFlags(D_801DFE88, 2);
-    modelSetBlend(D_801DFE88, 3);
-    modelSetDepth(D_801DFE88, 0xFE00);
+    modelSetFlags(gShopOrnament, 2);
+    modelSetBlend(gShopOrnament, 3);
+    modelSetDepth(gShopOrnament, 0xFE00);
     col.r = (col.r * gShopBrightness) / 128;
     col.g = (col.g * gShopBrightness) / 128;
     col.b = (col.b * gShopBrightness) / 128;
-    modelSetColor(D_801DFE88, &col);
-    modelDraw(D_801DFE88, ot);
+    modelSetColor(gShopOrnament, &col);
+    modelDraw(gShopOrnament, ot);
 }
 
 /* Draw a model at a place of the screen. */
@@ -4450,10 +4450,10 @@ void shopLoadPicture(s32 n) {
     buf = memAlloc(0x7220, 0, 6);
     fileLoad(n + 0xD, buf, 0);
     filesWait(0);
-    D_801DFD04 = 1;
+    gShopUploading = 1;
     timToVram(buf, 0, 0x1C2, 0x2C0, 0);
     DrawSync(0);
-    D_801DFD04 = 0;
+    gShopUploading = 0;
     memFree(buf);
 }
 

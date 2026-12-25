@@ -10,40 +10,40 @@ typedef struct {
 typedef struct { s32 w[0x2200]; } ModelData;
 
 extern u8 D_800719AF;             /* gSave.b2DE4[3] */
-extern s32 D_801F2078;            /* character under the cursor, 0xFF: none */
-extern s32 D_801F207C;            /* scroll position in pixels */
-extern s16 D_801F2080[];          /* layout of the sprites, 11 values each */
-extern s16 D_801F211C[];          /* layout of the name quads */
-extern u8 D_801F2160[];           /* colour of each element */
-extern FileLoad D_801F2178[];
-extern void *D_801F22E8[];        /* loaded portraits */
-extern POLY_FT4 *D_801F2398[2];   /* portraits in the list */
-extern POLY_FT4 *D_801F23A0[2];   /* portraits of the party */
-extern POLY_FT4 D_801F23A8[][2][3];
-extern SPRT D_801F2B28[2][7];
-extern POLY_FT4 D_801F2C48[2][3][6]; /* letters of the name, drawn three times */
-extern LINE_F3 D_801F31E8[][2][2];   /* cursor frames */
-extern POLY_FT4 D_801F32A8[2];
-extern POLY_FT4 D_801F32F8[2];
-extern TILE D_801F3348[2];        /* fade */
-extern DR_MODE D_801F3368[2];
+extern s32 gPickCharacter;            /* character under the cursor, 0xFF: none */
+extern s32 gPickScrollY;            /* scroll position in pixels */
+extern s16 gPickSpriteLayout[];          /* layout of the sprites, 11 values each */
+extern s16 gPickNameLayout[];          /* layout of the name quads */
+extern u8 gPickElementColors[];           /* colour of each element */
+extern FileLoad gPickLoads[];
+extern void *gPickPortraitFiles[];        /* loaded portraits */
+extern POLY_FT4 *gPickPortraits[2];   /* portraits in the list */
+extern POLY_FT4 *gPickPartyPortraits[2];   /* portraits of the party */
+extern POLY_FT4 gPickDigits[][2][3];
+extern SPRT gPickSprites[2][7];
+extern POLY_FT4 gPickNameLetters[2][3][6]; /* letters of the name, drawn three times */
+extern LINE_F3 gPickCursor[][2][2];   /* cursor frames */
+extern POLY_FT4 gPickPortraitInSlot[2];
+extern POLY_FT4 gPickPortraitLit[2];
+extern TILE gPickFade[2];        /* fade */
+extern DR_MODE gPickFadeModes[2];
 extern Window gPartyWindows[];
-extern u8 D_801F4C28[][0x60];     /* images of the letters */
-extern Background D_801F4EC8[2] asm("D_801F4ED4-12");
-extern s32 D_801F4F50;            /* 1: choosing, -1: leave */
-extern u8 D_801F4F58[0x2C];       /* characters in the list, 0xFF: none */
-extern s32 D_801F4F84;            /* how many */
-extern DR_AREA D_801F4F88[2];
-extern DR_AREA D_801F4FA8[2];
-extern RECT D_801F4FC8[2];
-extern RECT D_801F4FD8[2];
+extern u8 gPickLetterImages[][0x60];     /* images of the letters */
+extern Background gPickBack[2] asm("gPickBackPic-12");
+extern s32 gPickState;            /* 1: choosing, -1: leave */
+extern u8 gPickList[0x2C];       /* characters in the list, 0xFF: none */
+extern s32 gPickCount;            /* how many */
+extern DR_AREA gPickListAreas[2];
+extern DR_AREA gPickFullAreas[2];
+extern RECT gPickListRects[2];
+extern RECT gPickFullRects[2];
 extern s32 gPartySlot;            /* party slot */
-extern s32 D_801F4FEC;            /* cursor column */
-extern s32 D_801F4FF0;            /* cursor row on the screen */
-extern s32 D_801F4FF4;            /* first row on the screen */
-extern s32 D_801F4FF8;            /* scrolling: 1 down, 2 up */
-extern s32 D_801F4FFC;            /* frames of scrolling left */
-extern s32 D_801F5008[];          /* width of each letter */
+extern s32 gPickColumn;            /* cursor column */
+extern s32 gPickRow;            /* cursor row on the screen */
+extern s32 gPickTopRow;            /* first row on the screen */
+extern s32 gPickScroll;            /* scrolling: 1 down, 2 up */
+extern s32 gPickScrollFrames;            /* frames of scrolling left */
+extern s32 gPickLetterWidths[];          /* width of each letter */
 
 void standInPortraitLoad(void *image, s32 x, s32 y, s32 clutX, s32 clutY);
 void standInDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot);
@@ -102,7 +102,7 @@ void standInDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
     }
     if (type < 2) {
         for (i = 0; i < 3; i++) {
-            p = &D_801F23A8[type][gBufferIndex][i];
+            p = &gPickDigits[type][gBufferIndex][i];
             SetPolyFT4(p);
             p->r0 = 0x80;
             p->g0 = 0x80;
@@ -129,7 +129,7 @@ void standInDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
         }
     } else {
         for (i = 0; i < 2; i++) {
-            p = &D_801F23A8[type][gBufferIndex][i];
+            p = &gPickDigits[type][gBufferIndex][i];
             SetPolyFT4(p);
             p->r0 = 0x80;
             p->g0 = 0x80;
@@ -177,30 +177,30 @@ void standInNameMake(s32 a) {
             if (*s < 0x20) {
                 break;
             }
-            D_801F5008[i] = D_80072580[*s - 0x20];
+            gPickLetterWidths[i] = D_80072580[*s - 0x20];
             t = *s++ - 0x20;
             g = &D_8007E6D0[t];
             for (j = 0; j < 0x60; j++) {
-                D_801F4C28[i][j] = 0;
+                gPickLetterImages[i][j] = 0;
             }
-            glyphToPicture(D_801F4C28[i], g, 0);
+            glyphToPicture(gPickLetterImages[i], g, 0);
             r.x = i * 3 + 0x3C0;
             r.y = 0xF3;
             r.w = 4;
             r.h = 12;
-            LoadImage(&r, D_801F4C28[i]);
+            LoadImage(&r, gPickLetterImages[i]);
         }
     }
     for (; i < 6; i++) {
-        D_801F5008[i] = 0;
+        gPickLetterWidths[i] = 0;
         for (j = 0; j < 0x60; j++) {
-            D_801F4C28[i][j] = 0;
+            gPickLetterImages[i][j] = 0;
         }
         r.x = i * 3 + 0x3C0;
         r.y = 0xF3;
         r.w = 4;
         r.h = 12;
-        LoadImage(&r, D_801F4C28[i]);
+        LoadImage(&r, gPickLetterImages[i]);
     }
 }
 
@@ -212,51 +212,51 @@ void standInSpritesMake(void) {
     RECT *r, *r2;
 
     for (i = 0; i < 7; i++) {
-        SPRT *p = &D_801F2B28[0][i];
-        SPRT *q = &D_801F2B28[1][i];
+        SPRT *p = &gPickSprites[0][i];
+        SPRT *q = &gPickSprites[1][i];
 
         SetSprt(p);
-        p->x0 = D_801F2080[i * 11];
-        p->y0 = D_801F2080[i * 11 + 1];
-        p->w = D_801F2080[i * 11 + 2];
-        p->h = D_801F2080[i * 11 + 3];
-        p->u0 = D_801F2080[i * 11 + 4];
-        p->v0 = D_801F2080[i * 11 + 5];
-        p->r0 = D_801F2080[i * 11 + 10];
-        p->g0 = D_801F2080[i * 11 + 10];
-        p->b0 = D_801F2080[i * 11 + 10];
-        p->clut = GetClut(D_801F2080[i * 11 + 8], D_801F2080[i * 11 + 9]);
+        p->x0 = gPickSpriteLayout[i * 11];
+        p->y0 = gPickSpriteLayout[i * 11 + 1];
+        p->w = gPickSpriteLayout[i * 11 + 2];
+        p->h = gPickSpriteLayout[i * 11 + 3];
+        p->u0 = gPickSpriteLayout[i * 11 + 4];
+        p->v0 = gPickSpriteLayout[i * 11 + 5];
+        p->r0 = gPickSpriteLayout[i * 11 + 10];
+        p->g0 = gPickSpriteLayout[i * 11 + 10];
+        p->b0 = gPickSpriteLayout[i * 11 + 10];
+        p->clut = GetClut(gPickSpriteLayout[i * 11 + 8], gPickSpriteLayout[i * 11 + 9]);
         *q = *p;
     }
     for (i = 0; i < 18; i++) {
-        POLY_FT4 *p = &D_801F2C48[0][0][i];
-        POLY_FT4 *q = &D_801F2C48[1][0][i];
+        POLY_FT4 *p = &gPickNameLetters[0][0][i];
+        POLY_FT4 *q = &gPickNameLetters[1][0][i];
 
         SetPolyFT4(p);
-        p->x0 = D_801F211C[0];
-        p->y0 = D_801F211C[1];
-        p->x1 = D_801F211C[0] + D_801F211C[2];
-        p->y1 = D_801F211C[1];
-        p->x2 = D_801F211C[0];
-        p->y2 = D_801F211C[1] + D_801F211C[3];
-        p->x3 = D_801F211C[0] + D_801F211C[2];
-        p->y3 = D_801F211C[1] + D_801F211C[3];
-        p->u0 = D_801F211C[4];
-        p->v0 = D_801F211C[5];
-        p->u1 = D_801F211C[4] + D_801F211C[6];
-        p->v1 = D_801F211C[5];
-        p->u2 = D_801F211C[4];
-        p->v2 = D_801F211C[5] + D_801F211C[7];
-        p->u3 = D_801F211C[4] + D_801F211C[6];
-        p->v3 = D_801F211C[5] + D_801F211C[7];
-        p->r0 = D_801F211C[10];
-        p->g0 = D_801F211C[10];
-        p->b0 = D_801F211C[10];
-        p->clut = GetClut(D_801F211C[8], D_801F211C[9]);
+        p->x0 = gPickNameLayout[0];
+        p->y0 = gPickNameLayout[1];
+        p->x1 = gPickNameLayout[0] + gPickNameLayout[2];
+        p->y1 = gPickNameLayout[1];
+        p->x2 = gPickNameLayout[0];
+        p->y2 = gPickNameLayout[1] + gPickNameLayout[3];
+        p->x3 = gPickNameLayout[0] + gPickNameLayout[2];
+        p->y3 = gPickNameLayout[1] + gPickNameLayout[3];
+        p->u0 = gPickNameLayout[4];
+        p->v0 = gPickNameLayout[5];
+        p->u1 = gPickNameLayout[4] + gPickNameLayout[6];
+        p->v1 = gPickNameLayout[5];
+        p->u2 = gPickNameLayout[4];
+        p->v2 = gPickNameLayout[5] + gPickNameLayout[7];
+        p->u3 = gPickNameLayout[4] + gPickNameLayout[6];
+        p->v3 = gPickNameLayout[5] + gPickNameLayout[7];
+        p->r0 = gPickNameLayout[10];
+        p->g0 = gPickNameLayout[10];
+        p->b0 = gPickNameLayout[10];
+        p->clut = GetClut(gPickNameLayout[8], gPickNameLayout[9]);
         p->tpage = GetTPage(0, 0, 0x3C0, 0);
         *q = *p;
     }
-    s = &D_801F4EC8[0].sprite;
+    s = &gPickBack[0].sprite;
     SetSprt(s);
     /* FAKE: w is the first entry, the start of the struct that holds s, written as -(12 - s) so that gcc does not fold later addresses into s */
     n = 12 - (s32)s;
@@ -271,7 +271,7 @@ void standInSpritesMake(void) {
     w->sprite.w = 0x280;
     w->sprite.h = 0xDC;
     w->sprite.clut = GetClut(0x280, 0xFF);
-    w[1].sprite = D_801F4EC8[0].sprite;
+    w[1].sprite = gPickBack[0].sprite;
     r = (RECT *)(s + 1); /* &w->tw */
     w->tw.x = 0;
     r->y = 0;
@@ -292,28 +292,28 @@ void standInDrawCursor(s32 a0, u32 *ot, s32 x, s32 y) {
     s32 x0 = x - 3;
     s32 y0 = y - 2;
 
-    SetLineF3(D_801F31E8[a0][0] + gBufferIndex);
-    SetLineF3(D_801F31E8[a0][1] + gBufferIndex);
-    (D_801F31E8[a0][0] + gBufferIndex)->r0 = 0x40;
-    (D_801F31E8[a0][0] + gBufferIndex)->g0 = 0x40;
-    (D_801F31E8[a0][0] + gBufferIndex)->b0 = 0x40;
-    (D_801F31E8[a0][1] + gBufferIndex)->r0 = 0xFF;
-    (D_801F31E8[a0][1] + gBufferIndex)->g0 = 0xFF;
-    (D_801F31E8[a0][1] + gBufferIndex)->b0 = 0xFF;
-    D_801F31E8[a0][0][gBufferIndex].x0 = x + 0x41;
-    (D_801F31E8[a0][0] + gBufferIndex)->y0 = y0;
-    (D_801F31E8[a0][0] + gBufferIndex)->x1 = x + 0x41;
-    (D_801F31E8[a0][0] + gBufferIndex)->y1 = y + 0x20;
-    (D_801F31E8[a0][0] + gBufferIndex)->x2 = x0;
-    (D_801F31E8[a0][0] + gBufferIndex)->y2 = y + 0x20;
-    D_801F31E8[a0][1][gBufferIndex].x0 = x + 0x41;
-    D_801F31E8[a0][1][gBufferIndex].y0 = y0;
-    D_801F31E8[a0][1][gBufferIndex].x1 = x0;
-    D_801F31E8[a0][1][gBufferIndex].y1 = y0;
-    D_801F31E8[a0][1][gBufferIndex].x2 = x0;
-    D_801F31E8[a0][1][gBufferIndex].y2 = y + 0x20;
-    addPrim(ot, D_801F31E8[a0][0] + gBufferIndex);
-    addPrim(ot, D_801F31E8[a0][1] + gBufferIndex);
+    SetLineF3(gPickCursor[a0][0] + gBufferIndex);
+    SetLineF3(gPickCursor[a0][1] + gBufferIndex);
+    (gPickCursor[a0][0] + gBufferIndex)->r0 = 0x40;
+    (gPickCursor[a0][0] + gBufferIndex)->g0 = 0x40;
+    (gPickCursor[a0][0] + gBufferIndex)->b0 = 0x40;
+    (gPickCursor[a0][1] + gBufferIndex)->r0 = 0xFF;
+    (gPickCursor[a0][1] + gBufferIndex)->g0 = 0xFF;
+    (gPickCursor[a0][1] + gBufferIndex)->b0 = 0xFF;
+    gPickCursor[a0][0][gBufferIndex].x0 = x + 0x41;
+    (gPickCursor[a0][0] + gBufferIndex)->y0 = y0;
+    (gPickCursor[a0][0] + gBufferIndex)->x1 = x + 0x41;
+    (gPickCursor[a0][0] + gBufferIndex)->y1 = y + 0x20;
+    (gPickCursor[a0][0] + gBufferIndex)->x2 = x0;
+    (gPickCursor[a0][0] + gBufferIndex)->y2 = y + 0x20;
+    gPickCursor[a0][1][gBufferIndex].x0 = x + 0x41;
+    gPickCursor[a0][1][gBufferIndex].y0 = y0;
+    gPickCursor[a0][1][gBufferIndex].x1 = x0;
+    gPickCursor[a0][1][gBufferIndex].y1 = y0;
+    gPickCursor[a0][1][gBufferIndex].x2 = x0;
+    gPickCursor[a0][1][gBufferIndex].y2 = y + 0x20;
+    addPrim(ot, gPickCursor[a0][0] + gBufferIndex);
+    addPrim(ot, gPickCursor[a0][1] + gBufferIndex);
 }
 
 /* Load the portraits of every recruited character plus the three screen images, and set up their quads. */
@@ -325,14 +325,14 @@ void standInPicturesLoad(void) {
     fadeCopyBegin();
     for (n = 0; n < 0x2C; n++) {
         ids[n] = 0xFF;
-        D_801F4F58[n] = 0xFF;
+        gPickList[n] = 0xFF;
     }
     n = 0;
     for (i = 0; i < 0x2C; i++) {
         s32 m;
 
         if ((gSave.recruited[i >> 5] & (m = 1 << (i & 0x1F))) && !(gSave.gone[i >> 5] & m)) {
-            D_801F4F58[n] = i;
+            gPickList[n] = i;
             ids[n] = gSave.chars[i].portrait;
             if (ids[n] == 0xFF) {
                 ids[n] = 0;
@@ -340,32 +340,32 @@ void standInPicturesLoad(void) {
             n++;
         }
     }
-    D_801F4F84 = n;
+    gPickCount = n;
     fileSetDirectory(5);
     memFree(memAlloc(fileSize(0x736) * 44, 1, 2));
-    for (i = 0; i < D_801F4F84; i++) {
-        D_801F2178[i].file = gFaceOfModel[ids[i]][0] + 0x736;
-        D_801F2178[i].dst = D_801F22E8[i] = memAlloc(fileSize(gFaceOfModel[ids[i]][0] + 0x736), 1, 2);
+    for (i = 0; i < gPickCount; i++) {
+        gPickLoads[i].file = gFaceOfModel[ids[i]][0] + 0x736;
+        gPickLoads[i].dst = gPickPortraitFiles[i] = memAlloc(fileSize(gFaceOfModel[ids[i]][0] + 0x736), 1, 2);
     }
-    D_801F2178[i].file = 0;
-    D_801F2178[i].dst = 0;
-    fileListLoad(D_801F2178, 0);
+    gPickLoads[i].file = 0;
+    gPickLoads[i].dst = 0;
+    fileListLoad(gPickLoads, 0);
     while (filesLoading()) {
         fadeCopyStep();
     }
     filesWait(0);
-    for (i = 0; i < D_801F4F84; i++) {
-        standInPortraitLoad(D_801F22E8[i], (i >> 2) * 32 + 0x280, (i & 3) * 64 + 0x100, 0x280, i + 0x80);
+    for (i = 0; i < gPickCount; i++) {
+        standInPortraitLoad(gPickPortraitFiles[i], (i >> 2) * 32 + 0x280, (i & 3) * 64 + 0x100, 0x280, i + 0x80);
         DrawSync(0);
-        memFree(D_801F22E8[i]);
+        memFree(gPickPortraitFiles[i]);
     }
-    D_801F2398[0] = memAlloc(0x6E0, 0, 2);
-    D_801F2398[1] = memAlloc(0x6E0, 0, 2);
-    D_801F23A0[0] = memAlloc(0x78, 0, 2);
-    D_801F23A0[1] = memAlloc(0x78, 0, 2);
-    for (i = 0; i < D_801F4F84; i++) {
-        POLY_FT4 *p = &D_801F2398[0][i];
-        POLY_FT4 *q = &D_801F2398[1][i];
+    gPickPortraits[0] = memAlloc(0x6E0, 0, 2);
+    gPickPortraits[1] = memAlloc(0x6E0, 0, 2);
+    gPickPartyPortraits[0] = memAlloc(0x78, 0, 2);
+    gPickPartyPortraits[1] = memAlloc(0x78, 0, 2);
+    for (i = 0; i < gPickCount; i++) {
+        POLY_FT4 *p = &gPickPortraits[0][i];
+        POLY_FT4 *q = &gPickPortraits[1][i];
 
         SetPolyFT4(p);
         p->r0 = 0x80;
@@ -391,15 +391,15 @@ void standInPicturesLoad(void) {
         p->tpage = GetTPage(1, 0, (i >> 2) * 32 + 0x280, (i & 3) * 64 + 0x100);
         *q = *p;
     }
-    D_801F2178[0].file = 0x716;
-    D_801F2178[0].dst = a = memAlloc(fileSize(0x716), 1, 2);
-    D_801F2178[1].file = 0x717;
-    D_801F2178[1].dst = b = memAlloc(fileSize(0x717), 1, 2);
-    D_801F2178[2].file = 0x718;
-    D_801F2178[2].dst = c = memAlloc(fileSize(0x718), 1, 2);
-    D_801F2178[3].file = 0;
-    D_801F2178[3].dst = 0;
-    fileListLoad(D_801F2178, 0);
+    gPickLoads[0].file = 0x716;
+    gPickLoads[0].dst = a = memAlloc(fileSize(0x716), 1, 2);
+    gPickLoads[1].file = 0x717;
+    gPickLoads[1].dst = b = memAlloc(fileSize(0x717), 1, 2);
+    gPickLoads[2].file = 0x718;
+    gPickLoads[2].dst = c = memAlloc(fileSize(0x718), 1, 2);
+    gPickLoads[3].file = 0;
+    gPickLoads[3].dst = 0;
+    fileListLoad(gPickLoads, 0);
     while (filesLoading()) {
         fadeCopyStep();
     }
@@ -435,8 +435,8 @@ s32 standInIsChosen(s32 arg0) {
 s32 standInListPlace(s32 arg0) {
     s32 i;
 
-    for (i = 0; i < D_801F4F84; i++) {
-        if (D_801F4F58[i] == arg0) {
+    for (i = 0; i < gPickCount; i++) {
+        if (gPickList[i] == arg0) {
             return i;
         }
     }
@@ -451,51 +451,51 @@ void standInListRun(u32 *ot) {
     if (gPartyScreenOpen == 0) {
         return;
     }
-    if (D_801F4F50 != 0) {
-        if (D_801F4FF8 == 0) {
+    if (gPickState != 0) {
+        if (gPickScroll == 0) {
             if (gPressed & 0x2000) {
                 menuSoundPlay(1);
-                if (D_801F4FEC == 3) {
-                    D_801F4FEC = 0;
+                if (gPickColumn == 3) {
+                    gPickColumn = 0;
                 } else {
-                    D_801F4FEC++;
+                    gPickColumn++;
                 }
             }
             if (gPressed & 0x8000) {
                 menuSoundPlay(1);
-                if (D_801F4FEC == 0) {
-                    D_801F4FEC = 3;
+                if (gPickColumn == 0) {
+                    gPickColumn = 3;
                 } else {
-                    D_801F4FEC--;
+                    gPickColumn--;
                 }
             }
             if (gPressed & 0x1000) {
                 menuSoundPlay(1);
-                if (D_801F4FF0 != 0) {
-                    D_801F4FF0--;
-                } else if (D_801F4FF4 != 0) {
-                    D_801F4FF4--;
-                    D_801F4FF8 = 2;
-                    D_801F4FFC = 0x11;
+                if (gPickRow != 0) {
+                    gPickRow--;
+                } else if (gPickTopRow != 0) {
+                    gPickTopRow--;
+                    gPickScroll = 2;
+                    gPickScrollFrames = 0x11;
                 }
             }
             if (gPressed & 0x4000) {
                 menuSoundPlay(1);
-                if (D_801F4FF0 != 4) {
-                    D_801F4FF0++;
-                } else if (D_801F4FF4 != 6) {
-                    D_801F4FF4++;
-                    D_801F4FF8 = 1;
-                    D_801F4FFC = 0x11;
+                if (gPickRow != 4) {
+                    gPickRow++;
+                } else if (gPickTopRow != 6) {
+                    gPickTopRow++;
+                    gPickScroll = 1;
+                    gPickScrollFrames = 0x11;
                 }
             }
-            D_801F2078 = D_801F4F58[D_801F4FF0 * 4 + D_801F4FEC + D_801F4FF4 * 4];
+            gPickCharacter = gPickList[gPickRow * 4 + gPickColumn + gPickTopRow * 4];
             if (gPressed & 0x20) {
-                if (D_801F2078 != 0xFF) {
-                    if (standInIsChosen(D_801F2078) == 0) {
+                if (gPickCharacter != 0xFF) {
+                    if (standInIsChosen(gPickCharacter) == 0) {
                         menuSoundPlay(8);
-                        D_800719AF = D_801F2078;
-                    } else if (D_801F2078 == D_800719AF) {
+                        D_800719AF = gPickCharacter;
+                    } else if (gPickCharacter == D_800719AF) {
                         menuSoundPlay(0x18);
                     }
                 } else {
@@ -504,68 +504,68 @@ void standInListRun(u32 *ot) {
             }
             if (gPressed & 0x40) {
                 menuSoundPlay(6);
-                D_801F4F50 = -1;
+                gPickState = -1;
             }
         } else {
-            if (D_801F4FF8 == 1) {
-                if (D_801F4FFC != 0) {
-                    D_801F207C -= 2;
+            if (gPickScroll == 1) {
+                if (gPickScrollFrames != 0) {
+                    gPickScrollY -= 2;
                 } else {
-                    D_801F4FF8 = 0;
+                    gPickScroll = 0;
                 }
             } else {
-                if (D_801F4FFC != 0) {
-                    D_801F207C += 2;
+                if (gPickScrollFrames != 0) {
+                    gPickScrollY += 2;
                 } else {
-                    D_801F4FF8 = 0;
+                    gPickScroll = 0;
                 }
             }
-            D_801F4FFC--;
+            gPickScrollFrames--;
         }
     }
-    addPrim(ot, &D_801F4FA8[gBufferIndex]);
-    if (D_801F4F50 == 1) {
-        n = D_801F4FF0 * 4 + D_801F4FEC + D_801F4FF4 * 4;
-        k = D_801F4F58[n];
+    addPrim(ot, &gPickFullAreas[gBufferIndex]);
+    if (gPickState == 1) {
+        n = gPickRow * 4 + gPickColumn + gPickTopRow * 4;
+        k = gPickList[n];
         if (k != 0xFF) {
-            if (D_801F4FF8 == 0) {
+            if (gPickScroll == 0) {
                 standInNameMake(k);
             }
             if (standInIsChosen(k) == 0 || D_800719AF == k) {
-                D_801F32F8[gBufferIndex] = D_801F2398[gBufferIndex][n];
+                gPickPortraitLit[gBufferIndex] = gPickPortraits[gBufferIndex][n];
                 {
-                    POLY_FT4 *q = D_801F32F8;
+                    POLY_FT4 *q = gPickPortraitLit;
 
-                    setXYWH(&q[gBufferIndex], (n & 3) * 68 + 0x14A, (n >> 2) * 34 + D_801F207C + 0x1B, 0x40, 0x20);
+                    setXYWH(&q[gBufferIndex], (n & 3) * 68 + 0x14A, (n >> 2) * 34 + gPickScrollY + 0x1B, 0x40, 0x20);
                     setRGB0(&q[gBufferIndex], 0x80, 0x80, 0x80);
                     addPrim(ot, &q[gBufferIndex]);
                 }
             }
         }
-        standInDrawCursor(1, ot, (n & 3) * 68 + 0x14C, (n >> 2) * 34 + D_801F207C + 0x1C);
+        standInDrawCursor(1, ot, (n & 3) * 68 + 0x14C, (n >> 2) * 34 + gPickScrollY + 0x1C);
     } else {
         standInNameMake(D_800719AF);
     }
-    for (i = 0; i < D_801F4F84; i++) {
-        setXYWH(&D_801F2398[gBufferIndex][i], (i & 3) * 68 + 0x14C, (i >> 2) * 34 + D_801F207C + 0x1C, 0x40, 0x20);
-        if (i == D_801F4FF0 * 4 + D_801F4FEC + D_801F4FF4 * 4 && D_801F4F50 == 1) {
-            setRGB0(&D_801F2398[gBufferIndex][i], 0x40, 0, 0);
+    for (i = 0; i < gPickCount; i++) {
+        setXYWH(&gPickPortraits[gBufferIndex][i], (i & 3) * 68 + 0x14C, (i >> 2) * 34 + gPickScrollY + 0x1C, 0x40, 0x20);
+        if (i == gPickRow * 4 + gPickColumn + gPickTopRow * 4 && gPickState == 1) {
+            setRGB0(&gPickPortraits[gBufferIndex][i], 0x40, 0, 0);
         } else {
-            setRGB0(&D_801F2398[gBufferIndex][i], 0x40, 0x40, 0x40);
+            setRGB0(&gPickPortraits[gBufferIndex][i], 0x40, 0x40, 0x40);
         }
-        if (i >> 2 >= D_801F4FF4 - 1 && i >> 2 <= D_801F4FF4 + 5) {
-            addPrim(ot, &D_801F2398[gBufferIndex][i]);
+        if (i >> 2 >= gPickTopRow - 1 && i >> 2 <= gPickTopRow + 5) {
+            addPrim(ot, &gPickPortraits[gBufferIndex][i]);
         }
     }
-    addPrim(ot, &D_801F4F88[gBufferIndex]);
+    addPrim(ot, &gPickListAreas[gBufferIndex]);
     SetGeomScreen(D_8006B230);
     if (gSave.b2DE4[3] != 0xFF) {
-        POLY_FT4 *p = D_801F32A8;
+        POLY_FT4 *p = gPickPortraitInSlot;
         POLY_FT4 *q = &p[gBufferIndex];
 
-        *q = D_801F2398[gBufferIndex][standInListPlace(gSave.b2DE4[3])];
+        *q = gPickPortraits[gBufferIndex][standInListPlace(gSave.b2DE4[3])];
         {
-            POLY_FT4 *q = D_801F32A8;
+            POLY_FT4 *q = gPickPortraitInSlot;
 
             setXYWH(&q[gBufferIndex], gPartySlot * 68 + 0x3E, 0xA4, 0x40, 0x20);
             setRGB0(&q[gBufferIndex], 0x80, 0x80, 0x80);
@@ -573,17 +573,17 @@ void standInListRun(u32 *ot) {
         }
     }
     standInDrawCursor(0, ot, gPartySlot * 68 + 0x40, 0xA5);
-    *D_801F23A0[gBufferIndex] = *D_801F2398[gBufferIndex];
-    setRGB0(D_801F23A0[gBufferIndex], 0x80, 0x80, 0x80);
-    setXYWH(D_801F23A0[gBufferIndex], 0x40, 0xA5, 0x40, 0x20);
-    addPrim(ot, D_801F23A0[gBufferIndex]);
+    *gPickPartyPortraits[gBufferIndex] = *gPickPortraits[gBufferIndex];
+    setRGB0(gPickPartyPortraits[gBufferIndex], 0x80, 0x80, 0x80);
+    setXYWH(gPickPartyPortraits[gBufferIndex], 0x40, 0xA5, 0x40, 0x20);
+    addPrim(ot, gPickPartyPortraits[gBufferIndex]);
     if (gSave.b2DE4[3] != 0xFF) {
-        POLY_FT4 *p = D_801F23A0[gBufferIndex];
+        POLY_FT4 *p = gPickPartyPortraits[gBufferIndex];
 
-        p[2] = D_801F2398[gBufferIndex][standInListPlace(gSave.b2DE4[3])];
-        setRGB0(&D_801F23A0[gBufferIndex][2], 0, 0, 0);
-        setXYWH(&D_801F23A0[gBufferIndex][2], 0xC8, 0xA5, 0x40, 0x20);
-        addPrim(ot, &D_801F23A0[gBufferIndex][2]);
+        p[2] = gPickPortraits[gBufferIndex][standInListPlace(gSave.b2DE4[3])];
+        setRGB0(&gPickPartyPortraits[gBufferIndex][2], 0, 0, 0);
+        setXYWH(&gPickPartyPortraits[gBufferIndex][2], 0xC8, 0xA5, 0x40, 0x20);
+        addPrim(ot, &gPickPartyPortraits[gBufferIndex][2]);
     }
 }
 
@@ -775,44 +775,44 @@ void standInMenuRun(void) {
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0x100, 0x280, 0xE0);
     SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x280, 0xE0);
     screenSetClip();
-    setRECT(&D_801F4FC8[0], 0x146, 0x1A, 0x114, 0xAC);
-    setRECT(&D_801F4FC8[1], 0x146, 0x11A, 0x114, 0xAC);
-    SetDrawArea(&D_801F4F88[0], &D_801F4FC8[0]);
-    SetDrawArea(&D_801F4F88[1], &D_801F4FC8[1]);
-    setRECT(&D_801F4FD8[0], 0, 0, 0x280, 0xE0);
-    setRECT(&D_801F4FD8[1], 0, 0, 0x280, 0x1E0);
-    SetDrawArea(&D_801F4FA8[0], &D_801F4FD8[0]);
-    SetDrawArea(&D_801F4FA8[1], &D_801F4FD8[1]);
+    setRECT(&gPickListRects[0], 0x146, 0x1A, 0x114, 0xAC);
+    setRECT(&gPickListRects[1], 0x146, 0x11A, 0x114, 0xAC);
+    SetDrawArea(&gPickListAreas[0], &gPickListRects[0]);
+    SetDrawArea(&gPickListAreas[1], &gPickListRects[1]);
+    setRECT(&gPickFullRects[0], 0, 0, 0x280, 0xE0);
+    setRECT(&gPickFullRects[1], 0, 0, 0x280, 0x1E0);
+    SetDrawArea(&gPickFullAreas[0], &gPickFullRects[0]);
+    SetDrawArea(&gPickFullAreas[1], &gPickFullRects[1]);
     standInWindowMake(0, 0x1D0, 0x70, 0x88, 0xAA);
     standInWindowMake(1, 0xA0, 0x40, 0x66, 0x4A);
     standInWindowMake(2, 0xA0, 0xB5, 0x66, 0x20);
-    SetTile(&D_801F3348[0]);
-    setRGB0(&D_801F3348[0], 0xFF, 0xFF, 0xFF);
-    D_801F3348[0].x0 = D_801F3348[0].y0 = 0;
-    D_801F3348[0].w = 0x280;
-    D_801F3348[0].h = 0xE0;
-    SetSemiTrans(&D_801F3348[0], 1);
-    D_801F3348[1] = D_801F3348[0];
-    SetDrawMode(&D_801F3368[0], 0, 0, GetTPage(0, 2, 0, 0), 0);
-    SetDrawMode(&D_801F3368[1], 0, 0, GetTPage(0, 2, 0, 0), 0);
+    SetTile(&gPickFade[0]);
+    setRGB0(&gPickFade[0], 0xFF, 0xFF, 0xFF);
+    gPickFade[0].x0 = gPickFade[0].y0 = 0;
+    gPickFade[0].w = 0x280;
+    gPickFade[0].h = 0xE0;
+    SetSemiTrans(&gPickFade[0], 1);
+    gPickFade[1] = gPickFade[0];
+    SetDrawMode(&gPickFadeModes[0], 0, 0, GetTPage(0, 2, 0, 0), 0);
+    SetDrawMode(&gPickFadeModes[1], 0, 0, GetTPage(0, 2, 0, 0), 0);
     standInSpritesMake();
     br = 0x100;
-    D_801F4FEC = 0;
-    D_801F4FF0 = 0;
-    D_801F4FF4 = 0;
-    D_801F207C = 0;
+    gPickColumn = 0;
+    gPickRow = 0;
+    gPickTopRow = 0;
+    gPickScrollY = 0;
     D_8006B3E8 = 3;
     gPartySlot = 2;
-    D_801F4F50 = 1;
+    gPickState = 1;
     st = 0;
     n = 0;
     if (charHasJoined(gSave.b2DE4[3]) != 0) {
         gSave.b2DE4[3] = 0xFF;
     }
     if (gSave.b2DE4[3] != 0xFF) {
-        D_801F2078 = gSave.b2DE4[3];
+        gPickCharacter = gSave.b2DE4[3];
     } else {
-        D_801F2078 = 0;
+        gPickCharacter = 0;
     }
     handSetClut(0x280, 0x7F);
     while (1) {
@@ -826,9 +826,9 @@ void standInMenuRun(void) {
             if (br == 0) {
                 st = 1;
             }
-            setRGB0(&D_801F3348[gBufferIndex], br, br, br);
-            addPrim(gDrawBuffer->ot2, &D_801F3348[gBufferIndex]);
-            addPrim(gDrawBuffer->ot2, &D_801F3368[gBufferIndex]);
+            setRGB0(&gPickFade[gBufferIndex], br, br, br);
+            addPrim(gDrawBuffer->ot2, &gPickFade[gBufferIndex]);
+            addPrim(gDrawBuffer->ot2, &gPickFadeModes[gBufferIndex]);
             break;
         case 2:
             if (br == 0) {
@@ -836,42 +836,42 @@ void standInMenuRun(void) {
             }
             break;
         }
-        addPrim(gDrawBuffer->ot2, &D_801F2B28[gBufferIndex][6 - D_801F4F50]);
-        addPrim(gDrawBuffer->ot2, &D_801F2B28[gBufferIndex][0]);
-        addPrim(gDrawBuffer->ot2, &D_801F2B28[gBufferIndex][2]);
-        addPrim(gDrawBuffer->ot2, &D_801F2B28[gBufferIndex][3]);
-        if (D_801F2078 != 0xFF) {
-            bits = gSave.chars[D_801F2078].element >> 2;
+        addPrim(gDrawBuffer->ot2, &gPickSprites[gBufferIndex][6 - gPickState]);
+        addPrim(gDrawBuffer->ot2, &gPickSprites[gBufferIndex][0]);
+        addPrim(gDrawBuffer->ot2, &gPickSprites[gBufferIndex][2]);
+        addPrim(gDrawBuffer->ot2, &gPickSprites[gBufferIndex][3]);
+        if (gPickCharacter != 0xFF) {
+            bits = gSave.chars[gPickCharacter].element >> 2;
             for (i = 0; i < 6; i++) {
                 if (bits & 1) {
                     break;
                 }
                 bits >>= 1;
             }
-            setRGB0(&D_801F2B28[gBufferIndex][4], D_801F2160[i * 3], D_801F2160[i * 3 + 1], D_801F2160[i * 3 + 2]);
-            addPrim(gDrawBuffer->ot2, &D_801F2B28[gBufferIndex][4]);
+            setRGB0(&gPickSprites[gBufferIndex][4], gPickElementColors[i * 3], gPickElementColors[i * 3 + 1], gPickElementColors[i * 3 + 2]);
+            addPrim(gDrawBuffer->ot2, &gPickSprites[gBufferIndex][4]);
             x = 0x42;
             for (i = 0; i < 6; i++) {
-                setXYWH(&D_801F2C48[gBufferIndex][0][i], x, 0x1D, 0x16, 0xB);
-                setUVWH(&D_801F2C48[gBufferIndex][0][i], i * 12, 0xF3, 0xB, 0xB);
-                addPrim(gDrawBuffer->ot2, &D_801F2C48[gBufferIndex][0][i]);
-                setXYWH(&D_801F2C48[gBufferIndex][1][i], x + 1, 0x1D, 0x16, 0xB);
-                setUVWH(&D_801F2C48[gBufferIndex][1][i], i * 12, 0xF3, 0xB, 0xB);
-                addPrim(gDrawBuffer->ot2, &D_801F2C48[gBufferIndex][1][i]);
-                setXYWH(&D_801F2C48[gBufferIndex][2][i], x + 3, 0x1D, 0x16, 0xB);
-                setUVWH(&D_801F2C48[gBufferIndex][2][i], i * 12, 0xF3, 0xB, 0xB);
-                setRGB0(&D_801F2C48[gBufferIndex][2][i], 0x40, 0x40, 0x40);
-                addPrim(gDrawBuffer->ot2, &D_801F2C48[gBufferIndex][2][i]);
+                setXYWH(&gPickNameLetters[gBufferIndex][0][i], x, 0x1D, 0x16, 0xB);
+                setUVWH(&gPickNameLetters[gBufferIndex][0][i], i * 12, 0xF3, 0xB, 0xB);
+                addPrim(gDrawBuffer->ot2, &gPickNameLetters[gBufferIndex][0][i]);
+                setXYWH(&gPickNameLetters[gBufferIndex][1][i], x + 1, 0x1D, 0x16, 0xB);
+                setUVWH(&gPickNameLetters[gBufferIndex][1][i], i * 12, 0xF3, 0xB, 0xB);
+                addPrim(gDrawBuffer->ot2, &gPickNameLetters[gBufferIndex][1][i]);
+                setXYWH(&gPickNameLetters[gBufferIndex][2][i], x + 3, 0x1D, 0x16, 0xB);
+                setUVWH(&gPickNameLetters[gBufferIndex][2][i], i * 12, 0xF3, 0xB, 0xB);
+                setRGB0(&gPickNameLetters[gBufferIndex][2][i], 0x40, 0x40, 0x40);
+                addPrim(gDrawBuffer->ot2, &gPickNameLetters[gBufferIndex][2][i]);
                 x2 = x + 2;
-                x = x2 + D_801F5008[i] * 2;
+                x = x2 + gPickLetterWidths[i] * 2;
             }
         }
-        addPrim(&gDrawBuffer->ot2[4], &D_801F4EC8[gBufferIndex].sprite);
-        addPrim(&gDrawBuffer->ot2[4], &D_801F4EC8[gBufferIndex].mode);
+        addPrim(&gDrawBuffer->ot2[4], &gPickBack[gBufferIndex].sprite);
+        addPrim(&gDrawBuffer->ot2[4], &gPickBack[gBufferIndex].mode);
         standInDrawWindow(&gDrawBuffer->ot2[1], 0);
         standInDrawWindow(&gDrawBuffer->ot2[1], 1);
         standInDrawWindow(&gDrawBuffer->ot2[1], 2);
-        if (D_801F2078 == 0xFF) {
+        if (gPickCharacter == 0xFF) {
             standInDrawNumber(0, 0, 114, 46, gDrawBuffer->ot2);
             standInDrawNumber(0, 1, 186, 46, gDrawBuffer->ot2);
             standInDrawNumber(0, 2, 130, 57, gDrawBuffer->ot2);
@@ -881,14 +881,14 @@ void standInMenuRun(void) {
             standInDrawNumber(0, 6, 130, 81, gDrawBuffer->ot2);
             standInDrawNumber(0, 7, 230, 81, gDrawBuffer->ot2);
         } else {
-            standInDrawNumber(gSave.chars[D_801F2078].hB8, 0, 114, 46, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[D_801F2078].h16, 1, 186, 46, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[D_801F2078].b18, 2, 130, 57, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[D_801F2078].b1A, 3, 230, 57, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[D_801F2078].b19, 4, 130, 69, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[D_801F2078].b1B, 5, 230, 69, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[D_801F2078].b1C, 6, 130, 81, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[D_801F2078].b1D, 7, 230, 81, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].hB8, 0, 114, 46, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].h16, 1, 186, 46, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].b18, 2, 130, 57, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].b1A, 3, 230, 57, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].b19, 4, 130, 69, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].b1B, 5, 230, 69, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].b1C, 6, 130, 81, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].b1D, 7, 230, 81, gDrawBuffer->ot2);
         }
         standInListRun(gDrawBuffer->ot2);
         handDraw((n & 0x1F) + 0x84, 0xAD, gDrawBuffer->ot2, gBufferIndex, ~(n >> 3) & 3, 0);
@@ -897,16 +897,16 @@ void standInMenuRun(void) {
         n++;
         PutDispEnv(&gDrawBuffer->disp);
         SetDispMask(1);
-        if (D_801F4F50 == -1) {
+        if (gPickState == -1) {
             break;
         }
         DrawOTag(&gDrawBuffer->ot2[7]);
     }
     drawAndVblankWait();
-    memFree(D_801F2398[0]);
-    memFree(D_801F2398[1]);
-    memFree(D_801F23A0[0]);
-    memFree(D_801F23A0[1]);
+    memFree(gPickPortraits[0]);
+    memFree(gPickPortraits[1]);
+    memFree(gPickPartyPortraits[0]);
+    memFree(gPickPartyPortraits[1]);
 
     vramLoad(0x380, 0, 0x80, 0x100, hp);
     memFree(hp);
@@ -940,9 +940,9 @@ void standInMenuRun(void) {
     for (; br < 0x41; br++) {
         screenBufferSwap();
         ClearOTagR(gDrawBuffer->ot2, 8);
-        setRGB0(&D_801F3348[gBufferIndex], 8, 8, 8);
-        addPrim(gDrawBuffer->ot2, &D_801F3348[gBufferIndex]);
-        addPrim(gDrawBuffer->ot2, &D_801F3368[gBufferIndex]);
+        setRGB0(&gPickFade[gBufferIndex], 8, 8, 8);
+        addPrim(gDrawBuffer->ot2, &gPickFade[gBufferIndex]);
+        addPrim(gDrawBuffer->ot2, &gPickFadeModes[gBufferIndex]);
         drawAndVblankWait();
         PutDrawEnv(&gDrawBuffer->draw);
         PutDispEnv(&gDrawBuffer->disp);

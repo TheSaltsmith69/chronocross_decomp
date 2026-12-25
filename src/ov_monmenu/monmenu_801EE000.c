@@ -43,54 +43,54 @@ extern u8 D_8007239C[];           /* the choice, for the save data */
 extern u8 D_800724E5;             /* which row of three in D_8007E790 */
 extern u16 D_8007E790[9];         /* the three chosen (place in the list) of each, 0xFF: none */
 
-extern s16 D_801F0C94[][2];       /* for each monster: files, scale */
-extern s32 D_801F1004;
-extern s32 D_801F1008[];
-extern s32 D_801F1010;            /* angle */
-extern s32 D_801F1014;
+extern s16 gMonsterFiles[][2];       /* for each monster: files, scale */
+extern s32 gMonsterUnused1004;
+extern s32 gMonsterVblankCall[];
+extern s32 gMonsterAngle;            /* angle */
+extern s32 gMonsterUnused1014;
 extern NameList *gNameList;
-extern u16 D_801F1024[];          /* monsters in the list, 0xFFFF: none, 0x8000: taken */
-extern u8 D_801F1134[];           /* width of each name */
-extern u8 D_801F11C4[];           /* width of each letter */
-extern u32 *D_801F17F4[2];        /* packet memory */
-extern u32 *D_801F17FC;           /* next free packet */
-extern s32 D_801F1800;            /* buffer being filled */
-extern u32 D_801F1804[][4];       /* ordering tables */
-extern u16 D_801F1824[];          /* place in the list of the three chosen, 0xFF: none */
-extern u16 D_801F182C[];          /* the same, for the models loaded */
-extern u16 D_801F1834[];          /* monsters of the models */
-extern POLY_FT4 D_801F1844[2];    /* cursor */
-extern TILE D_801F1894[];         /* fade */
-extern DR_MODE D_801F18B4[];
-extern s32 D_801F18CC;
-extern s32 D_801F18D0;
-extern Background D_801F18D4[2] asm("D_801F18E0-0xC");
-extern Background D_801F1964[2] asm("D_801F1970-0xC");
-extern DR_AREA D_801F19F4[];
-extern RECT D_801F1A34[];
-extern DR_OFFSET D_801F1A54[];
-extern DR_ENV D_801F1A94[];
-extern DVECTOR D_801F1B2C[];
-extern s32 D_801F1B3C;            /* scrolling: 1 down, 2 up */
-extern s32 D_801F1B40;            /* 0: choosing a slot, 1: a monster */
-extern s32 D_801F1B44;            /* slot */
-extern s32 D_801F1B48;            /* cursor column */
-extern s32 D_801F1B4C;            /* cursor row on the screen */
-extern s32 D_801F1B50;            /* pixels scrolled */
-extern s32 D_801F1B54;            /* first row on the screen */
-extern s32 D_801F1B58;            /* leave */
-extern s16 D_801F1B5C;            /* show the picture */
-extern s32 D_801F1B60;            /* a model is being loaded */
-extern u8 D_801F1B64[];           /* slot has an actor */
-extern u8 D_801F1B68[];           /* its model is ready */
-extern Actor *D_801F1B74[];
-extern void *D_801F1B84[];        /* model files */
-extern void *D_801F1B94[];        /* texture files */
-extern FileLoad D_801F1BA4[];
-extern s32 D_801F1BC4;            /* place in the list of the model to load */
-extern s32 D_801F1BC8;            /* and its slot */
-extern MATRIX D_801F1BD4;
-extern volatile s32 D_801F1BF4;   /* buffer shown */
+extern u16 gMonsterList[];          /* monsters in the list, 0xFFFF: none, 0x8000: taken */
+extern u8 gMonsterNameWidths[];           /* width of each name */
+extern u8 gMonsterLetterWidths[];           /* width of each letter */
+extern u32 *gMonsterPackets[2];        /* packet memory */
+extern u32 *gMonsterNextPacket;           /* next free packet */
+extern s32 gMonsterBuffer;            /* buffer being filled */
+extern u32 gMonsterOts[][4];       /* ordering tables */
+extern u16 gMonsterChosen[];          /* place in the list of the three chosen, 0xFF: none */
+extern u16 gMonsterLoaded[];          /* the same, for the models loaded */
+extern u16 gMonsterOfModel[];          /* monsters of the models */
+extern POLY_FT4 gMonsterCursor[2];    /* cursor */
+extern TILE gMonsterFade[];         /* fade */
+extern DR_MODE gMonsterFadeModes[];
+extern s32 gMonsterUnused18CC;
+extern s32 gMonsterUnused18D0;
+extern Background gMonsterBackLeft[2] asm("gMonsterBackLeftPic-0xC");
+extern Background gMonsterBackList[2] asm("gMonsterBackListPic-0xC");
+extern DR_AREA gMonsterListAreas[];
+extern RECT gMonsterListRects[];
+extern DR_OFFSET gMonsterListOffsets[];
+extern DR_ENV gMonsterListEnvs[];
+extern DVECTOR gMonsterListOrigins[];
+extern s32 gMonsterScroll;            /* scrolling: 1 down, 2 up */
+extern s32 gMonsterChoosing;            /* 0: choosing a slot, 1: a monster */
+extern s32 gMonsterSlot;            /* slot */
+extern s32 gMonsterColumn;            /* cursor column */
+extern s32 gMonsterRow;            /* cursor row on the screen */
+extern s32 gMonsterScrolled;            /* pixels scrolled */
+extern s32 gMonsterTopRow;            /* first row on the screen */
+extern s32 gMonsterLeave;            /* leave */
+extern s16 gMonsterPictureOn;            /* show the picture */
+extern s32 gMonsterLoading;            /* a model is being loaded */
+extern u8 gMonsterHasActor[];           /* slot has an actor */
+extern u8 gMonsterModelReady[];           /* its model is ready */
+extern Actor *gMonsterActors[];
+extern void *gMonsterModelFiles[];        /* model files */
+extern void *gMonsterTextureFiles[];        /* texture files */
+extern FileLoad gMonsterLoads[];
+extern s32 gMonsterLoadPlace;            /* place in the list of the model to load */
+extern s32 gMonsterLoadSlot;            /* and its slot */
+extern MATRIX gMonsterMatrix;
+extern volatile s32 gMonsterBufferShown;   /* buffer shown */
 
 void monsterMenuControl(void);
 void monsterMenuRun(void);
@@ -98,7 +98,7 @@ void monsterMenuRun(void);
 /* The cursor: frame n of the animation. */
 void monsterDrawCursor(s32 x, s32 y, u32 *ot, s32 i, s32 n) {
     POLY_FT4 *p;
-    POLY_FT4 *b = D_801F1844;
+    POLY_FT4 *b = gMonsterCursor;
 
     p = &b[i];
     y += 4;
@@ -116,7 +116,7 @@ void monsterDrawCursor(s32 x, s32 y, u32 *ot, s32 i, s32 n) {
 
 /* The packets of the cursor. */
 void monsterCursorMake(void) {
-    POLY_FT4 *p = D_801F1844;
+    POLY_FT4 *p = gMonsterCursor;
 
     SetPolyFT4(p);
     setRGB0(p, 0x80, 0x80, 0x80);
@@ -127,16 +127,16 @@ void monsterCursorMake(void) {
 
 /* Switch to the other packet memory and ordering table. */
 void monsterPacketsSwap(void) {
-    D_801F1800 = (D_801F1800 + 1) & 1;
-    D_801F17FC = D_801F17F4[D_801F1800];
-    ClearOTag(D_801F1804[D_801F1800], 4);
+    gMonsterBuffer = (gMonsterBuffer + 1) & 1;
+    gMonsterNextPacket = gMonsterPackets[gMonsterBuffer];
+    ClearOTag(gMonsterOts[gMonsterBuffer], 4);
 }
 
 /* Memory for a packet of this size. */
 void *monsterPacketAlloc(s32 size) {
-    u32 *p = D_801F17FC;
+    u32 *p = gMonsterNextPacket;
 
-    D_801F17FC = p + size / 4;
+    gMonsterNextPacket = p + size / 4;
     return p;
 }
 
@@ -150,7 +150,7 @@ s32 monsterIsFree(s32 a0) {
         }
     }
     for (i = 0; i < 3; i++) {
-        if (D_801F1824[i] == a0) {
+        if (gMonsterChosen[i] == a0) {
             return 0;
         }
     }
@@ -163,19 +163,19 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     u32 k;
 
     monsterCursorMake();
-    D_801F17F4[0] = memAlloc(0x5000, 0, 2);
-    D_801F17F4[1] = memAlloc(0x5000, 0, 2);
+    gMonsterPackets[0] = memAlloc(0x5000, 0, 2);
+    gMonsterPackets[1] = memAlloc(0x5000, 0, 2);
     gNameList = memAlloc(0x79D8, 0, 2);
     n = 0xFFFF;
     for (i = 0x83; i >= 0; i--) {
-        D_801F1024[i] = n;
+        gMonsterList[i] = n;
     }
     i = n = b = 0;
     for (; i < 16; i++) {
         k = gSave.h2310[i + 0x1F0];
         for (j = 15; j >= 0; j--) {
             if (k & 1) {
-                D_801F1024[n] = b;
+                gMonsterList[n] = b;
                 n++;
             }
             k >>= 1;
@@ -189,21 +189,21 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
         D_8007E790[i] = 0xFF;
     }
     for (i = 0; i < 3; i++) {
-        D_801F1824[i] = 0xFF;
-        D_801F182C[i] = 0xFE;
+        gMonsterChosen[i] = 0xFF;
+        gMonsterLoaded[i] = 0xFE;
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 0x81; j++) {
-            if (D_801F1024[j] != 0xFFFF && monsterIsFree(j)) {
-                D_801F1824[i] = j;
-                D_801F1024[j] |= 0x8000;
+            if (gMonsterList[j] != 0xFFFF && monsterIsFree(j)) {
+                gMonsterChosen[i] = j;
+                gMonsterList[j] |= 0x8000;
                 break;
             }
         }
     }
     for (i = 0; i < 9; i++) {
         if (D_8007E790[i] != 0xFF) {
-            D_801F1024[D_8007E790[i]] |= 0x8000;
+            gMonsterList[D_8007E790[i]] |= 0x8000;
         }
     }
     gNameList->penX = x;
@@ -254,21 +254,21 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     gNameList->tiles[0].w = gNameList->clip[0].w;
     gNameList->tiles[0].h = gNameList->clip[0].h;
     gNameList->tiles[1] = gNameList->tiles[0];
-    SetTile(&D_801F1894[0]);
-    D_801F1894[0].r0 = 0xFF;
-    D_801F1894[0].g0 = 0xFF;
-    D_801F1894[0].b0 = 0xFF;
-    D_801F1894[0].x0 = 0;
-    D_801F1894[0].y0 = 0;
-    D_801F1894[0].w = 0x140;
-    D_801F1894[0].h = 0xE0;
-    SetSemiTrans(&D_801F1894[0], 1);
-    D_801F1894[1] = D_801F1894[0];
+    SetTile(&gMonsterFade[0]);
+    gMonsterFade[0].r0 = 0xFF;
+    gMonsterFade[0].g0 = 0xFF;
+    gMonsterFade[0].b0 = 0xFF;
+    gMonsterFade[0].x0 = 0;
+    gMonsterFade[0].y0 = 0;
+    gMonsterFade[0].w = 0x140;
+    gMonsterFade[0].h = 0xE0;
+    SetSemiTrans(&gMonsterFade[0], 1);
+    gMonsterFade[1] = gMonsterFade[0];
     SetDrawMode(&gNameList->mode1, 1, 0, GetTPage(0, 0, 0x280, 0), &gNameList->tw1);
-    SetDrawMode(&D_801F18B4[0], 0, 0, GetTPage(2, 0, 0, 0), 0);
-    SetDrawMode(&D_801F18B4[1], 0, 0, GetTPage(2, 0, 0, 0), 0);
-    D_801F18CC = 0;
-    D_801F18D0 = 0xF8;
+    SetDrawMode(&gMonsterFadeModes[0], 0, 0, GetTPage(2, 0, 0, 0), 0);
+    SetDrawMode(&gMonsterFadeModes[1], 0, 0, GetTPage(2, 0, 0, 0), 0);
+    gMonsterUnused18CC = 0;
+    gMonsterUnused18D0 = 0xF8;
     for (j = 0; j < 0x60C; j++) {
         SetSprt(&gNameList->letters[j]);
         (gNameList->letters + j)->r0 = 0x80;
@@ -276,48 +276,48 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
         (gNameList->letters + j)->b0 = 0x80;
         gNameList->letters[j].w = gNameList->letters[j].h = 11;
     }
-    SetSprt(&D_801F18D4[0].sprite);
-    setRGB0(&D_801F18D4[0].sprite, 0x80, 0x80, 0x80);
-    D_801F18D4[0].sprite.u0 = D_801F18D4[0].sprite.v0 = 0;
-    D_801F18D4[0].sprite.x0 = 0;
-    D_801F18D4[0].sprite.y0 = 0;
-    D_801F18D4[0].sprite.w = 0x280;
-    D_801F18D4[0].sprite.h = 0xDC;
-    D_801F18D4[0].sprite.clut = GetClut(0x380, 0xC0);
+    SetSprt(&gMonsterBackLeft[0].sprite);
+    setRGB0(&gMonsterBackLeft[0].sprite, 0x80, 0x80, 0x80);
+    gMonsterBackLeft[0].sprite.u0 = gMonsterBackLeft[0].sprite.v0 = 0;
+    gMonsterBackLeft[0].sprite.x0 = 0;
+    gMonsterBackLeft[0].sprite.y0 = 0;
+    gMonsterBackLeft[0].sprite.w = 0x280;
+    gMonsterBackLeft[0].sprite.h = 0xDC;
+    gMonsterBackLeft[0].sprite.clut = GetClut(0x380, 0xC0);
     {
-        Background *p = &D_801F18D4[1];
+        Background *p = &gMonsterBackLeft[1];
 
-        p->sprite = D_801F18D4[0].sprite;
+        p->sprite = gMonsterBackLeft[0].sprite;
     }
-    setRECT(&D_801F18D4[0].tw, 0, 0x80, 0x40, 0x40);
-    setRECT(&D_801F18D4[1].tw, 0, 0x80, 0x40, 0x40);
-    SetDrawMode(&D_801F18D4[0].mode, 0, 0, GetTPage(0, 0, 0x380, 0x80), &D_801F18D4[0].tw);
-    SetDrawMode(&D_801F18D4[1].mode, 0, 0, GetTPage(0, 0, 0x380, 0x80), &D_801F18D4[1].tw);
-    setRECT(&D_801F18D4[0].twEnd, 0, 0, 0xFF, 0xFF);
-    setRECT(&D_801F18D4[1].twEnd, 0, 0, 0xFF, 0xFF);
-    SetTexWindow(&D_801F18D4[0].twin, &D_801F18D4[0].twEnd);
-    SetTexWindow(&D_801F18D4[1].twin, &D_801F18D4[1].twEnd);
-    SetSprt(&D_801F1964[0].sprite);
-    setRGB0(&D_801F1964[0].sprite, 0x80, 0x80, 0x80);
-    D_801F1964[0].sprite.x0 = gNameList->clip[0].x;
-    D_801F1964[0].sprite.y0 = gNameList->clip[0].y;
-    D_801F1964[0].sprite.u0 = D_801F1964[0].sprite.v0 = 0;
-    D_801F1964[0].sprite.w = gNameList->clip[0].w;
-    D_801F1964[0].sprite.h = gNameList->clip[0].h;
-    D_801F1964[0].sprite.clut = GetClut(0x380, 0xC0);
+    setRECT(&gMonsterBackLeft[0].tw, 0, 0x80, 0x40, 0x40);
+    setRECT(&gMonsterBackLeft[1].tw, 0, 0x80, 0x40, 0x40);
+    SetDrawMode(&gMonsterBackLeft[0].mode, 0, 0, GetTPage(0, 0, 0x380, 0x80), &gMonsterBackLeft[0].tw);
+    SetDrawMode(&gMonsterBackLeft[1].mode, 0, 0, GetTPage(0, 0, 0x380, 0x80), &gMonsterBackLeft[1].tw);
+    setRECT(&gMonsterBackLeft[0].twEnd, 0, 0, 0xFF, 0xFF);
+    setRECT(&gMonsterBackLeft[1].twEnd, 0, 0, 0xFF, 0xFF);
+    SetTexWindow(&gMonsterBackLeft[0].twin, &gMonsterBackLeft[0].twEnd);
+    SetTexWindow(&gMonsterBackLeft[1].twin, &gMonsterBackLeft[1].twEnd);
+    SetSprt(&gMonsterBackList[0].sprite);
+    setRGB0(&gMonsterBackList[0].sprite, 0x80, 0x80, 0x80);
+    gMonsterBackList[0].sprite.x0 = gNameList->clip[0].x;
+    gMonsterBackList[0].sprite.y0 = gNameList->clip[0].y;
+    gMonsterBackList[0].sprite.u0 = gMonsterBackList[0].sprite.v0 = 0;
+    gMonsterBackList[0].sprite.w = gNameList->clip[0].w;
+    gMonsterBackList[0].sprite.h = gNameList->clip[0].h;
+    gMonsterBackList[0].sprite.clut = GetClut(0x380, 0xC0);
     {
-        Background *p = &D_801F1964[1];
+        Background *p = &gMonsterBackList[1];
 
-        p->sprite = D_801F1964[0].sprite;
+        p->sprite = gMonsterBackList[0].sprite;
     }
-    setRECT(&D_801F1964[0].tw, 0, 0x80, 0x40, 0x40);
-    setRECT(&D_801F1964[1].tw, 0, 0x80, 0x40, 0x40);
-    SetDrawMode(&D_801F1964[0].mode, 0, 0, GetTPage(0, 0, 0x380, 0x80), &D_801F1964[0].tw);
-    SetDrawMode(&D_801F1964[1].mode, 0, 0, GetTPage(0, 0, 0x380, 0x80), &D_801F1964[1].tw);
-    setRECT(&D_801F1964[0].twEnd, 0, 0, 0xFF, 0xFF);
-    setRECT(&D_801F1964[1].twEnd, 0, 0, 0xFF, 0xFF);
-    SetTexWindow(&D_801F1964[0].twin, &D_801F1964[0].twEnd);
-    SetTexWindow(&D_801F1964[1].twin, &D_801F1964[1].twEnd);
+    setRECT(&gMonsterBackList[0].tw, 0, 0x80, 0x40, 0x40);
+    setRECT(&gMonsterBackList[1].tw, 0, 0x80, 0x40, 0x40);
+    SetDrawMode(&gMonsterBackList[0].mode, 0, 0, GetTPage(0, 0, 0x380, 0x80), &gMonsterBackList[0].tw);
+    SetDrawMode(&gMonsterBackList[1].mode, 0, 0, GetTPage(0, 0, 0x380, 0x80), &gMonsterBackList[1].tw);
+    setRECT(&gMonsterBackList[0].twEnd, 0, 0, 0xFF, 0xFF);
+    setRECT(&gMonsterBackList[1].twEnd, 0, 0, 0xFF, 0xFF);
+    SetTexWindow(&gMonsterBackList[0].twin, &gMonsterBackList[0].twEnd);
+    SetTexWindow(&gMonsterBackList[1].twin, &gMonsterBackList[1].twEnd);
 }
 
 /* Make the letters of the next name, 12 places; returns its width. */
@@ -364,7 +364,7 @@ s32 monsterNameMake(void) {
             gNameList->vramX = gNameList->vramLeft;
             gNameList->vramY += 12;
         }
-        D_801F11C4[gNameList->count] = n;
+        gMonsterLetterWidths[gNameList->count] = n;
         gNameList->count++;
     }
     return sum;
@@ -377,28 +377,28 @@ void monsterNamesMake(void) {
     monsterListSetUp(0x10, 0x80, 0x18, 6);
     for (i = 0; i < 42; i++) {
         gNameList->penX = 0x1C;
-        gNameList->text = fieldTextGet(6, (u8)D_801F1024[i * 3]);
-        D_801F1134[i * 3] = monsterNameMake();
+        gNameList->text = fieldTextGet(6, (u8)gMonsterList[i * 3]);
+        gMonsterNameWidths[i * 3] = monsterNameMake();
         gNameList->penX = 0x7C;
-        gNameList->text = fieldTextGet(6, (u8)D_801F1024[i * 3 + 1]);
-        D_801F1134[i * 3 + 1] = monsterNameMake();
+        gNameList->text = fieldTextGet(6, (u8)gMonsterList[i * 3 + 1]);
+        gMonsterNameWidths[i * 3 + 1] = monsterNameMake();
         gNameList->penX = 0xDC;
-        gNameList->text = fieldTextGet(6, (u8)D_801F1024[i * 3 + 2]);
-        D_801F1134[i * 3 + 2] = monsterNameMake();
+        gNameList->text = fieldTextGet(6, (u8)gMonsterList[i * 3 + 2]);
+        gMonsterNameWidths[i * 3 + 2] = monsterNameMake();
         gNameList->penY += 13;
     }
 }
 
 /* Everything at the start. */
 void monsterMenuReset(void) {
-    D_801F1B58 = 0;
-    D_801F1B40 = 0;
-    D_801F1B3C = 0;
-    D_801F1B44 = 0;
-    D_801F1B48 = 0;
-    D_801F1B4C = 0;
-    D_801F1B54 = 0;
-    D_801F1B50 = 0;
+    gMonsterLeave = 0;
+    gMonsterChoosing = 0;
+    gMonsterScroll = 0;
+    gMonsterSlot = 0;
+    gMonsterColumn = 0;
+    gMonsterRow = 0;
+    gMonsterTopRow = 0;
+    gMonsterScrolled = 0;
     D_8006B3E4 = 0x14;
     D_8006B3E8 = 3;
     gHandFrame = 0;
@@ -408,144 +408,144 @@ void monsterMenuReset(void) {
 void monsterMenuControl(void) {
     s32 i, k;
 
-    if (D_801F1B58 != 0) {
+    if (gMonsterLeave != 0) {
         return;
     }
-    if (D_801F1B40 == 0) {
-        D_801F1004 = 0;
+    if (gMonsterChoosing == 0) {
+        gMonsterUnused1004 = 0;
         if (gPressed & 0x8000) {
             menuSoundPlay(1);
-            if (D_801F1B44 == 0) {
-                D_801F1B44 = 2;
+            if (gMonsterSlot == 0) {
+                gMonsterSlot = 2;
             } else {
-                D_801F1B44--;
+                gMonsterSlot--;
             }
         }
         if (gPressed & 0x2000) {
             menuSoundPlay(1);
-            if (D_801F1B44 != 2) {
-                D_801F1B44++;
+            if (gMonsterSlot != 2) {
+                gMonsterSlot++;
             } else {
-                D_801F1B44 = 0;
+                gMonsterSlot = 0;
             }
         }
         if (gJustPressed & 0x20) {
             menuSoundPlay(8);
-            D_801F1B40 = 1;
+            gMonsterChoosing = 1;
         }
         if (gJustPressed & 0x40) {
             menuSoundPlay(8);
-            D_801F1B58 = D_801F18CC = 1;
+            gMonsterLeave = gMonsterUnused18CC = 1;
             for (k = 0; k < 3; k++) {
-                D_8007E790[k + D_800724E5 * 3] = D_801F1824[k];
-                D_8007239C[k] = D_801F1024[D_801F1824[k]];
+                D_8007E790[k + D_800724E5 * 3] = gMonsterChosen[k];
+                D_8007239C[k] = gMonsterList[gMonsterChosen[k]];
             }
         }
     } else {
         D_8006B3E8 = 3;
         for (i = 0; i < 2; i++) {
-            switch (D_801F1B3C) {
+            switch (gMonsterScroll) {
             case 0:
                 if ((gPressed & 0x8000) && i == 0) {
-                    if (D_801F1B48 != 0) {
+                    if (gMonsterColumn != 0) {
                         menuSoundPlay(1);
-                        D_801F1B48--;
-                    } else if (D_801F1B54 != 0) {
+                        gMonsterColumn--;
+                    } else if (gMonsterTopRow != 0) {
                         menuSoundPlay(1);
-                        D_801F1B48 = 2;
+                        gMonsterColumn = 2;
                         goto up;
-                    } else if (D_801F1B4C != 0) {
+                    } else if (gMonsterRow != 0) {
                         menuSoundPlay(1);
-                        D_801F1B48 = 2;
-                        D_801F1B4C--;
+                        gMonsterColumn = 2;
+                        gMonsterRow--;
                     }
                 }
                 if ((gPressed & 0x2000) && i == 0) {
-                    if (D_801F1B48 != 2) {
+                    if (gMonsterColumn != 2) {
                         menuSoundPlay(1);
-                        D_801F1B48++;
-                    } else if (D_801F1B54 != 0x24) {
+                        gMonsterColumn++;
+                    } else if (gMonsterTopRow != 0x24) {
                         menuSoundPlay(1);
-                        D_801F1B48 = 0;
+                        gMonsterColumn = 0;
                         goto down;
-                    } else if (D_801F1B4C != 5) {
+                    } else if (gMonsterRow != 5) {
                         menuSoundPlay(1);
-                        D_801F1B48 = 0;
-                        D_801F1B4C++;
+                        gMonsterColumn = 0;
+                        gMonsterRow++;
                     }
                 }
                 if (gPressed & 0x4000) {
                 down:
-                    if (D_801F1B4C == 5) {
-                        if (D_801F1B54 < 0x24) {
+                    if (gMonsterRow == 5) {
+                        if (gMonsterTopRow < 0x24) {
                             menuSoundPlay(1);
-                            D_801F1B3C = 1;
+                            gMonsterScroll = 1;
                             goto one;
                         }
                     } else {
                         menuSoundPlay(1);
                         gPressed = 0;
                         if (i == 0) {
-                            D_801F1B4C++;
+                            gMonsterRow++;
                         }
                     }
                 }
                 if (gPressed & 0x1000) {
                 up:
-                    if (D_801F1B4C == 0) {
-                        if (D_801F1B54 != 0) {
+                    if (gMonsterRow == 0) {
+                        if (gMonsterTopRow != 0) {
                             menuSoundPlay(1);
-                            D_801F1B54--;
-                            D_801F1B50 = 0xC;
-                            D_801F1B3C = 2;
+                            gMonsterTopRow--;
+                            gMonsterScrolled = 0xC;
+                            gMonsterScroll = 2;
                             goto two;
                         }
                     } else {
                         menuSoundPlay(1);
                         gPressed = 0;
                         if (i == 0) {
-                            D_801F1B4C--;
+                            gMonsterRow--;
                         }
                     }
                 }
                 break;
             case 1:
             one:
-                D_801F1B50++;
-                if (D_801F1B50 >= 0xD) {
-                    D_801F1B50 = 0;
-                    D_801F1B3C = 0;
-                    D_801F1B54++;
+                gMonsterScrolled++;
+                if (gMonsterScrolled >= 0xD) {
+                    gMonsterScrolled = 0;
+                    gMonsterScroll = 0;
+                    gMonsterTopRow++;
                 } else {
                     D_8006B3E8 = 0;
                 }
                 break;
             case 2:
             two:
-                if (D_801F1B50 <= 0) {
-                    D_801F1B50 = 0;
-                    D_801F1B3C = 0;
+                if (gMonsterScrolled <= 0) {
+                    gMonsterScrolled = 0;
+                    gMonsterScroll = 0;
                 } else {
                     D_8006B3E8 = 0;
                 }
-                D_801F1B50--;
+                gMonsterScrolled--;
                 break;
             }
         }
-        if (D_801F1B3C == 0) {
+        if (gMonsterScroll == 0) {
             if (gJustPressed & 0x20) {
-                if ((D_801F1024[D_801F1B48 + D_801F1B4C * 3 + D_801F1B54 * 3] & 0x8000) == 0) {
+                if ((gMonsterList[gMonsterColumn + gMonsterRow * 3 + gMonsterTopRow * 3] & 0x8000) == 0) {
                     menuSoundPlay(8);
-                    D_801F1024[D_801F1824[D_801F1B44]] &= 0xFF;
-                    D_801F1824[D_801F1B44] = D_801F1B48 + (D_801F1B54 + D_801F1B4C) * 3;
-                    D_801F1024[D_801F1824[D_801F1B44]] |= 0x8000;
+                    gMonsterList[gMonsterChosen[gMonsterSlot]] &= 0xFF;
+                    gMonsterChosen[gMonsterSlot] = gMonsterColumn + (gMonsterTopRow + gMonsterRow) * 3;
+                    gMonsterList[gMonsterChosen[gMonsterSlot]] |= 0x8000;
                 } else {
                     menuSoundPlay(0x18);
                 }
             }
             if (gJustPressed & 0x40) {
                 menuSoundPlay(8);
-                D_801F1B40 = 0;
+                gMonsterChoosing = 0;
             }
         }
     }
@@ -574,7 +574,7 @@ void monsterMenuVblank(void) {
         return;
     }
     monsterPacketsSwap();
-    ot = D_801F1804[D_801F1800];
+    ot = gMonsterOts[gMonsterBuffer];
     if (++gHandFrame >= 0x28) {
         gHandFrame = 0;
     }
@@ -582,21 +582,21 @@ void monsterMenuVblank(void) {
     if (gPictureReady) {
         PutDrawEnv(&gDrawBuffer->draw);
         PutDispEnv(&gDrawBuffer->disp);
-        D_801F1BF4 = gBufferIndex;
+        gMonsterBufferShown = gBufferIndex;
         gPictureReady = 0;
-        SetDispMask(D_801F1B5C);
+        SetDispMask(gMonsterPictureOn);
     }
     while (IsIdleGPU(1) == 1);
     GetDrawEnv(&env);
-    SetDrawEnv(&D_801F1A94[D_801F1800], &env);
-    m = D_801F1800;
-    q = &D_801F19F4[m];
-    e = &D_801F1A94[m];
-    r = &D_801F1A34[m];
-    ob = D_801F1B2C;
+    SetDrawEnv(&gMonsterListEnvs[gMonsterBuffer], &env);
+    m = gMonsterBuffer;
+    q = &gMonsterListAreas[m];
+    e = &gMonsterListEnvs[m];
+    r = &gMonsterListRects[m];
+    ob = gMonsterListOrigins;
     o = &ob[m];
     addPrim(ot, e);
-    buf = 1 - D_801F1BF4;
+    buf = 1 - gMonsterBufferShown;
     r->x = buf * 320;
     r->y = 0;
     r->w = 0x140;
@@ -604,33 +604,33 @@ void monsterMenuVblank(void) {
     o->vx = buf * 320;
     o->vy = 0;
     SetDrawArea(q, r);
-    SetDrawOffset(&D_801F1A54[D_801F1800], (u16 *)&D_801F1B2C[D_801F1800]);
+    SetDrawOffset(&gMonsterListOffsets[gMonsterBuffer], (u16 *)&gMonsterListOrigins[gMonsterBuffer]);
     y = 100;
-    if (D_801F1B40) {
-        monsterDrawCursor(gNameList->x + D_801F1B48 * 96, gNameList->y + D_801F1B4C * 13 - 2, ot, D_801F1800, gHandFrame >> 3);
+    if (gMonsterChoosing) {
+        monsterDrawCursor(gNameList->x + gMonsterColumn * 96, gNameList->y + gMonsterRow * 13 - 2, ot, gMonsterBuffer, gHandFrame >> 3);
     } else {
-        s32 x2 = D_801F1B44 * 96 + 0x10;
+        s32 x2 = gMonsterSlot * 96 + 0x10;
 
-        x2 = x2 - (D_801F1134[D_801F1824[D_801F1B44]] >> 1) + 0x22;
-        monsterDrawCursor(x2, y - 2, ot, D_801F1800, gHandFrame >> 3);
+        x2 = x2 - (gMonsterNameWidths[gMonsterChosen[gMonsterSlot]] >> 1) + 0x22;
+        monsterDrawCursor(x2, y - 2, ot, gMonsterBuffer, gHandFrame >> 3);
     }
     for (i = 0; i < 3; i++) {
         x = i * 96 + 0x16;
         a = monsterPacketAlloc(0xF0);
         b = monsterPacketAlloc(0xF0);
-        if (D_801F1824[i] != 0xFF) {
+        if (gMonsterChosen[i] != 0xFF) {
             s32 nn;
-            nn = D_801F1824[i] * 12;
-            *(NameRow *)a = *(NameRow *)&gNameList->letters[D_801F1824[i] * 12];
-            *(NameRow *)b = *(NameRow *)&gNameList->letters[D_801F1824[i] * 12];
-            t = 0x2A - (D_801F1134[D_801F1824[i]] >> 1);
+            nn = gMonsterChosen[i] * 12;
+            *(NameRow *)a = *(NameRow *)&gNameList->letters[gMonsterChosen[i] * 12];
+            *(NameRow *)b = *(NameRow *)&gNameList->letters[gMonsterChosen[i] * 12];
+            t = 0x2A - (gMonsterNameWidths[gMonsterChosen[i]] >> 1);
             u = t + 1;
             for (j = 0; j < 12; j++) {
                 a->x0 = x + t;
                 a->y0 = y;
                 b->x0 = x + u;
                 b->y0 = y + 1;
-                if (D_801F1B44 == i) {
+                if (gMonsterSlot == i) {
                     a->r0 = 0x80;
                     a->g0 = 0x50;
                     a->b0 = 0x28;
@@ -643,7 +643,7 @@ void monsterMenuVblank(void) {
                 addPrimMasked(ot, b);
                 b++;
                 {
-                    u8 w = D_801F11C4[nn];
+                    u8 w = gMonsterLetterWidths[nn];
                     x += w;
                     nn++;
                 }
@@ -655,17 +655,17 @@ void monsterMenuVblank(void) {
     addPrim(ot, c);
     a = monsterPacketAlloc(0x13B0);
     b = monsterPacketAlloc(0x13B0);
-    *(NamePage *)a = *(NamePage *)&gNameList->letters[D_801F1B54 * 3 * 12];
-    *(NamePage *)b = *(NamePage *)&gNameList->letters[D_801F1B54 * 3 * 12];
+    *(NamePage *)a = *(NamePage *)&gNameList->letters[gMonsterTopRow * 3 * 12];
+    *(NamePage *)b = *(NamePage *)&gNameList->letters[gMonsterTopRow * 3 * 12];
     for (k = 0; k < 21; k++) {
         for (i = 0; i < 12; i++) {
-            a->y0 -= D_801F1B54 * 13 + D_801F1B50;
-            if (D_801F1024[D_801F1B54 * 3 + k] & 0x8000) {
+            a->y0 -= gMonsterTopRow * 13 + gMonsterScrolled;
+            if (gMonsterList[gMonsterTopRow * 3 + k] & 0x8000) {
                 a->r0 = 0x80;
                 a->g0 = 0;
                 a->b0 = 0;
             }
-            if (D_801F1B40 && D_801F1B48 + D_801F1B4C * 3 == k) {
+            if (gMonsterChoosing && gMonsterColumn + gMonsterRow * 3 == k) {
                 a->r0 = 0x80;
                 a->g0 = 0x50;
                 a->b0 = 0x28;
@@ -677,8 +677,8 @@ void monsterMenuVblank(void) {
     for (k = 0; k < 252; k++) {
         b->x0++;
         b->y0++;
-        n = D_801F1B54;
-        b->y0 -= D_801F1B50 + n * 13;
+        n = gMonsterTopRow;
+        b->y0 -= gMonsterScrolled + n * 13;
         b->r0 = 0;
         b->g0 = 0;
         b->b0 = 0;
@@ -696,20 +696,20 @@ void monsterMenuVblank(void) {
     addPrim(ot, a);
     {
         DR_TWIN *d = monsterPacketAlloc(0xC);
-        *d = *(DR_TWIN *)((u32)&D_801F1964->twin + buf * sizeof(Background));
+        *d = *(DR_TWIN *)((u32)&gMonsterBackList->twin + buf * sizeof(Background));
         addPrim(ot, d);
     }
     a = monsterPacketAlloc(0x14);
-    *a = *(SPRT *)((u32)&D_801F1964->sprite + buf * sizeof(Background));
+    *a = *(SPRT *)((u32)&gMonsterBackList->sprite + buf * sizeof(Background));
     addPrim(ot, a);
     d = monsterPacketAlloc(0xC);
-    *d = D_801F1964[buf].mode;
+    *d = gMonsterBackList[buf].mode;
     addPrim(ot, d);
     {
-        s32 m = D_801F1800;
+        s32 m = gMonsterBuffer;
 
-        addPrim(ot, &D_801F1A54[m]);
-        addPrim(ot, &D_801F19F4[m]);
+        addPrim(ot, &gMonsterListOffsets[m]);
+        addPrim(ot, &gMonsterListAreas[m]);
     }
     while (IsIdleGPU(1) == -1);
     ContinueDraw(ot, ret);
@@ -722,23 +722,23 @@ void monsterMenuVblank(void) {
 
 /* When its files are there: make the monster. */
 void monsterModelArrived(void) {
-    if (filesWait(1) == 0 && D_801F1B60 != 0) {
+    if (filesWait(1) == 0 && gMonsterLoading != 0) {
         filesWait(0);
-        imagesLoad(D_801F1B94[D_801F1BC8], 1, D_801F1BC8 * 64 + 0x240, 0x100, 1, 0, D_801F1BC8 * 2 + 0xE8);
+        imagesLoad(gMonsterTextureFiles[gMonsterLoadSlot], 1, gMonsterLoadSlot * 64 + 0x240, 0x100, 1, 0, gMonsterLoadSlot * 2 + 0xE8);
         DrawSync(0);
-        memFree(D_801F1B94[D_801F1BC8]);
-        actorFileToPointers(D_801F1B84[D_801F1BC8]);
-        D_801F1B74[D_801F1BC8] = actorCreate(D_801F1B84[D_801F1BC8], 0);
-        actorClearFlags(D_801F1B74[D_801F1BC8], ACTOR_SHADOW);
-        actorSetTexture(D_801F1B74[D_801F1BC8], 1, 0, (s16)(D_801F1BC8 * 64 + 0x240), 0x100);
-        actorSetClut(D_801F1B74[D_801F1BC8], 0, (s16)(D_801F1BC8 * 2 + 0xE8));
-        actorMoveUvDown(D_801F1B74[D_801F1BC8]);
-        actorSetMotionSpeed(D_801F1B74[D_801F1BC8], 0x80);
-        actorStartMotion(D_801F1B74[D_801F1BC8], 1, 0);
-        actorUpdateMotion(D_801F1B74[D_801F1BC8]);
-        D_801F1B64[D_801F1BC8] = 1;
-        D_801F1B68[D_801F1BC8] = 1;
-        D_801F1B60 = 0;
+        memFree(gMonsterTextureFiles[gMonsterLoadSlot]);
+        actorFileToPointers(gMonsterModelFiles[gMonsterLoadSlot]);
+        gMonsterActors[gMonsterLoadSlot] = actorCreate(gMonsterModelFiles[gMonsterLoadSlot], 0);
+        actorClearFlags(gMonsterActors[gMonsterLoadSlot], ACTOR_SHADOW);
+        actorSetTexture(gMonsterActors[gMonsterLoadSlot], 1, 0, (s16)(gMonsterLoadSlot * 64 + 0x240), 0x100);
+        actorSetClut(gMonsterActors[gMonsterLoadSlot], 0, (s16)(gMonsterLoadSlot * 2 + 0xE8));
+        actorMoveUvDown(gMonsterActors[gMonsterLoadSlot]);
+        actorSetMotionSpeed(gMonsterActors[gMonsterLoadSlot], 0x80);
+        actorStartMotion(gMonsterActors[gMonsterLoadSlot], 1, 0);
+        actorUpdateMotion(gMonsterActors[gMonsterLoadSlot]);
+        gMonsterHasActor[gMonsterLoadSlot] = 1;
+        gMonsterModelReady[gMonsterLoadSlot] = 1;
+        gMonsterLoading = 0;
     }
 }
 
@@ -752,21 +752,21 @@ s32 monsterModelFits(s32 arg0) {
 void monsterModelLoad(void) {
     s32 n;
 
-    if (D_801F1B64[D_801F1BC8] != 0) {
+    if (gMonsterHasActor[gMonsterLoadSlot] != 0) {
         DrawSync(0);
-        actorFree(D_801F1B74[D_801F1BC8]);
+        actorFree(gMonsterActors[gMonsterLoadSlot]);
     }
     fileSetDirectory(0xE);
-    D_801F1834[D_801F1BC8] = (u8)D_801F1024[D_801F1BC4];
-    n = D_801F0C94[(u8)D_801F1024[D_801F1BC4]][0] * 3;
-    D_801F1BA4[0].file = n + 2;
-    D_801F1BA4[0].dst = D_801F1B94[D_801F1BC8] = memAlloc(fileSize(n + 2), 1, 2);
-    D_801F1BA4[1].file = n + 3;
-    D_801F1BA4[1].dst = D_801F1B84[D_801F1BC8];
-    D_801F1BA4[2].file = 0;
-    D_801F1BA4[2].dst = 0;
-    fileListLoad(D_801F1BA4, 0);
-    D_801F1B60 = 1;
+    gMonsterOfModel[gMonsterLoadSlot] = (u8)gMonsterList[gMonsterLoadPlace];
+    n = gMonsterFiles[(u8)gMonsterList[gMonsterLoadPlace]][0] * 3;
+    gMonsterLoads[0].file = n + 2;
+    gMonsterLoads[0].dst = gMonsterTextureFiles[gMonsterLoadSlot] = memAlloc(fileSize(n + 2), 1, 2);
+    gMonsterLoads[1].file = n + 3;
+    gMonsterLoads[1].dst = gMonsterModelFiles[gMonsterLoadSlot];
+    gMonsterLoads[2].file = 0;
+    gMonsterLoads[2].dst = 0;
+    fileListLoad(gMonsterLoads, 0);
+    gMonsterLoading = 1;
     fileSetDirectory(5);
 }
 
@@ -775,15 +775,15 @@ void monsterModelLoadChanged(void) {
     s32 i;
 
     monsterModelArrived();
-    if (filesWait(1) == 0 && D_801F1B60 != 1) {
+    if (filesWait(1) == 0 && gMonsterLoading != 1) {
         for (i = 0; i < 3; i++) {
-            s32 v = D_801F1824[i];
+            s32 v = gMonsterChosen[i];
 
-            if (v != D_801F182C[i] && v != 0xFF) {
+            if (v != gMonsterLoaded[i] && v != 0xFF) {
                 filesWait(0);
-                D_801F1B68[i] = 0;
-                D_801F1BC4 = D_801F182C[i] = v;
-                D_801F1BC8 = i;
+                gMonsterModelReady[i] = 0;
+                gMonsterLoadPlace = gMonsterLoaded[i] = v;
+                gMonsterLoadSlot = i;
                 monsterModelLoad();
                 break;
             }
@@ -799,14 +799,14 @@ void monsterModelsDraw(void) {
     SVECTOR s, a, b, c;
     s32 i, z;
 
-    D_801F1010 += 0x10;
-    RotMatrix_gte(&r, &D_801F1BD4);
+    gMonsterAngle += 0x10;
+    RotMatrix_gte(&r, &gMonsterMatrix);
     m.t[0] = m.t[1] = m.t[2] = 0;
     sc.vx = 0x1000;
     sc.vy = 0x1000;
     sc.vz = 0x1000;
     r.vx = 0x1000;
-    r.vy = ((rsin(D_801F1010) << 7) >> 12) + 0x1000;
+    r.vy = ((rsin(gMonsterAngle) << 7) >> 12) + 0x1000;
     r.vz = 0x1000;
     SetGeomOffset(0xA0, 0x70);
     a.vx = 0;
@@ -818,39 +818,39 @@ void monsterModelsDraw(void) {
     c.vx = 0;
     c.vy = 0x1000;
     c.vz = 0;
-    cameraLookAt(&D_801F1BD4, &b, &a, &c);
-    gActorCamera = &D_801F1BD4;
+    cameraLookAt(&gMonsterMatrix, &b, &a, &c);
+    gActorCamera = &gMonsterMatrix;
     SetGeomScreen(0x100);
-    SetRotMatrix(&D_801F1BD4);
-    SetTransMatrix(&D_801F1BD4);
+    SetRotMatrix(&gMonsterMatrix);
+    SetTransMatrix(&gMonsterMatrix);
     gFrames = 4;
     for (i = 0; i < 3; i++) {
-        if (D_801F1B68[i] == 1) {
+        if (gMonsterModelReady[i] == 1) {
             RotMatrix_gte(&r, &m);
-            sc.vx = D_801F0C94[0][(D_801F1834[i] * 2) | 1];
-            sc.vy = D_801F0C94[0][(D_801F1834[i] * 2) | 1];
-            sc.vz = D_801F0C94[0][(D_801F1834[i] * 2) | 1];
-            D_801F1004 = 0;
+            sc.vx = gMonsterFiles[0][(gMonsterOfModel[i] * 2) | 1];
+            sc.vy = gMonsterFiles[0][(gMonsterOfModel[i] * 2) | 1];
+            sc.vz = gMonsterFiles[0][(gMonsterOfModel[i] * 2) | 1];
+            gMonsterUnused1004 = 0;
             ScaleMatrix(&m, &sc);
             SetGeomOffset(i * 0x60 + 0x40, 0x70);
-            actorSetMotionSpeed(D_801F1B74[i], (z = gFrames, z << 5));
+            actorSetMotionSpeed(gMonsterActors[i], (z = gFrames, z << 5));
             s.vx = 0;
             s.vy = 0;
             s.vz = 0;
             t.vx = 0;
             t.vy = 0;
             t.vz = 0;
-            actorSetPos(D_801F1B74[i], &t);
-            actorSetRot(D_801F1B74[i], &s);
+            actorSetPos(gMonsterActors[i], &t);
+            actorSetRot(gMonsterActors[i], &s);
             gParentMatrix = &m;
-            scriptRun(D_801F1B74[i]);
-            actorUpdateMotion(D_801F1B74[i]);
-            actorBoneMatrices(D_801F1B74[i]);
-            actorWorldMatrices(D_801F1B74[i]);
+            scriptRun(gMonsterActors[i]);
+            actorUpdateMotion(gMonsterActors[i]);
+            actorBoneMatrices(gMonsterActors[i]);
+            actorWorldMatrices(gMonsterActors[i]);
             gte_SetRotMatrix(gActorCamera);
             gte_SetTransMatrix(gActorCamera);
-            actorSetDraw(D_801F1B74[i], actorDrawNormal);
-            actorDraw(D_801F1B74[i], &gDrawBuffer->ot[2]);
+            actorSetDraw(gMonsterActors[i], actorDrawNormal);
+            actorDraw(gMonsterActors[i], &gDrawBuffer->ot[2]);
         }
     }
     SetGeomOffset(0xA0, 0x78);
@@ -868,38 +868,38 @@ void monsterMenuRun(void) {
     SetDispMask(0);
     packetBuffersFree();
     packetBuffersMake(0x14000, 0);
-    D_801F1014 = 0;
-    D_801F1B5C = 0;
+    gMonsterUnused1014 = 0;
+    gMonsterPictureOn = 0;
     screenBuffersInit();
-    D_801F1B58 = 0;
-    D_801F1B60 = 0;
+    gMonsterLeave = 0;
+    gMonsterLoading = 0;
     x = gLayerScroll[0];
     y = gLayerScroll[1];
     gField.flags[0] |= 1;
     gField.flags[0] &= ~2;
     gLayerScroll[0] = 0;
     gLayerScroll[1] = 0;
-    D_801F1BF4 = gBufferIndex;
+    gMonsterBufferShown = gBufferIndex;
     for (i = 0; i < 3; i++) {
-        D_801F1834[i] = 0;
-        D_801F1B64[i] = 0;
-        D_801F1B68[i] = 0;
-        D_801F1B84[i] = memAlloc(0x12000, 0, 2);
+        gMonsterOfModel[i] = 0;
+        gMonsterHasActor[i] = 0;
+        gMonsterModelReady[i] = 0;
+        gMonsterModelFiles[i] = memAlloc(0x12000, 0, 2);
     }
     t = VSync(-1);
     monsterNamesMake();
     monsterMenuReset();
     DrawSync(0);
     VSync(0);
-    vblankCallAdd(D_801F1008);
+    vblankCallAdd(gMonsterVblankCall);
     gMonsterMenuRuns = 1;
     allocVertexBuffer(0x1000, 0);
     do {
         fieldFrameBegin();
         fieldResetCheck();
-        addPrim(&gDrawBuffer->ot[0xFFE], &D_801F18D4[gBufferIndex].twin);
-        addPrim(&gDrawBuffer->ot[0xFFF], &D_801F18D4[gBufferIndex].sprite);
-        addPrim(&gDrawBuffer->ot[0xFFF], &D_801F18D4[gBufferIndex].mode);
+        addPrim(&gDrawBuffer->ot[0xFFE], &gMonsterBackLeft[gBufferIndex].twin);
+        addPrim(&gDrawBuffer->ot[0xFFF], &gMonsterBackLeft[gBufferIndex].sprite);
+        addPrim(&gDrawBuffer->ot[0xFFF], &gMonsterBackLeft[gBufferIndex].mode);
         SetSpad(0x1F8003FC);
         monsterModelsDraw();
         bgDraw(gDrawBuffer->ot);
@@ -909,20 +909,20 @@ void monsterMenuRun(void) {
         }
         gPictureReady = 1;
         VSync(0);
-        D_801F1B5C = 1;
+        gMonsterPictureOn = 1;
         t = VSync(-1);
         ClearImage(&gDrawBuffer->draw.clip, 0, 0, 0);
         DrawOTag(&gDrawBuffer->ot[0xFFF]);
         DrawOTag(&gDrawBuffer->ot2[7]);
         monsterModelLoadChanged();
-    } while (D_801F1B58 != 1 || D_801F1B60 != 0 || D_801F1B68[0] != 1 || D_801F1B68[1] != 1 || D_801F1B68[2] != 1);
+    } while (gMonsterLeave != 1 || gMonsterLoading != 0 || gMonsterModelReady[0] != 1 || gMonsterModelReady[1] != 1 || gMonsterModelReady[2] != 1);
     gPictureReady = 1;
-    D_801F1B5C = 0;
+    gMonsterPictureOn = 0;
     DrawSync(0);
     VSync(0);
     freeVertexBuffer();
     gMonsterMenuRuns = 0;
-    vblankCallRemove(D_801F1008);
+    vblankCallRemove(gMonsterVblankCall);
     VSync(0);
     DrawSync(0);
     r.x = 0;
@@ -930,14 +930,14 @@ void monsterMenuRun(void) {
     r.w = 0x280;
     r.h = 0xE0;
     ClearImage(&r, 0, 0, 0);
-    memFree(D_801F17F4[0]);
-    memFree(D_801F17F4[1]);
+    memFree(gMonsterPackets[0]);
+    memFree(gMonsterPackets[1]);
     memFree(gNameList);
     for (i = 0; i < 3; i++) {
-        if (D_801F1B64[i] != 0) {
-            actorFree(D_801F1B74[i]);
+        if (gMonsterHasActor[i] != 0) {
+            actorFree(gMonsterActors[i]);
         }
-        memFree(D_801F1B84[i]);
+        memFree(gMonsterModelFiles[i]);
     }
     gLayerScroll[0] = x;
     D_8006B3E8 = 0;

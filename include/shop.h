@@ -20,106 +20,106 @@ typedef struct {
 } Trade;
 
 /* all three */
-extern volatile s32 D_801DFD04;   /* no drawing while textures are uploaded */
+extern volatile s32 gShopUploading;   /* no drawing while textures are uploaded */
 extern s32 gShopBrightness;            /* brightness, 0x80: full */
-extern s16 D_801DFE00;            /* red of the cursor */
-extern s16 D_801DFE02;            /* and its direction */
-extern s32 D_801DFE04;            /* line the needle points to */
-extern s32 D_801DFE08;            /* its angle */
-extern s32 D_801DFE0C;            /* steps done on the way to the next line */
-extern s32 D_801DFE14, D_801DFE18, D_801DFE1C;   /* the same for the second column */
-extern u8 D_801DFE24[];           /* Shift-JIS for each letter of the game */
+extern s16 gShopCursorRed;            /* red of the cursor */
+extern s16 gShopCursorRedStep;            /* and its direction */
+extern s32 gShopNeedleLine;            /* line the needle points to */
+extern s32 gShopNeedleAngle;            /* its angle */
+extern s32 gShopNeedleSteps;            /* steps done on the way to the next line */
+extern s32 gSmithNeedleLine, gSmithNeedleAngle, gSmithNeedleSteps;   /* the same for the second column */
+extern u8 gShopSjisCodes[];           /* Shift-JIS for each letter of the game */
 extern void *gShopWindowParts[8];       /* window parts: main, gree, whit, kuro, red, yell, blue, roll */
-extern s32 *D_801DFE80;           /* "gaij", extra letters */
-extern Model *D_801DFE88;         /* "deco" */
-extern Model *D_801DFE8C;         /* "hari", the needle */
-extern void *D_801DFE90;          /* "suji", digits */
+extern s32 *gShopExtraLetters;           /* "gaij", extra letters */
+extern Model *gShopOrnament;         /* "deco" */
+extern Model *gShopNeedle;         /* "hari", the needle */
+extern void *gShopDigits;          /* "suji", digits */
 
 /* the element shop */
-extern s32 D_801DFD08;            /* 0: buy, 1: sell */
-extern volatile s32 D_801DFD0C;   /* a new picture is ready */
-extern volatile s32 D_801DFD10;   /* field (odd or even) of the last picture */
-extern s32 D_801DFD14;            /* time it took to draw */
-extern s32 D_801DFD18;
-extern s32 D_801DFD1C;            /* page: 0: buy or sell?, 1: buy, 2: sell */
-extern s32 D_801DFD20, D_801DFD24;   /* place of the messages */
-extern s32 D_801DFD28;            /* line of the cursor */
-extern s32 D_801DFD2C;            /* character the cursor is on */
-extern s32 D_801DFD30;            /* it is on the button below them */
-extern s32 D_801DFD34;            /* how many to buy */
-extern s32 D_801DFD38;            /* how many to sell */
-extern s32 D_801DFD3C;            /* and those taken from characters */
-extern s32 D_801DFD40;            /* frames */
-extern DrawBuffer *D_801DFE98;    /* buffer being filled */
-extern s16 *D_801DFE9C;           /* what the shops sell, 0x20 elements each */
-extern s16 *D_801DFEA0;           /* this one */
-extern s32 D_801DFEA4;            /* step in the page */
-extern s32 D_801DFEA8;            /* names drawn so far, of 11, then a delay */
-extern s32 D_801DFEAC;            /* first line shown */
-extern s16 *D_801DFFB8;           /* the list, -1: empty */
-extern Element *D_801DFFBC;
-extern ElementUse *D_801DFFC0;
-extern s16 D_801DFFC4;            /* its length, at least 11 */
-extern s32 D_801DFFC8;            /* how many of the chosen element are left */
-extern s32 D_801DFFCC;            /* how many are in use */
-extern s32 D_801DFFD8[0x2C];      /* by each character */
-extern s32 D_801E0088, D_801E008C;
+extern s32 gShopSells;            /* 0: buy, 1: sell */
+extern volatile s32 gShopPictureReady;   /* a new picture is ready */
+extern volatile s32 gShopPictureField;   /* field (odd or even) of the last picture */
+extern s32 gShopDrawTime;            /* time it took to draw */
+extern s32 gShopDrawStart;
+extern s32 gShopPage;            /* page: 0: buy or sell?, 1: buy, 2: sell */
+extern s32 gShopMessageX, gShopMessageY;   /* place of the messages */
+extern s32 gShopLine;            /* line of the cursor */
+extern s32 gShopCharacter;            /* character the cursor is on */
+extern s32 gShopOnButton;            /* it is on the button below them */
+extern s32 gShopBuyCount;            /* how many to buy */
+extern s32 gShopSellCount;            /* how many to sell */
+extern s32 gShopSellFromGrids;            /* and those taken from characters */
+extern s32 gShopSellFrames;            /* frames */
+extern DrawBuffer *gShopBuffer;    /* buffer being filled */
+extern s16 *gShopTables;           /* what the shops sell, 0x20 elements each */
+extern s16 *gShopTable;           /* this one */
+extern s32 gShopStep;            /* step in the page */
+extern s32 gShopNamesDrawn;            /* names drawn so far, of 11, then a delay */
+extern s32 gShopListTop;            /* first line shown */
+extern s16 *gShopList;           /* the list, -1: empty */
+extern Element *gShopElements;
+extern ElementUse *gShopElementUses;
+extern s16 gShopListLength;            /* its length, at least 11 */
+extern s32 gShopFreeCount;            /* how many of the chosen element are left */
+extern s32 gShopUsedCount;            /* how many are in use */
+extern s32 gShopUsedBy[0x2C];      /* by each character */
+extern s32 gShopListHidden, gShopUnused008C;
 
 /* the trader */
-extern s32 D_801DFD44;            /* line of the needle, always 0 */
-extern volatile s32 D_801DFD48, D_801DFD4C;   /* as D_801DFD0C ... */
-extern s32 D_801DFD50, D_801DFD54;
-extern s32 D_801DFD58[6];         /* a color for each kind of element */
-extern s32 D_801DFD70;            /* page: 0: start, 1: choose an item, 2: give elements */
-extern s32 D_801DFD74, D_801DFD78;   /* place of the messages */
-extern s32 D_801DFD7C;            /* item chosen */
-extern s32 D_801DFD80;            /* line of the cursor */
-extern s32 D_801DFD98;            /* frames */
-extern DrawBuffer *D_801E0098;
-extern void *D_801E009C;          /* texts about the items */
-extern Trade *D_801E00A0;         /* all traders, 0x10 items each */
-extern Trade *D_801E00A4;         /* this one */
-extern s32 D_801E00A8;            /* 1: sure? */
-extern s32 D_801E00AC;            /* names drawn so far */
-extern s32 D_801E00B0;            /* first line shown */
-extern s32 D_801E01B8;            /* 0: yes, 1: no */
-extern u8 *D_801E01BC;            /* how many of each element are given */
-extern s16 *D_801E01C0;           /* list of elements */
-extern s16 *D_801E01C4;           /* list of items */
-extern Element *D_801E01C8;
-extern ElementUse *D_801E01CC;
-extern s16 D_801E01D0;            /* length of the list */
-extern s32 D_801E01D8;            /* sum of D_801E01E8 */
-extern s32 D_801E01E8[0x2C];
+extern s32 gTraderNeedleLine;            /* line of the needle, always 0 */
+extern volatile s32 gTraderPictureReady, gTraderPictureField;   /* as gShopPictureReady ... */
+extern s32 gTraderDrawTime, gTraderDrawStart;
+extern s32 gTraderColors[6];         /* a color for each kind of element */
+extern s32 gTraderPage;            /* page: 0: start, 1: choose an item, 2: give elements */
+extern s32 gTraderMessageX, gTraderMessageY;   /* place of the messages */
+extern s32 gTraderItem;            /* item chosen */
+extern s32 gTraderLine;            /* line of the cursor */
+extern s32 gTraderFrames;            /* frames */
+extern DrawBuffer *gTraderBuffer;
+extern void *gTraderTexts;          /* texts about the items */
+extern Trade *gTraderTables;         /* all traders, 0x10 items each */
+extern Trade *gTraderTable;         /* this one */
+extern s32 gTraderAsksSure;            /* 1: sure? */
+extern s32 gTraderNamesDrawn;            /* names drawn so far */
+extern s32 gTraderListTop;            /* first line shown */
+extern s32 gTraderAnswerNo;            /* 0: yes, 1: no */
+extern u8 *gTraderGiven;            /* how many of each element are given */
+extern s16 *gTraderElementList;           /* list of elements */
+extern s16 *gTraderItemList;           /* list of items */
+extern Element *gTraderElements;
+extern ElementUse *gTraderElementUses;
+extern s16 gTraderListLength;            /* length of the list */
+extern s32 gTraderUsedCount;            /* sum of gTraderUsedBy */
+extern s32 gTraderUsedBy[0x2C];
 
 /* the smith */
-extern s32 D_801DFD9C;            /* 0: forge, 1: take apart, 2: sell */
-extern volatile s32 D_801DFDA0, D_801DFDA4;   /* as D_801DFD0C ... */
-extern s32 D_801DFDA8, D_801DFDAC;
-extern s32 D_801DFDC8;            /* page: 0: start, 1-3: choose a kind, 0x10: forge, 0x20: take apart, 0x30: sell */
-extern s32 D_801DFDCC;            /* 0: weapons, 1: armor, 2: accessories */
-extern s32 D_801DFDD0, D_801DFDD4;   /* place of the messages */
-extern s32 D_801DFDD8;            /* line of the cursor */
-extern s32 D_801DFDEC;            /* how many to sell */
-extern s32 D_801DFDF4;            /* frames left for a message */
-extern s32 D_801DFDF8;            /* materials beyond 99 were sold */
-extern DrawBuffer *D_801E0298;
-extern void *D_801E029C;          /* texts about the items */
-extern Resource *D_801E02A0;      /* a file with "face" */
-extern void *D_801E02A4;          /* "face", small portraits */
-extern Equipment *D_801E02A8;
-extern s16 *D_801E02AC;           /* what the smiths can make, 0x40 items each */
-extern s16 *D_801E02B0;           /* this one */
-extern u8 *D_801E02B4;            /* materials for each item, 0x20 numbers each */
-extern Item *D_801E02B8;
-extern s32 D_801E02C8[0x20];      /* materials the player has */
-extern s32 D_801E0348;            /* step in the page */
-extern s32 D_801E034C;            /* names drawn so far */
-extern s32 D_801E0350;            /* first line shown */
-extern s32 D_801E0458;            /* 0: yes, 1: no */
-extern s16 *D_801E045C;           /* the list, -1: empty */
-extern s16 D_801E0460;            /* its length, at least 11 */
-extern s32 D_801E0538[], D_801E0548[];   /* offset of each portrait */
+extern s32 gSmithJob;            /* 0: forge, 1: take apart, 2: sell */
+extern volatile s32 gSmithPictureReady, gSmithPictureField;   /* as gShopPictureReady ... */
+extern s32 gSmithDrawTime, gSmithDrawStart;
+extern s32 gSmithPage;            /* page: 0: start, 1-3: choose a kind, 0x10: forge, 0x20: take apart, 0x30: sell */
+extern s32 gSmithKind;            /* 0: weapons, 1: armor, 2: accessories */
+extern s32 gSmithMessageX, gSmithMessageY;   /* place of the messages */
+extern s32 gSmithLine;            /* line of the cursor */
+extern s32 gSmithSellCount;            /* how many to sell */
+extern s32 gSmithMessageFrames;            /* frames left for a message */
+extern s32 gSmithSoldRest;            /* materials beyond 99 were sold */
+extern DrawBuffer *gSmithBuffer;
+extern void *gSmithTexts;          /* texts about the items */
+extern Resource *gSmithFaceFile;      /* a file with "face" */
+extern void *gSmithFaces;          /* "face", small portraits */
+extern Equipment *gSmithEquipment;
+extern s16 *gSmithTables;           /* what the smiths can make, 0x40 items each */
+extern s16 *gSmithTable;           /* this one */
+extern u8 *gSmithRecipes;            /* materials for each item, 0x20 numbers each */
+extern Item *gSmithItems;
+extern s32 gSmithMaterials[0x20];      /* materials the player has */
+extern s32 gSmithStep;            /* step in the page */
+extern s32 gSmithNamesDrawn;            /* names drawn so far */
+extern s32 gSmithListTop;            /* first line shown */
+extern s32 gSmithAnswerNo;            /* 0: yes, 1: no */
+extern s16 *gSmithList;           /* the list, -1: empty */
+extern s16 gSmithListLength;            /* its length, at least 11 */
+extern s32 gShopPortraitX[], gShopPortraitY[];   /* offset of each portrait */
 
 /* functions */
 void shopMain(s32 mode);

@@ -3,34 +3,34 @@
 /* The screen for entering a name. Letters are kept as the game's own codes (0x32: A, 0x4C: a,
  * 0x28: 0, 0x20: space) and drawn with the Shift-JIS font of the BIOS. */
 
-extern s32 D_801D61AC;            /* button: 0: back, 1: done, 2: the old name */
-extern volatile s32 D_801D61B0;   /* no drawing while textures are uploaded */
-extern u8 D_801D61B4[];           /* game code of each ASCII letter, from 0x20 */
-extern volatile s32 D_801D6208;   /* a new picture is ready */
-extern volatile s32 D_801D620C;   /* field (odd or even) of the last picture */
-extern s32 D_801D6210;            /* time it took to draw */
-extern s32 D_801D6214;
-extern s32 D_801D621C;            /* 0: choosing a letter, 1: a button */
-extern s32 D_801D6220;            /* cursor column */
-extern s32 D_801D6224;            /* cursor row */
-extern s32 D_801D6228;            /* length of a name */
-extern s32 D_801D622C;            /* place in the name */
-extern s32 D_801D6230;            /* letters to draw */
-extern u8 D_801D6238[];           /* Shift-JIS code of each letter, two bytes */
-extern s32 D_801D63B4;            /* brightness, 128: full */
-extern s16 D_801D63B8;            /* red of the arrow */
-extern s16 D_801D63BA;            /* and its direction */
-extern s32 D_801D63BC;            /* button the needle points to */
-extern s32 D_801D63C0;            /* its angle */
-extern s32 D_801D63C4;            /* its step */
-extern DrawBuffer *D_801D63D4;    /* buffer being filled */
-extern s32 D_801D63E0[];          /* the name, a letter in each */
-extern u8 D_801D6400[];           /* the name as text */
-extern Model *D_801D6410;         /* "deco" */
-extern Model *D_801D6414;         /* "hari", the needle */
-extern void *D_801D6418;          /* "main", the textures */
-extern s32 D_801D6478[];          /* place of each portrait */
-extern s32 D_801D6488[];
+extern s32 gNameButton;            /* button: 0: back, 1: done, 2: the old name */
+extern volatile s32 gNameUploading;   /* no drawing while textures are uploaded */
+extern u8 gNameAsciiCodes[];           /* game code of each ASCII letter, from 0x20 */
+extern volatile s32 gNamePictureReady;   /* a new picture is ready */
+extern volatile s32 gNamePictureField;   /* field (odd or even) of the last picture */
+extern s32 gNameDrawTime;            /* time it took to draw */
+extern s32 gNameDrawStart;
+extern s32 gNameOnButtons;            /* 0: choosing a letter, 1: a button */
+extern s32 gNameColumn;            /* cursor column */
+extern s32 gNameRow;            /* cursor row */
+extern s32 gNameLength;            /* length of a name */
+extern s32 gNamePlace;            /* place in the name */
+extern s32 gNameLetterCount;            /* letters to draw */
+extern u8 gNameSjisCodes[];           /* Shift-JIS code of each letter, two bytes */
+extern s32 gNameBrightness;            /* brightness, 128: full */
+extern s16 gNameCursorRed;            /* red of the arrow */
+extern s16 gNameCursorRedStep;            /* and its direction */
+extern s32 gNameNeedleButton;            /* button the needle points to */
+extern s32 gNameNeedleAngle;            /* its angle */
+extern s32 gNameNeedleSteps;            /* its step */
+extern DrawBuffer *gNameBuffer;    /* buffer being filled */
+extern s32 gNameLetters[];          /* the name, a letter in each */
+extern u8 gNameText[];           /* the name as text */
+extern Model *gNameOrnament;         /* "deco" */
+extern Model *gNameNeedle;         /* "hari", the needle */
+extern void *gNameTextures;          /* "main", the textures */
+extern s32 gNamePortraitX[];          /* place of each portrait */
+extern s32 gNamePortraitY[];
 
 void nameShowPicture(void);
 void nameDrawDone(void);
@@ -61,7 +61,7 @@ s32 func_801D6328(s32, s32, s32, s32, s32);   /* not in this program: that is wh
 /* ASCII to game text. */
 void nameFromAscii(u8 *dst, u8 *src) {
     while (*src != 0) {
-        *dst++ = D_801D61B4[*src++ - 0x20];
+        *dst++ = gNameAsciiCodes[*src++ - 0x20];
     }
     *dst = 0;
 }
@@ -119,18 +119,18 @@ void nameEntry(s32 a) {
     nameLoadPortrait(a);
     p = 0;
     while ((p = resourceFindNext(p, 0xE, 0x6F636564 /* deco */)) != 0) {
-        D_801D6410 = resourceData(p);
+        gNameOrnament = resourceData(p);
     }
     while ((p = resourceFindNext(p, 0xE, 0x69726168 /* hari */)) != 0) {
-        D_801D6414 = resourceData(p);
+        gNameNeedle = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6E69616D /* main */)) != 0) {
-        D_801D6418 = resourceData(p);
+        gNameTextures = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6F667375 /* usfo */)) != 0) {
         gMenuFont = resourceData(p);
     }
-    D_801D61B0 = 1;
+    gNameUploading = 1;
     nameUploadText("\x82\x60\x82\x61\x82\x62\x82\x63\x82\x64", 0x2D);
     nameUploadText("\x82\x6A\x82\x6B\x82\x6C\x82\x6D\x82\x6E", 0x2E);
     nameUploadText("\x82\x74\x82\x75\x82\x76\x82\x77\x82\x78", 0x2F);
@@ -152,7 +152,7 @@ void nameEntry(s32 a) {
     nameUploadText("\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", 0x3F);
     nameUploadText("\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", 0x40);
     DrawSync(0);
-    D_801D61B0 = 0;
+    gNameUploading = 0;
     nameGet(a);
     nameMakeText();
     nameLoop(a);
@@ -164,33 +164,33 @@ void nameEntry(s32 a) {
 void nameShowPicture(void) {
     s32 field;
 
-    if (D_801D61B0 != 0 || DrawSync(1) != 0) {
-        D_801D6208 = 0;
+    if (gNameUploading != 0 || DrawSync(1) != 0) {
+        gNamePictureReady = 0;
         return;
     }
     do {
         field = GetODE();
-    } while (D_801D620C == field);
-    D_801D620C = field;
-    PutDispEnv(&D_801D63D4->disp);
-    PutDrawEnv(&D_801D63D4->draw);
-    if (D_801D6208 != 0) {
-        DrawOTag(&D_801D63D4->ot[0xFF]);
-        D_801D6214 = VSync(1);
-        D_801D6208 = 0;
+    } while (gNamePictureField == field);
+    gNamePictureField = field;
+    PutDispEnv(&gNameBuffer->disp);
+    PutDrawEnv(&gNameBuffer->draw);
+    if (gNamePictureReady != 0) {
+        DrawOTag(&gNameBuffer->ot[0xFF]);
+        gNameDrawStart = VSync(1);
+        gNamePictureReady = 0;
         return;
     }
-    if (D_801D63D4 == gDrawBuffers) {
+    if (gNameBuffer == gDrawBuffers) {
         DrawOTag(&gDrawBuffers[1].ot[0xFF]);
     } else {
         DrawOTag(&gDrawBuffers[0].ot[0xFF]);
     }
-    D_801D6214 = VSync(1);
+    gNameDrawStart = VSync(1);
 }
 
 /* Drawing is done: measure the time it took. */
 void nameDrawDone(void) {
-    D_801D6210 = VSync(1) - D_801D6214;
+    gNameDrawTime = VSync(1) - gNameDrawStart;
 }
 
 /* The main loop, until the name is accepted. */
@@ -204,28 +204,28 @@ void nameLoop(s32 a0) {
     n = 0;
     m = 0;
     cb[0] = (s32)nameShowPicture;
-    D_801D61AC = 0;
+    gNameButton = 0;
     nameLoadPalette();
     ClearOTagR(gDrawBuffers[0].ot, 0x1008);
     ClearOTagR(gDrawBuffers[1].ot, 0x1008);
-    D_801D63D4 = gDrawBuffers;
+    gNameBuffer = gDrawBuffers;
     DrawSync(0);
-    D_801D61B0 = 0;
+    gNameUploading = 0;
     old = DrawSyncCallback(nameDrawDone);
     VSync(0);
-    D_801D620C = GetODE() == 0;
+    gNamePictureField = GetODE() == 0;
     vblankCallAdd(cb);
     while (1) {
         if (n >= 3) {
             SetDispMask(1);
         }
         i = n & 1;
-        D_801D63D4 = &gDrawBuffers[i];
-        ClearOTagR(D_801D63D4->ot, 0x100);
+        gNameBuffer = &gDrawBuffers[i];
+        ClearOTagR(gNameBuffer->ot, 0x100);
         packetBufferUse(i);
-        gOt = D_801D63D4->ot;
-        D_8007EDFC = D_801D63D4->ot;
-        dbgSetOt(&D_801D63D4->ot[2]);
+        gOt = gNameBuffer->ot;
+        D_8007EDFC = gNameBuffer->ot;
+        dbgSetOt(&gNameBuffer->ot[2]);
         cameraUse(e);
         frameUpdate();
         nameDrawBackground(gOt + 0xFF);
@@ -236,10 +236,10 @@ void nameLoop(s32 a0) {
         if (nameFrame(a0) != 0) {
             break;
         }
-        dbgPadDraw(gDrawBuffers[0].draw.clip.x, gDrawBuffers[0].draw.clip.y, D_801D6418);
+        dbgPadDraw(gDrawBuffers[0].draw.clip.x, gDrawBuffers[0].draw.clip.y, gNameTextures);
         dbgTextReset();
-        D_801D6208 = 1;
-        while (D_801D6208 != 0) {
+        gNamePictureReady = 1;
+        while (gNamePictureReady != 0) {
         }
         VSync(1);
         n++;
@@ -260,23 +260,23 @@ s32 nameGet(s32 a) {
     s32 unused[6]; /* FAKE: unused stack slot */
 
     for (i = 0; i < 14; i++) {
-        D_801D6400[i] = gSave.names[a].b[i];
+        gNameText[i] = gSave.names[a].b[i];
     }
     for (i = 0; i < 6; i++) {
-        D_801D63E0[i] = 0;
+        gNameLetters[i] = 0;
     }
     n = 0;
     p = gSave.names[a].b;
     while (*p != 0) {
         if (*p < 0xF8) {
-            D_801D63E0[n++] = *p++;
+            gNameLetters[n++] = *p++;
         } else {
             v = *p++ << 8;
-            D_801D63E0[n++] = v | *p++;
+            gNameLetters[n++] = v | *p++;
         }
     }
     for (; n < 6; n++) {
-        D_801D63E0[n] = 0x20;
+        gNameLetters[n] = 0x20;
     }
 }
 
@@ -288,11 +288,11 @@ s32 nameStore(s32 a) {
     s32 i;
     s32 same = 1;
 
-    if (D_801D6400[0] == 0) {
+    if (gNameText[0] == 0) {
         return 1;
     }
     for (i = 0; i < 5; i++) {
-        if (D_801D6400[i] != n1[i]) {
+        if (gNameText[i] != n1[i]) {
             same = 0;
             break;
         }
@@ -302,7 +302,7 @@ s32 nameStore(s32 a) {
     }
     same = 1;
     for (i = 0; i < 6; i++) {
-        if (D_801D6400[i] != n2[i]) {
+        if (gNameText[i] != n2[i]) {
             same = 0;
             break;
         }
@@ -311,7 +311,7 @@ s32 nameStore(s32 a) {
         return 1;
     }
     for (i = 0; i < 0xE; i++) {
-        gSave.names[a].b[i] = D_801D6400[i];
+        gSave.names[a].b[i] = gNameText[i];
     }
     return 0;
 }
@@ -320,11 +320,11 @@ s32 nameStore(s32 a) {
 void nameCutSpaces(void) {
     s32 i;
     for (i = 5; i >= 0; i--) {
-        if (D_801D63E0[i] != 0) {
-            if (D_801D63E0[i] != 0x20) {
+        if (gNameLetters[i] != 0) {
+            if (gNameLetters[i] != 0x20) {
                 break;
             }
-            D_801D63E0[i] = 0;
+            gNameLetters[i] = 0;
         }
     }
 }
@@ -333,22 +333,22 @@ void nameCutSpaces(void) {
 void nameMakeText(void) {
     u8 buf[0x18];
     s32 i;
-    u8 *p = D_801D6400;
+    u8 *p = gNameText;
 
     for (i = 0; i < 6; i++) {
-        if (D_801D63E0[i] < 0xF800) {
-            *p++ = D_801D63E0[i];
+        if (gNameLetters[i] < 0xF800) {
+            *p++ = gNameLetters[i];
         } else {
-            *p++ = (u32)D_801D63E0[i] >> 8;
-            *p++ = D_801D63E0[i];
+            *p++ = (u32)gNameLetters[i] >> 8;
+            *p++ = gNameLetters[i];
         }
     }
     *p = 0;
-    nameToSjis(buf, D_801D6400);
-    D_801D61B0 = 1;
-    D_801D6230 = nameUploadText(buf, 0);
+    nameToSjis(buf, gNameText);
+    gNameUploading = 1;
+    gNameLetterCount = nameUploadText(buf, 0);
     DrawSync(0);
-    D_801D61B0 = 0;
+    gNameUploading = 0;
 }
 
 /* The lines below the letters of the name, that of letter n in another color. */
@@ -356,7 +356,7 @@ void nameDrawLines(s32 x, s32 y, s32 n, u32 *ot) {
     s32 i, j;
 
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < D_801D6228; j++) {
+        for (j = 0; j < gNameLength; j++) {
             LINE_F2 *p = (LINE_F2 *)gPacket;
 
             gPacket = (u8 *)(p + 1);
@@ -385,10 +385,10 @@ void nameClear(void) {
     s32 i;
 
     for (i = 5; i >= 0; i--) {
-        D_801D63E0[i] = 0;
+        gNameLetters[i] = 0;
     }
-    D_801D622C = 0;
-    D_801D6230 = 0;
+    gNamePlace = 0;
+    gNameLetterCount = 0;
 }
 
 /* Buttons and drawing for one picture; returns 1 when the name is accepted. */
@@ -398,21 +398,21 @@ s32 nameFrame(s32 a) {
     s32 x0 = 0x96, y0 = 0x32;
     s32 i, j, n;
 
-    if (D_801D621C == 1) {
+    if (gNameOnButtons == 1) {
         if (D_8007E9EE & 0x1000) {
-            if (--D_801D61AC < 0) {
-                D_801D61AC = 2;
+            if (--gNameButton < 0) {
+                gNameButton = 2;
             }
             nameSound(1);
         }
         if (D_8007E9EE & 0x4000) {
-            if (++D_801D61AC >= 3) {
-                D_801D61AC = 0;
+            if (++gNameButton >= 3) {
+                gNameButton = 0;
             }
             nameSound(1);
         }
         if (D_8007E9EA & 0x20) {
-            if (D_801D61AC == 1) {
+            if (gNameButton == 1) {
                 nameCutSpaces();
                 nameMakeText();
                 if (nameStore(a) == 0) {
@@ -420,105 +420,105 @@ s32 nameFrame(s32 a) {
                     return 1;
                 }
                 nameSound(0x18);
-                if (D_801D63E0[0] == 0) {
+                if (gNameLetters[0] == 0) {
                     s32 k;
 
-                    for (k = 0; k < D_801D6228; k++) {
-                        D_801D63E0[k] = 0x20;
+                    for (k = 0; k < gNameLength; k++) {
+                        gNameLetters[k] = 0x20;
                     }
                 }
-            } else if (D_801D61AC == 2) {
+            } else if (gNameButton == 2) {
                 nameGet(a);
                 nameMakeText();
             } else {
-                D_801D621C = 0;
+                gNameOnButtons = 0;
             }
         }
     } else {
         if (D_8007E9EE & 0x1000) {
-            if (--D_801D6224 < 0) {
-                D_801D621C = 1;
-                D_801D6224 = 0;
+            if (--gNameRow < 0) {
+                gNameOnButtons = 1;
+                gNameRow = 0;
             }
             nameSound(1);
         }
         if (D_8007E9EE & 0x4000) {
-            if (++D_801D6224 >= 10) {
-                D_801D621C = 1;
-                D_801D6224 = 9;
+            if (++gNameRow >= 10) {
+                gNameOnButtons = 1;
+                gNameRow = 9;
             }
             nameSound(1);
         }
         if (D_8007E9EE & 0x8000) {
-            if (--D_801D6220 < 0) {
-                D_801D621C = 1;
-                D_801D6220 = 0;
+            if (--gNameColumn < 0) {
+                gNameOnButtons = 1;
+                gNameColumn = 0;
             }
             nameSound(1);
         }
         if (D_8007E9EE & 0x2000) {
-            if (++D_801D6220 >= 10) {
-                D_801D621C = 1;
-                D_801D6220 = 9;
+            if (++gNameColumn >= 10) {
+                gNameOnButtons = 1;
+                gNameColumn = 9;
             }
             nameSound(1);
         }
-        nameDrawPart(D_801D6220 % 5 * 0x20 + x0 + D_801D6220 / 5 * 0xA0, D_801D6224 * 0x18 + y0, D_801D6418, 0x78, gOt + 5, 0, 0x808080);
+        nameDrawPart(gNameColumn % 5 * 0x20 + x0 + gNameColumn / 5 * 0xA0, gNameRow * 0x18 + y0, gNameTextures, 0x78, gOt + 5, 0, 0x808080);
         if (D_8007E9EA & 0x20) {
             nameSound(1);
-            if (D_801D6224 < 3) {
-                n = D_801D6224 * 10 + D_801D6220;
+            if (gNameRow < 3) {
+                n = gNameRow * 10 + gNameColumn;
                 if (n < 0x1A) {
-                    D_801D63E0[D_801D622C] = n + 0x32;
+                    gNameLetters[gNamePlace] = n + 0x32;
                 } else {
-                    D_801D63E0[D_801D622C] = 0x20;
+                    gNameLetters[gNamePlace] = 0x20;
                 }
-            } else if (D_801D6224 < 6) {
-                n = (D_801D6224 - 3) * 10 + D_801D6220;
+            } else if (gNameRow < 6) {
+                n = (gNameRow - 3) * 10 + gNameColumn;
                 if (n < 0x1A) {
-                    D_801D63E0[D_801D622C] = n + 0x4C;
+                    gNameLetters[gNamePlace] = n + 0x4C;
                 } else {
-                    D_801D63E0[D_801D622C] = 0x20;
+                    gNameLetters[gNamePlace] = 0x20;
                 }
-            } else if (D_801D6224 == 6) {
-                D_801D63E0[D_801D622C] = D_801D6220 + 0x28;
+            } else if (gNameRow == 6) {
+                gNameLetters[gNamePlace] = gNameColumn + 0x28;
             } else {
-                D_801D63E0[D_801D622C] = 0x20;
+                gNameLetters[gNamePlace] = 0x20;
             }
-            if (D_801D622C < D_801D6228 - 1) {
-                D_801D622C++;
+            if (gNamePlace < gNameLength - 1) {
+                gNamePlace++;
             }
             nameMakeText();
         }
     }
     if (D_8007E9EA & 4) {
-        if (--D_801D622C < 0) {
-            D_801D622C = 0;
+        if (--gNamePlace < 0) {
+            gNamePlace = 0;
         }
         nameSound(1);
     }
     if (D_8007E9EA & 8) {
-        if (++D_801D622C >= D_801D6228) {
-            D_801D622C = D_801D6228 - 1;
+        if (++gNamePlace >= gNameLength) {
+            gNamePlace = gNameLength - 1;
         }
         nameSound(1);
     }
-    if ((gControllers & 0x400020) == 0x400000 && D_801D61AC <= 0) {
-        D_801D63E0[D_801D622C] = 0x20;
-        if (--D_801D622C < 0) {
-            D_801D622C = 0;
+    if ((gControllers & 0x400020) == 0x400000 && gNameButton <= 0) {
+        gNameLetters[gNamePlace] = 0x20;
+        if (--gNamePlace < 0) {
+            gNamePlace = 0;
         }
         nameMakeText();
         nameSound(1);
     }
     nameDrawPortrait(2, 0x10, 0, gOt + 10, 0x404040);
-    nameDrawPart(0x82, 0x20, D_801D6418, 0x79, gOt + 5, 0, 0x808080);
-    nameDrawPart(x1, y1, D_801D6418, 0x76, gOt + 5, 0, 0x808080);
-    nameDrawPart(x, y, D_801D6418, 0x77, gOt + 5, 0, 0x808080);
+    nameDrawPart(0x82, 0x20, gNameTextures, 0x79, gOt + 5, 0, 0x808080);
+    nameDrawPart(x1, y1, gNameTextures, 0x76, gOt + 5, 0, 0x808080);
+    nameDrawPart(x, y, gNameTextures, 0x77, gOt + 5, 0, 0x808080);
     nameDrawText("Please select a name...", x + 0xC, y + 0x10, 0x808080);
-    nameDrawTilesSel(x1 + 0xC, y1 + 0x10, D_801D6230, D_801D622C, 0);
-    nameDrawLines(x1 + 0xC, y1 + 0x10, D_801D622C, gOt + 5);
-    nameDrawButtons(D_801D61AC, gOt + 4, 1);
+    nameDrawTilesSel(x1 + 0xC, y1 + 0x10, gNameLetterCount, gNamePlace, 0);
+    nameDrawLines(x1 + 0xC, y1 + 0x10, gNamePlace, gOt + 5);
+    nameDrawButtons(gNameButton, gOt + 4, 1);
     for (i = 0; i < 10; i++) {
         s32 k;
 
@@ -526,7 +526,7 @@ s32 nameFrame(s32 a) {
         for (j = 0; j < 5; j++) {
             s32 c = 0x808080;
 
-            if (j == D_801D6220 && i == D_801D6224 && D_801D621C == 0) {
+            if (j == gNameColumn && i == gNameRow && gNameOnButtons == 0) {
                 c = 0x4E77;
             }
             nameDrawTile(j * 0x20 + x0, i * 0x18 + y0, j, k, c);
@@ -535,7 +535,7 @@ s32 nameFrame(s32 a) {
         for (j = 0; j < 5; j++) {
             s32 c = 0x808080;
 
-            if (j == D_801D6220 - 5 && i == D_801D6224 && D_801D621C == 0) {
+            if (j == gNameColumn - 5 && i == gNameRow && gNameOnButtons == 0) {
                 c = 0x4E77;
             }
             nameDrawTile(j * 0x20 + x0 + 0xA0, i * 0x18 + y0, j, k, c);
@@ -620,10 +620,10 @@ s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col) {
     s32 h = 0;
     s32 g, t;
 
-    *(u8 *)&col = *(u8 *)&col * D_801D63B4 / 128;
+    *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
     c = (u8 *)&col;
-    c[1] = c[1] * D_801D63B4 / 128;
-    c[2] = c[2] * D_801D63B4 / 128;
+    c[1] = c[1] * gNameBrightness / 128;
+    c[2] = c[2] * gNameBrightness / 128;
     while (*s != 0) {
         if (*s == 9) {
             s++;
@@ -890,10 +890,10 @@ void nameDrawTiles(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     u32 page;
     s32 w = 16, h = 16;
 
-    *(u8 *)&col = *(u8 *)&col * D_801D63B4 / 128;
+    *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
     c = (u8 *)&col;
-    c[1] = c[1] * D_801D63B4 / 128;
-    c[2] = c[2] * D_801D63B4 / 128;
+    c[1] = c[1] * gNameBrightness / 128;
+    c[2] = c[2] * gNameBrightness / 128;
     tu = (tile >> 4) << 7;
     tile &= 0xF;
     page = (tu >> 8) << 6;
@@ -936,9 +936,9 @@ void nameDrawTilesSel(s32 x, s32 y, s32 n, s32 sel, s32 tile) {
         if (i == sel) {
             col = 0x4E77;
         }
-        *(u8 *)&col = *(u8 *)&col * D_801D63B4 / 128;
-        *((u8 *)&col + 1) = *((u8 *)&col + 1) * D_801D63B4 / 128;
-        *((u8 *)&col + 2) = *((u8 *)&col + 2) * D_801D63B4 / 128;
+        *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
+        *((u8 *)&col + 1) = *((u8 *)&col + 1) * gNameBrightness / 128;
+        *((u8 *)&col + 2) = *((u8 *)&col + 2) * gNameBrightness / 128;
         p = (SPRT_16 *)gPacket;
         gPacket = (u8 *)(p + 1);
         setSprt16(p);
@@ -965,10 +965,10 @@ void nameDrawTile(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     s32 tu;
     u32 page;
 
-    *(u8 *)&col = *(u8 *)&col * D_801D63B4 / 128;
+    *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
     c = (u8 *)&col;
-    c[1] = c[1] * D_801D63B4 / 128;
-    c[2] = c[2] * D_801D63B4 / 128;
+    c[1] = c[1] * gNameBrightness / 128;
+    c[2] = c[2] * gNameBrightness / 128;
     tu = (tile >> 4) << 7;
     tile &= 0xF;
     page = (tu >> 8) << 6;
@@ -1003,8 +1003,8 @@ void nameTextToSjis(u8 *dst, u8 *src) {
             c -= 0x20;
             k = c * 2;
             if (k < 0xDA2) {
-                *dst++ = D_801D6238[k];
-                *dst = D_801D6238[k + 1];
+                *dst++ = gNameSjisCodes[k];
+                *dst = gNameSjisCodes[k + 1];
             } else {
                 *dst++ = 0x81;
                 *dst = 0x40;
@@ -1024,16 +1024,16 @@ void nameDrawDigits(s32 x, s32 y, u8 *s, u32 *ot) {
     s32 col;
 
     col = 0x808080;
-    ((u8 *)&col)[0] = ((u8 *)&col)[0] * D_801D63B4 / 128;
-    ((u8 *)&col)[1] = ((u8 *)&col)[1] * D_801D63B4 / 128;
-    ((u8 *)&col)[2] = ((u8 *)&col)[2] * D_801D63B4 / 128;
+    ((u8 *)&col)[0] = ((u8 *)&col)[0] * gNameBrightness / 128;
+    ((u8 *)&col)[1] = ((u8 *)&col)[1] * gNameBrightness / 128;
+    ((u8 *)&col)[2] = ((u8 *)&col)[2] * gNameBrightness / 128;
     while (*s != 0) {
         if (*s >= '0' && *s <= '9') {
             n = 0;
             if (*s != '0') {
                 n = *s - '0';
             }
-            shapeDraw(x, y, D_801D6418, n + 9, ot, 0, col);
+            shapeDraw(x, y, gNameTextures, n + 9, ot, 0, col);
         }
         s++;
         x += 0xC;
@@ -1046,10 +1046,10 @@ void nameDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, u32 *ot) {
     s32 c;
     s32 glyph;
 
-    *(u8 *)&col = *(u8 *)&col * D_801D63B4 / 128;
+    *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
     p = (u8 *)&col;
-    p[1] = p[1] * D_801D63B4 / 128;
-    p[2] = p[2] * D_801D63B4 / 128;
+    p[1] = p[1] * gNameBrightness / 128;
+    p[2] = p[2] * gNameBrightness / 128;
     c = *s;
     if (c != 0) {
         do {
@@ -1063,7 +1063,7 @@ void nameDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, u32 *ot) {
                 } else {
                     glyph = *s - '0';
                 }
-                shapeDraw(x, y, D_801D6418, glyph + 0x15, ot, 0, col);
+                shapeDraw(x, y, gNameTextures, glyph + 0x15, ot, 0, col);
             }
             s++;
             c = *s;
@@ -1085,10 +1085,10 @@ void nameDrawFontDigits(s32 x, s32 y, u8 *s, u32 *ot, u32 c) {
     SPRT_16 *p;
     DR_TPAGE *t;
 
-    ((CVECTOR *)&c)->r = ((CVECTOR *)&c)->r * D_801D63B4 / 128;
+    ((CVECTOR *)&c)->r = ((CVECTOR *)&c)->r * gNameBrightness / 128;
     q = (CVECTOR *)&c;
-    q->g = q->g * D_801D63B4 / 128;
-    q->b = q->b * D_801D63B4 / 128;
+    q->g = q->g * gNameBrightness / 128;
+    q->b = q->b * gNameBrightness / 128;
     for (i = 0; *s != 0; i++) {
         row = 3;
         if (*s >= '0' && *s <= '9') {
@@ -1136,14 +1136,14 @@ s32 nameMessage(s32 arg0, s32 arg1) {
     return arg0 + *(u16 *)(arg1 * 2 + arg0);
 }
 
-/* Draw with the colour (packed r, g, b bytes) dimmed by the menu fade level (D_801D63B4 / 128). */
+/* Draw with the colour (packed r, g, b bytes) dimmed by the menu fade level (gNameBrightness / 128). */
 void nameDrawPart(s32 x, s32 y, void *a2, s32 a3, u32 *ot, s32 a5, s32 col) {
     u8 *c;
 
-    *(u8 *)&col = *(u8 *)&col * D_801D63B4 / 128;
+    *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
     c = (u8 *)&col;
-    c[1] = c[1] * D_801D63B4 / 128;
-    c[2] = c[2] * D_801D63B4 / 128;
+    c[1] = c[1] * gNameBrightness / 128;
+    c[2] = c[2] * gNameBrightness / 128;
     shapeDraw(x, y, a2, a3, ot, a5, col);
 }
 
@@ -1160,13 +1160,13 @@ void nameDrawCursor(s32 x, s32 y, s32 flag, u32 *ot) {
     p->x2 = x + 0x17;
     p->y2 = y + 6;
     if (flag != 0) {
-        setRGB0(p, D_801D63B8, D_801D63B8 - 0x80, D_801D63B8 - 0x80);
-        if (D_801D63B8 > 0xF0) {
-            D_801D63BA = -1;
-        } else if (D_801D63B8 < 0x90) {
-            D_801D63BA = 1;
+        setRGB0(p, gNameCursorRed, gNameCursorRed - 0x80, gNameCursorRed - 0x80);
+        if (gNameCursorRed > 0xF0) {
+            gNameCursorRedStep = -1;
+        } else if (gNameCursorRed < 0x90) {
+            gNameCursorRedStep = 1;
         }
-        D_801D63B8 += D_801D63BA * 2;
+        gNameCursorRed += gNameCursorRedStep * 2;
     } else {
         setRGB0(p, 0x80, 0, 0);
     }
@@ -1183,16 +1183,16 @@ void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 c) {
     s32 k = i;
     u8 r, g, b;
 
-    ((CVECTOR *)&c)->r = ((CVECTOR *)&c)->r * D_801D63B4 / 128;
+    ((CVECTOR *)&c)->r = ((CVECTOR *)&c)->r * gNameBrightness / 128;
     q = (CVECTOR *)&c;
-    q->g = q->g * D_801D63B4 / 128;
-    q->b = q->b * D_801D63B4 / 128;
+    q->g = q->g * gNameBrightness / 128;
+    q->b = q->b * gNameBrightness / 128;
     if (i >= 3) {
         k = i - 3;
         i = 1;
     }
-    x += D_801D6478[i];
-    y += D_801D6488[i];
+    x += gNamePortraitX[i];
+    y += gNamePortraitY[i];
     p = (SPRT *)gPacket;
     o = p + 1;
     gPacket = (u8 *)(p + 2);
@@ -1232,7 +1232,7 @@ void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 c) {
 
 /* Draw the needle, arg2: its angle. */
 void nameDrawNeedle(s32 arg0, s32 arg1, s16 arg2, u32 *arg3) {
-    nameDrawModel(arg0, arg1, 0x1000, arg2, 0, 0, D_801D6414, arg3, 0x707070);
+    nameDrawModel(arg0, arg1, 0x1000, arg2, 0, 0, gNameNeedle, arg3, 0x707070);
 }
 
 /* The needle turning to the chosen button, and the buttons. */
@@ -1245,14 +1245,14 @@ void nameDrawButtons(s32 sel, u32 *ot, s32 f) {
     s32 c;
 
     if (f & 1) {
-        if (sel != D_801D63BC) {
-            y = (((t[sel] - D_801D63C0) / 10) * D_801D63C4) + D_801D63C0;
-            D_801D63C0 = y;
-            if (D_801D63C4 < 10) {
-                D_801D63C4++;
+        if (sel != gNameNeedleButton) {
+            y = (((t[sel] - gNameNeedleAngle) / 10) * gNameNeedleSteps) + gNameNeedleAngle;
+            gNameNeedleAngle = y;
+            if (gNameNeedleSteps < 10) {
+                gNameNeedleSteps++;
             } else {
-                D_801D63C4 = 0;
-                D_801D63BC = sel;
+                gNameNeedleSteps = 0;
+                gNameNeedleButton = sel;
             }
         } else {
             y = t[sel];
@@ -1260,14 +1260,14 @@ void nameDrawButtons(s32 sel, u32 *ot, s32 f) {
         nameDrawNeedle(0x1BE, 0x16F, y, gOt + 4);
         b = 0x73;
         n = 3;
-        nameDrawPart(0x1BE, 0x16F, D_801D6418, 0x70, ot, 0, 0x808080);
+        nameDrawPart(0x1BE, 0x16F, gNameTextures, 0x70, ot, 0, 0x808080);
         nameDrawOrnament(0x1BE, 0x16F, 0x800, ot);
         for (i = 0; i < n; i++) {
             c = 0x808080;
             if (i == sel) {
                 c = 0x4E77;
             }
-            nameDrawPart(0x1BE, 0x16F, D_801D6418, b + i, ot, 0, c);
+            nameDrawPart(0x1BE, 0x16F, gNameTextures, b + i, ot, 0, c);
         }
     }
 }
@@ -1280,9 +1280,9 @@ void nameDrawBackground(u32 *ot) {
     DR_TPAGE *t;
 
     col = 0x808080;
-    ((u8 *)&col)[0] = ((u8 *)&col)[0] * D_801D63B4 / 128;
-    ((u8 *)&col)[1] = ((u8 *)&col)[1] * D_801D63B4 / 128;
-    ((u8 *)&col)[2] = ((u8 *)&col)[2] * D_801D63B4 / 128;
+    ((u8 *)&col)[0] = ((u8 *)&col)[0] * gNameBrightness / 128;
+    ((u8 *)&col)[1] = ((u8 *)&col)[1] * gNameBrightness / 128;
+    ((u8 *)&col)[2] = ((u8 *)&col)[2] * gNameBrightness / 128;
     for (j = 0; j < 7; j++) {
         for (i = 0; i < 8; i++) {
             p = (SPRT *)gPacket;
@@ -1325,14 +1325,14 @@ void nameDrawOrnament(s32 x, s32 y, s32 size, u32 *ot) {
     TransMatrix(&m, &t);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    modelSetFlags(D_801D6410, 2);
-    modelSetBlend(D_801D6410, 3);
-    modelSetDepth(D_801D6410, 0xFE00);
-    col.r = col.r * D_801D63B4 / 128;
-    col.g = col.g * D_801D63B4 / 128;
-    col.b = col.b * D_801D63B4 / 128;
-    modelSetColor(D_801D6410, &col);
-    modelDraw(D_801D6410, ot);
+    modelSetFlags(gNameOrnament, 2);
+    modelSetBlend(gNameOrnament, 3);
+    modelSetDepth(gNameOrnament, 0xFE00);
+    col.r = col.r * gNameBrightness / 128;
+    col.g = col.g * gNameBrightness / 128;
+    col.b = col.b * gNameBrightness / 128;
+    modelSetColor(gNameOrnament, &col);
+    modelDraw(gNameOrnament, ot);
 }
 
 /* Draw a model at a place of the screen. */
@@ -1363,14 +1363,14 @@ void nameDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *
     }
     modelSetBlend(model, anim - 1);
     modelSetDepth(model, 0xFE00);
-    col.r = col.r * D_801D63B4 / 128;
-    col.g = col.g * D_801D63B4 / 128;
-    col.b = col.b * D_801D63B4 / 128;
+    col.r = col.r * gNameBrightness / 128;
+    col.g = col.g * gNameBrightness / 128;
+    col.b = col.b * gNameBrightness / 128;
     modelSetColor(model, &col);
     modelDraw(model, gOt + 5);
 }
 
-/* Allocates a 0x7220-byte buffer, fills it from `arg0 + 0xD`, uploads it (with D_801D61B0 set
+/* Allocates a 0x7220-byte buffer, fills it from `arg0 + 0xD`, uploads it (with gNameUploading set
  * while the transfer runs), then frees it. */
 void nameLoadPortrait(s32 arg0) {
     void *buf;
@@ -1379,10 +1379,10 @@ void nameLoadPortrait(s32 arg0) {
     buf = memAlloc(0x7220, 0, 6);
     fileLoad(arg0 + 0xD, buf, 0);
     filesWait(0);
-    D_801D61B0 = 1;
+    gNameUploading = 1;
     timToVram(buf, 0, 0x1C2, 0x2C0, 0);
     DrawSync(0);
-    D_801D61B0 = 0;
+    gNameUploading = 0;
     memFree(buf);
 }
 
