@@ -150,7 +150,7 @@ extern s32 D_801C8EB4;
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 void ReadRotMatrix(MATRIX *);
 void func_800225BC(MATRIX *, MATRIX *);
-void func_80092754(Md *, s32);
+void modelDrawFog(Md *, s32);
 s32 func_800B63B4(s32, s32);
 void func_801C6370(void);
 
@@ -604,9 +604,9 @@ void func_801C7024(Md *o, u32 *a) {
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     if (D_8006B30C == 0) {
-        func_80090E6C((Model *)o, a);
+        modelDrawNormal((Model *)o, a);
     } else {
-        func_80092754(o, (s32)a);
+        modelDrawFog(o, (s32)a);
     }
     o->w4 = old;
     func_8003D504(buf);

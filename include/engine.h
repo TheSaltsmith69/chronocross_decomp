@@ -20,7 +20,7 @@ typedef struct {
     u16 flags;       /* MODEL_... */
     CVECTOR color;   /* for the whole model, 0x80: as it is */
     s16 blend, h22;  /* blend: << 5 */
-    u16 uvAdd;       /* added to the places in its texture, u + (v << 8), see func_8008F554 */
+    u16 uvAdd;       /* added to the places in its texture, u + (v << 8), see modelApplyUvAdd */
     s16 h26;         /* added to its depth */
 } Model;
 #define MODEL_HIDDEN      1
@@ -639,8 +639,8 @@ s32 func_80046698(FileLoad *list, s32 how);        /* load some */
 SectorBuffer *func_80048B44(s32 sectors, s32);     /* memory for one */
 s32 func_80048E6C(s32 file, SectorBuffer *, s32, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);   /* pictures: from the disc to the VRAM */
 s32 func_8004AC00(void *, s32);
-void func_80090E44(Model *model, u32 *ot);
-void func_80090E6C(Model *, u32 *ot);
+void modelDraw(Model *model, u32 *ot);
+void modelDrawNormal(Model *, u32 *ot);
 void actorDraw(Actor *, u32 *ot);
 void actorBoneMatrices(Actor *);
 void actorWorldMatrices(Actor *);

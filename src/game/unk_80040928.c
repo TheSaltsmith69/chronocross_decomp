@@ -64,9 +64,9 @@ void func_8002AA00();
 void func_80033324();
 void func_8003BBC8();
 void func_8003C42C(Resource *);
-void func_8008EBEC(void *);
-Model *func_8008ED38(void *, s32, s32 top);
-void func_8008EEC8(Model *);
+void modelFileToPointers(void *);
+Model *modelCreate(void *, s32, s32 top);
+void modelFree(Model *);
 void scriptClearMore(Actor *);        /* back to its own scripts */
 /* Developers' tools, not on the disc. */
 void func_8031E298(void *);
@@ -395,7 +395,7 @@ void func_80040DD0(Resource *r) {
         func_8003332C(func_80041F6C(r), 0, 0, 0, 0, 0, 0);
         break;
     case RES_MODEL_DATA:
-        func_8008EBEC(func_80041F6C(r));
+        modelFileToPointers(func_80041F6C(r));
         break;
     case RES_ACTOR_DATA:
         actorFileToPointers(func_80041F6C(r));
@@ -530,7 +530,7 @@ void func_800413F8(Resource *r) {
         BoxModel *model, *m;
         SVECTOR *verts;
 
-        m = (BoxModel *)func_8008ED38(func_80041F6C(r), 0, D_8006B3E0);
+        m = (BoxModel *)modelCreate(func_80041F6C(r), 0, D_8006B3E0);
         made = func_800420FC(RES_MODEL, r->name, m);
         model = m;
         made->flags = (made->flags & ~0x3F00) | (r->flags & 0x3F00);
@@ -617,11 +617,11 @@ void func_80041820(ResourceFile *file) {
         func_8003D370(file, (s32)first - (s32)file);
     }
     if (ground != 0) {
-        func_8008EBEC(func_80041F6C(ground));
-        model = func_8008ED38(func_80041F6C(ground), 0, 1);
+        modelFileToPointers(func_80041F6C(ground));
+        model = modelCreate(func_80041F6C(ground), 0, 1);
         made = func_800420FC(RES_GROUND, ground->name, func_800A80B8(model, 0));
         bits(made).owner = file->id;
-        func_8008EEC8(model);
+        modelFree(model);
         func_8003D504(ground);
     }
 }
@@ -702,7 +702,7 @@ again:
             if (bits(p).pointer) {
                 switch (bits(p).type) {
                 case RES_MODEL:
-                    func_8008EEC8(func_80041F6C(p));
+                    modelFree(func_80041F6C(p));
                     break;
                 case RES_GROUND:
                     func_800A8048(func_80041F6C(p));

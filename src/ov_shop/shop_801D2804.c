@@ -4395,14 +4395,14 @@ void func_801DEF10(s32 x, s32 y, s32 size, void *ot) {
     func_80026404(&m, &t);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    func_8008EF24(D_801DFE88, 2);
-    func_8008EF68(D_801DFE88, 3);
-    func_8008EF78(D_801DFE88, 0xFE00);
+    modelSetFlags(D_801DFE88, 2);
+    modelSetBlend(D_801DFE88, 3);
+    modelSetDepth(D_801DFE88, 0xFE00);
     col.r = (col.r * D_801DFDFC) / 128;
     col.g = (col.g * D_801DFDFC) / 128;
     col.b = (col.b * D_801DFDFC) / 128;
-    func_8008EF4C(D_801DFE88, &col);
-    func_80090E44(D_801DFE88, ot);
+    modelSetColor(D_801DFE88, &col);
+    modelDraw(D_801DFE88, ot);
 }
 
 /* Draw a model at a place of the screen. */
@@ -4429,15 +4429,15 @@ void func_801DF0F8(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     if (anim) {
-        func_8008EF24(model, 2);
+        modelSetFlags(model, 2);
     }
-    func_8008EF68(model, anim - 1);
-    func_8008EF78(model, 0xFE00);
+    modelSetBlend(model, anim - 1);
+    modelSetDepth(model, 0xFE00);
     col.r = (col.r * D_801DFDFC) / 128;
     col.g = (col.g * D_801DFDFC) / 128;
     col.b = (col.b * D_801DFDFC) / 128;
-    func_8008EF4C(model, &col);
-    func_80090E44(model, D_8007EE0C + 5);
+    modelSetColor(model, &col);
+    modelDraw(model, D_8007EE0C + 5);
 }
 
 const s32 D_801DFpadF0F8 = 0;

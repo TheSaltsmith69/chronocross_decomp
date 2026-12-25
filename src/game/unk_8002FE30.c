@@ -3682,10 +3682,10 @@ void func_80038554(Particle *o) {
 
 extern MATRIX *D_8007E86C;            /* for DRAW_REFLECT */
 void actorCountMotions(Actor *, s32 *n);      /* how many motions it has */
-void func_80092754();                 /* add a model to the ordering table, with fog */
-void func_8008EF38(Model *, s32);
-void func_8008EF80(Model *, void *add);
-void func_8008EF88(Model *);          /* the usual one */
+void modelDrawFog();                  /* add a model to the ordering table, with fog */
+void modelClearFlags(Model *, s32);
+void modelSetDraw(Model *, void *add);
+void modelResetDraw(Model *);         /* the usual one */
 MATRIX *MulMatrix(MATRIX *m0, MATRIX *m1);
 s32 func_80039C70(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 fixed, u8 fog);
 
@@ -3900,17 +3900,17 @@ void func_80039038(Particle *arg) {
             return;
         }
         if (o->p.flags & 7) {
-            func_8008EF24(model, 2);
-            func_8008EF68(model, (o->p.flags & 7) - 1);
+            modelSetFlags(model, 2);
+            modelSetBlend(model, (o->p.flags & 7) - 1);
         } else {
-            func_8008EF38(model, 2);
+            modelClearFlags(model, 2);
         }
         if (flag(&o->p, PF_FOG) && D_8006B30C != 0) {
-            func_8008EF80(func_80041F6C(o->p.res), func_80092754);
+            modelSetDraw(func_80041F6C(o->p.res), modelDrawFog);
         } else {
-            func_8008EF88(func_80041F6C(o->p.res));
+            modelResetDraw(func_80041F6C(o->p.res));
         }
-        func_80090E44(model, D_8007EE0C);
+        modelDraw(model, D_8007EE0C);
     }
     if (flag(&o->p, PF_FIXED_DEPTH)) {
         D_800A1204 = (s16)old;
@@ -3994,21 +3994,21 @@ void func_800395D4(ParticleEx *arg) {
             return;
         }
         if (flag(&o->p, PF_FOG) && D_8006B30C != 0) {
-            func_8008EF80(func_80041F6C(o->p.res), func_80092754);
+            modelSetDraw(func_80041F6C(o->p.res), modelDrawFog);
         } else {
-            func_8008EF88(func_80041F6C(o->p.res));
+            modelResetDraw(func_80041F6C(o->p.res));
         }
-        func_8008EF24(model, 2);
+        modelSetFlags(model, 2);
         if ((o->p.flags & 7) == 5) {
-            func_8008EF68(model, 1);
-            func_80090E44(model, D_8007EE0C);
-            func_8008EF68(model, 2);
-            func_80090E44(model, D_8007EE0C);
+            modelSetBlend(model, 1);
+            modelDraw(model, D_8007EE0C);
+            modelSetBlend(model, 2);
+            modelDraw(model, D_8007EE0C);
         } else {
-            func_8008EF68(model, 2);
-            func_80090E44(model, D_8007EE0C);
-            func_8008EF68(model, 1);
-            func_80090E44(model, D_8007EE0C);
+            modelSetBlend(model, 2);
+            modelDraw(model, D_8007EE0C);
+            modelSetBlend(model, 1);
+            modelDraw(model, D_8007EE0C);
         }
     }
 }

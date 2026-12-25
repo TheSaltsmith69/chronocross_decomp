@@ -386,8 +386,8 @@ void *func_8003D704(void *, s32);
 void func_80040928(Resource *);        /* take it out of the list */
 void func_800424AC(Resource *, u32 type, u32 name, void *data);   /* make one here */
 s32 func_800429B4(Resource *font, s32 n);
-void func_8008F378(Model *, s32 x, s32 y);
-void func_8008F554(Model *);
+void modelSetClut(Model *, s32 x, s32 y);
+void modelApplyUvAdd(Model *);
 void *actorCreateAt(void *file, Actor *, void *);   /* make a character in this memory; returns what is behind it */
 void actorFreeResources(Actor *);
 void actorUpdateMatrices(Actor *);

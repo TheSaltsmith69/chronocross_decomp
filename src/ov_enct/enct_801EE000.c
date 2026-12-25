@@ -82,7 +82,7 @@ void *func_80029B50(s32 size);
 void func_800306AC(s32 x, s32 y);
 void func_8003073C(s32, s32, s32, s32, s32, s32);
 void func_800307CC(s32);
-void func_8008EFA4(void *weapon, s32 *size);
+void modelFileVertsSize(void *weapon, s32 *size);
 void actorCountFaces(Actor *, s32 *n); /* adds up how much there is to draw */
 void initActors(void);
 
@@ -593,9 +593,9 @@ void func_801EEE64(u8 n, u8 who) {
         actorSetWeapon(s->actor, s->weapon, 0);
         actorSetWeapon(s->actor, s->weapon, 1);
         actorMakeWeaponsAt(s->actor, held, s->w18);
-        func_8008F378(held, n * 16 + 384, 511);
+        modelSetClut(held, n * 16 + 384, 511);
         held->uvAdd = n * 85 * 256;
-        func_8008F554(held);
+        modelApplyUvAdd(held);
         c = D_800DA612[n];
         /* its name: the number of the character, two digits (FAKE: w) */
         func_800424AC(D_800DA6D8[n], 0xE, (c / 10 & 0xFF) + (w = (((c % 10 & 0xFF) + '0') << 8) + '0'), held);
@@ -716,7 +716,7 @@ void func_801EF858(void) {
             n = 0;
             for (i = 0; i < 3; i++) {
                 if (files[i]) {
-                    func_8008EFA4(weapons[n], &D_801F4EC0[i]);
+                    modelFileVertsSize(weapons[n], &D_801F4EC0[i]);
                     for (k = 0; k < D_800DAAEE[i]; k++) {
                         D_800DAE00 += D_801F4EC0[i];
                     }
@@ -981,12 +981,12 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             actorSetWeapon(s->actor, D_800DA6E8, 1);
             actorMakeWeaponsAt(s->actor, (Model *)D_800DAC30[slot + 1], base);
             if (load) {
-                func_8008F378((Model *)D_800DAC30[slot + 1], 0, slot * 2 + 247);
+                modelSetClut((Model *)D_800DAC30[slot + 1], 0, slot * 2 + 247);
                 ((Model *)D_800DAC30[slot + 1])->uvAdd = slot * 85 * 256 + 128;
-                func_8008F554((Model *)D_800DAC30[slot + 1]);
+                modelApplyUvAdd((Model *)D_800DAC30[slot + 1]);
             }
             if (D_8006EBBE == ENCOUNTER_SERGE) {
-                func_8008EFA4(s->weapon, &D_801F4EC0[slot]);
+                modelFileVertsSize(s->weapon, &D_801F4EC0[slot]);
             }
             D_800DAC30[slot + 1] += 0xB8;
             D_800DAC30[slot + 1] += D_801F4EC0[slot];

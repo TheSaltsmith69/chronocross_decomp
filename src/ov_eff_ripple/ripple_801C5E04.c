@@ -641,7 +641,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A88.vz;
         func_801C6FF0(&v, &rot, &v);
         D_801C8B88[0]->h26 = 0x64;
-        func_80090E44(D_801C8B88[0], D_8007EE0C);
+        modelDraw(D_801C8B88[0], D_8007EE0C);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -661,7 +661,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A88.vz;
         func_801C6FF0(&D_801C8A98, &rot, &v);
         D_801C8B88[0]->h26 = 0x64;
-        func_80090E44(D_801C8B88[0], D_8007EE0C);
+        modelDraw(D_801C8B88[0], D_8007EE0C);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;

@@ -10,7 +10,7 @@ typedef struct {
     s32 wC;
     s32 *prims[1];                      /* of each model */
 } ModelFile;
-/* A model as func_8008ED38 makes it. */
+/* A model as modelCreate makes it. */
 typedef struct {
     Model m;
     SVECTOR box[6];                     /* a box around it (five points) and before them its middle */
@@ -18,12 +18,12 @@ typedef struct {
 } ModelObject;
 
 extern char D_8008E4A0[];               /* "Not enough memory." */
-extern s32 D_800A1200;                  /* number of the face, for func_8008F744 */
+extern s32 D_800A1200;                  /* number of the face, for modelCalcVertNormals */
 extern s32 D_800A120C;                  /* shift for the edges of a face, so that OuterProduct0 does not overflow */
-void func_8008EF88(Model *);
+void modelResetDraw(Model *);
 
 /* Offsets of a model file to pointers, ... */
-void func_8008EBEC(void *file) {
+void modelFileToPointers(void *file) {
     s32 *h = file;
     s32 n, cnt, j;
     s32 *p, *q;
@@ -55,7 +55,7 @@ void func_8008EBEC(void *file) {
 }
 
 /* ... and back. */
-void func_8008EC94(void *file) {
+void modelFileToOffsets(void *file) {
     s32 *h = file;
     s32 n, cnt, lim, lim2;
     s32 *p, *q;
@@ -109,10 +109,10 @@ void func_8008EC94(void *file) {
     for (j = 0; j < 6; j++) {                                   \
         o->box[j].vx = o->box[j].vy = o->box[j].vz = 0;         \
     }                                                           \
-    func_8008EF88(&o->m)
+    modelResetDraw(&o->m)
 
 /* Make a model from number i of a file; top: at which end of the memory. */
-Model *func_8008ED38(void *file, s32 i, s32 top) {
+Model *modelCreate(void *file, s32 i, s32 top) {
     ModelObject *o = func_8003D8F4(sizeof(ModelObject), top, 4);
     ModelFile *f = file;
     s32 j;
@@ -122,7 +122,7 @@ Model *func_8008ED38(void *file, s32 i, s32 top) {
 }
 
 /* The same in the memory from o to end; returns what is behind it. */
-ModelObject *func_8008EDF8(ModelFile *f, s32 i, ModelObject *o, ModelObject *end) {
+ModelObject *modelCreateAt(ModelFile *f, s32 i, ModelObject *o, ModelObject *end) {
     s32 j;
 
     if (end < o + 1) {
@@ -133,7 +133,7 @@ ModelObject *func_8008EDF8(ModelFile *f, s32 i, ModelObject *o, ModelObject *end
 }
 
 /* Free a model. */
-void func_8008EEC8(Model *m) {
+void modelFree(Model *m) {
     if (m != NULL) {
         if (m->normals != NULL) {
             func_8003D504(m->normals);
@@ -146,57 +146,57 @@ void func_8008EEC8(Model *m) {
 }
 
 /* Set flags (MODEL_...), ... */
-void func_8008EF24(Model *m, s32 flags) {
+void modelSetFlags(Model *m, s32 flags) {
     m->flags |= flags;
 }
 
 /* ... clear them. */
-void func_8008EF38(Model *m, s32 flags) {
+void modelClearFlags(Model *m, s32 flags) {
     m->flags &= ~flags;
 }
 
 /* The color of the whole model. */
-void func_8008EF4C(Model *m, CVECTOR *color) {
+void modelSetColor(Model *m, CVECTOR *color) {
     memcpy(&m->color, color, sizeof(CVECTOR));
 }
 
 /* The way to blend, as in the packets. */
-void func_8008EF68(Model *m, s32 blend) {
+void modelSetBlend(Model *m, s32 blend) {
     m->blend = (blend & 3) << 5;
 }
 
 /* Nearer (below 0) or farther than it is. */
-void func_8008EF78(Model *m, s32 depth) {
+void modelSetDepth(Model *m, s32 depth) {
     m->h26 = depth;
 }
 
 /* What draws it, ... */
-void func_8008EF80(Model *m, void *draw) {
+void modelSetDraw(Model *m, void *draw) {
     ((ModelObject *)m)->draw = draw;
 }
 
 /* ... as usual. */
-void func_8008EF88(Model *m) {
-    ((ModelObject *)m)->draw = func_80090E6C;
+void modelResetDraw(Model *m) {
+    ((ModelObject *)m)->draw = modelDrawNormal;
 }
 
 /* How many faces, ... */
-void func_8008EF98(Model *m, s32 *faces) {
+void modelCountFaces(Model *m, s32 *faces) {
     *faces = m->nfaces;
 }
 
 /* ... bytes the corners of all models in this file need, ... */
-void func_8008EFA4(void *file, s32 *size) {
+void modelFileVertsSize(void *file, s32 *size) {
     *size = ((ModelFile *)file)->nfaces * sizeof(SVECTOR);
 }
 
 /* ... corners. */
-void func_8008EFB8(Model *m, s32 *verts) {
+void modelCountVerts(Model *m, s32 *verts) {
     *verts = m->nverts;
 }
 
 /* The normal of a face. */
-s32 func_8008EFC4(SVECTOR *p0, SVECTOR *p1, SVECTOR *p2, SVECTOR *normal) {
+s32 calcFaceNormal(SVECTOR *p0, SVECTOR *p1, SVECTOR *p2, SVECTOR *normal) {
     Vec3 a, b, c;
     s32 s;
 
@@ -214,12 +214,12 @@ s32 func_8008EFC4(SVECTOR *p0, SVECTOR *p1, SVECTOR *p2, SVECTOR *normal) {
     return VectorNormalS((VECTOR *)&c, normal);
 }
 
-void func_8008F1A8(ModelFT3 *, s32 count, s32 x, s32 y);
-void func_8008F21C(ModelGT3 *, s32 count, s32 x, s32 y);
-void func_8008F290(ModelFT4 *, s32 count, s32 x, s32 y);
-void func_8008F304(ModelGT4 *, s32 count, s32 x, s32 y);
+void moveTextureFT3(ModelFT3 *, s32 count, s32 x, s32 y);
+void moveTextureGT3(ModelGT3 *, s32 count, s32 x, s32 y);
+void moveTextureFT4(ModelFT4 *, s32 count, s32 x, s32 y);
+void moveTextureGT4(ModelGT4 *, s32 count, s32 x, s32 y);
 /* Its texture has another place now: add this to x and y. */
-void func_8008F0AC(Model *m, s32 x, s32 y) {
+void modelMoveTexture(Model *m, s32 x, s32 y) {
     s32 *p = m->prims;
     s32 n = *p++;
     s32 id, count;
@@ -233,16 +233,16 @@ void func_8008F0AC(Model *m, s32 x, s32 y) {
         case 0x20:
             break;
         case 0x24:
-            func_8008F1A8(prim, count, x, y);
+            moveTextureFT3(prim, count, x, y);
             break;
         case 0x34:
-            func_8008F21C(prim, count, x, y);
+            moveTextureGT3(prim, count, x, y);
             break;
         case 0x2C:
-            func_8008F290(prim, count, x, y);
+            moveTextureFT4(prim, count, x, y);
             break;
         case 0x3C:
-            func_8008F304(prim, count, x, y);
+            moveTextureGT4(prim, count, x, y);
             break;
         }
     }
@@ -264,29 +264,29 @@ void func_8008F0AC(Model *m, s32 x, s32 y) {
         prim++;                                                                                                        \
     } while (count != 0)
 
-void func_8008F1A8(ModelFT3 *prim, s32 count, s32 x, s32 y) {
+void moveTextureFT3(ModelFT3 *prim, s32 count, s32 x, s32 y) {
     MOVE_TPAGE(ModelFT3);
 }
 
-void func_8008F21C(ModelGT3 *prim, s32 count, s32 x, s32 y) {
+void moveTextureGT3(ModelGT3 *prim, s32 count, s32 x, s32 y) {
     MOVE_TPAGE(ModelGT3);
 }
 
-void func_8008F290(ModelFT4 *prim, s32 count, s32 x, s32 y) {
+void moveTextureFT4(ModelFT4 *prim, s32 count, s32 x, s32 y) {
     MOVE_TPAGE(ModelFT4);
 }
 
-void func_8008F304(ModelGT4 *prim, s32 count, s32 x, s32 y) {
+void moveTextureGT4(ModelGT4 *prim, s32 count, s32 x, s32 y) {
     MOVE_TPAGE(ModelGT4);
 }
 
 const s32 D_8008E52C = 0; /* aligns the jump table */
-void func_8008F474(ModelFT3 *, s32 count, s32 x, s32 y);
-void func_8008F4AC(ModelGT3 *, s32 count, s32 x, s32 y);
-void func_8008F4E4(ModelFT4 *, s32 count, s32 x, s32 y);
-void func_8008F51C(ModelGT4 *, s32 count, s32 x, s32 y);
+void setClutFT3(ModelFT3 *, s32 count, s32 x, s32 y);
+void setClutGT3(ModelGT3 *, s32 count, s32 x, s32 y);
+void setClutFT4(ModelFT4 *, s32 count, s32 x, s32 y);
+void setClutGT4(ModelGT4 *, s32 count, s32 x, s32 y);
 /* The colors of its texture are there now. */
-void func_8008F378(Model *m, s32 x, s32 y) {
+void modelSetClut(Model *m, s32 x, s32 y) {
     s32 *p = m->prims;
     s32 n = *p++;
     s32 id, count;
@@ -300,16 +300,16 @@ void func_8008F378(Model *m, s32 x, s32 y) {
         case 0x20:
             break;
         case 0x24:
-            func_8008F474(prim, count, x, y);
+            setClutFT3(prim, count, x, y);
             break;
         case 0x34:
-            func_8008F4AC(prim, count, x, y);
+            setClutGT3(prim, count, x, y);
             break;
         case 0x2C:
-            func_8008F4E4(prim, count, x, y);
+            setClutFT4(prim, count, x, y);
             break;
         case 0x3C:
-            func_8008F51C(prim, count, x, y);
+            setClutGT4(prim, count, x, y);
             break;
         }
     }
@@ -324,29 +324,29 @@ void func_8008F378(Model *m, s32 x, s32 y) {
         prim++;                                          \
     } while (count != 0)
 
-void func_8008F474(ModelFT3 *prim, s32 count, s32 x, s32 y) {
+void setClutFT3(ModelFT3 *prim, s32 count, s32 x, s32 y) {
     SET_CLUT(ModelFT3);
 }
 
-void func_8008F4AC(ModelGT3 *prim, s32 count, s32 x, s32 y) {
+void setClutGT3(ModelGT3 *prim, s32 count, s32 x, s32 y) {
     SET_CLUT(ModelGT3);
 }
 
-void func_8008F4E4(ModelFT4 *prim, s32 count, s32 x, s32 y) {
+void setClutFT4(ModelFT4 *prim, s32 count, s32 x, s32 y) {
     SET_CLUT(ModelFT4);
 }
 
-void func_8008F51C(ModelGT4 *prim, s32 count, s32 x, s32 y) {
+void setClutGT4(ModelGT4 *prim, s32 count, s32 x, s32 y) {
     SET_CLUT(ModelGT4);
 }
 
 const s32 pad_8008E5A4 = 0; /* aligns the jump table */
-void func_8008F634(Model *, ModelFT3 *, s32 count);
-void func_8008F674(Model *, ModelGT3 *, s32 count);
-void func_8008F6B4(Model *, ModelFT4 *, s32 count);
-void func_8008F6FC(Model *, ModelGT4 *, s32 count);
+void applyUvAddFT3(Model *, ModelFT3 *, s32 count);
+void applyUvAddGT3(Model *, ModelGT3 *, s32 count);
+void applyUvAddFT4(Model *, ModelFT4 *, s32 count);
+void applyUvAddGT4(Model *, ModelGT4 *, s32 count);
 /* Move it inside its texture page by Model.uvAdd. */
-void func_8008F554(Model *m) {
+void modelApplyUvAdd(Model *m) {
     s32 *p = m->prims;
     s32 n = *p++;
 
@@ -359,16 +359,16 @@ void func_8008F554(Model *m) {
         case 0x20:
             break;
         case 0x24:
-            func_8008F634(m, prim, count);
+            applyUvAddFT3(m, prim, count);
             break;
         case 0x34:
-            func_8008F674(m, prim, count);
+            applyUvAddGT3(m, prim, count);
             break;
         case 0x2C:
-            func_8008F6B4(m, prim, count);
+            applyUvAddFT4(m, prim, count);
             break;
         case 0x3C:
-            func_8008F6FC(m, prim, count);
+            applyUvAddGT4(m, prim, count);
             break;
         }
     }
@@ -385,11 +385,11 @@ void func_8008F554(Model *m) {
         prim++;                      \
     } while (count != 0)
 
-void func_8008F634(Model *m, ModelFT3 *prim, s32 count) {
+void applyUvAddFT3(Model *m, ModelFT3 *prim, s32 count) {
     MOVE_UV3(ModelFT3);
 }
 
-void func_8008F674(Model *m, ModelGT3 *prim, s32 count) {
+void applyUvAddGT3(Model *m, ModelGT3 *prim, s32 count) {
     MOVE_UV3(ModelGT3);
 }
 
@@ -404,11 +404,11 @@ void func_8008F674(Model *m, ModelGT3 *prim, s32 count) {
         prim++;                                    \
     } while (count != 0)
 
-void func_8008F6B4(Model *m, ModelFT4 *prim, s32 count) {
+void applyUvAddFT4(Model *m, ModelFT4 *prim, s32 count) {
     MOVE_UV4(ModelFT4);
 }
 
-void func_8008F6FC(Model *m, ModelGT4 *prim, s32 count) {
+void applyUvAddGT4(Model *m, ModelGT4 *prim, s32 count) {
     MOVE_UV4(ModelGT4);
 }
 
@@ -417,16 +417,16 @@ const char D_8008E61C[] = "\203\174\203\212\203\123\203\223\226\100\220\374\202\
 /* "There is no memory for the normals of the corners." */
 const char D_8008E640[] = "\222\270\223\137\226\100\220\374\203\146\201\133\203\136\202\314\203\201\203\202\203\212\202\252\212\155\225\333\202\263\202\352\202\304\202\334\202\271\202\361\201\102\012";
 const s32 pad_8008E66C = 0; /* aligns the jump table */
-void func_8008F918(PrimList *, SVECTOR *faces, SVECTOR *normals);
-void func_8008FA8C(PrimList *, SVECTOR *faces, SVECTOR *normals);
-void func_8008FC00(PrimList *, SVECTOR *faces, SVECTOR *normals);
-void func_8008FD74(PrimList *, SVECTOR *faces, SVECTOR *normals);
-void func_8008FEE8(PrimList *, SVECTOR *faces, SVECTOR *normals);
-void func_800900B0(PrimList *, SVECTOR *faces, SVECTOR *normals);
-void func_80090278(PrimList *, SVECTOR *faces, SVECTOR *normals);
-void func_80090440(PrimList *, SVECTOR *faces, SVECTOR *normals);
+void addNormalsF3(PrimList *, SVECTOR *faces, SVECTOR *normals);
+void addNormalsFT3(PrimList *, SVECTOR *faces, SVECTOR *normals);
+void addNormalsG3(PrimList *, SVECTOR *faces, SVECTOR *normals);
+void addNormalsGT3(PrimList *, SVECTOR *faces, SVECTOR *normals);
+void addNormalsF4(PrimList *, SVECTOR *faces, SVECTOR *normals);
+void addNormalsFT4(PrimList *, SVECTOR *faces, SVECTOR *normals);
+void addNormalsG4(PrimList *, SVECTOR *faces, SVECTOR *normals);
+void addNormalsGT4(PrimList *, SVECTOR *faces, SVECTOR *normals);
 /* The normals of the corners: from those of the faces around each. */
-void func_8008F744(Model *m) {
+void modelCalcVertNormals(Model *m) {
     PrimList *p;
     SVECTOR *normals;
     SVECTOR *faces = m->faceNormals;
@@ -456,28 +456,28 @@ void func_8008F744(Model *m) {
     while (--n != -1) {
         switch (*(s32 *)p & 0x3C) {
         case 0x20:
-            func_8008F918(p, faces, normals);
+            addNormalsF3(p, faces, normals);
             break;
         case 0x24:
-            func_8008FA8C(p, faces, normals);
+            addNormalsFT3(p, faces, normals);
             break;
         case 0x30:
-            func_8008FC00(p, faces, normals);
+            addNormalsG3(p, faces, normals);
             break;
         case 0x34:
-            func_8008FD74(p, faces, normals);
+            addNormalsGT3(p, faces, normals);
             break;
         case 0x28:
-            func_8008FEE8(p, faces, normals);
+            addNormalsF4(p, faces, normals);
             break;
         case 0x2C:
-            func_800900B0(p, faces, normals);
+            addNormalsFT4(p, faces, normals);
             break;
         case 0x38:
-            func_80090278(p, faces, normals);
+            addNormalsG4(p, faces, normals);
             break;
         case 0x3C:
-            func_80090440(p, faces, normals);
+            addNormalsGT4(p, faces, normals);
             break;
         }
         p++;
@@ -514,19 +514,19 @@ void func_8008F744(Model *m) {
     }                                                   \
     D_800A1200 = face
 
-void func_8008F918(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsF3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelF3, i[0], i[2]);
 }
 
-void func_8008FA8C(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsFT3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelFT3, i0, i2);
 }
 
-void func_8008FC00(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsG3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelG3, i[0], i[2]);
 }
 
-void func_8008FD74(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsGT3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelGT3, i0, i2);
 }
 
@@ -559,57 +559,57 @@ void func_8008FD74(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     }                                                   \
     D_800A1200 = face
 
-void func_8008FEE8(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsF4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelF4);
 }
 
-void func_800900B0(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsFT4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelFT4);
 }
 
-void func_80090278(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsG4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelG4);
 }
 
-void func_80090440(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsGT4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelGT4);
 }
 
-/* Compute the normals of the corners in new memory, ... */
-void func_80090608(Model *m, s32 top) {
+/* Compute the normals of the corners in new memory (its message has the name of Kz_modelGetNormalPolygon as well), ... */
+void modelMakeVertNormals(Model *m, s32 top) {
     if (m->normals == NULL) {
         m->normals = func_8003D8F4(m->nverts * sizeof(SVECTOR), top, 4);
         if (m->normals == NULL) {
             func_80029DD8("Kz_modelGetNormalPolygon()\n  \x92\xB8\x93_\x96@\x90\xFC\x83""f\x81[\x83^\x82\xCC\x83\x81\x83\x82\x83\x8A\x82\xF0\x8Am\x95\xDB\x82\xC5\x82\xAB\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");    /* "can't get memory for the data of the corners' normals" */
         } else {
-            func_8008F744(m);
+            modelCalcVertNormals(m);
         }
     }
 }
 
 /* ... in the memory from mem to end; returns what is behind them (bug: but with the number of faces). */
-SVECTOR *func_80090668(Model *m, SVECTOR *mem, SVECTOR *end) {
+SVECTOR *modelMakeVertNormalsAt(Model *m, SVECTOR *mem, SVECTOR *end) {
     if (m->normals == NULL) {
         if (end < mem + m->nverts) {
             func_80029DD8("Kz_modelSetNormalPolygon()\n  \x92\xB8\x93_\x96@\x90\xFC\x83""f\x81[\x83^\x82\xAA\x93\xFC\x82\xE8\x82\xAB\x82\xE7\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n", mem, end);    /* "they don't fit" */
         } else {
             m->normals = mem;
-            func_8008F744(m);
+            modelCalcVertNormals(m);
             return mem + m->nfaces;
         }
     }
 }
 
-SVECTOR *func_80090844(Model *, PrimList *, SVECTOR *out);
-SVECTOR *func_800908E8(Model *, PrimList *, SVECTOR *out);
-SVECTOR *func_8009098C(Model *, PrimList *, SVECTOR *out);
-SVECTOR *func_80090A30(Model *, PrimList *, SVECTOR *out);
-SVECTOR *func_80090AD4(Model *, PrimList *, SVECTOR *out);
-SVECTOR *func_80090B78(Model *, PrimList *, SVECTOR *out);
-SVECTOR *func_80090C1C(Model *, PrimList *, SVECTOR *out);
-SVECTOR *func_80090CC0(Model *, PrimList *, SVECTOR *out);
-/* The normals of the faces (Kz_modelCalcNormalPolygon). */
-void func_800906E8(Model *m) {
+SVECTOR *calcNormalsF3(Model *, PrimList *, SVECTOR *out);
+SVECTOR *calcNormalsFT3(Model *, PrimList *, SVECTOR *out);
+SVECTOR *calcNormalsG3(Model *, PrimList *, SVECTOR *out);
+SVECTOR *calcNormalsGT3(Model *, PrimList *, SVECTOR *out);
+SVECTOR *calcNormalsF4(Model *, PrimList *, SVECTOR *out);
+SVECTOR *calcNormalsFT4(Model *, PrimList *, SVECTOR *out);
+SVECTOR *calcNormalsG4(Model *, PrimList *, SVECTOR *out);
+SVECTOR *calcNormalsGT4(Model *, PrimList *, SVECTOR *out);
+/* The normals of the faces. The names with Kz_ are those of the developers, from the messages here. */
+void Kz_modelCalcNormalPolygon(Model *m) {
     SVECTOR *out;
     PrimList *p;
     s32 n;
@@ -625,28 +625,28 @@ void func_800906E8(Model *m) {
     while (--n != -1) {
         switch (*(s32 *)p & 0x3C) {
         case 0x20:
-            out = func_80090844(m, p, out);
+            out = calcNormalsF3(m, p, out);
             break;
         case 0x24:
-            out = func_800908E8(m, p, out);
+            out = calcNormalsFT3(m, p, out);
             break;
         case 0x30:
-            out = func_8009098C(m, p, out);
+            out = calcNormalsG3(m, p, out);
             break;
         case 0x34:
-            out = func_80090A30(m, p, out);
+            out = calcNormalsGT3(m, p, out);
             break;
         case 0x28:
-            out = func_80090AD4(m, p, out);
+            out = calcNormalsF4(m, p, out);
             break;
         case 0x2C:
-            out = func_80090B78(m, p, out);
+            out = calcNormalsFT4(m, p, out);
             break;
         case 0x38:
-            out = func_80090C1C(m, p, out);
+            out = calcNormalsG4(m, p, out);
             break;
         case 0x3C:
-            out = func_80090CC0(m, p, out);
+            out = calcNormalsGT4(m, p, out);
             break;
         }
         p++;
@@ -668,70 +668,70 @@ void func_800906E8(Model *m) {
         prim++;                                                                                             \
         i0 = i01 & 0xFFFF;                                                                                  \
         i0 *= 8;                                                                                            \
-        func_8008EFC4(CORNER(verts, i01 >> 16), (SVECTOR *)(i0 + (s32)verts), CORNER(verts, last), out);    \
+        calcFaceNormal(CORNER(verts, i01 >> 16), (SVECTOR *)(i0 + (s32)verts), CORNER(verts, last), out);    \
         out++;                                                                                              \
     }                                                                                                       \
     return out
 
-SVECTOR *func_80090844(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsF3(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelF3, i[0], prim->i[2]);
 }
 
-SVECTOR *func_800908E8(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsFT3(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelFT3, i0, *(s32 *)prim->uv2 >> 16);
 }
 
-SVECTOR *func_8009098C(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsG3(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelG3, i[0], prim->i[2]);
 }
 
-SVECTOR *func_80090A30(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsGT3(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelGT3, i0, *(s32 *)prim->uv2 >> 16);
 }
 
-SVECTOR *func_80090AD4(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsF4(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelF4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
 
-SVECTOR *func_80090B78(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsFT4(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelFT4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
 
-SVECTOR *func_80090C1C(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsG4(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelG4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
 
-SVECTOR *func_80090CC0(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsGT4(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelGT4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
 
 /* Compute the normals of the faces in new memory, ... */
-void func_80090D64(Model *m, s32 top) {
+void Kz_modelGetNormalPolygon(Model *m, s32 top) {
     if (m->faceNormals == NULL) {
         m->faceNormals = func_8003D8F4(m->nfaces * sizeof(SVECTOR), top, 4);
         if (m->faceNormals == NULL) {
             func_80029DD8("Kz_modelGetNormalPolygon()\n  \x83|\x83\x8A\x83S\x83\x93\x96@\x90\xFC\x83""f\x81[\x83^\x82\xCC\x83\x81\x83\x82\x83\x8A\x82\xF0\x8Am\x95\xDB\x82\xC5\x82\xAB\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");    /* "can't get memory for the data of the polygons' normals" */
         } else {
-            func_800906E8(m);
+            Kz_modelCalcNormalPolygon(m);
         }
     }
 }
 
 /* ... in the memory from mem to end; returns what is behind them. */
-SVECTOR *func_80090DC4(Model *m, SVECTOR *mem, SVECTOR *end) {
+SVECTOR *Kz_modelSetNormalPolygon(Model *m, SVECTOR *mem, SVECTOR *end) {
     if (m->faceNormals == NULL) {
         if (end < mem + m->nfaces) {
             func_80029DD8("Kz_modelSetNormalPolygon()\n  \x83|\x83\x8A\x83S\x83\x93\x96@\x90\xFC\x83" "f\x81[\x83^\x82\xAA\x93\xFC\x82\xE8\x82\xAB\x82\xE7\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81" "B\n", mem, end);    /* "they don't fit" */
         } else {
             m->faceNormals = mem;
-            func_800906E8(m);
+            Kz_modelCalcNormalPolygon(m);
             return mem + m->nfaces;
         }
     }
 }
 
 /* Draw a model. */
-void func_80090E44(Model *m, u32 *ot) {
+void modelDraw(Model *m, u32 *ot) {
     ((ModelObject *)m)->draw(m, ot);
 }
 
@@ -744,7 +744,7 @@ void func_8009185C(Model *, PrimList *, u32 *ot);
 void func_80091DF0(Model *, PrimList *, u32 *ot);
 void func_80092404(Model *, PrimList *, u32 *ot);
 /* Those without a texture need a DR_TPAGE as well. */
-void func_80090E6C(Model *m, u32 *ot) {
+void modelDrawNormal(Model *m, u32 *ot) {
     PrimList *e;
     s32 n;
     s32 k;
@@ -819,8 +819,8 @@ void func_80092BE4(Model *, PrimList *, u32 *ot);
 void func_80093170(Model *, PrimList *, u32 *ot);
 void func_80093728(Model *, PrimList *, u32 *ot);
 void func_80093DA0(Model *, PrimList *, u32 *ot);
-/* Another way to draw, for func_8008EF80. */
-void func_80092754(Model *m, u32 *ot) {
+/* The same with fog, for modelSetDraw. */
+void modelDrawFog(Model *m, u32 *ot) {
     PrimList *e;
     s32 n;
     s32 k;
@@ -1963,8 +1963,8 @@ void actorSetMotionSpeed(Actor *a, s16 speed) {
     a->motionSpeed = speed;
 }
 
-/* Start a motion. number: from 0x80 on one of those from actorSetMoreMotions. how: frames to get from the last motion to this one;
- * 0x8000: that one goes on meanwhile; 0x6000: the way to blend, see actorUpdateMotion. */
+/* Start a motion (the developers called it Kz_motionSetNumber). number: from 0x80 on one of those from
+ * actorSetMoreMotions. how: frames to get from the last motion to this one; 0x8000: that one goes on meanwhile; 0x6000: the way to blend, see actorUpdateMotion. */
 void actorStartMotion(Actor *a, s32 number, s32 how) {
     u32 *t;
     s32 n;
@@ -2668,12 +2668,12 @@ extern s16 D_800A1288[];                /* variables that all scripts share */
 s32 VectorNormalSS(SVECTOR *v0, SVECTOR *v1);
 void func_80099004(SVECTOR *in, SVECTOR *out, s32 n, s32 step);
 void func_80099060(SVECTOR *a, SVECTOR *b, s16 partA, s16 partB, SVECTOR *out, s32 n);
-void func_80099A84(Model *m, ModelGT3 *f, u32 *ot);
-void func_80099FCC(Model *m, ModelGT4 *f, u32 *ot);
-s32 func_8009A63C(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light);
+void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot);
+void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot);
+s32 highlightAt(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light);
 void actorStartColorLights(Actor *a);
-void func_80099988(Model *m, u32 *ot);
-void func_8009FAC0(Model *m, u32 *ot);
+void modelDrawHighlights(Model *m, u32 *ot);
+void modelDrawLit(Model *m, u32 *ot);
 
 /* Close and open the eyes now and then. */
 void actorBlink(Actor *a) {
@@ -2867,27 +2867,27 @@ void actorMakeWeaponsAt(Actor *a, void *mem, void *end) {
     for (i = 0; i < 2; i++, place++) {
         file = a->held[i].file;
         if (file != NULL) {
-            func_8008EBEC(file);
-            func_8008EDF8(file, 0, mem, end);
+            modelFileToPointers(file);
+            modelCreateAt(file, 0, mem, end);
             a->held[i].model = (Model *)mem;
             mem = (ModelObject *)mem + 1;
             if (a->flags & ACTOR_COLOR_LIGHTS) {
-                func_8008EF80(a->held[i].model, func_8009FAC0);
+                modelSetDraw(a->held[i].model, modelDrawLit);
             } else {
-                func_8008EF80(a->held[i].model, func_80099988);
+                modelSetDraw(a->held[i].model, modelDrawHighlights);
             }
         }
         PLACE_WEAPON(a->held[i], place);
     }
     if (file != NULL) {
         if (a->flags & ACTOR_COLOR_LIGHTS) {
-            func_80090D64(a->held[0].model, 1);
-            func_80090668(a->held[0].model, mem, end);
+            Kz_modelGetNormalPolygon(a->held[0].model, 1);
+            modelMakeVertNormalsAt(a->held[0].model, mem, end);
             func_8003D504(a->held[0].model->faceNormals);
             a->held[0].model->faceNormals = NULL;
             a->held[1].model->normals = mem;
         } else {
-            func_80090DC4(a->held[0].model, mem, end);
+            Kz_modelSetNormalPolygon(a->held[0].model, mem, end);
             a->held[1].model->faceNormals = mem;
         }
     }
@@ -2905,20 +2905,20 @@ void actorMakeWeapons(Actor *a, s32 top) {
     for (i = 0; i < 2; i++) {
         file = a->held[i].file;
         if (file != NULL) {
-            func_8008EBEC(file);
+            modelFileToPointers(file);
             func_8003DB78("WEPON");
-            a->held[i].model = func_8008ED38(file, 0, top);
+            a->held[i].model = modelCreate(file, 0, top);
             if (a->flags & ACTOR_COLOR_LIGHTS) {
                 func_8003DB78("WEPON PNORM");
-                func_80090D64(a->held[i].model, (top + 1) & 1);
+                Kz_modelGetNormalPolygon(a->held[i].model, (top + 1) & 1);
                 func_8003DB78("WEPON VNORM");
-                func_80090608(a->held[i].model, top);
+                modelMakeVertNormals(a->held[i].model, top);
                 func_8003D504(a->held[i].model->faceNormals);
                 a->held[i].model->faceNormals = NULL;
-                func_8008EF80(a->held[i].model, func_8009FAC0);
+                modelSetDraw(a->held[i].model, modelDrawLit);
             } else {
-                func_80090D64(a->held[i].model, top);
-                func_8008EF80(a->held[i].model, func_80099988);
+                Kz_modelGetNormalPolygon(a->held[i].model, top);
+                modelSetDraw(a->held[i].model, modelDrawHighlights);
             }
         }
         PLACE_WEAPON(a->held[i], place);
@@ -2940,7 +2940,7 @@ void actorFreeWeapons(Actor *a) {
 
     for (i = 0; i < 2; i++) {
         if (a->held[i].model != NULL) {
-            func_8008EEC8(a->held[i].model);
+            modelFree(a->held[i].model);
             a->held[i].model = NULL;
         }
     }
@@ -3009,13 +3009,13 @@ void actorDrawWeapons(Actor *a, u32 *ot) {
                 near++;
             }
             if (a->flags & ACTOR_COLOR_LIGHTS) {
-                func_8008EF80(model, func_8009FAC0);
+                modelSetDraw(model, modelDrawLit);
             } else if (near == 3) {
-                func_8008EF80(model, func_80099988);
+                modelSetDraw(model, modelDrawHighlights);
             } else {
-                func_8008EF88(model);
+                modelResetDraw(model);
             }
-            func_80090E44(model, ot);
+            modelDraw(model, ot);
             model->blend = blend;
             model->flags = flags;
         }
@@ -3062,7 +3062,7 @@ void actorStartColorLights(Actor *a) {
 }
 
 /* Draw a model with highlights (only GT3 and GT4). */
-void func_80099988(Model *m, u32 *ot) {
+void modelDrawHighlights(Model *m, u32 *ot) {
     u32 *p;
     s32 n;
 
@@ -3075,10 +3075,10 @@ void func_80099988(Model *m, u32 *ot) {
 
             switch (v & 0x3C) {
             case 0x34:
-                func_80099A84(m, (ModelGT3 *)p, ot);
+                drawHighlightsGT3(m, (ModelGT3 *)p, ot);
                 break;
             case 0x3C:
-                func_80099FCC(m, (ModelGT4 *)p, ot);
+                drawHighlightsGT4(m, (ModelGT4 *)p, ot);
                 break;
             }
             p += 2;
@@ -3095,7 +3095,7 @@ void func_80099988(Model *m, u32 *ot) {
     t = c.b + light;                                \
     *(s8 *)&c.b = t < 0x100 ? t : -1
 
-void func_80099A84(Model *m, ModelGT3 *f, u32 *ot) {
+void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot) {
     CVECTOR color /* not used */, c0, c1, c2;
     SVECTOR light, eye;
     s32 t, opz, xy0, xy1, xy2, otz;
@@ -3157,9 +3157,9 @@ void func_80099A84(Model *m, ModelGT3 *f, u32 *ot) {
             c2 = f->c[2];
             c1 = f->c[1];
             c0 = f->c[0];
-            l0 = func_8009A63C(&normals[face], &verts[i0], &eye, &light);
-            l1 = func_8009A63C(&normals[face], &verts[i1], &eye, &light);
-            l2 = func_8009A63C(&normals[face], &verts[i2], &eye, &light);
+            l0 = highlightAt(&normals[face], &verts[i0], &eye, &light);
+            l1 = highlightAt(&normals[face], &verts[i1], &eye, &light);
+            l2 = highlightAt(&normals[face], &verts[i2], &eye, &light);
             ADD_LIGHT(c2, l2);
             ADD_LIGHT(c1, l1);
             ADD_LIGHT(c0, l0);
@@ -3189,7 +3189,7 @@ void func_80099A84(Model *m, ModelGT3 *f, u32 *ot) {
     }
 }
 
-void func_80099FCC(Model *m, ModelGT4 *f, u32 *ot) {
+void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot) {
     CVECTOR color /* not used */, c0, c1, c2, c3;
     SVECTOR light, eye;
     s32 t, opz, xy0, xy1, xy2, xy3, otz;
@@ -3257,10 +3257,10 @@ void func_80099FCC(Model *m, ModelGT4 *f, u32 *ot) {
             c2 = f->c[2];
             c1 = f->c[1];
             c0 = f->c[0];
-            l0 = func_8009A63C(&normals[face], &verts[i0], &eye, &light);
-            l1 = func_8009A63C(&normals[face], &verts[i1], &eye, &light);
-            l2 = func_8009A63C(&normals[face], &verts[i2], &eye, &light);
-            l3 = func_8009A63C(&normals[face], &verts[i3], &eye, &light);
+            l0 = highlightAt(&normals[face], &verts[i0], &eye, &light);
+            l1 = highlightAt(&normals[face], &verts[i1], &eye, &light);
+            l2 = highlightAt(&normals[face], &verts[i2], &eye, &light);
+            l3 = highlightAt(&normals[face], &verts[i3], &eye, &light);
             ADD_LIGHT(c3, l3);
             ADD_LIGHT(c2, l2);
             ADD_LIGHT(c1, l1);
@@ -3295,7 +3295,7 @@ void func_80099FCC(Model *m, ModelGT4 *f, u32 *ot) {
 
 #define gte_llv0() __asm__ volatile ("nop; nop; mvmva 1, 1, 0, 3, 0")
 /* How bright a highlight is at a corner, 0 to 0xFF: how well the light that the face reflects hits the eye, to the power of 12. */
-s32 func_8009A63C(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light) {
+s32 highlightAt(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light) {
     SVECTOR n, v, e, l, r;
     s32 s, t;
 
@@ -3544,7 +3544,8 @@ typedef struct {
     s16 rx, ry, rz;
 } SetEffectArgs;
 
-/* Start a script of a character. file: from 0x80 on one of those from scriptSetMore. */
+/* Start a script of a character. file: from 0x80 on one of those from scriptSetMore. For the developers it was
+ * Kz_anmseqSetNubmer (or Number: the message may have a typo). */
 void scriptStart(Actor *a, s32 file, s32 number) {
     s32 n = file;
     s32 *p;
@@ -4348,7 +4349,7 @@ void actorTaskInit(void) {
     } while (--i != -1);
 }
 
-/* Start one. The actor is only for the caller, it is not used. */
+/* Start one. The actor is only for the caller, it is not used. For the developers it was Kz_porcCreate (proc?). */
 void *actorTaskStart(Actor *a, void *func) {
     ActorTask *t = D_800A32B8.next;
 
@@ -4700,15 +4701,15 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009F3D0);
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009F72C);
 
-void func_8009FCE4(Model *, PrimList *, u32 *ot);
-void func_8009FF34(Model *, PrimList *, u32 *ot);
-void func_800A01AC(Model *, PrimList *, u32 *ot);
-void func_800A0434(Model *, PrimList *, u32 *ot);
-void func_800A076C(Model *, PrimList *, u32 *ot);
-void func_800A0AD8(Model *, PrimList *, u32 *ot);
+void drawLitF3(Model *, PrimList *, u32 *ot);
+void drawLitFT3(Model *, PrimList *, u32 *ot);
+void drawLitGT3(Model *, PrimList *, u32 *ot);
+void drawLitF4(Model *, PrimList *, u32 *ot);
+void drawLitFT4(Model *, PrimList *, u32 *ot);
+void drawLitGT4(Model *, PrimList *, u32 *ot);
 /* Draw a model with lights that the GTE computes for each corner (its light and color matrices are set
  * before), for the weapons of ACTOR_COLOR_LIGHTS. */
-void func_8009FAC0(Model *m, u32 *ot) {
+void modelDrawLit(Model *m, u32 *ot) {
     PrimList *e;
     s32 n;
     u32 k;
@@ -4725,32 +4726,32 @@ void func_8009FAC0(Model *m, u32 *ot) {
         switch (*(u32 *)e & 0x3C) {
         case 0x20:
             if (D_1F800014 + k * sizeof(POLY_F3) < D_1F80000C) {
-                func_8009FCE4(m, e, ot);
+                drawLitF3(m, e, ot);
             }
             break;
         case 0x28:
             if (D_1F800014 + k * sizeof(POLY_F4) < D_1F80000C) {
-                func_800A0434(m, e, ot);
+                drawLitF4(m, e, ot);
             }
             break;
         case 0x24:
             if (D_1F800014 + k * sizeof(POLY_FT3) < D_1F80000C) {
-                func_8009FF34(m, e, ot);
+                drawLitFT3(m, e, ot);
             }
             break;
         case 0x2C:
             if (D_1F800014 + k * sizeof(POLY_FT4) < D_1F80000C) {
-                func_800A076C(m, e, ot);
+                drawLitFT4(m, e, ot);
             }
             break;
         case 0x34:
             if (D_1F800014 + k * sizeof(POLY_GT3) < D_1F80000C) {
-                func_800A01AC(m, e, ot);
+                drawLitGT3(m, e, ot);
             }
             break;
         case 0x3C:
             if (D_1F800014 + k * sizeof(POLY_GT4) < D_1F80000C) {
-                func_800A0AD8(m, e, ot);
+                drawLitGT4(m, e, ot);
             }
             break;
         }
@@ -4818,7 +4819,7 @@ void func_8009FAC0(Model *m, u32 *ot) {
     NEGATE(n2, normals[i2]) \
     NEGATE(n3, normals[i3])
 
-void func_8009FCE4(Model *m, PrimList *list, u32 *ot) {
+void drawLitF3(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2;
     s32 flag, opz, otz;
     s32 n = list->count;
@@ -4842,7 +4843,7 @@ void func_8009FCE4(Model *m, PrimList *list, u32 *ot) {
     }
 }
 
-void func_8009FF34(Model *m, PrimList *list, u32 *ot) {
+void drawLitFT3(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2;
     s32 flag, opz, otz;
     s32 n = list->count;
@@ -4869,7 +4870,7 @@ void func_8009FF34(Model *m, PrimList *list, u32 *ot) {
     }
 }
 
-void func_800A01AC(Model *m, PrimList *list, u32 *ot) {
+void drawLitGT3(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2;
     s32 flag, opz, otz;
     s32 n = list->count;
@@ -4894,7 +4895,7 @@ void func_800A01AC(Model *m, PrimList *list, u32 *ot) {
     }
 }
 
-void func_800A0434(Model *m, PrimList *list, u32 *ot) {
+void drawLitF4(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2, n3;
     u32 flag;
     s32 opz, xy0, opz2, otz;
@@ -4921,7 +4922,7 @@ void func_800A0434(Model *m, PrimList *list, u32 *ot) {
     }
 }
 
-void func_800A076C(Model *m, PrimList *list, u32 *ot) {
+void drawLitFT4(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2, n3;
     u32 flag;
     s32 opz, xy0, opz2, otz;
@@ -4952,7 +4953,7 @@ void func_800A076C(Model *m, PrimList *list, u32 *ot) {
     }
 }
 
-void func_800A0AD8(Model *m, PrimList *list, u32 *ot) {
+void drawLitGT4(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2, n3;
     u32 flag;
     s32 opz, xy0, opz2, otz;

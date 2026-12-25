@@ -630,7 +630,7 @@ void func_801C7BC8(void) {
             p.vy = D_801C8860[i];
             p.vz = D_801C88B8.vz;
             func_801C6F94(&D_801C8680[i], &a, &p);
-            func_80090E44((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
+            modelDraw((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
         }
         for (i = 0; i < D_801C85D8; i++) {
             D_801C85F0[i]->pos.vy += (D_801C8890[i] << 12) * D_1F800010;
@@ -647,7 +647,7 @@ void func_801C7BC8(void) {
         p.vy = D_801C88B8.vy;
         p.vz = D_801C88B8.vz;
         func_801C6F94(&p, &a, &p);
-        func_80090E44((Model *)D_801C867C, D_8007EE0C);
+        modelDraw((Model *)D_801C867C, D_8007EE0C);
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
         func_800A3FA4((Ground *)D_801C860C, D_8007EE0C, (s16 *)&r);

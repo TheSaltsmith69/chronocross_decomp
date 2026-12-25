@@ -87,11 +87,11 @@ extern Model *D_801C829C;
 extern Resource *D_801C82A0;
 extern s32 D_801C82BC;
 void func_800413F8(Nd *);
-void func_8008EBEC(void *);
-void func_8008EC94(void *);
-void func_8008EF24(s32, s32);
-void func_8008EF4C(s32, u8 *);
-void func_8008EF68(s32, s32);
+void modelFileToPointers(void *);
+void modelFileToOffsets(void *);
+void modelSetFlags(s32, s32);
+void modelSetColor(s32, u8 *);
+void modelSetBlend(s32, s32);
 void func_801C7188(Ob *);
 void func_801C75BC(Ob2 *);
 void func_801C7B6C(void);
@@ -477,7 +477,7 @@ void func_801C7188(Ob *p) {
         v.vz = p->v18.vz >> 4;
     }
     func_801C6FA4((VECTOR *)p->p8, &r, &v);
-    func_80090E44(p->w38, D_8007EE0C);
+    modelDraw(p->w38, D_8007EE0C);
     if (p->h0 > p->h4) {
         for (i = 0; i < 5; i++) {
             SVECTOR q = D_801C801C;
@@ -517,7 +517,7 @@ void func_801C75BC(Ob2 *o) {
             } else {
                 o->w1C += D_1F800010 * 100;
             }
-            func_80090E44(o->w38, D_8007EE0C);
+            modelDraw(o->w38, D_8007EE0C);
         } else {
             if (o->h40[0] > 0) o->h40[0] -= D_1F800010 * 13;
             else o->h40[0] = 0;
@@ -528,13 +528,13 @@ void func_801C75BC(Ob2 *o) {
             c[0] = (u16)o->h40[0] >> 4;
             c[1] = (u16)o->h40[1] >> 4;
             c[2] = (u16)o->h40[2] >> 4;
-            func_8008EF4C((s32)o->w38, c);
-            func_8008EF24((s32)o->w38, 2);
-            func_8008EF68((s32)o->w38, 1);
-            func_80090E44(o->w38, D_8007EE0C);
-            func_8008EF4C((s32)o->w38, c);
-            func_8008EF68((s32)o->w38, 2);
-            func_80090E44(o->w38, D_8007EE0C);
+            modelSetColor((s32)o->w38, c);
+            modelSetFlags((s32)o->w38, 2);
+            modelSetBlend((s32)o->w38, 1);
+            modelDraw(o->w38, D_8007EE0C);
+            modelSetColor((s32)o->w38, c);
+            modelSetBlend((s32)o->w38, 2);
+            modelDraw(o->w38, D_8007EE0C);
         }
     }
     o->h0 += D_1F800010;
@@ -617,7 +617,7 @@ void func_801C7B6C(void) {
     p = (Nd *)func_80041F0C(2, 0x65736162);
     {
         u32 n = ((p->w8 >> 14) & 0x1FFFF) * 4;
-        func_8008EC94(func_80041F6C((Resource *)p));
+        modelFileToOffsets(func_80041F6C((Resource *)p));
         sz = n + 0xC;
     }
     for (i = 0; i < 7; i++) {
@@ -628,16 +628,16 @@ void func_801C7B6C(void) {
         q->w0 = 0;
         t &= ~0x80;
         q->w8 = t;
-        func_8008EBEC(&q->wC);
+        modelFileToPointers(&q->wC);
         func_80041EB4((Resource *)q, 0);
         func_800413F8(q);
     }
-    func_8008EBEC(func_80041F6C((Resource *)p));
+    modelFileToPointers(func_80041F6C((Resource *)p));
     for (j = 0; j < 5; j++) {
         p = (Nd *)func_80041F0C(2, ((j + 0x30) << 24) + 0x303062);
         {
             u32 n = ((p->w8 >> 14) & 0x1FFFF) * 4;
-            func_8008EC94(func_80041F6C((Resource *)p));
+            modelFileToOffsets(func_80041F6C((Resource *)p));
             sz = n + 0xC;
         }
         u = ((j + 0x30) << 24) + 0x3062;
@@ -648,11 +648,11 @@ q->w0 = 0;
 q->w4 = ((i + 0x31) << 16) + u;
 q->w8 = q->w8 & 0x7FFFFFFF;
 q->w8 = q->w8 & ~0x80;
-            func_8008EBEC(&q->wC);
+            modelFileToPointers(&q->wC);
             func_80041EB4((Resource *)q, 0);
             func_800413F8(q);
         }
-        func_8008EBEC(func_80041F6C((Resource *)p));
+        modelFileToPointers(func_80041F6C((Resource *)p));
     }
     D_801C80F8 = func_8003099C(0);
     D_801C80CC = D_801C80F8->actor;

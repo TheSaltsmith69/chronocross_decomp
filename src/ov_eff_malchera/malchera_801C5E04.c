@@ -80,7 +80,7 @@ extern MATRIX D_8006AEEC;
 extern MATRIX D_8006AF0C;
 extern u8 D_8006B30C;
 extern MATRIX *D_8007E86C;
-extern u8 D_80092754[];
+void modelDrawFog();
 extern s32 D_800A1204;
 extern T750C D_801C7A88;
 extern u8 D_801C7ABC[];
@@ -106,11 +106,11 @@ void SetColorMatrix(MATRIX *);
 void SetLightMatrix(MATRIX *);
 void SetMulMatrix(MATRIX *, MATRIX *);
 s32 func_8002B1CC(s16, s32);
-void func_8008EF24(Mo *, s32);
-void func_8008EF38(Mo *, s32);
-void func_8008EF68(Mo *, s32);
-void func_8008EF80(Mo *, void *);
-void func_8008EF88(Mo *);
+void modelSetFlags(Mo *, s32);
+void modelClearFlags(Mo *, s32);
+void modelSetBlend(Mo *, s32);
+void modelSetDraw(Mo *, void *);
+void modelResetDraw(Mo *);
 void func_801C75F4(Tk *);
 
 void func_801C5ECC(EffectMsg *eff);
@@ -697,17 +697,17 @@ void func_801C75F4(Tk *a0) {
             return;
         }
         if (s->c0) {
-            func_8008EF24(m, 2);
-            func_8008EF68(m, s->c0 - 1);
+            modelSetFlags(m, 2);
+            modelSetBlend(m, s->c0 - 1);
         } else {
-            func_8008EF38(m, 2);
+            modelClearFlags(m, 2);
         }
         if (s->c17 && D_8006B30C != 0) {
-            func_8008EF80(func_80041F6C(s->w1C), D_80092754);
+            modelSetDraw(func_80041F6C(s->w1C), modelDrawFog);
         } else {
-            func_8008EF88(func_80041F6C(s->w1C));
+            modelResetDraw(func_80041F6C(s->w1C));
         }
-        func_80090E44((Model *)m, D_8007EE0C);
+        modelDraw((Model *)m, D_8007EE0C);
     }
     if (s->c23) {
         D_800A1204 = (s16)old;

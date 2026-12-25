@@ -65,8 +65,8 @@ void func_80019550(void);
 void func_8004A4AC(u32);
 void func_8004A518(u32);
 void func_8004A87C(s32, s32 frames, s32 volume);
-void func_80090608(Model *, s32);   /* compute the normals of the corners */
-void func_80090D64(Model *, s32);   /* of the faces */
+void modelMakeVertNormals(Model *, s32); /* compute the normals of the corners */
+void Kz_modelGetNormalPolygon(Model *, s32); /* of the faces */
 
 /* the same for ov_field and ov_battle: draw FT3 and FT4 of a character, in assembly */
 void func_800DE330(s32 count, void *prims, u32 *ot);
@@ -786,18 +786,18 @@ void func_8001C4A0(flags, a, b, t, ot, du, dv, window, blend, color)
     col = tmp;
     if (flags & (DRAW_REFLECT | DRAW_LIGHT)) {
         if (a->faceNormals == 0) {
-            func_80090D64(a, 0);
+            Kz_modelGetNormalPolygon(a, 0);
         }
         if (a->normals == 0) {
-            func_80090608(a, 0);
+            modelMakeVertNormals(a, 0);
         }
     }
     if ((D_80064190 & DRAW_MIX) && b != NULL && (D_80064190 & (DRAW_REFLECT | DRAW_LIGHT))) {
         if (b->faceNormals == 0) {
-            func_80090D64(b, 0);
+            Kz_modelGetNormalPolygon(b, 0);
         }
         if (b->normals == 0) {
-            func_80090608(b, 0);
+            modelMakeVertNormals(b, 0);
         }
         D_8007E828 = b->faceNormals;
         D_8007E830 = b->normals;

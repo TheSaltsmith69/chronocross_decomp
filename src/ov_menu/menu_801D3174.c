@@ -2230,14 +2230,14 @@ void func_801D8930(s32 x, s32 y, s32 size, Model *model, u32 *ot) {
     func_80026404(&m, &t);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    func_8008EF24(model, 2);
-    func_8008EF68(model, 3);
-    func_8008EF78(model, 0xFE00);
+    modelSetFlags(model, 2);
+    modelSetBlend(model, 3);
+    modelSetDepth(model, 0xFE00);
     col.r = col.r * D_801F40D4 / 128;
     col.g = col.g * D_801F40D4 / 128;
     col.b = col.b * D_801F40D4 / 128;
-    func_8008EF4C(model, &col);
-    func_80090E44(model, ot);
+    modelSetColor(model, &col);
+    modelDraw(model, ot);
 }
 
 /* Draw a model in the menu, turned by rz. */
@@ -2264,15 +2264,15 @@ void func_801D8B14(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     if (anim) {
-        func_8008EF24(model, 2);
+        modelSetFlags(model, 2);
     }
-    func_8008EF68(model, anim - 1);
-    func_8008EF78(model, 0xFE00);
+    modelSetBlend(model, anim - 1);
+    modelSetDepth(model, 0xFE00);
     col.r = col.r * D_801F40D4 / 128;
     col.g = col.g * D_801F40D4 / 128;
     col.b = col.b * D_801F40D4 / 128;
-    func_8008EF4C(model, &col);
-    func_80090E44(model, D_8007EE0C + 5);
+    modelSetColor(model, &col);
+    modelDraw(model, D_8007EE0C + 5);
 }
 
 /* Darken the whole screen by c. */
@@ -3608,8 +3608,8 @@ void func_801DC2E8(void) {
     }
     actorMakeWeapons(D_801F4298, 0);
     D_801F4298->held[0].model->flags = 0;
-    func_8008F0AC(D_801F4298->held[0].model, 0x140, -0x100);
-    func_8008F378(D_801F4298->held[0].model, 0x300, 0xFF);
+    modelMoveTexture(D_801F4298->held[0].model, 0x140, -0x100);
+    modelSetClut(D_801F4298->held[0].model, 0x300, 0xFF);
     if (D_8006EBC8.b2DE4[D_801F4100.w14] == 0x19 || D_8006EBC8.b2DE4[D_801F4100.w14] == 0x16 || D_8006EBC8.b2DE4[D_801F4100.w14] == 0xB || D_8006EBC8.b2DE4[D_801F4100.w14] == 0x25) {
         D_801F4298->held[0].model->flags = MODEL_HIDDEN;
     }
@@ -3662,8 +3662,8 @@ void func_801DC2E8(void) {
         func_8003B610(func_80041F0C(0xA, 0x656B6179)); /* "yake" */
     }
     actorCountFaces(D_801F4298, &sa);
-    func_8008EF98(D_801F4298->held[0].model, &sb);
-    func_8008EF98(D_801F4298->held[0].model, &sc);
+    modelCountFaces(D_801F4298->held[0].model, &sb);
+    modelCountFaces(D_801F4298->held[0].model, &sc);
     func_8003CB78(0x9C40, 1);
     ClearOTagR(D_8007EE88[0].ot, 0x1008);
     ClearOTagR(D_8007EE88[1].ot, 0x1008);

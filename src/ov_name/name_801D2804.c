@@ -1310,14 +1310,14 @@ void func_801D597C(s32 x, s32 y, s32 size, u32 *ot) {
     func_80026404(&m, &t);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    func_8008EF24(D_801D6410, 2);
-    func_8008EF68(D_801D6410, 3);
-    func_8008EF78(D_801D6410, 0xFE00);
+    modelSetFlags(D_801D6410, 2);
+    modelSetBlend(D_801D6410, 3);
+    modelSetDepth(D_801D6410, 0xFE00);
     col.r = col.r * D_801D63B4 / 128;
     col.g = col.g * D_801D63B4 / 128;
     col.b = col.b * D_801D63B4 / 128;
-    func_8008EF4C(D_801D6410, &col);
-    func_80090E44(D_801D6410, ot);
+    modelSetColor(D_801D6410, &col);
+    modelDraw(D_801D6410, ot);
 }
 
 void func_801D5B64(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, u32 *unused, u32 rgb) {
@@ -1343,15 +1343,15 @@ void func_801D5B64(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     if (anim) {
-        func_8008EF24(model, 2);
+        modelSetFlags(model, 2);
     }
-    func_8008EF68(model, anim - 1);
-    func_8008EF78(model, 0xFE00);
+    modelSetBlend(model, anim - 1);
+    modelSetDepth(model, 0xFE00);
     col.r = col.r * D_801D63B4 / 128;
     col.g = col.g * D_801D63B4 / 128;
     col.b = col.b * D_801D63B4 / 128;
-    func_8008EF4C(model, &col);
-    func_80090E44(model, D_8007EE0C + 5);
+    modelSetColor(model, &col);
+    modelDraw(model, D_8007EE0C + 5);
 }
 
 /* Allocates a 0x7220-byte buffer, fills it from `arg0 + 0xD`, uploads it (with D_801D61B0 set

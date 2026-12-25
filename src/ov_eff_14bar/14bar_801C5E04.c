@@ -71,7 +71,7 @@ void func_801C5ECC(Gs *g, u32 *b) {
         n--;
     }
     g->w4 = D_800A123C;
-    func_80090E6C((Model *)g, b);
+    modelDrawNormal((Model *)g, b);
     g->w4 = v;
 }
 

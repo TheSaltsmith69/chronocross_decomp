@@ -64,9 +64,9 @@ s32 func_8003D9E0();
 void func_80040928(Nh *);
 Hd *func_800420FC(s32, u32, s32);
 void func_8004A1DC(s32, s32, s32, s32);
-void func_8008EBEC(s32);
-Hd2 *func_8008ED38(Hd2 *, s32, s32);
-void func_8008EEC8(Hd2 *);
+void modelFileToPointers(s32);
+Hd2 *modelCreate(Hd2 *, s32, s32);
+void modelFree(Hd2 *);
 s32 func_800A80B8(Hd2 *, s32);
 
 static __inline__ s32 hsz_h62A8(Hd2 *o);
@@ -117,11 +117,11 @@ s32 func_801C5E04(s32 a, EffectMsg *b) {
         func_80042004(D_800DDEE8);
         func_80041FD4(D_800DDEE8);
         if (D_801C69A4 != 0) {
-            func_8008EBEC((s32)func_80041F6C((Resource *)D_801C69A4));
-            o = func_8008ED38(func_80041F6C((Resource *)D_801C69A4), 0, 1);
+            modelFileToPointers((s32)func_80041F6C((Resource *)D_801C69A4));
+            o = modelCreate(func_80041F6C((Resource *)D_801C69A4), 0, 1);
             h1 = func_800420FC(0x13, D_801C69A4->w4, func_800A80B8(o, 0));
             h1->f8 = ((Hd *)D_800DDEE8)->f0;
-            func_8008EEC8(o);
+            modelFree(o);
             func_8003D504(D_801C69A4);
         }
         func_80042214(D_800DDEE8);

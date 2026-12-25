@@ -93,9 +93,9 @@ extern Resource *D_801C7D2C;
 extern s32 D_801C7D48;
 extern C3 D_801C7D4C;
 void func_800413F8(Nh *);
-void func_8008EBEC(void *);
-void func_8008EC94(Hd *);
-void func_8008EF4C(Model *, u8 *);
+void modelFileToPointers(void *);
+void modelFileToOffsets(Hd *);
+void modelSetColor(Model *, u8 *);
 void func_801C76F0(void);
 
 void func_801C5EAC(Model *obj, Hd *ctx, s32 arg2, s32 arg3, s32 arg4);
@@ -483,8 +483,8 @@ void func_801C7188(Ob *p) {
         }
         func_801C6FA4((VECTOR *)p->p8, &r, &v);
         p->w38->h26 = 0x32;
-        func_8008EF4C(p->w38, (u8 *)&D_801C7D4C);
-        func_80090E44(p->w38, D_8007EE0C);
+        modelSetColor(p->w38, (u8 *)&D_801C7D4C);
+        modelDraw(p->w38, D_8007EE0C);
     }
     if (p->h0 > p->h4) {
         func_80033F20(p);
@@ -592,7 +592,7 @@ void func_801C76F0(void) {
     for (i = 0; i < 30; i++) {
         r = (Nh *)func_80041F0C(2, ((rand() % 3 + 0x30) << 24) | 0x303062);
         n = r->sz * 4;
-        func_8008EC94(func_80041F6C((Resource *)r));
+        modelFileToOffsets(func_80041F6C((Resource *)r));
         n += 0xC;
         d = func_8003D8F4(n, 1, 6);
         memcpy(d, r, n);
@@ -600,10 +600,10 @@ void func_801C76F0(void) {
         d->f7 = 0;
         d->w4 = 0x30003062 + ((i + 0x31) << 16);
         d->w0 = 0;
-        func_8008EBEC(d->d);
+        modelFileToPointers(d->d);
         func_80041EB4((Resource *)d, 0);
         func_800413F8(d);
-        func_8008EBEC(func_80041F6C((Resource *)r));
+        modelFileToPointers(func_80041F6C((Resource *)r));
     }
     for (j = 0; j < 6; j++) {
         func_801C5EAC(func_80041F6C(func_80041F0C(0xE, ((j + 0x30) << 24) + 0x303068)), D_801C7B88, 2, D_801C7B00[j].vx, D_801C7B00[j].vz);

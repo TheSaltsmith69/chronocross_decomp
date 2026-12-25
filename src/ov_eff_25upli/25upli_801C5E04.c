@@ -71,7 +71,7 @@ extern VECTOR D_801C8730[];
 extern SVECTOR D_801C8770[];
 extern s32 D_801C8790;
 extern Mesh_cent *D_801C8794;
-void func_8008EF24(Mo *, s32);
+void modelSetFlags(Mo *, s32);
 void func_801C7188(void);
 void func_801C75B0(void);
 
@@ -614,7 +614,7 @@ void func_801C797C(void) {
             POS_h797C(D_801C8630)
             func_801C6FA4(&p, &a, &p);
             ((Mo *)D_801C8650[i])->h26 = 0x64;
-            func_80090E44((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
+            modelDraw((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
         }
         ROT0_h797C
         POS_h797C(D_801C8630)
@@ -629,7 +629,7 @@ void func_801C797C(void) {
         func_801C6FA4(&D_801C86A0, &a, &p);
         for (i = 0; i < 4; i++) {
             ((Mo *)D_801C8650[i])->h26 = 0x64;
-            func_80090E44((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
+            modelDraw((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
         }
         ROT0_h797C
         POS_h797C(D_801C8630)
@@ -646,7 +646,7 @@ void func_801C797C(void) {
         func_801C6FA4(&D_801C86A0, &a, &p);
         for (i = 0; i < 4; i++) {
             ((Mo *)D_801C8650[i])->h26 = 0x64;
-            func_80090E44((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
+            modelDraw((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
         }
         ROT0_h797C
         POS_h797C(D_801C8638)
@@ -665,7 +665,7 @@ void func_801C797C(void) {
         func_801C6FA4(&D_801C86A0, &a, &p);
         for (i = 0; i < 4; i++) {
             ((Mo *)D_801C8650[i])->h26 = 0;
-            func_80090E44((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
+            modelDraw((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
         }
         ROT0_h797C
         POS_h797C(D_801C8638)
@@ -686,7 +686,7 @@ void func_801C797C(void) {
         func_801C6FA4(&D_801C86A0, &a, &p);
         for (i = 0; i < 4; i++) {
             ((Mo *)D_801C8650[i])->h26 = 0;
-            func_80090E44((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
+            modelDraw((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
         }
         ROT0_h797C
         POS_h797C(D_801C8638)
@@ -707,7 +707,7 @@ void func_801C797C(void) {
         func_801C6FA4(&D_801C86A0, &a, &p);
         for (i = 0; i < 4; i++) {
             ((Mo *)D_801C8650[i])->h26 = 0;
-            func_80090E44((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
+            modelDraw((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
         }
         ROT0_h797C
         POS_h797C(D_801C8638)
@@ -727,7 +727,7 @@ void func_801C797C(void) {
                     func_8003B490(q, &D_801C86F0[i]);
                     func_8003B2B0(func_80041F6C(q));
                 }
-                func_8008EF24((Mo *)((Mo **)D_801C8650)[i], 1);
+                modelSetFlags((Mo *)((Mo **)D_801C8650)[i], 1);
             }
             D_801C8730[i].vy += D_1F800010 * 0x3000;
             a.vx = D_801C8770[i].vx * D_801C85EC;
@@ -736,7 +736,7 @@ void func_801C797C(void) {
             POS_h797C(D_801C86F0[i])
             func_801C6FA4(&D_801C8660[i], &a, &p);
             ((Mo *)D_801C8650[i])->h26 = 0;
-            func_80090E44((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
+            modelDraw((Model *)((Mo **)D_801C8650)[i], D_8007EE0C);
         }
         ROT0_h797C
         POS_h797C(D_801C8638)

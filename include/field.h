@@ -689,9 +689,9 @@ void func_8003B2E8(void);
 void func_8003B610(Resource *);
 void func_8003D370(void *, s32 size);
 void func_8004A428(s32 mono);
-void func_8008EF98(Model *, s32 *);
-void func_8008F0AC(Model *, s32 x, s32 y);
-void func_8008F378(Model *, s32 x, s32 y);
+void modelCountFaces(Model *, s32 *);
+void modelMoveTexture(Model *, s32 x, s32 y);
+void modelSetClut(Model *, s32 x, s32 y);
 void actorCountFaces(Actor *, s32 *);
 void actorDrawWeapons(Actor *, u32 *ot);  /* draw its weapons */
 s32 VectorNormalSS(SVECTOR *v0, SVECTOR *v1);
@@ -713,10 +713,10 @@ void func_80022974(void);        /* ExitCriticalSection */
 s32 func_80029684(char *dst, const char *fmt, ...);   /* sprintf */
 void func_80030680(void);
 void func_8004A18C(s32 sound, s32 volume, s32, s32);
-void func_8008EF24(Model *, s32);
-void func_8008EF4C(Model *, CVECTOR *color);
-void func_8008EF68(Model *, s32);
-void func_8008EF78(Model *, s32);
+void modelSetFlags(Model *, s32);
+void modelSetColor(Model *, CVECTOR *color);
+void modelSetBlend(Model *, s32);
+void modelSetDepth(Model *, s32);
 
 extern u8 D_8006401C;
 extern u8 D_8006417C;
