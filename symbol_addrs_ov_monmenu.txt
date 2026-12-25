@@ -12,3 +12,22 @@ fieldTextGet = 0x800CF764; // type:func
 rectClip = 0x800D489C; // type:func
 glyphToPicture = 0x800D65C4; // type:func
 drawAndVblankWait = 0x800D6900; // type:func
+
+// ---- this program ----
+monsterDrawCursor = 0x801EE000; // type:func
+monsterCursorMake = 0x801EE0C0; // type:func
+monsterPacketsSwap = 0x801EE168; // type:func
+monsterPacketAlloc = 0x801EE1C8; // type:func
+monsterIsFree = 0x801EE1F4; // type:func
+monsterListSetUp = 0x801EE254; // type:func
+monsterNameMake = 0x801EEAAC; // type:func
+monsterNamesMake = 0x801EED80; // type:func
+monsterMenuReset = 0x801EEEEC; // type:func
+monsterMenuControl = 0x801EEF50; // type:func
+monsterMenuVblank = 0x801EF514; // type:func
+monsterModelArrived = 0x801F002C; // type:func
+monsterModelFits = 0x801F0258; // type:func
+monsterModelLoad = 0x801F029C; // type:func
+monsterModelLoadChanged = 0x801F03F4; // type:func
+monsterModelsDraw = 0x801F04CC; // type:func
+monsterMenuRun = 0x801F07BC; // type:func

@@ -1722,7 +1722,7 @@ void enctSetVariables(void) {
             }
         }
     }
-    ((void (*)(s32))func_800C80E8)(0);
+    ((void (*)(s32))battleStartEmpty)(0);
     D_800DA6EC = 0;
     D_800DAE55 = 0;
     D_800DAE54 = 0;

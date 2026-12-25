@@ -788,7 +788,7 @@ void redScreenShow2(void) {
     redScreen(r)
 }
 
-void func_80095A08(Actor *, s16 *size);
+void actorGetModelSize(Actor *, s16 *size);
 
 #define toScale(t, value, normal) \
     t = ((value) << 12) / normal; \
@@ -808,7 +808,7 @@ void actorSetEffectSize(Actor *a) {
     s16 size[12];
     s32 t;
 
-    func_80095A08(a, size);
+    actorGetModelSize(a, size);
     toScale(t, size[1], 1067)
     a->effectSize = t;
     toScale(t, SquareRoot0(size[0] * size[0] + size[2] * size[2]), 572)

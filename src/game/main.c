@@ -23,8 +23,8 @@ typedef struct {
 } SkinPart;
 
 extern u8 D_8006CE20[];          /* "title"; the compiler has put short strings of this file elsewhere */
-extern u8 D_800A343C[];          /* the programs */
-extern u8 D_800A3AA8[];
+extern u8 titleMain[];           /* the programs */
+extern u8 miyatestMain[];
 extern u8 fieldMain[];
 extern s32 D_80064190;           /* DRAW_* */
 extern s32 D_80064194;           /* number of the polygon in its model */
@@ -98,8 +98,8 @@ void mainInit(void) {
 
 /* The test program and the title screen: programs that can be started. */
 void programsAddTest(void) {
-    programAdd("miyatest", D_800A3AA8, PROGRAM_TEST);
-    programAdd(D_8006CE20, D_800A343C, PROGRAM_TITLE);
+    programAdd("miyatest", miyatestMain, PROGRAM_TEST);
+    programAdd(D_8006CE20, titleMain, PROGRAM_TITLE);
 }
 
 /* What comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+. */

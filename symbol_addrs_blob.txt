@@ -252,3 +252,16 @@ drawLitGT3 = 0x800A01AC; // type:func segment:blob_8008E488
 drawLitF4 = 0x800A0434; // type:func segment:blob_8008E488
 drawLitFT4 = 0x800A076C; // type:func segment:blob_8008E488
 drawLitGT4 = 0x800A0AD8; // type:func segment:blob_8008E488
+
+actorGetModelSize = 0x80095A08; // type:func segment:blob_8008E488
+actorEmpty1 = 0x8009868C; // type:func segment:blob_8008E488
+actorEmpty2 = 0x80099914; // type:func segment:blob_8008E488
+curveMiddlePoint = 0x8009A8BC; // type:func segment:blob_8008E488
+rotDifference = 0x8009A9C0; // type:func segment:blob_8008E488
+actorGetFileHead = 0x8009AB14; // type:func segment:blob_8008E488
+dirAndDistGround = 0x8009AB28; // type:func segment:blob_8008E488
+dirAndDist = 0x8009ABAC; // type:func segment:blob_8008E488
+dirAndDistToTouch = 0x8009AC54; // type:func segment:blob_8008E488
+actorPlaceToTouch = 0x8009AD74; // type:func segment:blob_8008E488
+actorGetSidePos = 0x8009AE10; // type:func segment:blob_8008E488
+ovalPoint = 0x8009AF54; // type:func segment:blob_8008E488

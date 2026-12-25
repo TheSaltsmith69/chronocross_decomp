@@ -15,7 +15,7 @@ extern s8 D_8006B396;                   /* vertical blanks to wait for besides t
 #define popStack() __asm__ ("addiu $sp, $sp, 4\nlw $sp, 0($sp)" : : : "memory")
 #define FAST_STACK 0x1F8003FC           /* at the end of the fast memory */
 
-void func_800A330C(void) {
+void miyatestEmpty1(void) {
 }
 
 /* A gray line from a to b on the floor. */
@@ -29,7 +29,7 @@ void func_800A330C(void) {
     AddPrim(&D_8007EE0C[FAR_END], p);
 
 /* The floor: 32 lines each way, in 8 pieces. The last edge on two sides is missing. */
-void func_800A3314(void) {
+void miyatestDrawFloor(void) {
     SVECTOR a, b;
     s32 xy2, dp, flag;
     s32 i, j;
@@ -69,15 +69,15 @@ void func_800A3314(void) {
 }
 
 /* What a frame draws. */
-void func_800A3534(void) {
-    func_800A3314();
+void miyatestDraw(void) {
+    miyatestDrawFloor();
 }
 
-void func_800A3554(void) {
+void miyatestEmpty2(void) {
 }
 
 /* One frame. */
-void func_800A355C(void) {
+void miyatestFrame(void) {
     s32 n;
     DrawBuffer *old = D_80086FB4;
     DrawBuffer *buffer = D_8007EE88;
@@ -97,7 +97,7 @@ void func_800A355C(void) {
     cameraUse(D_8007ED6C);
     frameUpdate();
     pushStack(FAST_STACK);
-    func_800A3534();
+    miyatestDraw();
     popStack();
     D_8007EDF8 = VSync(1);
     DrawSync(0);
@@ -119,7 +119,7 @@ void func_800A355C(void) {
 
 /* Draw the picture on the screen over the new one, half transparent. Nothing calls it. The game has something like it in
  * blurMaskPicture. */
-void func_800A36E0(void) {
+void miyatestBlurScreen(void) {
     DISPENV env;
     RECT r;
     s32 size, w, h;
@@ -178,7 +178,7 @@ void func_800A36E0(void) {
     b->disp.screen.h = 0xD8;
 
 /* The screen: two buffers of 320 * 224. */
-void func_800A392C(void) {
+void miyatestScreenInit(void) {
     DrawBuffer *p, *q;
 
     func_80026784(0xA0, 0x70);
@@ -193,17 +193,17 @@ void func_800A392C(void) {
     SET_BUFFER(q)
 }
 
-void func_800A3A48(void) {
+void miyatestLoop(void) {
     s32 unused[2]; /* FAKE: unused */
 
     SetDispMask(1);
     while (1) {
-        func_800A355C();
+        miyatestFrame();
     }
 }
 
-/* What func_800A392C does for each buffer; nothing calls it. */
-void func_800A3A68(DrawBuffer *b) {
+/* What miyatestScreenInit does for each buffer; nothing calls it. */
+void miyatestBufferInit(DrawBuffer *b) {
     b->draw.isbg = 1;
     b->draw.dtd = 1;
     b->draw.r0 = 0x3C;
@@ -215,24 +215,24 @@ void func_800A3A68(DrawBuffer *b) {
     b->disp.screen.h = 0xD8;
 }
 
-void func_800A3B08(void);
+void miyatestInit(void);
 
 /* The program. It never ends. */
-void func_800A3AA8(void) {
+void miyatestMain(void) {
     s32 unused[2]; /* FAKE: unused */
 
-    func_800A392C();
-    func_800A3B08();
+    miyatestScreenInit();
+    miyatestInit();
     dbgSetNarrow(0);
     D_1F800000 = 6;
     packetBuffersMake(240000, 0);
     taskMemoryMake(0x10000, 0);
     SetDispMask(1);
     while (1) {
-        func_800A355C();
+        miyatestFrame();
     }
 }
 
-void func_800A3B08(void) {
-    func_800A3554();
+void miyatestInit(void) {
+    miyatestEmpty2();
 }

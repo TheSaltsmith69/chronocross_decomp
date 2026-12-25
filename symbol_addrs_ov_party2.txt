@@ -33,3 +33,19 @@ drawAndVblankWait = 0x800D6900; // type:func
 vramClear = 0x800D6BD4; // type:func
 vramStore = 0x800D6C58; // type:func
 vramLoad = 0x800D6C94; // type:func
+
+// ---- this program ----
+standInHasToStay = 0x801EE000; // type:func
+standInIsGone = 0x801EE03C; // type:func
+standInPortraitLoad = 0x801EE078; // type:func
+standInDrawNumber = 0x801EE0F4; // type:func
+standInNameMake = 0x801EE460; // type:func
+standInSpritesMake = 0x801EE694; // type:func
+standInDrawCursor = 0x801EEB1C; // type:func
+standInPicturesLoad = 0x801EED54; // type:func
+standInIsChosen = 0x801EF31C; // type:func
+standInListPlace = 0x801EF358; // type:func
+standInListRun = 0x801EF3A8; // type:func
+standInDrawWindow = 0x801F00DC; // type:func
+standInWindowMake = 0x801F03B0; // type:func
+standInMenuRun = 0x801F0A84; // type:func

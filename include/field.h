@@ -1638,7 +1638,7 @@ void songKeep();                 /* remember where the song is, */
 void soundVolumeFade(s32 tag, s32 voices, s32 frames, s32 volume);
 void actorSetMoreMotions(Actor *, void *motions);
 void *actorCreateAt(void *file, Actor *, void *);   /* make a character in this memory; returns what is behind it */
-void func_80095A08(Actor *, s16 *size);
+void actorGetModelSize(Actor *, s16 *size);
 void actorFileMoveUvDown(void *model, s32, u16);
 void actorFileMoveUvUp(void *model, s32, u16);
 void scriptRunCommands(s32);

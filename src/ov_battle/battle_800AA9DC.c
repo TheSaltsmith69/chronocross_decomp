@@ -560,7 +560,7 @@ s32 MoveT(Actor *a) {
         func_80029D9C();
     }
     other = c->actor;
-    func_8009AC54(a, other, &v, &dist, 0xF);
+    dirAndDistToTouch(a, other, &v, &dist, 0xF);
     t.v[0] = (a->pos.vx + v.vx * dist) >> 12;
     t.v[1] = (a->pos.vy + v.vy * dist) >> 12;
     t.v[2] = (a->pos.vz + v.vz * dist) >> 12;
@@ -593,7 +593,7 @@ s32 MoveS(Actor *a) {
         func_80029D9C();
     }
     other = c->actor;
-    func_8009AC54(a, other, &v, &dist, 0xF);
+    dirAndDistToTouch(a, other, &v, &dist, 0xF);
     t.v[0] = (a->pos.vx + v.vx * dist) >> 12;
     t.v[1] = (a->pos.vy + v.vy * dist) >> 12;
     t.v[2] = (a->pos.vz + v.vz * dist) >> 12;
@@ -686,7 +686,7 @@ void ovalTask(OvalTask *n) {
     }
     d = n->speed * t;
     n->angle += d;
-    func_8009AF54(n->rx, n->rz, n->turn, (s16)n->angle, &v);
+    ovalPoint(n->rx, n->rz, n->turn, (s16)n->angle, &v);
     w.vx = v.vz + n->center.vx;
     w.vy = v.vy;
     w.vz = v.vx + n->center.vz;
@@ -737,7 +737,7 @@ s32 kz_OvalMoveS(Actor *a) {
     other = o->actor;
     switch (arg[3]) {
     case 5:
-        func_8009AD74(a, other, &v, 0xF);
+        actorPlaceToTouch(a, other, &v, 0xF);
         break;
     case 6:
         charPlace(&m.m, 4, 0);
@@ -746,11 +746,11 @@ s32 kz_OvalMoveS(Actor *a) {
         v.vz = m.m.t[2] << 12;
         break;
     default:
-        func_8009AE10(other, arg[3], &v);
+        actorGetSidePos(other, arg[3], &v);
         break;
     }
     v.vy = 0;
-    func_8009AB28(&a->pos, &v, &d, (s32 *)&len);
+    dirAndDistGround(&a->pos, &v, &d, (s32 *)&len);
     ang = -func_80027684(d.vx, -d.vz);
     r = len * arg[4] >> 12;
     c.vx = a->pos.vx + d.vx * (len >> 1);
@@ -802,7 +802,7 @@ s32 kz_GetPos(Actor *a) {
     r = scriptVar(a, arg[4]);
     switch (arg[3]) {
     case 5:
-        func_8009AD74(a, other, &v, 0xF);
+        actorPlaceToTouch(a, other, &v, 0xF);
         break;
     case 6:
         charPlace(&m, 4, 0);
@@ -811,7 +811,7 @@ s32 kz_GetPos(Actor *a) {
         v.vz = m.t[2] << 12;
         break;
     default:
-        func_8009AE10(other, arg[3], &v);
+        actorGetSidePos(other, arg[3], &v);
         break;
     }
     r[0] = v.vx >> 12;
@@ -845,7 +845,7 @@ s32 kz_GetApproachPos(Actor *a) {
     }
     other = c->actor;
     r = scriptVar(a, arg[3]);
-    func_8009AC54(a, other, &v, &dist, 0xF);
+    dirAndDistToTouch(a, other, &v, &dist, 0xF);
     r[0] = (a->pos.vx + v.vx * dist) >> 12;
     r[1] = (a->pos.vz + v.vz * dist) >> 12;
     r[2] = (a->pos.vy + v.vy * dist) >> 12;
@@ -867,7 +867,7 @@ s32 kz_GetApproachPos2(Actor *a) {
     }
     other = c->actor;
     r = scriptVar(a, arg[3]);
-    func_8009AC54(a, other, &v, &dist, arg[4]);
+    dirAndDistToTouch(a, other, &v, &dist, arg[4]);
     r[0] = (a->pos.vx + v.vx * dist) >> 12;
     r[1] = (a->pos.vz + v.vz * dist) >> 12;
     r[2] = (a->pos.vy + v.vy * dist) >> 12;
@@ -911,7 +911,7 @@ s32 kz_GetRaitoPos(Actor *a) {
     r = scriptVar(a, arg[4]);
     switch (arg[3]) {
     case 5:
-        func_8009AD74(a, other, &to, 0xF);
+        actorPlaceToTouch(a, other, &to, 0xF);
         break;
     case 6:
         charPlace(&m, 4, 0);
@@ -920,11 +920,11 @@ s32 kz_GetRaitoPos(Actor *a) {
         to.vz = m.t[2] << 12;
         break;
     default:
-        func_8009AE10(other, arg[3], &to);
+        actorGetSidePos(other, arg[3], &to);
         break;
     }
     from = a->pos;
-    func_8009AB28(&from, &to, &dir, &d);
+    dirAndDistGround(&from, &to, &dir, &d);
     d = d * arg[5] / 4096;
     r[0] = (from.vx + dir.vx * d) >> 12;
     r[1] = (from.vz + dir.vz * d) >> 12;
@@ -988,7 +988,7 @@ s32 kz_GetKabuShockPos(Actor *a) {
     v.vx <<= 12;
     v.vy <<= 12;
     v.vz <<= 12;
-    func_8009AB28(&v, &a->pos, &d, &dist);
+    dirAndDistGround(&v, &a->pos, &d, &dist);
     rot.vy = func_80027684(-d.vx, -d.vz);
     rot.vx = 0x2AA;
     rot.vz = 0;
@@ -1259,7 +1259,7 @@ s32 Rot(Actor *a) {
     to.vx = r[0] & 0xFFF;
     to.vz = r[1] & 0xFFF;
     to.vy = r[2] & 0xFFF;
-    func_8009A9C0(&a->rot, &to, &d);
+    rotDifference(&a->rot, &to, &d);
     v.vx = (d.vx << 12) / n;
     v.vz = (d.vz << 12) / n;
     v.vy = (d.vy << 12) / n;
@@ -1344,7 +1344,7 @@ s32 scriptBoneRot(Actor *a) {
     r.vz = w[1] & 0xFFF;
     r.vy = w[2] & 0xFFF;
     if (time != 0) {
-        func_8009A9C0(&a->bones[bone].rot, &r, &o);
+        rotDifference(&a->bones[bone].rot, &r, &o);
         v.vx = (o.vx << 12) / time;
         v.vz = (o.vz << 12) / time;
         v.vy = (o.vy << 12) / time;
@@ -1490,7 +1490,7 @@ s32 PitchDown(Actor *a) {
     to.vx <<= 12;
     to.vy <<= 12;
     to.vz <<= 12;
-    func_8009ABAC(&from, &to, &d, dist);
+    dirAndDist(&from, &to, &d, dist);
     r.vy = -func_80027684(-d.vx, -d.vz);
     r.vz = 0;
     r.vx = 0;
@@ -1533,7 +1533,7 @@ s32 scriptPitchToPos(Actor *a) {
     to.vx = p[0] << 12;
     to.vz = p[1] << 12;
     to.vy = p[2] << 12;
-    func_8009ABAC(&from, &to, &d, dist);
+    dirAndDist(&from, &to, &d, dist);
     r.vy = -func_80027684(-d.vx, -d.vz);
     r.vz = 0;
     r.vx = 0;
@@ -1555,7 +1555,7 @@ RotTask *lookStart(Actor *a, VECTOR *to, s32 time) {
     s32 e;
     RotTask *q;
 
-    func_8009AB28(&a->pos, to, &dir, &d);
+    dirAndDistGround(&a->pos, to, &dir, &d);
     d = ((s16)(func_80027684(dir.vx, dir.vz) - 0x800)) - (a->rot.vy & 0xFFF);
     if (__builtin_abs(d) >= 0x800) {
         if (d < 0) {
@@ -1669,7 +1669,7 @@ s32 kz_RetMoveT(Actor *a) {
     v.vx = s.vx << 12;
     v.vy = s.vy << 12;
     v.vz = s.vz << 12;
-    func_8009AB28(&a->pos, &v, &d, &r);
+    dirAndDistGround(&a->pos, &v, &d, &r);
     r = r / t;
     a->speed.vx = d.vx * r;
     a->speed.vz = d.vz * r;
@@ -1766,7 +1766,7 @@ s32 Kz_GeAttackData(Actor *a) {
  * the files of the model: [other hand + (attack before + 1) * 2][attack][hand]. */
 s32 Kz_GetHokanFrame(Actor *a) {
     s16 *arg = a->args;
-    u8 *h = func_8009AB14(a);
+    u8 *h = actorGetFileHead(a);
     BattleAction *q = getAction();
     BattleAction *n;
     u8 *e;

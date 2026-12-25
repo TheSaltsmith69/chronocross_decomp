@@ -3,7 +3,7 @@
 /* Double-precision maths routines (Sony libmath), part 6: gcc 2.7.2-cdk. */
 
 /* Negate a double (zero stays as it is). */
-double func_801EADA0(double x) {
+double __negdf2(double x) {
     DBL u;
 
     u.d = x;

@@ -3,7 +3,7 @@
 /* Double-precision maths routines (Sony libmath), part 3: gcc 2.7.2. */
 
 /* 64-bit add. */
-D64 func_801EA6F0(D64 a, D64 b) {
+D64 _add_mant_d(D64 a, D64 b) {
     u32 x[2], y[2];
 
     x[1] = a.lo >> 16;
@@ -25,7 +25,7 @@ D64 func_801EA6F0(D64 a, D64 b) {
 __asm__(".word 0"); /* padding between the library's objects */
 
 /* Divide: x / y. */
-double func_801EA7A0(double x, double y) {
+double __divdf3(double x, double y) {
     DBL a, b, r;
     D64 q, bit, c, ma, mb;
     s32 sign, exp, n;
@@ -53,8 +53,8 @@ div0:
     ma.lo = a.w.lo;
     mb.hi = (b.w.hi & 0xFFFFF) | 0x100000;
     mb.lo = b.w.lo;
-    if (func_801EAA80(ma, mb) < 0) {
-        ma = func_801EABB0(0, ma, 1);
+    if (_comp_mant(ma, mb) < 0) {
+        ma = _dbl_shift(0, ma, 1);
         exp--;
     }
     bit.hi = 0x200000;
@@ -62,31 +62,31 @@ div0:
     q.lo = 0;
     q.hi = 0;
     while (bit.hi != 0 || bit.lo != 0) {
-        if (func_801EAA80(ma, mb) >= 0) {
+        if (_comp_mant(ma, mb) >= 0) {
             q.hi |= bit.hi;
             q.lo |= bit.lo;
-            ma = func_801EA6F0(ma, func_801EAD30(mb));
+            ma = _add_mant_d(ma, _mainasu(mb));
         }
-        ma = func_801EABB0(0, ma, 1);
-        bit = func_801EAC70(1, bit, 1);
+        ma = _dbl_shift(0, ma, 1);
+        bit = _dbl_shift_us(1, bit, 1);
     }
     if (exp >= 0) {
         c.hi = 0;
         c.lo = 1;
-        q = func_801EA6F0(q, c);
+        q = _add_mant_d(q, c);
         exp++;
-        q = func_801EAC70(1, q, 1);
+        q = _dbl_shift_us(1, q, 1);
     } else {
         n = -exp;
         c.hi = 0;
         c.lo = 1 << n;
-        q = func_801EA6F0(q, c);
+        q = _add_mant_d(q, c);
         exp = 0;
-        q = func_801EAC70(1, q, n + 1);
+        q = _dbl_shift_us(1, q, n + 1);
     }
     q.hi &= 0xFFEFFFFF;
     if (exp >= 0x7FF) {
-        func_801EA000(0x22, 0xF);
+        _err_math(0x22, 0xF);
         r.w.hi = sign ? 0xFFF00000 : 0x7FF00000;
         r.w.lo = 0;
         return r.d;

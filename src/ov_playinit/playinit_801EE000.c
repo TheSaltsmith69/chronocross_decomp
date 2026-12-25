@@ -5,7 +5,7 @@
 extern u8 D_801EE4F8[];           /* items that are not taken over */
 
 /* The item in place a0 of the old list, or -1. */
-s32 func_801EE000(s32 a0) {
+s32 newGamePlusItem(s32 a0) {
     s32 v = D_800E4184->h2718[a0];
     s32 i;
 
@@ -21,7 +21,7 @@ s32 func_801EE000(s32 a0) {
 }
 
 /* The same for the second list. */
-s32 func_801EE05C(s32 a0) {
+s32 newGamePlusElement(s32 a0) {
     s32 v = D_800E4184->h2B98[a0];
 
     if (D_800E4184->b2D18[a0] == 0) {
@@ -36,7 +36,8 @@ s32 func_801EE05C(s32 a0) {
     return v;
 }
 
-void func_801EE0B0(void) {
+/* Take over from the old game: characters (without some fields), items, elements, money, names of those who are not there yet, ... */
+void newGamePlusStart(void) {
     u16 h24[3];
     u16 h40[0x30];
     s32 i, j;
@@ -70,10 +71,10 @@ void func_801EE0B0(void) {
             }
         }
         for (i = 0; i < 0x180; i++) {
-            itemsGive(func_801EE000(i), D_800E4184->b2A18[i]);
+            itemsGive(newGamePlusItem(i), D_800E4184->b2A18[i]);
         }
         for (i = 0; i < 0xC0; i++) {
-            elementsGive(func_801EE05C(i), D_800E4184->b2D18[i], 0);
+            elementsGive(newGamePlusElement(i), D_800E4184->b2D18[i], 0);
         }
         D_8006EBC8.w37C8[0] = D_800E4184->w37C8[0] | D_800E4184->recruited[0] | D_800E4184->w37BC[0];
         D_8006EBC8.w37C8[1] = D_800E4184->w37C8[1] | D_800E4184->recruited[1] | D_800E4184->w37BC[1];

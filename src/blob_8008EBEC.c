@@ -1635,7 +1635,7 @@ void actorCountFaces(Actor *a, s32 *faces) {
 }
 
 /* The four s16 behind the list of the meshes. */
-void func_80095A08(Actor *a, s16 *size) {
+void actorGetModelSize(Actor *a, s16 *size) {
     s32 *p = a->model->meshes;
 
     p += *p;
@@ -2622,7 +2622,7 @@ void headLookMove(Actor *a, Bone *unused, s32 bone) {
     }
 }
 
-void func_8009868C(void) {
+void actorEmpty1(void) {
 }
 
 /* Memory for the corners of the character that is drawn: their places on the screen, then their depths. n: of the biggest one. */
@@ -3043,7 +3043,7 @@ void colorLightsTask(LightsTask *t) {
     ApplyMatrixSV(&m, &t->lights[2], (SVECTOR *)D_800A11C0.m[2]);
 }
 
-void func_80099914(void) {
+void actorEmpty2(void) {
 }
 
 void actorStartColorLights(Actor *a) {
@@ -3342,7 +3342,7 @@ end:
 }
 
 /* A point of a smooth curve near three points (a B-spline): t = 0: halfway from p[0] to p[1], 0x1000: halfway from p[1] to p[2]. */
-void func_8009A8BC(s32 t, SVECTOR *p, SVECTOR *out) {
+void curveMiddlePoint(s32 t, SVECTOR *p, SVECTOR *out) {
     s32 rest = 0x1000 - t;
     s32 a = (rest * rest * 8) >> 12;
     s32 b = ((rest * t) >> 8) + 0x8000;
@@ -3363,7 +3363,7 @@ void func_8009A8BC(s32 t, SVECTOR *p, SVECTOR *out) {
     }
 
 /* How far to turn from a to b, the short way round. */
-void func_8009A9C0(SVECTOR *a, SVECTOR *b, SVECTOR *d) {
+void rotDifference(SVECTOR *a, SVECTOR *b, SVECTOR *d) {
     d->vx = b->vx - a->vx;
     d->vy = b->vy - a->vy;
     d->vz = b->vz - a->vz;
@@ -3389,12 +3389,12 @@ s16 *scriptVar(Actor *a, s32 n) {
 }
 
 /* What its file has before the scripts. */
-u8 *func_8009AB14(Actor *a) {
+u8 *actorGetFileHead(Actor *a) {
     return ((u8 **)a->scripts)[1];
 }
 
 /* Direction and distance from a to b: on the ground, ... */
-void func_8009AB28(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist) {
+void dirAndDistGround(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist) {
     VECTOR d;
 
     d.vx = (b->vx - a->vx) >> 12;
@@ -3405,7 +3405,7 @@ void func_8009AB28(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist) {
 }
 
 /* ... with the height, ... */
-void func_8009ABAC(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist) {
+void dirAndDist(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist) {
     VECTOR d;
 
     d.vx = (b->vx - a->vx) >> 12;
@@ -3416,11 +3416,11 @@ void func_8009ABAC(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist) {
 }
 
 /* ... until this point of a touches b. */
-void func_8009AC54(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s16 point) {
+void dirAndDistToTouch(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s16 point) {
     VECTOR p, q;
     s32 r, t;
 
-    func_8009AB28(&a->pos, &b->pos, dir, dist);
+    dirAndDistGround(&a->pos, &b->pos, dir, dist);
     actorGetPointPos(a, point, &p);
     actorGetPointPos(b, POINT_HIT, &q);
     p.vx -= a->pos.vx >> 12;
@@ -3436,18 +3436,18 @@ void func_8009AC54(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s16 point) {
 }
 
 /* Where a has to go for that. */
-void func_8009AD74(Actor *a, Actor *b, VECTOR *pos, s16 point) {
+void actorPlaceToTouch(Actor *a, Actor *b, VECTOR *pos, s16 point) {
     VECTOR dir;
     s32 dist;
 
-    func_8009AC54(a, b, &dir, &dist, point);
+    dirAndDistToTouch(a, b, &dir, &dist, point);
     pos->vx = a->pos.vx + dir.vx * dist;
     pos->vy = a->pos.vy + dir.vy * dist;
     pos->vz = a->pos.vz + dir.vz * dist;
 }
 
 /* The middle of a character, or that of a side of the box around it. */
-void func_8009AE10(Actor *a, u32 side, VECTOR *pos) {
+void actorGetSidePos(Actor *a, u32 side, VECTOR *pos) {
     SVECTOR v;
     MATRIX m;
     VECTOR r;
@@ -3492,7 +3492,7 @@ void func_8009AE10(Actor *a, u32 side, VECTOR *pos) {
 }
 
 /* A point of an oval on the ground that is turned. */
-void func_8009AF54(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *pos) {
+void ovalPoint(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *pos) {
     pos->vx = rx * (func_80025114(turn) * func_80025114(angle) >> 12) - rz * (func_80025044(turn) * func_80025044(angle) >> 12);
     pos->vz = rx * (func_80025044(turn) * func_80025114(angle) >> 12) + rz * (func_80025114(turn) * func_80025044(angle) >> 12);
     pos->vy = 0;
@@ -4180,7 +4180,7 @@ s32 scriptDistance(Actor *a) {
     q.vx = to[0];
     q.vz = to[1];
     q.vy = 0;
-    func_8009AB28(&p, &q, &dir, &dist);
+    dirAndDistGround(&p, &q, &dir, &dist);
     *v = dist;
     return 4;
 }

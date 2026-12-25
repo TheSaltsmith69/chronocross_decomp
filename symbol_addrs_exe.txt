@@ -32,3 +32,17 @@ resultMain = 0x801F23F0; // type:func
 
 // ---- ov_field ----
 fieldMain = 0x800AAA20; // type:func
+
+// ---- ov_miyatest, ov_title ----
+miyatestMain = 0x800A3AA8; // type:func
+titleMain = 0x800A343C; // type:func
+
+// ---- ov_result (libmath) ----
+_err_math = 0x801EA000; // type:func
+__muldf3 = 0x801EA190; // type:func
+__ltdf2 = 0x801EA610; // type:func
+_add_mant_d = 0x801EA6F0; // type:func
+__divdf3 = 0x801EA7A0; // type:func
+__gtdf2 = 0x801EAAD0; // type:func
+_dbl_shift = 0x801EABB0; // type:func
+_mainasu = 0x801EAD30; // type:func

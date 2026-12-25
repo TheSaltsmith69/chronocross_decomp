@@ -71,3 +71,19 @@ resultFrame = 0x801F1D00; // type:func
 itemTake = 0x801F1DE8; // type:func
 resultSave = 0x801F1E5C; // type:func
 resultMain = 0x801F23F0; // type:func
+
+// ---- this program ----
+_err_math = 0x801EA000; // type:func
+__floatsidf = 0x801EA070; // type:func
+__muldf3 = 0x801EA190; // type:func
+_mul_mant_d = 0x801EA4A4; // type:func
+__subdf3 = 0x801EA590; // type:func
+__ltdf2 = 0x801EA610; // type:func
+_add_mant_d = 0x801EA6F0; // type:func
+__divdf3 = 0x801EA7A0; // type:func
+_comp_mant = 0x801EAA80; // type:func
+__gtdf2 = 0x801EAAD0; // type:func
+_dbl_shift = 0x801EABB0; // type:func
+_dbl_shift_us = 0x801EAC70; // type:func
+_mainasu = 0x801EAD30; // type:func
+__negdf2 = 0x801EADA0; // type:func

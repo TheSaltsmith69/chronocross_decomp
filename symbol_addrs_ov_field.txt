@@ -784,3 +784,9 @@ MDEC_in_sync = 0x800A3F64; // type:func
 MDEC_out_sync = 0x800A3FF8; // type:func
 MDEC_status = 0x800A408C; // type:func
 MDEC_timeout = 0x800A40A4; // type:func
+
+// ---- ov_playinit, ov_monmenu, ov_party2, ov_party ----
+newGamePlusStart = 0x801EE0B0; // type:func
+monsterMenuRun = 0x801F07BC; // type:func
+standInMenuRun = 0x801F0A84; // type:func
+partyMenuRun = 0x801F0CD8; // type:func

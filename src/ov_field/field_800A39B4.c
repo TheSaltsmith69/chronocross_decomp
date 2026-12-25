@@ -53,10 +53,10 @@ void nameEntry(s32);
 void traderMain(s32);
 void smithMain(s32);
 void menuMain(s32);
-void func_801EE0B0(void);
-void func_801F07BC(void);
-void func_801F0A84(void);
-void func_801F0CD8(void);
+void newGamePlusStart(void);
+void monsterMenuRun(void);
+void standInMenuRun(void);
+void partyMenuRun(void);
 /* parts of the developers' tools, not on the disc */
 s32 func_8031A4DC(void **data, MovieHeader **header);   /* filmPictureFind and ... */
 void func_8031A5D8(void);                              /* filmKeepReading for a movie on the PC */
@@ -1726,7 +1726,7 @@ void smallProgramFree(void) {
 /* Take over what a New Game+ keeps: program playinit. */
 void newGamePlusInit(void) {
     smallProgramLoad(3);
-    func_801EE0B0();
+    newGamePlusStart();
     smallProgramFree();
 }
 
@@ -1761,13 +1761,13 @@ s32 fieldMenuOpen(void) {
             smallProgramLoad(k);
             if (D_800E3A00 != 0) {
                 D_800E3A00 = 0;
-                func_801F07BC();
+                monsterMenuRun();
             } else {
                 D_800E61F0 = 0;
                 if (D_800E25A9 == 0) {
-                    func_801F0CD8();
+                    partyMenuRun();
                 } else {
-                    func_801F0A84();
+                    standInMenuRun();
                 }
                 D_800E25A9 = 0;
             }
@@ -9232,7 +9232,7 @@ void evPartyAdd(void) {
 void objectSizeFromModel(Actor *actor, FieldObject *object) {
     s16 size[4];
 
-    func_80095A08(actor, size);
+    actorGetModelSize(actor, size);
     if (size[0] < size[2]) {
         object->modelWidth = size[2];
     } else {

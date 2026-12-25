@@ -31,3 +31,19 @@ drawAndVblankWait = 0x800D6900; // type:func
 vramClear = 0x800D6BD4; // type:func
 vramStore = 0x800D6C58; // type:func
 vramLoad = 0x800D6C94; // type:func
+
+// ---- this program ----
+charHasToStay = 0x801EE000; // type:func
+charIsGone = 0x801EE03C; // type:func
+partyMenuPortraitLoad = 0x801EE078; // type:func
+partyMenuDrawNumber = 0x801EE0F4; // type:func
+partyMenuNameMake = 0x801EE460; // type:func
+partyMenuSpritesMake = 0x801EE694; // type:func
+partyMenuDrawCursor = 0x801EEB1C; // type:func
+partyMenuPicturesLoad = 0x801EED54; // type:func
+partyMenuIsInParty = 0x801EF31C; // type:func
+partyMenuListPlace = 0x801EF354; // type:func
+partyMenuListRun = 0x801EF3A4; // type:func
+partyMenuDrawWindow = 0x801F0330; // type:func
+partyMenuWindowMake = 0x801F0604; // type:func
+partyMenuRun = 0x801F0CD8; // type:func

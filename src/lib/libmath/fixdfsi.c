@@ -13,12 +13,12 @@ s32 __fixdfsi(double x) {
     exp = (a.w.hi >> 20) & 0x7FF;
     over = exp - 0x41D;
     if (over > 0) {
-        func_801EA000(0x22, 0x11);
+        _err_math(0x22, 0x11);
         return (a.w.hi < 0) ? 0x80000000 : 0x7FFFFFFF;
     }
     m.hi = (a.w.hi & 0xFFFFF) | 0x100000;
     m.lo = a.w.lo;
-    m = func_801EABB0(0, m, 10);
+    m = _dbl_shift(0, m, 10);
     hi = m.hi;
     if ((u32)(exp - 0x3FE) < 0x20 && hi != 0) {
         hi >>= -over;

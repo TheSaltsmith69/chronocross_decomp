@@ -92,11 +92,11 @@ extern s32 D_801F1BC8;            /* and its slot */
 extern MATRIX D_801F1BD4;
 extern volatile s32 D_801F1BF4;   /* buffer shown */
 
-void func_801EEF50(void);
-void func_801F07BC(void);
+void monsterMenuControl(void);
+void monsterMenuRun(void);
 
 /* The cursor: frame n of the animation. */
-void func_801EE000(s32 x, s32 y, u32 *ot, s32 i, s32 n) {
+void monsterDrawCursor(s32 x, s32 y, u32 *ot, s32 i, s32 n) {
     POLY_FT4 *p;
     POLY_FT4 *b = D_801F1844;
 
@@ -114,7 +114,8 @@ void func_801EE000(s32 x, s32 y, u32 *ot, s32 i, s32 n) {
     addPrim(ot, p);
 }
 
-void func_801EE0C0(void) {
+/* The packets of the cursor. */
+void monsterCursorMake(void) {
     POLY_FT4 *p = D_801F1844;
 
     func_80011574(p);
@@ -125,14 +126,14 @@ void func_801EE0C0(void) {
 }
 
 /* Switch to the other packet memory and ordering table. */
-void func_801EE168(void) {
+void monsterPacketsSwap(void) {
     D_801F1800 = (D_801F1800 + 1) & 1;
     D_801F17FC = D_801F17F4[D_801F1800];
     ClearOTag(D_801F1804[D_801F1800], 4);
 }
 
 /* Memory for a packet of this size. */
-void *func_801EE1C8(s32 size) {
+void *monsterPacketAlloc(s32 size) {
     u32 *p = D_801F17FC;
 
     D_801F17FC = p + size / 4;
@@ -140,7 +141,7 @@ void *func_801EE1C8(s32 size) {
 }
 
 /* Is this monster still free? */
-s32 func_801EE1F4(s32 a0) {
+s32 monsterIsFree(s32 a0) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
@@ -156,11 +157,12 @@ s32 func_801EE1F4(s32 a0) {
     return 1;
 }
 
-void func_801EE254(s32 x, s32 y, s32 w, s32 h) {
+/* Memory and packets of the list, which monsters are in it (a bit for each in h2310[0x1F0...]), and the first three that are free are chosen. */
+void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     s32 i, j, n, b;
     u32 k;
 
-    func_801EE0C0();
+    monsterCursorMake();
     D_801F17F4[0] = memAlloc(0x5000, 0, 2);
     D_801F17F4[1] = memAlloc(0x5000, 0, 2);
     D_801F1018 = memAlloc(0x79D8, 0, 2);
@@ -192,7 +194,7 @@ void func_801EE254(s32 x, s32 y, s32 w, s32 h) {
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 0x81; j++) {
-            if (D_801F1024[j] != 0xFFFF && func_801EE1F4(j)) {
+            if (D_801F1024[j] != 0xFFFF && monsterIsFree(j)) {
                 D_801F1824[i] = j;
                 D_801F1024[j] |= 0x8000;
                 break;
@@ -318,7 +320,8 @@ void func_801EE254(s32 x, s32 y, s32 w, s32 h) {
     SetTexWindow(&D_801F1964[1].twin, &D_801F1964[1].twEnd);
 }
 
-s32 func_801EEAAC(void) {
+/* Make the letters of the next name, 12 places; returns its width. */
+s32 monsterNameMake(void) {
     RECT r;
     s32 sum = 0;
     s32 i, j, n;
@@ -367,25 +370,27 @@ s32 func_801EEAAC(void) {
     return sum;
 }
 
-void func_801EED80(void) {
+/* All names, three in a row. */
+void monsterNamesMake(void) {
     s32 i;
 
-    func_801EE254(0x10, 0x80, 0x18, 6);
+    monsterListSetUp(0x10, 0x80, 0x18, 6);
     for (i = 0; i < 42; i++) {
         D_801F1018->penX = 0x1C;
         D_801F1018->text = fieldTextGet(6, (u8)D_801F1024[i * 3]);
-        D_801F1134[i * 3] = func_801EEAAC();
+        D_801F1134[i * 3] = monsterNameMake();
         D_801F1018->penX = 0x7C;
         D_801F1018->text = fieldTextGet(6, (u8)D_801F1024[i * 3 + 1]);
-        D_801F1134[i * 3 + 1] = func_801EEAAC();
+        D_801F1134[i * 3 + 1] = monsterNameMake();
         D_801F1018->penX = 0xDC;
         D_801F1018->text = fieldTextGet(6, (u8)D_801F1024[i * 3 + 2]);
-        D_801F1134[i * 3 + 2] = func_801EEAAC();
+        D_801F1134[i * 3 + 2] = monsterNameMake();
         D_801F1018->penY += 13;
     }
 }
 
-void func_801EEEEC(void) {
+/* Everything at the start. */
+void monsterMenuReset(void) {
     D_801F1B58 = 0;
     D_801F1B40 = 0;
     D_801F1B3C = 0;
@@ -399,7 +404,8 @@ void func_801EEEEC(void) {
     D_800E64EC = 0;
 }
 
-void func_801EEF50(void) {
+/* The buttons: choose one of the three places, then a monster from the list. */
+void monsterMenuControl(void) {
     s32 i, k;
 
     if (D_801F1B58 != 0) {
@@ -545,7 +551,8 @@ void func_801EEF50(void) {
     }
 }
 
-void func_801EF514(void) {
+/* At each vertical blank: stop what the GPU draws, draw the names and the cursor, then let it go on (so the list is smooth even when the models are slow). */
+void monsterMenuVblank(void) {
     DRAWENV env;
     RECT unused; /* FAKE: unused stack slot */
     RECT *r;
@@ -566,7 +573,7 @@ void func_801EF514(void) {
     if (ret == -1) {
         return;
     }
-    func_801EE168();
+    monsterPacketsSwap();
     ot = D_801F1804[D_801F1800];
     if (++D_800E64EC >= 0x28) {
         D_800E64EC = 0;
@@ -600,17 +607,17 @@ void func_801EF514(void) {
     SetDrawOffset(&D_801F1A54[D_801F1800], (u16 *)&D_801F1B2C[D_801F1800]);
     y = 100;
     if (D_801F1B40) {
-        func_801EE000(D_801F1018->x + D_801F1B48 * 96, D_801F1018->y + D_801F1B4C * 13 - 2, ot, D_801F1800, D_800E64EC >> 3);
+        monsterDrawCursor(D_801F1018->x + D_801F1B48 * 96, D_801F1018->y + D_801F1B4C * 13 - 2, ot, D_801F1800, D_800E64EC >> 3);
     } else {
         s32 x2 = D_801F1B44 * 96 + 0x10;
 
         x2 = x2 - (D_801F1134[D_801F1824[D_801F1B44]] >> 1) + 0x22;
-        func_801EE000(x2, y - 2, ot, D_801F1800, D_800E64EC >> 3);
+        monsterDrawCursor(x2, y - 2, ot, D_801F1800, D_800E64EC >> 3);
     }
     for (i = 0; i < 3; i++) {
         x = i * 96 + 0x16;
-        a = func_801EE1C8(0xF0);
-        b = func_801EE1C8(0xF0);
+        a = monsterPacketAlloc(0xF0);
+        b = monsterPacketAlloc(0xF0);
         if (D_801F1824[i] != 0xFF) {
             s32 nn;
             nn = D_801F1824[i] * 12;
@@ -643,11 +650,11 @@ void func_801EF514(void) {
             }
         }
     }
-    c = func_801EE1C8(0xC);
+    c = monsterPacketAlloc(0xC);
     SetDrawArea(c, &D_801F1018->screen[buf]);
     addPrim(ot, c);
-    a = func_801EE1C8(0x13B0);
-    b = func_801EE1C8(0x13B0);
+    a = monsterPacketAlloc(0x13B0);
+    b = monsterPacketAlloc(0x13B0);
     *(NamePage *)a = *(NamePage *)&D_801F1018->letters[D_801F1B54 * 3 * 12];
     *(NamePage *)b = *(NamePage *)&D_801F1018->letters[D_801F1B54 * 3 * 12];
     for (k = 0; k < 21; k++) {
@@ -678,24 +685,24 @@ void func_801EF514(void) {
         addPrim(ot, b);
         b++;
     }
-    d = func_801EE1C8(0xC);
+    d = monsterPacketAlloc(0xC);
     *d = D_801F1018->mode0;
     addPrim(ot, d);
-    c = func_801EE1C8(0xC);
+    c = monsterPacketAlloc(0xC);
     SetDrawArea(c, &D_801F1018->clip[buf]);
     addPrim(ot, c);
-    a = func_801EE1C8(0xC);
+    a = monsterPacketAlloc(0xC);
     *(DR_MODE *)a = D_801F1018->mode1;
     addPrim(ot, a);
     {
-        DR_TWIN *d = func_801EE1C8(0xC);
+        DR_TWIN *d = monsterPacketAlloc(0xC);
         *d = *(DR_TWIN *)((u32)&D_801F1964->twin + buf * sizeof(Background));
         addPrim(ot, d);
     }
-    a = func_801EE1C8(0x14);
+    a = monsterPacketAlloc(0x14);
     *a = *(SPRT *)((u32)&D_801F1964->sprite + buf * sizeof(Background));
     addPrim(ot, a);
-    d = func_801EE1C8(0xC);
+    d = monsterPacketAlloc(0xC);
     *d = D_801F1964[buf].mode;
     addPrim(ot, d);
     {
@@ -710,10 +717,11 @@ void func_801EF514(void) {
         controllersRead();
         fieldButtonsRead();
     }
-    func_801EEF50();
+    monsterMenuControl();
 }
 
-void func_801F002C(void) {
+/* When its files are there: make the monster. */
+void monsterModelArrived(void) {
     if (filesWait(1) == 0 && D_801F1B60 != 0) {
         filesWait(0);
         imagesLoad(D_801F1B94[D_801F1BC8], 1, D_801F1BC8 * 64 + 0x240, 0x100, 1, 0, D_801F1BC8 * 2 + 0xE8);
@@ -734,12 +742,14 @@ void func_801F002C(void) {
     }
 }
 
-s32 func_801F0258(s32 arg0) {
+/* Is the file of a model small enough? Nothing calls it. */
+s32 monsterModelFits(s32 arg0) {
     fileSetDirectory(0xE);
     return fileSize((arg0 * 3) + 0xC3) <= 0xFFFF;
 }
 
-void func_801F029C(void) {
+/* Load the monster that was chosen. */
+void monsterModelLoad(void) {
     s32 n;
 
     if (D_801F1B64[D_801F1BC8] != 0) {
@@ -760,10 +770,11 @@ void func_801F029C(void) {
     fileSetDirectory(5);
 }
 
-void func_801F03F4(void) {
+/* Load the first one that is not the one that was chosen. */
+void monsterModelLoadChanged(void) {
     s32 i;
 
-    func_801F002C();
+    monsterModelArrived();
     if (filesWait(1) == 0 && D_801F1B60 != 1) {
         for (i = 0; i < 3; i++) {
             s32 v = D_801F1824[i];
@@ -773,14 +784,15 @@ void func_801F03F4(void) {
                 D_801F1B68[i] = 0;
                 D_801F1BC4 = D_801F182C[i] = v;
                 D_801F1BC8 = i;
-                func_801F029C();
+                monsterModelLoad();
                 break;
             }
         }
     }
 }
 
-void func_801F04CC(void) {
+/* Draw the three monsters. */
+void monsterModelsDraw(void) {
     SVECTOR r;
     MATRIX m;
     VECTOR t, sc;
@@ -846,7 +858,8 @@ void func_801F04CC(void) {
 
 #define SetSpad(addr) __asm__ volatile("addu $8, %0, $0\n\tsw $29, 0($8)\n\taddiu $8, $8, -4\n\taddu $29, $8, $0" : : "r"(addr) : "$8", "memory")
 #define ResetSpad() __asm__ volatile("addiu $29, $29, 4\n\tlw $29, 0($29)" : : : "memory")
-void func_801F07BC(void) {
+/* The screen: set up, run it until three monsters are chosen and loaded, clean up. */
+void monsterMenuRun(void) {
     RECT r;
     s32 x, y, i, t;
 
@@ -874,8 +887,8 @@ void func_801F07BC(void) {
         D_801F1B84[i] = memAlloc(0x12000, 0, 2);
     }
     t = VSync(-1);
-    func_801EED80();
-    func_801EEEEC();
+    monsterNamesMake();
+    monsterMenuReset();
     DrawSync(0);
     VSync(0);
     vblankCallAdd(D_801F1008);
@@ -888,7 +901,7 @@ void func_801F07BC(void) {
         addPrim(&D_80086FB4->ot[0xFFF], &D_801F18D4[D_800E3A44].sprite);
         addPrim(&D_80086FB4->ot[0xFFF], &D_801F18D4[D_800E3A44].mode);
         SetSpad(0x1F8003FC);
-        func_801F04CC();
+        monsterModelsDraw();
         bgDraw(D_80086FB4->ot);
         ResetSpad();
         DrawSync(0);
@@ -901,7 +914,7 @@ void func_801F07BC(void) {
         ClearImage(&D_80086FB4->draw.clip, 0, 0, 0);
         DrawOTag(&D_80086FB4->ot[0xFFF]);
         DrawOTag(&D_80086FB4->ot2[7]);
-        func_801F03F4();
+        monsterModelLoadChanged();
     } while (D_801F1B58 != 1 || D_801F1B60 != 0 || D_801F1B68[0] != 1 || D_801F1B68[1] != 1 || D_801F1B68[2] != 1);
     D_800E579A = 1;
     D_801F1B5C = 0;

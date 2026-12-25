@@ -49,3 +49,4 @@ enctBegin = 0x801F2B40; // type:func
 enctLoadAll = 0x801F2D90; // type:func
 enctOpening = 0x801F2E44; // type:func
 enctCopyScreen = 0x801F2F34; // type:func
+battleStartEmpty = 0x800C80E8; // type:func

@@ -109,11 +109,11 @@ extern s16 D_801F5EA0;                        /* points for all battles until th
 extern s32 D_801F5EA4;
 
 /* the compiler's double routines, this overlay has its own copies */
-double func_801EA070(s32);
-double func_801EA190(double, double);
-double func_801EA590(double, double);
-double func_801EA7A0(double, double);
-s32 func_801EAAD0(double, double);
+double __floatsidf(s32);
+double __muldf3(double, double);
+double __subdf3(double, double);
+double __divdf3(double, double);
+s32 __gtdf2(double, double);
 s32 __gedf2(double, double);
 
 void resultFontSelect(u8 ofs);
@@ -1731,23 +1731,23 @@ double growthOfBattles(s16 a) {
     s32 i;
 
     short s;
-    v = func_801EA070(a);
+    v = __floatsidf(a);
     s = D_801F5E9E;
     w = 1.0;
-    d = func_801EA070(s);
+    d = __floatsidf(s);
     if (s < 0) {
         d = func_800188B4(d, 256.0);
     }
-    r = func_801EA190(v, func_801EA7A0(d, 10.0));
+    r = __muldf3(v, __divdf3(d, 10.0));
     for (i = 0; i < 6; i++) {
         b[i] = 0;
         if (__gedf2(r, w) >= 0) {
             do {
-                r = func_801EA590(r, w);
+                r = __subdf3(r, w);
                 b[i]++;
-            } while (func_801EAAD0(func_801EA590(r, w), w) > 0);
+            } while (__gtdf2(__subdf3(r, w), w) > 0);
         }
-        w = func_801EA7A0(w, 10.0);
+        w = __divdf3(w, 10.0);
     }
     for (i = 5; i > 0; i--) {
         if (b[i] >= 5) {
@@ -1755,7 +1755,7 @@ double growthOfBattles(s16 a) {
         }
     }
     s = (s8)b[0];
-    d = func_801EA070(s);
+    d = __floatsidf(s);
     if (s < 0) {
         d = func_800188B4(d, 256.0);
     }
@@ -1763,12 +1763,7 @@ double growthOfBattles(s16 a) {
 }
 
 /* the double operators call this build's own copies of the libgcc routines */
-__asm__(".set __floatsidf, func_801EA070");
 __asm__(".set __adddf3, func_800188B4");
-__asm__(".set __subdf3, func_801EA590");
-__asm__(".set __divdf3, func_801EA7A0");
-__asm__(".set __muldf3, func_801EA190");
-__asm__(".set __gtdf2, func_801EAAD0");
 __asm__(".set __fixunsdfsi, func_8002872C");
 /* What a battle without a star brings: a: the stat at the last star, b: what the battles can add until the next one, c: the stat now.
  * Half of what is missing, times the square root of points / all points, rounded. */
@@ -1820,7 +1815,6 @@ void growthLimit(s32 a) {
     }
 }
 
-__asm__(".set __ltdf2, func_801EA610");
 /* Work out how much each party member's stats grow after the battle. */
 void growthWorkOut(void) {
     s32 i, j, n;

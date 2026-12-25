@@ -44,19 +44,20 @@ extern s32 D_801F51AC;            /* scrolling: 1 down, 2 up */
 extern s32 D_801F51B0;            /* frames of scrolling left */
 extern s32 D_801F51BC[];          /* width of each letter */
 
-void func_801EE078(void *image, s32 x, s32 y, s32 clutX, s32 clutY);
-void func_801EE0F4(s32 num, s32 type, s32 x, s32 y, u32 *ot);
-void func_801EE460(s32 a);
-void func_801EE694(void);
-void func_801EEB1C(s32 a0, u32 *ot, s32 x, s32 y);
-void func_801EED54(void);
-s32 func_801EF31C(s32 arg0);
-s32 func_801EF354(s32 arg0);
-void func_801EF3A4(u32 *ot);
-void func_801F0330(u32 *ot, s32 who);
-void func_801F0604(s32 who, s32 x, s32 y, s32 w, s32 h);
+void partyMenuPortraitLoad(void *image, s32 x, s32 y, s32 clutX, s32 clutY);
+void partyMenuDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot);
+void partyMenuNameMake(s32 a);
+void partyMenuSpritesMake(void);
+void partyMenuDrawCursor(s32 a0, u32 *ot, s32 x, s32 y);
+void partyMenuPicturesLoad(void);
+s32 partyMenuIsInParty(s32 arg0);
+s32 partyMenuListPlace(s32 arg0);
+void partyMenuListRun(u32 *ot);
+void partyMenuDrawWindow(u32 *ot, s32 who);
+void partyMenuWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h);
 
-s32 func_801EE000(s32 arg0) {
+/* Is this character one that has to stay in the party? */
+s32 charHasToStay(s32 arg0) {
     s32 mask;
 
     if (!(D_8006EBC8.w3794[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
@@ -65,7 +66,8 @@ s32 func_801EE000(s32 arg0) {
     return -1;
 }
 
-s32 func_801EE03C(s32 arg0) {
+/* Has this character left? */
+s32 charIsGone(s32 arg0) {
     s32 mask;
 
     if (!(D_8006EBC8.gone[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
@@ -74,7 +76,8 @@ s32 func_801EE03C(s32 arg0) {
     return -1;
 }
 
-void func_801EE078(void *image, s32 x, s32 y, s32 clutX, s32 clutY) {
+/* Put a portrait and its colors into the VRAM. */
+void partyMenuPortraitLoad(void *image, s32 x, s32 y, s32 clutX, s32 clutY) {
     u16 *clut;
 
     vramLoad(x, y, 0x20, 0x40, (u8 *)image + 0x220);
@@ -84,7 +87,7 @@ void func_801EE078(void *image, s32 x, s32 y, s32 clutX, s32 clutY) {
 }
 
 /* Draw a level (types 0-1: three large digits) or a small two-digit number, blanking leading zeros. */
-void func_801EE0F4(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
+void partyMenuDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
     u8 d[8];
     s32 i;
     POLY_FT4 *p;
@@ -153,7 +156,8 @@ void func_801EE0F4(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
     }
 }
 
-void func_801EE460(s32 a) {
+/* Make the picture of the name of a character, 6 letters; 0x2C and up: empty. */
+void partyMenuNameMake(s32 a) {
     RECT r;
     s32 i;
     s32 j;
@@ -200,7 +204,7 @@ void func_801EE460(s32 a) {
 }
 
 /* Build the double-buffered sprites and quads of the party screen from their layout tables. */
-void func_801EE694(void) {
+void partyMenuSpritesMake(void) {
     s32 i, n;
     SPRT *s;
     Background *w;
@@ -282,7 +286,8 @@ void func_801EE694(void) {
     SetDrawMode((DR_MODE *)((u8 *)s + 56), 0, 0, GetTPage(0, 0, 0x280, 0), r2);
 }
 
-void func_801EEB1C(s32 a0, u32 *ot, s32 x, s32 y) {
+/* Draw the frame around a portrait: light at the top and left, dark at the bottom and right. */
+void partyMenuDrawCursor(s32 a0, u32 *ot, s32 x, s32 y) {
     s32 x0 = x - 3;
     s32 y0 = y - 2;
 
@@ -311,7 +316,7 @@ void func_801EEB1C(s32 a0, u32 *ot, s32 x, s32 y) {
 }
 
 /* Load the portraits of every recruited character plus the three screen images, and set up their quads. */
-void func_801EED54(void) {
+void partyMenuPicturesLoad(void) {
     u8 ids[0x2C];
     s32 i, n, j;
     void *a, *b, *c;
@@ -349,7 +354,7 @@ void func_801EED54(void) {
     }
     filesWait(0);
     for (i = 0; i < D_801F5138; i++) {
-        func_801EE078(D_801F249C[i], (i >> 2) * 32 + 0x280, (i & 3) * 64 + 0x100, 0x280, i + 0x80);
+        partyMenuPortraitLoad(D_801F249C[i], (i >> 2) * 32 + 0x280, (i & 3) * 64 + 0x100, 0x280, i + 0x80);
         DrawSync(0);
         memFree(D_801F249C[i]);
     }
@@ -414,7 +419,7 @@ void func_801EED54(void) {
 }
 
 /* Is this character in the party? */
-s32 func_801EF31C(s32 arg0) {
+s32 partyMenuIsInParty(s32 arg0) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -425,7 +430,8 @@ s32 func_801EF31C(s32 arg0) {
     return 0;
 }
 
-s32 func_801EF354(s32 arg0) {
+/* Its place in the list of characters. */
+s32 partyMenuListPlace(s32 arg0) {
     s32 i;
 
     for (i = 0; i < D_801F5138; i++) {
@@ -436,7 +442,8 @@ s32 func_801EF354(s32 arg0) {
     return 0;
 }
 
-void func_801EF3A4(u32 *ot) {
+/* The buttons and the portraits: choose a place in the party, then who gets it. */
+void partyMenuListRun(u32 *ot) {
     s32 i, n, k;
     RECT r;
 
@@ -461,7 +468,7 @@ void func_801EF3A4(u32 *ot) {
             }
         }
         if (D_800E5758 & 0x20) {
-            if (D_8007E6C0[D_801F519C] == 0xFF || func_801EE000(D_8007E6C0[D_801F519C]) == 0) {
+            if (D_8007E6C0[D_801F519C] == 0xFF || charHasToStay(D_8007E6C0[D_801F519C]) == 0) {
                 D_801F5104 = 1;
                 D_801F51AC = 0;
                 menuSoundPlay(8);
@@ -542,7 +549,7 @@ void func_801EF3A4(u32 *ot) {
             D_801F222C = k = D_801F510C[D_801F51A4 * 4 + D_801F51A0 + D_801F51A8 * 4];
             if (D_800E5758 & 0x20) {
                 if (k != 0xFF) {
-                    if (func_801EF31C(k) == 0) {
+                    if (partyMenuIsInParty(k) == 0) {
                         menuSoundPlay(8);
                         D_8007E6C0[D_801F519C] = D_801F222C;
                     } else if (D_801F222C == D_8007E6C0[D_801F519C]) {
@@ -591,9 +598,9 @@ void func_801EF3A4(u32 *ot) {
         k = D_801F510C[n];
         if (k != 0xFF) {
             if (D_801F51AC == 0) {
-                func_801EE460(k);
+                partyMenuNameMake(k);
             }
-            if (func_801EF31C(k) == 0 || D_8007E6C0[D_801F519C] == k) {
+            if (partyMenuIsInParty(k) == 0 || D_8007E6C0[D_801F519C] == k) {
                 D_801F34AC[D_800E3A44] = D_801F254C[D_800E3A44][n];
                 {
                     POLY_FT4 *q = D_801F34AC;
@@ -604,9 +611,9 @@ void func_801EF3A4(u32 *ot) {
                 addPrim(ot, &D_801F34AC[D_800E3A44]);
             }
         }
-        func_801EEB1C(1, ot, (n & 3) * 68 + 0x14C, (n >> 2) * 34 + D_801F2230 + 0x1C);
+        partyMenuDrawCursor(1, ot, (n & 3) * 68 + 0x14C, (n >> 2) * 34 + D_801F2230 + 0x1C);
     } else {
-        func_801EE460(D_8007E6C0[D_801F519C]);
+        partyMenuNameMake(D_8007E6C0[D_801F519C]);
     }
     for (i = 0; i < D_801F5138; i++) {
         setXYWH(&D_801F254C[D_800E3A44][i], (i & 3) * 68 + 0x14C, (i >> 2) * 34 + D_801F2230 + 0x1C, 0x40, 0x20);
@@ -625,7 +632,7 @@ void func_801EF3A4(u32 *ot) {
         POLY_FT4 *p = D_801F345C;
         POLY_FT4 *q = &p[D_800E3A44];
 
-        *q = D_801F254C[D_800E3A44][func_801EF354(D_8007E6C0[D_801F519C])];
+        *q = D_801F254C[D_800E3A44][partyMenuListPlace(D_8007E6C0[D_801F519C])];
         {
             POLY_FT4 *q = D_801F345C;
 
@@ -634,12 +641,12 @@ void func_801EF3A4(u32 *ot) {
             addPrim(ot, &q[D_800E3A44]);
         }
     }
-    func_801EEB1C(0, ot, D_801F519C * 68 + 0x40, 0xA5);
+    partyMenuDrawCursor(0, ot, D_801F519C * 68 + 0x40, 0xA5);
     for (k = 0; k < 3; k++) {
         if (D_8007E6C0[k] != 0xFF) {
             POLY_FT4 *p = (POLY_FT4 *)(k * sizeof(POLY_FT4) + (u32)D_801F2554[D_800E3A44]);
 
-            *p = D_801F254C[D_800E3A44][func_801EF354(D_8007E6C0[k])];
+            *p = D_801F254C[D_800E3A44][partyMenuListPlace(D_8007E6C0[k])];
             if (k == D_801F519C) {
                 setRGB0(&D_801F2554[D_800E3A44][k], 0, 0, 0);
             } else {
@@ -651,7 +658,8 @@ void func_801EF3A4(u32 *ot) {
     }
 }
 
-void func_801F0330(u32 *ot, s32 who) {
+/* Draw one of the windows. */
+void partyMenuDrawWindow(u32 *ot, s32 who) {
     SVECTOR rot;
     VECTOR sc;
     MATRIX m;
@@ -684,7 +692,7 @@ void func_801F0330(u32 *ot, s32 who) {
 }
 
 /* Build the ten pieces (corners, edges, middle, fill) of a party window of the given size. */
-void func_801F0604(s32 who, s32 x, s32 y, s32 w, s32 h) {
+void partyMenuWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h) {
     s32 q, q2;
     s32 i, px, py, du, dv, dw, dh;
 
@@ -809,7 +817,7 @@ void func_801F0604(s32 who, s32 x, s32 y, s32 w, s32 h) {
 #define SetSpad(addr) __asm__ volatile("addu $8, %0, $0\n\tsw $29, 0($8)\n\taddiu $8, $8, -4\n\taddu $29, $8, $0" : : "r"(addr) : "$8", "memory")
 #define ResetSpad() __asm__ volatile("addiu $29, $29, 4\n\tlw $29, 0($29)" : : : "memory")
 /* Party screen: set up, main loop, then load the chosen members and fade out. */
-void func_801F0CD8(void) {
+void partyMenuRun(void) {
     RECT unused; /* FAKE: unused stack slot */
     s32 tmp[3];
     s32 save[3];
@@ -831,7 +839,7 @@ void func_801F0CD8(void) {
     }
     hp = memAlloc(0x10000, 0, 2);
     vramStore(0x380, 0, 0x80, 0x100, hp);
-    func_801EED54();
+    partyMenuPicturesLoad();
     D_800E4120 = 1;
     SetDefDrawEnv(&D_8007EE88[0].draw, 0, 0, 0x280, 0xE0);
     SetDefDrawEnv(&D_8007EE88[1].draw, 0, 0x100, 0x280, 0xE0);
@@ -846,9 +854,9 @@ void func_801F0CD8(void) {
     setRECT(&D_801F518C[1], 0, 0, 0x280, 0x1E0);
     SetDrawArea(&D_801F515C[0], &D_801F518C[0]);
     SetDrawArea(&D_801F515C[1], &D_801F518C[1]);
-    func_801F0604(0, 0x1D0, 0x70, 0x88, 0xAA);
-    func_801F0604(1, 0xA0, 0x40, 0x66, 0x4A);
-    func_801F0604(2, 0xA0, 0xB5, 0x66, 0x20);
+    partyMenuWindowMake(0, 0x1D0, 0x70, 0x88, 0xAA);
+    partyMenuWindowMake(1, 0xA0, 0x40, 0x66, 0x4A);
+    partyMenuWindowMake(2, 0xA0, 0xB5, 0x66, 0x20);
     func_80011694(&D_801F34FC[0]);
     setRGB0(&D_801F34FC[0], 0xFF, 0xFF, 0xFF);
     D_801F34FC[0].x0 = D_801F34FC[0].y0 = 0;
@@ -858,7 +866,7 @@ void func_801F0CD8(void) {
     D_801F34FC[1] = D_801F34FC[0];
     SetDrawMode(&D_801F351C[0], 0, 0, GetTPage(0, 2, 0, 0), 0);
     SetDrawMode(&D_801F351C[1], 0, 0, GetTPage(0, 2, 0, 0), 0);
-    func_801EE694();
+    partyMenuSpritesMake();
     br = 0x100;
     D_801F51A0 = 0;
     D_801F51A4 = 0;
@@ -923,29 +931,29 @@ void func_801F0CD8(void) {
         }
         addPrim(&D_80086FB4->ot2[4], &D_801F507C[D_800E3A44].sprite);
         addPrim(&D_80086FB4->ot2[4], &D_801F507C[D_800E3A44].mode);
-        func_801F0330(&D_80086FB4->ot2[1], 0);
-        func_801F0330(&D_80086FB4->ot2[1], 1);
-        func_801F0330(&D_80086FB4->ot2[1], 2);
+        partyMenuDrawWindow(&D_80086FB4->ot2[1], 0);
+        partyMenuDrawWindow(&D_80086FB4->ot2[1], 1);
+        partyMenuDrawWindow(&D_80086FB4->ot2[1], 2);
         if (D_801F222C == 0xFF) {
-            func_801EE0F4(0, 0, 114, 46, D_80086FB4->ot2);
-            func_801EE0F4(0, 1, 186, 46, D_80086FB4->ot2);
-            func_801EE0F4(0, 2, 130, 57, D_80086FB4->ot2);
-            func_801EE0F4(0, 3, 230, 57, D_80086FB4->ot2);
-            func_801EE0F4(0, 4, 130, 69, D_80086FB4->ot2);
-            func_801EE0F4(0, 5, 230, 69, D_80086FB4->ot2);
-            func_801EE0F4(0, 6, 130, 81, D_80086FB4->ot2);
-            func_801EE0F4(0, 7, 230, 81, D_80086FB4->ot2);
+            partyMenuDrawNumber(0, 0, 114, 46, D_80086FB4->ot2);
+            partyMenuDrawNumber(0, 1, 186, 46, D_80086FB4->ot2);
+            partyMenuDrawNumber(0, 2, 130, 57, D_80086FB4->ot2);
+            partyMenuDrawNumber(0, 3, 230, 57, D_80086FB4->ot2);
+            partyMenuDrawNumber(0, 4, 130, 69, D_80086FB4->ot2);
+            partyMenuDrawNumber(0, 5, 230, 69, D_80086FB4->ot2);
+            partyMenuDrawNumber(0, 6, 130, 81, D_80086FB4->ot2);
+            partyMenuDrawNumber(0, 7, 230, 81, D_80086FB4->ot2);
         } else {
-            func_801EE0F4(D_8006EBC8.chars[D_801F222C].hB8, 0, 114, 46, D_80086FB4->ot2);
-            func_801EE0F4(D_8006EBC8.chars[D_801F222C].h16, 1, 186, 46, D_80086FB4->ot2);
-            func_801EE0F4(D_8006EBC8.chars[D_801F222C].b18, 2, 130, 57, D_80086FB4->ot2);
-            func_801EE0F4(D_8006EBC8.chars[D_801F222C].b1A, 3, 230, 57, D_80086FB4->ot2);
-            func_801EE0F4(D_8006EBC8.chars[D_801F222C].b19, 4, 130, 69, D_80086FB4->ot2);
-            func_801EE0F4(D_8006EBC8.chars[D_801F222C].b1B, 5, 230, 69, D_80086FB4->ot2);
-            func_801EE0F4(D_8006EBC8.chars[D_801F222C].b1C, 6, 130, 81, D_80086FB4->ot2);
-            func_801EE0F4(D_8006EBC8.chars[D_801F222C].b1D, 7, 230, 81, D_80086FB4->ot2);
+            partyMenuDrawNumber(D_8006EBC8.chars[D_801F222C].hB8, 0, 114, 46, D_80086FB4->ot2);
+            partyMenuDrawNumber(D_8006EBC8.chars[D_801F222C].h16, 1, 186, 46, D_80086FB4->ot2);
+            partyMenuDrawNumber(D_8006EBC8.chars[D_801F222C].b18, 2, 130, 57, D_80086FB4->ot2);
+            partyMenuDrawNumber(D_8006EBC8.chars[D_801F222C].b1A, 3, 230, 57, D_80086FB4->ot2);
+            partyMenuDrawNumber(D_8006EBC8.chars[D_801F222C].b19, 4, 130, 69, D_80086FB4->ot2);
+            partyMenuDrawNumber(D_8006EBC8.chars[D_801F222C].b1B, 5, 230, 69, D_80086FB4->ot2);
+            partyMenuDrawNumber(D_8006EBC8.chars[D_801F222C].b1C, 6, 130, 81, D_80086FB4->ot2);
+            partyMenuDrawNumber(D_8006EBC8.chars[D_801F222C].b1D, 7, 230, 81, D_80086FB4->ot2);
         }
-        func_801EF3A4(D_80086FB4->ot2);
+        partyMenuListRun(D_80086FB4->ot2);
         drawAndVblankWait();
         PutDrawEnv(&D_80086FB4->draw);
         PutDispEnv(&D_80086FB4->disp);

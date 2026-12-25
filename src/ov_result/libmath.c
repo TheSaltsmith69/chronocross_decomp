@@ -4,7 +4,7 @@
 
 extern s32 D_801F270C, D_801F2710;
 /* Record a maths error and raise its event. */
-s32 func_801EA000(s32 kind, s32 op) {
+s32 _err_math(s32 kind, s32 op) {
     D_801F270C = kind;
     D_801F2710 = op;
     switch (kind) {
@@ -20,7 +20,7 @@ s32 func_801EA000(s32 kind, s32 op) {
 __asm__(".word 0, 0, 0"); /* padding between the library's objects */
 
 /* int to double. */
-double func_801EA070(s32 n) {
+double __floatsidf(s32 n) {
     DBL r;
     D64 x;
     s32 sign = 0;
@@ -50,7 +50,7 @@ double func_801EA070(s32 n) {
     }
     x.hi = n;
     x.lo = 0;
-    x = func_801EAC70(1, x, 10);
+    x = _dbl_shift_us(1, x, 10);
     x.hi &= 0xFFEFFFFF;
     r.w.hi = x.hi | sign;
     r.w.hi |= exp << 20;
@@ -60,7 +60,7 @@ double func_801EA070(s32 n) {
 __asm__(".word 0, 0"); /* padding between the library's objects */
 
 /* Multiply two doubles. */
-double func_801EA190(double x, double y) {
+double __muldf3(double x, double y) {
     DBL a, b, r;
     D64 p, c, ma, mb, t, u;
     s32 sign, exp;
@@ -81,39 +81,39 @@ double func_801EA190(double x, double y) {
     ma.lo = a.w.lo;
     mb.hi = (b.w.hi & 0xFFFFF) | 0x100000;
     mb.lo = b.w.lo;
-    t = func_801EAC70(1, ma, 0x15);
+    t = _dbl_shift_us(1, ma, 0x15);
     ah = t.lo;
-    t = func_801EAC70(1, mb, 0x15);
+    t = _dbl_shift_us(1, mb, 0x15);
     bh = t.lo;
     al = ma.lo & 0x1FFFFF;
     bl = mb.lo & 0x1FFFFF;
-    p = func_801EA4A4(ah, bh);
-    u = func_801EA4A4(al, bh);
-    t = func_801EAC70(1, u, 0x15);
-    p = func_801EA6F0(p, t);
-    u = func_801EA4A4(bl, ah);
-    t = func_801EAC70(1, u, 0x15);
-    p = func_801EA6F0(p, t);
+    p = _mul_mant_d(ah, bh);
+    u = _mul_mant_d(al, bh);
+    t = _dbl_shift_us(1, u, 0x15);
+    p = _add_mant_d(p, t);
+    u = _mul_mant_d(bl, ah);
+    t = _dbl_shift_us(1, u, 0x15);
+    p = _add_mant_d(p, t);
     top = 0x80000000; /* FAKE: loads the mask before the first test */
     if ((s32)p.hi < 0) {
         c.hi = 0;
         c.lo = 0x400;
-        p = func_801EA6F0(p, c);
-        p = func_801EAC70(1, p, 0xB);
+        p = _add_mant_d(p, c);
+        p = _dbl_shift_us(1, p, 0xB);
     } else {
         c.hi = 0;
         c.lo = 0x200;
-        p = func_801EA6F0(p, c);
+        p = _add_mant_d(p, c);
         if (p.hi & top) {
-            p = func_801EAC70(1, p, 0xB);
+            p = _dbl_shift_us(1, p, 0xB);
         } else {
-            p = func_801EAC70(1, p, 0xA);
+            p = _dbl_shift_us(1, p, 0xA);
             exp--;
         }
     }
     p.hi &= 0xFFEFFFFF;
     if (exp >= 0x7FF) {
-        func_801EA000(0x22, 0xD);
+        _err_math(0x22, 0xD);
         r.w.hi = sign ? 0xFFF00000 : 0x7FF00000;
         r.w.lo = 0;
         return r.d;
@@ -124,7 +124,7 @@ double func_801EA190(double x, double y) {
 }
 
 /* 32 x 32 -> 64 bit multiply out of 16-bit halves. */
-D64 func_801EA4A4(u32 a, u32 b) {
+D64 _mul_mant_d(u32 a, u32 b) {
     D64 r, s;
     u32 al, bl, t;
 
@@ -136,12 +136,12 @@ D64 func_801EA4A4(u32 a, u32 b) {
     t = a * bl;
     s.hi = t >> 16;
     s.lo = t << 16;
-    r = func_801EA6F0(r, s);
+    r = _add_mant_d(r, s);
     b >>= 16;
     t = al * b;
     s.hi = t >> 16;
     s.lo = t << 16;
-    r = func_801EA6F0(r, s);
+    r = _add_mant_d(r, s);
     r.hi += a * b;
     return r;
 }

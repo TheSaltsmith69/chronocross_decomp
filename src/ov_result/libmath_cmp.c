@@ -3,7 +3,7 @@
 /* Double-precision maths routines (Sony libmath), part 4: gcc 2.7.2-cdk. */
 
 /* Compare two unsigned 64-bit values: 1, -1 or 0. */
-s32 func_801EAA80(D64 a, D64 b) {
+s32 _comp_mant(D64 a, D64 b) {
     if (a.hi > b.hi) return 1;
     if (a.hi < b.hi) return -1;
     if (a.lo > b.lo) return 1;
@@ -12,7 +12,7 @@ s32 func_801EAA80(D64 a, D64 b) {
 }
 
 /* 1 if x > y, else 0. */
-s32 func_801EAAD0(double x, double y) {
+s32 __gtdf2(double x, double y) {
     DBL a, b;
     s32 ea, eb, ma, mb;
 
@@ -55,7 +55,7 @@ s32 func_801EAAD0(double x, double y) {
 __asm__(".word 0, 0, 0"); /* padding between the library's objects */
 
 /* Shift a 64-bit value n places left, or right keeping the sign. */
-D64 func_801EABB0(s32 right, D64 x, s32 n) {
+D64 _dbl_shift(s32 right, D64 x, s32 n) {
     s32 i;
 
     if (right == 0) {
@@ -76,7 +76,7 @@ D64 func_801EABB0(s32 right, D64 x, s32 n) {
 __asm__(".word 0"); /* padding between the library's objects */
 
 /* Shift a 64-bit value n places left, or right filling with zeros. */
-D64 func_801EAC70(s32 right, D64 x, s32 n) {
+D64 _dbl_shift_us(s32 right, D64 x, s32 n) {
     s32 i;
 
     if (right == 0) {

@@ -1,1 +1,14 @@
 // ov_miyatest (disc file #4) symbols.
+
+// ---- this program ----
+miyatestEmpty1 = 0x800A330C; // type:func
+miyatestDrawFloor = 0x800A3314; // type:func
+miyatestDraw = 0x800A3534; // type:func
+miyatestEmpty2 = 0x800A3554; // type:func
+miyatestFrame = 0x800A355C; // type:func
+miyatestBlurScreen = 0x800A36E0; // type:func
+miyatestScreenInit = 0x800A392C; // type:func
+miyatestLoop = 0x800A3A48; // type:func
+miyatestBufferInit = 0x800A3A68; // type:func
+miyatestMain = 0x800A3AA8; // type:func
+miyatestInit = 0x800A3B08; // type:func

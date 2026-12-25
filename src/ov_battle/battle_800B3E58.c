@@ -400,8 +400,8 @@ void trailPointTask(TrailPoint *o) {
                 p->actor = a;
                 p->colorA = a->trailColorA;
                 p->colorB = a->trailColorB;
-                func_8009A8BC(0, u, &p->a);
-                func_8009A8BC(0, v, &p->b);
+                curveMiddlePoint(0, u, &p->a);
+                curveMiddlePoint(0, v, &p->b);
                 p->a.pad = o->list;
             }
             p = Kz_afImgProcCreate(a, o->list, trailDrawPiece);
@@ -409,8 +409,8 @@ void trailPointTask(TrailPoint *o) {
                 p->actor = a;
                 p->colorA = a->trailColorA;
                 p->colorB = a->trailColorB;
-                func_8009A8BC(0x800, u, &p->a);
-                func_8009A8BC(0x800, v, &p->b);
+                curveMiddlePoint(0x800, u, &p->a);
+                curveMiddlePoint(0x800, v, &p->b);
                 p->a.pad = o->list;
             }
             s->before = 0;
@@ -6684,7 +6684,7 @@ u8 statusTry(s32 a, s32 b) {
     return r;
 }
 
-void func_800C6B9C(void) {
+void hitAttackEnd(void) {
 }
 
 /* The status of the element. */
@@ -6739,10 +6739,10 @@ void statusWakeUp(s32 a0) {
     }
 }
 
-void func_800C6D94(void) {
+void hitEmpty(void) {
 }
 
-void func_800C6D9C(void) {
+void hitElementEnd(void) {
 }
 
 /* Draw the field: its three colors, and level stars when all are the same. */
@@ -7076,7 +7076,7 @@ void drawWindows(void) {
 }
 
 /* Does nothing. */
-void func_800C80E8(void) {
+void battleStartEmpty(void) {
     u8 unused[0x50];
     s32 a = 1;
 
@@ -8950,7 +8950,7 @@ void monsterListAdd(u8 a, void *x) {
     }
 }
 
-void func_800CD160(void) {
+void hitStatusEnd(void) {
 }
 
 /* Level of the grid that fighter a1 has after a0 more. */
@@ -8989,7 +8989,7 @@ void effectDamage(void) {
         hitColors(1);
         hitElementStrength();
         hitElementDamageFinish();
-        func_800C6D9C();
+        hitElementEnd();
     }
 }
 
@@ -9262,7 +9262,7 @@ void effectAttack(void) {
         hitColors(0);
         hitAttackStrength();
         hitAttackDamage();
-        func_800C6B9C();
+        hitAttackEnd();
         statusWakeUp(0);
     }
 }
@@ -9297,7 +9297,7 @@ void effectTech(void) {
             D_800DDC28.h74 = D_800DDC28.element->hC;
         }
         hitAttackDamage();
-        func_800C6B9C();
+        hitAttackEnd();
         D_800DDFCA += D_800DDC28.damage;
         statusWakeUp(D_800DDC28.element->cures);
     }
@@ -10665,7 +10665,7 @@ void doAction(void) {
             statusCombineAll();
         }
         lockElementsByStatus(D_800DAF20.targets[D_800DDC28.n]);
-        func_800CD160();
+        hitStatusEnd();
     }
     applyHits();
     statusCombineAll();
@@ -11659,7 +11659,7 @@ s32 aiEndTurn(s32 me, u8 *op) {
     return D_800D9624[op[0]];
 }
 
-void func_800D4C9C(void) {
+void battleEmpty(void) {
 }
 
 /* No monster waits for its turn with nothing left to wait. */
@@ -11843,7 +11843,7 @@ void aiNop41(void) {
 }
 void aiNopA2(void) {
 }
-void func_800D5648(void) {
+void aiNopUnused1(void) {
 }
 void aiNop3F(void) {
 }
@@ -12723,7 +12723,7 @@ void aiNop92(void) {
 }
 void aiNop93(void) {
 }
-void func_800D7A38(void) {
+void aiNopUnused2(void) {
 }
 void aiNop32(void) {
 }
@@ -12813,7 +12813,7 @@ void aiStoreFieldColors(void) {
     }
 }
 
-void func_800D7C38(u8 me) {
+void moveStepStart(u8 me) {
 }
 
 /* A step up or down. */
@@ -12851,7 +12851,7 @@ void moveYAll(void) {
         if (e->moves == 1) {
             switch (e->b1A4) {
             case 0:
-                func_800D7C38(i);
+                moveStepStart(i);
                 break;
             case 1:
             case 2:

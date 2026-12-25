@@ -1325,3 +1325,16 @@ vblankInit = 0x8001A654; // type:func
 pauseRun = 0x8003FD00; // type:func
 pauseDrawPicture = 0x800404F4; // type:func
 pauseMakeGrey = 0x80040780; // type:func
+
+actorGetModelSize = 0x80095A08; // type:func
+actorEmpty1 = 0x8009868C; // type:func
+actorEmpty2 = 0x80099914; // type:func
+curveMiddlePoint = 0x8009A8BC; // type:func
+rotDifference = 0x8009A9C0; // type:func
+actorGetFileHead = 0x8009AB14; // type:func
+dirAndDistGround = 0x8009AB28; // type:func
+dirAndDist = 0x8009ABAC; // type:func
+dirAndDistToTouch = 0x8009AC54; // type:func
+actorPlaceToTouch = 0x8009AD74; // type:func
+actorGetSidePos = 0x8009AE10; // type:func
+ovalPoint = 0x8009AF54; // type:func

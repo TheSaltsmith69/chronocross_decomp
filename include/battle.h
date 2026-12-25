@@ -419,15 +419,15 @@ void actorGetTexturePos(Actor *, s16 *x, s16 *y); /* place of its texture */
 void actorSetDraw(Actor *, void *draw);
 void actorResetDraw(Actor *);                /* draw it as usual */
 void actorSetEyes(Actor *, s32 n);           /* eyes: 0 open */
-void func_8009A9C0(SVECTOR *a, SVECTOR *b, SVECTOR *d);   /* d = b - a for angles, the short way round */
+void rotDifference(SVECTOR *a, SVECTOR *b, SVECTOR *d);   /* d = b - a for angles, the short way round */
 s16 *scriptVar(Actor *, s32 n);              /* variable of a script, 0x80: one for all */
-u8 *func_8009AB14(Actor *);
-void func_8009AB28(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist);   /* on the ground */
-void func_8009ABAC(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist);   /* with the height */
-void func_8009AC54(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s16 point);   /* until they touch */
-void func_8009AD74(Actor *a, Actor *b, VECTOR *pos, s16 point);      /* where they touch */
-void func_8009AE10(Actor *, u32 side, VECTOR *pos);   /* 0: middle, 1 to 4: sides */
-void func_8009AF54(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *);  /* point of an oval */
+u8 *actorGetFileHead(Actor *);
+void dirAndDistGround(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist); /* on the ground */
+void dirAndDist(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist);      /* with the height */
+void dirAndDistToTouch(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s16 point); /* until they touch */
+void actorPlaceToTouch(Actor *a, Actor *b, VECTOR *pos, s16 point);  /* where they touch */
+void actorGetSidePos(Actor *, u32 side, VECTOR *pos); /* 0: middle, 1 to 4: sides */
+void ovalPoint(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *);      /* point of an oval */
 void *actorTaskStart(Actor *, void *func);   /* start a task */
 void actorTaskEnd(void *task);               /* end it */
 void *actorTaskNext(void *prev, void *func); /* next task with this function */
@@ -477,7 +477,7 @@ void boneListMatrices(Actor *, s16 n, s16 *bones); /* their matrices */
 void boneListWorldMatrices(Actor *, s16 n, s16 *bones, s16 frames); /* where it was then */
 void actorSetMoreMotions(Actor *, void *motions);
 void actorClearMoreMotions(Actor *);         /* back to its own motions */
-void func_8009A8BC(s32 t, SVECTOR *p, SVECTOR *);   /* point of a smooth curve near three */
+void curveMiddlePoint(s32 t, SVECTOR *p, SVECTOR *);     /* point of a smooth curve near three */
 void listInsert(void *after, void *node);    /* put into a list */
 void listRemove(void *node);                 /* take out of it */
 
@@ -1121,21 +1121,21 @@ void hitRecoverElements(s16 a0);
 void statusAdd(u8 a0, u8 a1);
 void statusRemove(u8 a, u8 b, u8 c);
 u8 statusTry(s32 a, s32 b);
-void func_800C6B9C(void);
+void hitAttackEnd(void);
 u8 statusTryElement(void);
 void statusAddAll(u32 a0, u8 a1);
 void statusRemoveAll(s32 a0, u32 a1, s32 a2);
 void statusCureElement(void);
 u8 statusTryThrough(void);
 void statusWakeUp(s32 a0);
-void func_800C6D94(void);
-void func_800C6D9C(void);
+void hitEmpty(void);
+void hitElementEnd(void);
 void drawField(void);
 void drawSpeedSign(void);
 void blinkColors(void);
 s32 drawPanels(void);
 void drawWindows(void);
-void func_800C80E8(void);
+void battleStartEmpty(void);
 void listMemoryGet(void);
 void listMemoryFree(void);
 void fieldColorsReset(void);
@@ -1190,7 +1190,7 @@ void monsterListMake(void);
 void monsterListFree(void);
 void monsterListMenu(void);
 void monsterListAdd(u8 a, void *x);
-void func_800CD160(void);
+void hitStatusEnd(void);
 s16 gridLevelAfter(s16 a0, u8 a1);
 void effectDamage(void);
 void effectStatus(void);
@@ -1320,7 +1320,7 @@ u16 chooseTargets(u8 a, u8 b);
 u8 aiChooseTargets(s32 me, u8 *op);
 u8 aiClearOrders(s32 me, u8 *op);
 s32 aiEndTurn(s32 me, u8 *op);
-void func_800D4C9C(void);
+void battleEmpty(void);
 s32 noMonsterReady(void);
 u8 aiLeaveBattle(s32 me, u8 *op);
 u8 aiEndHitAnswer(s32 me, u8 *op);
@@ -1335,7 +1335,7 @@ u16 countFieldColor(u8 a0);
 u8 aiCountFieldColor(s32 me, u8 *op);
 void aiNop41(void);
 void aiNopA2(void);
-void func_800D5648(void);
+void aiNopUnused1(void);
 void aiNop3F(void);
 void aiNopB8(void);
 void aiNop47(void);
@@ -1433,7 +1433,7 @@ void aiNopE1(void);
 void aiNopE4(void);
 void aiNop92(void);
 void aiNop93(void);
-void func_800D7A38(void);
+void aiNopUnused2(void);
 void aiNop32(void);
 void aiNop36(void);
 void aiNop37(void);
@@ -1470,7 +1470,7 @@ void aiNopAD(void);
 void aiNopB9(void);
 void aiNopBA(void);
 void aiStoreFieldColors(void);
-void func_800D7C38(u8 me);
+void moveStepStart(u8 me);
 void moveYStep(s32 me);
 void moveYAll(void);
 void aiStartTurns(void);

@@ -761,3 +761,14 @@ actionLoadEffect = 0x800AA544; // type:func
 actionBegin = 0x800AA698; // type:func
 actionRestore = 0x800AA7BC; // type:func
 actionEnd = 0x800AA94C; // type:func
+
+// ---- this program ----
+hitAttackEnd = 0x800C6B9C; // type:func
+hitEmpty = 0x800C6D94; // type:func
+hitElementEnd = 0x800C6D9C; // type:func
+battleStartEmpty = 0x800C80E8; // type:func
+hitStatusEnd = 0x800CD160; // type:func
+battleEmpty = 0x800D4C9C; // type:func
+aiNopUnused1 = 0x800D5648; // type:func
+aiNopUnused2 = 0x800D7A38; // type:func
+moveStepStart = 0x800D7C38; // type:func
