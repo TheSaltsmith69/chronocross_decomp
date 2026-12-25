@@ -120,7 +120,7 @@ If a draft is close but not identical, see `docs/matching_tips.md`.
 - `slus_010.41.yaml` – splat config describing how the EXE is split
 - `ov_*.yaml` – splat configs for the overlays (disc files #3, #5, #39, #7, #8, #37, #225, #2053, #2054, #2057, #2056, #4)
 - `effects/` – splat configs for the battle effect programs (`effects.tsv` lists them)
-- `symbol_addrs.txt` – known function/data names
+- `symbol_addrs.txt` – known function/data names, `symbol_addrs_blob.txt` – those of `src/blob_8008EBEC.c` (only for `slus_010.41.yaml`)
 - `undefined_funcs.txt` – hand-maintained external symbols
 - `asm/`, `assets/`, `build/` – generated, not committed
 

@@ -3592,10 +3592,10 @@ void func_8009B1A0(Actor *a) {
     }
 }
 
-/* The commands. Their arguments follow the code. */
+/* The commands. Their arguments follow the code. The names are ours, not those of the developers. */
 
 /* 0x26: a variable: a number, ... */
-s32 func_8009B228(Actor *a) {
+s32 scriptSet(Actor *a) {
     s16 *arg = a->args;
 
     *func_8009AAE0(a, arg[1]) = arg[2];
@@ -3603,7 +3603,7 @@ s32 func_8009B228(Actor *a) {
 }
 
 /* 0x29: ... another variable */
-s32 func_8009B268(Actor *a) {
+s32 scriptCopy(Actor *a) {
     s16 *arg = a->args;
     s16 *v = func_8009AAE0(a, arg[1]);
 
@@ -3616,27 +3616,27 @@ s32 func_8009B268(Actor *a) {
     (a)->late = 0;
 
 /* 0: the end, and one thing less that the battle waits for */
-s32 func_8009B2C4(Actor *a) {
+s32 scriptEndCounted(Actor *a) {
     END_SCRIPT(a)
     func_8002B434();
     return 0;
 }
 
 /* 0x24: the end, the files of the attack are no longer needed */
-s32 func_8009B2E8(Actor *a) {
+s32 scriptEndAttack(Actor *a) {
     D_800A32E0 = 0;
     END_SCRIPT(a)
     return 0;
 }
 
 /* 0x2A: just the end */
-s32 func_8009B300(Actor *a) {
+s32 scriptEnd(Actor *a) {
     END_SCRIPT(a)
     return 0;
 }
 
 /* 1: go to */
-s32 func_8009B310(Actor *a) {
+s32 scriptGoto(Actor *a) {
     ActorState *s = stateOf(a);
 
     s->args += s->args[1];
@@ -3644,7 +3644,7 @@ s32 func_8009B310(Actor *a) {
 }
 
 /* 2: call, ... */
-s32 func_8009B338(Actor *a) {
+s32 scriptCall(Actor *a) {
     ActorState *s = stateOf(a);
     s16 *arg;
 
@@ -3654,7 +3654,7 @@ s32 func_8009B338(Actor *a) {
 }
 
 /* 3: ... and return */
-s32 func_8009B37C(Actor *a) {
+s32 scriptReturn(Actor *a) {
     ActorState *s = stateOf(a);
 
     s->args = s->calls[--s->depth];
@@ -3687,7 +3687,7 @@ s32 func_8009B37C(Actor *a) {
     }
 
 /* 4: if: compare two variables, go on elsewhere when it is not so */
-s32 func_8009B3B0(Actor *a) {
+s32 scriptGotoUnless(Actor *a) {
     s16 *arg = a->args;
     s16 x = func_8009AAA4(a, arg[1]);
     s16 y = func_8009AAA4(a, arg[2]);
@@ -3703,8 +3703,8 @@ s32 func_8009B3B0(Actor *a) {
 /* Pads the jump table above to 8 words. */
 const s32 pad_8008EB20 = 0;
 
-/* 5: like 7, but remembers where it was */
-s32 func_8009B4A4(Actor *a) {
+/* 5: like scriptElse, but remembers where it was */
+s32 scriptSkipRemember(Actor *a) {
     ActorState *s = stateOf(a);
     s16 *arg = s->args;
 
@@ -3713,8 +3713,8 @@ s32 func_8009B4A4(Actor *a) {
     return 2;
 }
 
-/* 6: like 4, but 2 farther */
-s32 func_8009B4D0(Actor *a) {
+/* 6: if: compare two variables; when it is not so go to what is behind the scriptElse or scriptEndIf there */
+s32 scriptIf(Actor *a) {
     s16 *arg = a->args;
     s16 x = func_8009AAA4(a, arg[1]);
     s16 y = func_8009AAA4(a, arg[2]);
@@ -3729,16 +3729,16 @@ s32 func_8009B4D0(Actor *a) {
     return n;
 }
 
-/* 7: go to what is behind another command of two halfwords */
-s32 func_8009B5D0(Actor *a) {
+/* 7: else: here the first part is done, go to what is behind the scriptEndIf */
+s32 scriptElse(Actor *a) {
     ActorState *s = stateOf(a);
 
     s->args += s->args[1];
     return 2;
 }
 
-/* 8: nothing */
-s32 func_8009B5F8(Actor *a) {
+/* 8: the end of an if */
+s32 scriptEndIf(Actor *a) {
     return 2;
 }
 
@@ -3812,12 +3812,12 @@ s32 func_8009B6D0(Actor *a, s32 frames) {
 }
 
 /* 9: wait */
-s32 func_8009B738(Actor *a) {
+s32 scriptWait(Actor *a) {
     return (func_8009B600(a, a->args[1]) != 0) * 2;
 }
 
 /* 0x30: as many frames as a variable says */
-s32 func_8009B768(Actor *a) {
+s32 scriptWaitVar(Actor *a) {
     return (func_8009B600(a, *func_8009AAE0(a, a->args[1]) & 0x1FFF) != 0) * 2;
 }
 
@@ -3837,11 +3837,11 @@ s32 func_8009B768(Actor *a) {
 }
 
 /* 0x28: wait, but not if the same character attacks next */
-s32 func_8009B7B4(Actor *a) {
+s32 scriptWaitOrCombo(Actor *a) {
     s32 n;
 
     END_IF_NEXT(a)
-    n = func_8009B738(a);
+    n = scriptWait(a);
     if (n == 2) {
         D_800A32D8 = -1;
     }
@@ -3849,21 +3849,21 @@ s32 func_8009B7B4(Actor *a) {
 }
 
 /* 0xA: wait for the end of the motion, ... */
-s32 func_8009B84C(Actor *a) {
+s32 scriptWaitMotion(Actor *a) {
     return func_8009B658(a, 0) != 0;
 }
 
 /* 0x27: ... or some frames before, ... */
-s32 func_8009B86C(Actor *a) {
+s32 scriptWaitMotionBefore(Actor *a) {
     return (func_8009B658(a, a->args[1]) != 0) * 2;
 }
 
 /* 0x2C: ... but not if the same character attacks next */
-s32 func_8009B89C(Actor *a) {
+s32 scriptWaitMotionOrCombo(Actor *a) {
     s32 n;
 
     END_IF_NEXT(a)
-    n = func_8009B86C(a);
+    n = scriptWaitMotionBefore(a);
     if (n == 2) {
         D_800A32D8 = -1;
     }
@@ -3871,18 +3871,18 @@ s32 func_8009B89C(Actor *a) {
 }
 
 /* 0x2B: wait for the end of the movement, or some frames before */
-s32 func_8009B934(Actor *a) {
+s32 scriptWaitMove(Actor *a) {
     return (func_8009B6D0(a, a->args[1]) != 0) * 2;
 }
 
 /* 0x2F: how many vertical blanks a frame takes at least */
-s32 func_8009B964(Actor *a) {
+s32 scriptFrameRate(Actor *a) {
     D_8006B47C = a->args[1];
     return 2;
 }
 
 /* 0xB: start a motion: number, how, ... */
-s32 func_8009B980(Actor *a) {
+s32 scriptMotion(Actor *a) {
     s16 *arg = a->args;
 
     func_8009635C(a, arg[1], arg[2]);
@@ -3890,7 +3890,7 @@ s32 func_8009B980(Actor *a) {
 }
 
 /* 0x25: ... both from variables */
-s32 func_8009B9B0(Actor *a) {
+s32 scriptMotionVar(Actor *a) {
     s16 *arg = a->args;
     s16 number = func_8009AAA4(a, arg[1]);
     s16 how = func_8009AAA4(a, arg[2]);
@@ -3900,49 +3900,49 @@ s32 func_8009B9B0(Actor *a) {
 }
 
 /* 0xC: how fast it is */
-s32 func_8009BA18(Actor *a) {
+s32 scriptMotionSpeed(Actor *a) {
     a->h2A = a->args[1];
     return 2;
 }
 
 /* 0xD: it repeats, ... */
-s32 func_8009BA34(Actor *a) {
+s32 scriptLoopOn(Actor *a) {
     a->loop = 1;
     return 1;
 }
 
 /* 0xE: ... not */
-s32 func_8009BA44(Actor *a) {
+s32 scriptLoopOff(Actor *a) {
     a->loop = 0;
     return 1;
 }
 
 /* 0xF: show the character, ... */
-s32 func_8009BA50(Actor *a) {
+s32 scriptShow(Actor *a) {
     func_800961A4(a, ACTOR_HIDDEN);
     return 1;
 }
 
 /* 0x10: ... hide it */
-s32 func_8009BA70(Actor *a) {
+s32 scriptHide(Actor *a) {
     func_80096190(a, ACTOR_HIDDEN);
     return 1;
 }
 
 /* 0x11: show a mesh, ... */
-s32 func_8009BA90(Actor *a) {
+s32 scriptShowMesh(Actor *a) {
     func_800962E0(a, a->args[1], 1);
     return 2;
 }
 
 /* 0x12: ... hide it */
-s32 func_8009BABC(Actor *a) {
+s32 scriptHideMesh(Actor *a) {
     func_800962C4(a, a->args[1], 1);
     return 2;
 }
 
 /* 0x31: flag 0x10 of a mesh: each face is sorted by its farthest corner, not by the average */
-s32 func_8009BAE8(Actor *a) {
+s32 scriptSortFarthest(Actor *a) {
     s16 *arg = a->args;
 
     if (arg[2] == 0) {
@@ -4017,7 +4017,7 @@ void func_8009BD60(Actor *a) {
 
 /* 0x13: start all generators with a name at a point of the character. If the command comes too late,
  * the point is where it was then. */
-s32 func_8009BDCC(Actor *a) {
+s32 scriptStartParticles(Actor *a) {
     s32 v;
     MATRIX *m;
     s16 n;
@@ -4069,18 +4069,18 @@ s32 func_8009BDCC(Actor *a) {
 }
 
 /* 0x14: nothing */
-s32 func_8009C014(Actor *a) {
+s32 scriptNop8(Actor *a) {
     return 8;
 }
 
 /* Calculate with variables: 0x15: ++, ... */
-s32 func_8009C01C(Actor *a) {
+s32 scriptIncrement(Actor *a) {
     ++*func_8009AAE0(a, a->args[1]);
     return 2;
 }
 
 /* 0x16 */
-s32 func_8009C05C(Actor *a) {
+s32 scriptDecrement(Actor *a) {
     --*func_8009AAE0(a, a->args[1]);
     return 2;
 }
@@ -4093,42 +4093,42 @@ s32 func_8009C05C(Actor *a) {
     return 3;
 
 /* 0x17 */
-s32 func_8009C09C(Actor *a) {
+s32 scriptAdd(Actor *a) {
     CALCULATE(+=)
 }
 
 /* 0x18 */
-s32 func_8009C100(Actor *a) {
+s32 scriptSubtract(Actor *a) {
     CALCULATE(-=)
 }
 
 /* 0x19 */
-s32 func_8009C164(Actor *a) {
+s32 scriptDivide(Actor *a) {
     CALCULATE(/=)
 }
 
 /* 0x1A */
-s32 func_8009C1F4(Actor *a) {
+s32 scriptMultiply(Actor *a) {
     CALCULATE(*=)
 }
 
 /* 0x1B */
-s32 func_8009C25C(Actor *a) {
+s32 scriptModulo(Actor *a) {
     CALCULATE(%=)
 }
 
 /* 0x2D */
-s32 func_8009C2EC(Actor *a) {
+s32 scriptAnd(Actor *a) {
     CALCULATE(&=)
 }
 
 /* 0x2E */
-s32 func_8009C350(Actor *a) {
+s32 scriptOr(Actor *a) {
     CALCULATE(|=)
 }
 
 /* 0x1C: sine of an angle (a number, not a variable), ... */
-s32 func_8009C3B4(Actor *a) {
+s32 scriptSine(Actor *a) {
     s16 *arg = a->args;
     s16 *v = func_8009AAE0(a, arg[2]);
 
@@ -4137,7 +4137,7 @@ s32 func_8009C3B4(Actor *a) {
 }
 
 /* 0x1D: ... cosine, ... */
-s32 func_8009C3FC(Actor *a) {
+s32 scriptCosine(Actor *a) {
     s16 *arg = a->args;
     s16 *v = func_8009AAE0(a, arg[2]);
 
@@ -4146,7 +4146,7 @@ s32 func_8009C3FC(Actor *a) {
 }
 
 /* 0x1E: ... the angle of x, y */
-s32 func_8009C444(Actor *a) {
+s32 scriptAngle(Actor *a) {
     s16 *arg = a->args;
     s16 *v = func_8009AAE0(a, arg[3]);
 
@@ -4155,7 +4155,7 @@ s32 func_8009C444(Actor *a) {
 }
 
 /* 0x1F: a random number below ... */
-s32 func_8009C48C(Actor *a) {
+s32 scriptRandom(Actor *a) {
     s16 *arg = a->args;
     s16 *v = func_8009AAE0(a, arg[2]);
 
@@ -4164,7 +4164,7 @@ s32 func_8009C48C(Actor *a) {
 }
 
 /* 0x20: distance of two places, each in two variables: x, z */
-s32 func_8009C50C(Actor *a) {
+s32 scriptDistance(Actor *a) {
     VECTOR p, q, dir;
     s32 dist;
     s16 *arg = a->args;
@@ -4184,17 +4184,17 @@ s32 func_8009C50C(Actor *a) {
 }
 
 /* 0x21: nothing */
-s32 func_8009C5C0(Actor *a) {
+s32 scriptNop4(Actor *a) {
     return 4;
 }
 
 /* 0x22: nothing */
-s32 func_8009C5C8(Actor *a) {
+s32 scriptNop2(Actor *a) {
     return 2;
 }
 
 /* 0x23: print a variable */
-s32 func_8009C5D0(Actor *a) {
+s32 scriptPrint(Actor *a) {
     /* FAKE: s32 */
     func_8002FE30("%3x\n", ((s32 (*)(Actor *, s32))func_8009AAA4)(a, a->args[1]));
     return 2;

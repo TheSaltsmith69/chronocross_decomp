@@ -1,0 +1,54 @@
+// Symbols of the second module of the EXE (blob_8008E488). They need its segment, which only slus_010.41.yaml has:
+// in symbol_addrs.txt, which the overlays read as well, splat would stop with an error.
+
+// ---- commands of character scripts (table D_800A0F0C, see src/blob_8008EBEC.c) ----
+scriptSet = 0x8009B228; // type:func segment:blob_8008E488
+scriptCopy = 0x8009B268; // type:func segment:blob_8008E488
+scriptEndCounted = 0x8009B2C4; // type:func segment:blob_8008E488
+scriptEndAttack = 0x8009B2E8; // type:func segment:blob_8008E488
+scriptEnd = 0x8009B300; // type:func segment:blob_8008E488
+scriptGoto = 0x8009B310; // type:func segment:blob_8008E488
+scriptCall = 0x8009B338; // type:func segment:blob_8008E488
+scriptReturn = 0x8009B37C; // type:func segment:blob_8008E488
+scriptGotoUnless = 0x8009B3B0; // type:func segment:blob_8008E488
+scriptSkipRemember = 0x8009B4A4; // type:func segment:blob_8008E488
+scriptIf = 0x8009B4D0; // type:func segment:blob_8008E488
+scriptElse = 0x8009B5D0; // type:func segment:blob_8008E488
+scriptEndIf = 0x8009B5F8; // type:func segment:blob_8008E488
+scriptWait = 0x8009B738; // type:func segment:blob_8008E488
+scriptWaitVar = 0x8009B768; // type:func segment:blob_8008E488
+scriptWaitOrCombo = 0x8009B7B4; // type:func segment:blob_8008E488
+scriptWaitMotion = 0x8009B84C; // type:func segment:blob_8008E488
+scriptWaitMotionBefore = 0x8009B86C; // type:func segment:blob_8008E488
+scriptWaitMotionOrCombo = 0x8009B89C; // type:func segment:blob_8008E488
+scriptWaitMove = 0x8009B934; // type:func segment:blob_8008E488
+scriptFrameRate = 0x8009B964; // type:func segment:blob_8008E488
+scriptMotion = 0x8009B980; // type:func segment:blob_8008E488
+scriptMotionVar = 0x8009B9B0; // type:func segment:blob_8008E488
+scriptMotionSpeed = 0x8009BA18; // type:func segment:blob_8008E488
+scriptLoopOn = 0x8009BA34; // type:func segment:blob_8008E488
+scriptLoopOff = 0x8009BA44; // type:func segment:blob_8008E488
+scriptShow = 0x8009BA50; // type:func segment:blob_8008E488
+scriptHide = 0x8009BA70; // type:func segment:blob_8008E488
+scriptShowMesh = 0x8009BA90; // type:func segment:blob_8008E488
+scriptHideMesh = 0x8009BABC; // type:func segment:blob_8008E488
+scriptSortFarthest = 0x8009BAE8; // type:func segment:blob_8008E488
+scriptStartParticles = 0x8009BDCC; // type:func segment:blob_8008E488
+scriptNop8 = 0x8009C014; // type:func segment:blob_8008E488
+scriptIncrement = 0x8009C01C; // type:func segment:blob_8008E488
+scriptDecrement = 0x8009C05C; // type:func segment:blob_8008E488
+scriptAdd = 0x8009C09C; // type:func segment:blob_8008E488
+scriptSubtract = 0x8009C100; // type:func segment:blob_8008E488
+scriptDivide = 0x8009C164; // type:func segment:blob_8008E488
+scriptMultiply = 0x8009C1F4; // type:func segment:blob_8008E488
+scriptModulo = 0x8009C25C; // type:func segment:blob_8008E488
+scriptAnd = 0x8009C2EC; // type:func segment:blob_8008E488
+scriptOr = 0x8009C350; // type:func segment:blob_8008E488
+scriptSine = 0x8009C3B4; // type:func segment:blob_8008E488
+scriptCosine = 0x8009C3FC; // type:func segment:blob_8008E488
+scriptAngle = 0x8009C444; // type:func segment:blob_8008E488
+scriptRandom = 0x8009C48C; // type:func segment:blob_8008E488
+scriptDistance = 0x8009C50C; // type:func segment:blob_8008E488
+scriptNop4 = 0x8009C5C0; // type:func segment:blob_8008E488
+scriptNop2 = 0x8009C5C8; // type:func segment:blob_8008E488
+scriptPrint = 0x8009C5D0; // type:func segment:blob_8008E488

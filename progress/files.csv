@@ -205,7 +205,7 @@ lib/libspu/spu,lib,80028934,14,14,2880,2880
 lib/libspu/s_dcb,lib,80029474,1,1,48,48
 lib/libspu/s_sr,lib,800294A4,1,1,208,208
 lib/libspu/s_m_util,lib,80029574,2,2,272,272
-lib/unk_80029AA4,lib,80029684,22,18,6068,5120
+lib/unk_80029AA4,lib,80029684,21,17,6068,5120
 lib/libsn/creat,lib,8002AE38,2,1,224,192
 lib/libsn/snwrite,lib,8002AF18,1,0,24,0
 lib/libgte/mtx_00a,lib,8002AF30,1,0,320,0
