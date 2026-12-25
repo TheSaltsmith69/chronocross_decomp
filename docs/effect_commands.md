@@ -124,8 +124,20 @@ visibility, light and music selectors).
 
 Each code is a command of a particle generator ("generater" in the editor); the number is its
 index in the table, the size is the editor's (bytes, probably). A leading `!` marks codes the
-editor lists as disabled. The interpreter for these hasn't been found yet (it isn't in the code
-split so far; `func_8002AD1C`'s 80-entry switch on `(w & 0x1FF) - 0x21` is a scheduler helper).
+editor lists as disabled.
+
+The interpreter is **`func_800342B0`** in the main EXE (`unk_8002FE30`): it runs a generator's
+script once for each new particle. `func_8003A4C0` runs it again in every frame for particles
+without a limit, but only the 13 commands that set a value or follow a wave. A command is one
+u16 (code in bits 0-8, size in bytes in bits 9-14, bit 15: the next command is somewhere else,
+its address follows) and its arguments, s16 each. `include/battle_effect.h` has the codes as
+`PTC_*`.
+
+The editor's table lists `CODE_BORN_SYNC` twice, so its numbers are one too high from there on.
+The numbers below are the game's: 70 turns a particle, 72 sets the function that draws it and 73
+is about a character's motion, which fits the names only in this way. Six disabled codes do have
+code in the game (`PPATHLINE`, `EXTEND_CASTER`, `EXTEND_TARGET`, `VECTOL`, `SCALE_GRA`,
+`ROT_GRA`), and 71 does nothing.
 
 | Code | Name | Size |
 |---|---|---|
@@ -199,11 +211,10 @@ split so far; `func_8002AD1C`'s 80-entry switch on `(w & 0x1FF) - 0x21` is a sch
 | 67 | `!SCALE_GRA` | 10 |
 | 68 | `!ROT_GRA` | 8 |
 | 69 | `CODE_BORN_SYNC` | 8 |
-| 70 | `CODE_BORN_SYNC` | 10 |
-| 71 | `CODE_SOUTAI_ROT3` | 10 |
-| 72 | `CODE_SCALE_FIT` | 10 |
-| 73 | `CODE_EXTEND_DRAW` | 10 |
-| 74 | `CODE_MOTION_STATUS` | ? |
+| 70 | `CODE_SOUTAI_ROT3` | 10 |
+| 71 | `CODE_SCALE_FIT` | 10 |
+| 72 | `CODE_EXTEND_DRAW` | 10 |
+| 73 | `CODE_MOTION_STATUS` | ? |
 
 ## Other editor tables
 

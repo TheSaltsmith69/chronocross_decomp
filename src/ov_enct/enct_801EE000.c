@@ -876,7 +876,7 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         if (D_8006EBBE == ENCOUNTER_SERGE) {
             func_800BC744(image);
             q = ((void **)image)[1];
-            func_8003332C(q, 1, (s16)(D_800DAA51 * 64 + 832), (s16)D_800DAA52, 1, 0, (s16)(slot * 2 + 246));
+            func_8003332C(q, 1, D_800DAA51 * 64 + 832, D_800DAA52, 1, 0, slot * 2 + 246);
             D_800DDAB0[slot * 2].x = D_800DAA51 * 64 + 832;
             D_800DDAB0[slot * 2].y = D_800DAA52;
             D_800DDAB0[slot * 2 + 1].x = 0;
@@ -885,7 +885,7 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             file = image;
             image = v;
         } else {
-            func_8003332C(image, 1, (s16)(D_800DAA51 * 64 + 832), (s16)D_800DAA52, 1, 0, (s16)(slot * 2 + 246));
+            func_8003332C(image, 1, D_800DAA51 * 64 + 832, D_800DAA52, 1, 0, slot * 2 + 246);
             D_800DDAB0[slot * 2].x = D_800DAA51 * 64 + 832;
             D_800DDAB0[slot * 2].y = D_800DAA52;
             D_800DDAB0[slot * 2 + 1].x = 0;

@@ -65,9 +65,10 @@ typedef struct PathNode {
     s16 x, y, z;
 } PathNode;
 typedef struct {
-    u8 pad0[0x20];
-    u32 flags;        /* 0x20: path has memory of its own */
-    u8 pad24[8];
+    MATRIX m;
+    u32 flags;        /* 1: look for the character again in every frame, 0x20: path has memory of its own */
+    u8 pad24[4];
+    u8 who, part, who2, part2;  /* 0x28, what it belongs to, see func_800321B8 */
     Path *path;       /* 0x2C */
     union {
         PathNode *nodes;   /* in the editor */
@@ -75,6 +76,33 @@ typedef struct {
     } u;
     SVECTOR points[1];
 } PathData;
+
+/* Bits of Particle.flags, by number; the lowest three: 0: opaque, 1 to 4: ways to blend, 5 and 6: drawn in two of them. */
+#define PF_BOUNCE       4    /* off the ground */
+#define PF_TURN_WITH    7    /* turns with the character it is attached to */
+#define PF_GIVE_ROT     8    /* what comes from it (PTC_BORN_SYNC, PTC_REBORN) gets its rotation, ... */
+#define PF_GIVE_SPEED   9    /* ... speed, ... */
+#define PF_GIVE_SCALE   10   /* ... size, ... */
+#define PF_GIVE_COLOR   11   /* ... color */
+#define PF_FAR          12   /* light: the second picture when it is far away; sound: as loud everywhere */
+#define PF_FORWARD      13   /* two bits: models point where they fly, 2: only to the sides */
+#define PF_ATTACHED     15   /* moves with what its script names */
+#define PF_ZYX          16   /* the order of its rotation */
+#define PF_FOG          17
+#define PF_CHILD_FREE   18   /* PTC_REBORN: the new ones start where their own script says, ... */
+#define PF_CHILD_ADD    19   /* ... with its place added */
+#define PF_GIVE_SCROLL  20
+#define PF_TURNS        21
+#define PF_GROWS        22
+#define PF_FIXED_DEPTH  23   /* `depth` is its place in the ordering table */
+#define PF_ON_SCREEN    24   /* its place is on the screen, not in the world */
+#define PF_NO_CAMERA    25   /* the camera does not turn its place */
+#define PF_SOLID        26   /* the camera turns it, too; otherwise it always faces the camera */
+#define PF_CULL         28   /* not drawn when it is off the screen */
+#define PF_DRAW         29   /* ParticleEx.draw is set */
+#define PF_OWN_ACTOR    30   /* it has a character of its own */
+#define PF_CLEAN_UP     31   /* there is something to do at its end */
+#define flag(p, n) (((p)->flags >> (n)) & 1)
 
 /* The program of the effect that is loaded. */
 #define EFFECT_PROGRAM ((void *)0x801C5E00)
@@ -191,5 +219,21 @@ u8 *func_800479AC(void);         /* the next piece of the file that is loading *
 u16 func_80047E18(u8 *piece);    /* done with it */
 void func_8009C60C(void);
 s32 func_8033C948(s32 fd);       /* size of the file */
+
+extern u8 D_8006B3EE;            /* depth is shifted by this for the ordering table */
+extern s8 D_8006B3EF;            /* the developers' key display is on */
+extern MATRIX *D_800A1258;
+s32 func_80032EB4(SVECTOR *a, SVECTOR *b, s32 speed);  /* bring a nearer to b; how far it went */
+void func_80030680(void);
+void func_800307CC(u8 narrow);   /* letters for func_8002FE30: 6 pixels instead of 8 */
+void func_80032DD0(void);
+void func_80033530(s32 *tim);    /* load a TIM picture */
+u32 func_800339DC(void *file);   /* its size when it is unpacked */
+void func_8004A26C(s32, s32);
+void func_8004A5E4(s32, s32 voices, s32 volume);
+void func_8004A6D0(s32, s32 voices, s32 pan);
+void func_8008EF24(Model *, s32);
+void func_8008EF68(Model *, s32);
+s32 func_8009950C(Actor *, u32 *ot);
 
 #endif

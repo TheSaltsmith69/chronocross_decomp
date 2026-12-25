@@ -190,7 +190,7 @@ typedef struct Actor {
     VECTOR look;      /* 0x1C4, what it looks at */
     u8 pad1D4[0x10];
     SVECTOR min, max; /* 0x1E4, corners of the box around it */
-    s32 w1F4;
+    s16 effectSize;   /* 0x1F4, how big effects are on it, 0x1000: as they were made */
     void (*draw)();   /* 0x1F8 */
     struct Actor *other; /* 0x1FC, stands in for this one */
 } Actor;
@@ -220,9 +220,15 @@ typedef struct Resource {
     u32 flags;        /* the type is in the low 6 bits */
 } Resource;
 
-typedef struct {
-    s32 w0, w4, w8, wC;
-    u32 flags;
+/* Makes particles, all with the same script. */
+typedef struct ParticleGen {
+    struct ParticleGen *next;
+    s16 start, length; /* 0x04, frames; both 0: it never ends */
+    s16 time;         /* 0x08 */
+    u16 interval;     /* frames between particles */
+    s16 wait;         /* until the next */
+    s16 more;         /* how many besides the first each time */
+    u32 flags;        /* 1: off, 4: off when an effect starts, 0x1F8: up to 2 * that many frames more between them, 0x400: right away */
     u8 *script;       /* particle codes, see battle_effect.h */
 } ParticleGen;
 typedef struct { s16 v[3]; } Short3;
@@ -235,18 +241,24 @@ typedef struct {
     u8 pad2C[4];
     MATRIX m;         /* 0x30 */
     s16 h50, h52, h54; /* 0x50, scale */
-    u8 pad56[8];
-    s16 h5E, h60;
-    u8 pad62[6];
-    Short3 v68;
-    u8 pad6E[6];
+    s16 h56, h58, h5A; /* what is added to it per frame */
+    s16 h5C, h5E, h60; /* 0x5C, rotation */
+    s16 h62, h64, h66;
+    Short3 v68;       /* 0x68, color << 4 */
+    s16 h6E, h70, h72;
     CVECTOR color;    /* 0x74 */
-    u8 b78, b79;
-    s16 h7A;
+    u8 b78, b79;      /* frames until the next picture, for each */
+    s16 h7A;          /* picture, or number of the light or sound */
     s16 life;         /* 0x7C, frames left, 0: no limit */
-    s16 angle;        /* 0x7E */
-    s16 h80, h82, drag, h86;
-    s32 flags;        /* 0x88 */
+    s16 depth;        /* 0x7E, added to its place in the ordering table */
+    s16 h80;
+    s16 ground;       /* 0x82, height where it bounces */
+    s16 drag;
+    u8 bounce;        /* 0x86, how much speed that leaves, 0x100: all */
+    u8 b87;
+    u32 flags;        /* 0x88, PF_* in game.h */
+    Resource *trail;  /* 0x8C, PTC_MOVE_SYNC: generator that goes along with it */
+    Resource *after;  /* 0x90, PTC_REBORN: generator that starts where it ends; without a limit: its own */
 } Particle;
 
 /* A path through some points. */
@@ -265,7 +277,7 @@ typedef struct {
 typedef struct {
     u32 next : 16, prev : 15, used : 1;
     void *func;
-    s32 w8;
+    void *draw;       /* for particles, func calls it */
     s32 data[1];
 } Task;
 /* An element (what other games call a spell), file 6 of the menu's folder. */
@@ -493,7 +505,7 @@ BattleChar *func_8003099C(s32 index);
 BattleChar *func_800309D0(s32 index);
 Actor *func_80031AC0(MATRIX *m, s32, s32);
 void func_80032C5C(Resource *);
-s32 func_8003332C(void *, s32, s32, s32, s32, s32, s32);
+s32 func_8003332C(void *file, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);   /* load pictures */
 Resource *func_80033974(void *, s32);
 void *func_80033D80(s32 size, void *func);     /* start a task, or return 0 */
 void func_80033F20(void *task);                /* end a task */

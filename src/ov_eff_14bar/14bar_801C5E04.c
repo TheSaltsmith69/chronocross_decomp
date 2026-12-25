@@ -75,7 +75,7 @@ void func_801C5ECC(Gs *g, u32 *b) {
     g->w4 = v;
 }
 
-/* Sync the object's sprite with it: angle, semi-transparency mode (low 3 bits of the flags at
+/* Sync the object's sprite with it: depth, semi-transparency mode (low 3 bits of the flags at
  * +0x88, 0 = opaque) and position, then submit it. Skipped while func_80037E68 is busy. */
 void func_801C6004(Particle *arg0) {
     Particle *obj;
@@ -86,7 +86,7 @@ void func_801C6004(Particle *arg0) {
     obj = arg0;
     spr = func_80041F6C(obj->res);
     if (busy == 0) {
-        *(u16 *)((u8 *)spr + 0x26) = obj->angle;
+        *(u16 *)((u8 *)spr + 0x26) = obj->depth;
         if (obj->flags & 7) {
             *(u16 *)((u8 *)spr + 0x1A) |= 2;
             *(u16 *)((u8 *)spr + 0x20) |= 0x62;

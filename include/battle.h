@@ -381,7 +381,7 @@ extern Actor *D_800723BC;
 extern Actor *D_800723C4;
 s32 func_80019690(s32 a, s32 b);             /* a random number from a to b */
 void func_8002B34C(void);
-void func_80033588(void *tim, s32 x, s32 y, s32 clutX, s32 clutY);
+void func_80033588(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);
 void *func_8003D704(void *, s32);
 void func_80040928(s32);
 void func_800424AC(s32, s32, s32 name, Model *);

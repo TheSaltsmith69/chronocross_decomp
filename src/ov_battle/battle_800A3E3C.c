@@ -1327,7 +1327,7 @@ void func_800A9838(BattleChar *c) {
             }
             q->x += v.vx << 16;
             q->y += v.vy << 16;
-            q->h82 = wait;
+            q->ground = wait;
         }
     } else if (n != 0xFFFF) {
         func_80029AA4(n, digits, 4, 0, 0);
@@ -1347,7 +1347,7 @@ void func_800A9838(BattleChar *c) {
             func_8003B134(q, func_800A9BF0);
             q->x += v.vx << 16;
             q->y += v.vy << 16;
-            q->h82 = i * 4 + wait;
+            q->ground = i * 4 + wait;
             x += 0x180;
         }
         code[1] = life; /* nothing has changed it */
@@ -1396,14 +1396,14 @@ void func_800A9B0C(Particle *a) {
 
 /* Particle: wait, then the first part of a digit; at its end the second one ("dam1") takes over. */
 void func_800A9BF0(Particle *a) {
-    s16 wait = a->h82;
+    s16 wait = a->ground;    /* it does not bounce, so the field is free */
 
     if (wait > 0) {
         wait -= D_1F800010;
         if (wait < 0) {
             wait = 0;
         }
-        a->h82 = wait;
+        a->ground = wait;
         return;
     }
     if ((u8)func_8003B9A8(a)) {

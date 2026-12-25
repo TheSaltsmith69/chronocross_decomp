@@ -716,7 +716,7 @@ void func_801EF514(void) {
 void func_801F002C(void) {
     if (func_80044EE0(1) == 0 && D_801F1B60 != 0) {
         func_80044EE0(0);
-        func_8003332C(D_801F1B94[D_801F1BC8], 1, (s16)(D_801F1BC8 * 64 + 0x240), 0x100, 1, 0, (s16)(D_801F1BC8 * 2 + 0xE8));
+        func_8003332C(D_801F1B94[D_801F1BC8], 1, D_801F1BC8 * 64 + 0x240, 0x100, 1, 0, D_801F1BC8 * 2 + 0xE8);
         DrawSync(0);
         func_8003D504(D_801F1B94[D_801F1BC8]);
         func_80094C38(D_801F1B84[D_801F1BC8]);
