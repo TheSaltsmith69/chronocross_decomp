@@ -1938,7 +1938,7 @@ void func_800B98A8(void) {
         func_80099118(s->actor, weapon, s->w18);
         if (D_800DA980.mode != 0) {
             func_8008F378(weapon, id * 16 + 0x180, 0x1FF);
-            weapon->h24 = id * 85 * 256;
+            weapon->uvAdd = id * 85 * 256;
             func_8008F554(weapon);
             n = p->c.portrait;
             func_800424AC(D_800DA6D8[id], 0xE, twoDigits(n), weapon);

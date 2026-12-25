@@ -15,14 +15,16 @@ typedef struct {
     SVECTOR *normals;     /* of the corners; 0: not computed yet */
     s32 wC;
     SVECTOR *faceNormals; /* 0x10 */
-    u16 nverts, h16;
-    u8 pad18[2];
-    u16 h1A;         /* 1: no shadow (func_801DBBD0) */
-    CVECTOR color;
-    u8 pad20[4];
-    u16 h24;
+    u16 nverts, nfaces;
+    s16 h18;
+    u16 flags;       /* MODEL_... */
+    CVECTOR color;   /* for the whole model, 0x80: as it is */
+    s16 blend, h22;  /* blend: << 5 */
+    u16 uvAdd;       /* added to the places in its texture, u + (v << 8), see func_8008F554 */
     s16 h26;         /* added to its depth */
 } Model;
+#define MODEL_HIDDEN      1
+#define MODEL_TRANSLUCENT 2
 
 /* A run of primitives of one type. */
 typedef struct {
@@ -577,7 +579,7 @@ SectorBuffer *func_80048B44(s32 sectors, s32);     /* memory for one */
 s32 func_80048E6C(s32 file, SectorBuffer *, s32, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);   /* pictures: from the disc to the VRAM */
 s32 func_8004AC00(void *, s32);
 void func_80090E44(Model *model, u32 *ot);
-void func_80090E6C(void *, u32 *ot);
+void func_80090E6C(Model *, u32 *ot);
 void func_80094118(Actor *, u32 *ot);
 void func_80094140(Actor *);
 void func_80094318(Actor *);

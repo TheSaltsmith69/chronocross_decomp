@@ -1104,8 +1104,8 @@ Ground *func_800A80B8(Model *s, s32 h) {
     o->verts = func_8003D8F4(s->nverts * sizeof(SVECTOR), h, 6);
     memcpy(o->verts, v, s->nverts * sizeof(SVECTOR));
     o->nverts = s->nverts;
-    o->hE = s->h16;
-    o->flags = s->h1A;
+    o->hE = s->nfaces;
+    o->flags = s->flags;
     o->color = s->color;
     o->cells = func_8003D8F4(100 * sizeof(GroundCell), h, 6);
     o->nprims20 = 0;

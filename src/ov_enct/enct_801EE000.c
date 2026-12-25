@@ -594,7 +594,7 @@ void func_801EEE64(u8 n, u8 who) {
         func_80099100(s->actor, s->weapon, 1);
         func_80099118(s->actor, held, s->w18);
         func_8008F378(held, n * 16 + 384, 511);
-        held->h24 = n * 85 * 256;
+        held->uvAdd = n * 85 * 256;
         func_8008F554(held);
         c = D_800DA612[n];
         /* its name: the number of the character, two digits (FAKE: w) */
@@ -982,7 +982,7 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             func_80099118(s->actor, (Model *)D_800DAC30[slot + 1], base);
             if (load) {
                 func_8008F378((Model *)D_800DAC30[slot + 1], 0, slot * 2 + 247);
-                ((Model *)D_800DAC30[slot + 1])->h24 = slot * 85 * 256 + 128;
+                ((Model *)D_800DAC30[slot + 1])->uvAdd = slot * 85 * 256 + 128;
                 func_8008F554((Model *)D_800DAC30[slot + 1]);
             }
             if (D_8006EBBE == ENCOUNTER_SERGE) {

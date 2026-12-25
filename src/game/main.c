@@ -807,7 +807,7 @@ void func_8001C4A0(flags, a, b, t, ot, du, dv, window, blend, color)
     D_8007E828 = b->faceNormals;
     D_8007E830 = b->normals;
     if (D_80064190 & DRAW_MIX) {
-        func_8001C388(a->nverts, a->h16, t, D_80064190);
+        func_8001C388(a->nverts, a->nfaces, t, D_80064190);
     }
     D_80064194 = 0;
     n = *la++;

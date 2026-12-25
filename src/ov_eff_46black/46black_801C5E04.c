@@ -604,7 +604,7 @@ void func_801C7024(Md *o, u32 *a) {
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     if (D_8006B30C == 0) {
-        func_80090E6C(o, a);
+        func_80090E6C((Model *)o, a);
     } else {
         func_80092754(o, (s32)a);
     }

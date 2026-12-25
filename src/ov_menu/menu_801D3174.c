@@ -3379,7 +3379,7 @@ void func_801DBBD0(Model *a, u32 *b) {
     s32 n, t;
     s32 unused[2]; /* FAKE: unused stack slot */
 
-    if (a->h1A == 0) {
+    if (a->flags == 0) {
         s = (PrimList *)a->prims;
         t = (s32)a->verts;
         D_801F4288 = (s16)a->h26;
@@ -3607,11 +3607,11 @@ void func_801DC2E8(void) {
         func_80099100(D_801F4298, anim, 1);
     }
     func_800992F8(D_801F4298, 0);
-    D_801F4298->held[0].model->h1A = 0;
+    D_801F4298->held[0].model->flags = 0;
     func_8008F0AC(D_801F4298->held[0].model, 0x140, -0x100);
     func_8008F378(D_801F4298->held[0].model, 0x300, 0xFF);
     if (D_8006EBC8.b2DE4[D_801F4100.w14] == 0x19 || D_8006EBC8.b2DE4[D_801F4100.w14] == 0x16 || D_8006EBC8.b2DE4[D_801F4100.w14] == 0xB || D_8006EBC8.b2DE4[D_801F4100.w14] == 0x25) {
-        D_801F4298->held[0].model->h1A = 1;
+        D_801F4298->held[0].model->flags = MODEL_HIDDEN;
     }
     D_800A1210.vx = 1000;
     D_800A1210.vy = -700;
