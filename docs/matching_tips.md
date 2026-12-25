@@ -281,7 +281,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - gcc shares equal string literals within a file. If a later function has its own copy in the original, give it
   `static const char str_X[] = "...";` (mainPageDrawCharacters@ov_menu). It is a sign of an original file boundary.
 - Range test: `a > 0x400 && a <= 0xC00` keeps `sltiu s2,v0`.
-- Write the struct pointer expression out in full instead of keeping a local (func_800C7D18@ov_field).
+- Write the struct pointer expression out in full instead of keeping a local (objectSay@ov_field).
 - `(ARRAY + 1)[j]` against `ARRAY[j + 1]` keeps a second base (placeSoundsStep@ov_field); `(D + 1)->s = D->s` against
   `D[1].s = D[0].s` makes the copy use the array base (func_801EE254@ov_monmenu).
 - A signed and an unsigned load of the same halfword are not shared; compute into a temporary after the store
@@ -356,13 +356,13 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 ## Round 15
 
 **Measure register-blind first.** A variant whose instructions and order are right but whose registers rotate can show 20 or more
-differences and still be one small edit from a match (func_800C34E0@ov_field: 24 differing instructions, blind difference 0). Rank by the
+differences and still be one small edit from a match (evFlyAngle@ov_field: 24 differing instructions, blind difference 0). Rank by the
 difference with registers masked, then change only things that influence register choice. These solved most of the round's large functions:
 
 - **A local gets an argument register when it is also passed in that position somewhere else.** `w` moved from v1 to a1 once the same
   variable held the second argument of an unrelated earlier call (`w = f(p); m->wC = w; g(m, w);`, Kz_ActionStart@ov_battle).
 - Priority is about log2(uses) x uses / life. `do { } while (0)` once, twice or three times round one statement or a short run raises it
-  (func_800C34E0@ov_field, func_801C6000@ov_eff_monfish, partyOrderStart@ov_battle).
+  (evFlyAngle@ov_field, func_801C6000@ov_eff_monfish, partyOrderStart@ov_battle).
 - Give one use of a variable its own local, or let two separate uses share one local (actorCountCluts, func_801C6204@ov_eff_daimou_d).
 - The type of a short-lived local: `u16 c = *p` instead of `s32 c` moved another constant to v0 (pauseMakeGrey).
 - `v -= p->x; v /= t;` keeps the result in the register of `v`; `v = (v - p->x) / t;` makes a temporary (cmdSongPanFade).
@@ -373,7 +373,7 @@ Other things that worked:
 - A global declared as a one-member struct instead of a scalar no longer moves above stores through pointers (func_801C7000@ov_eff_fnoise,
   fighterLoadElements@ov_battle).
 - An unsigned local gives `srl`, a signed one `sra`, for the same byte field with a signed comparison (elemFitsLevel@ov_menu).
-- `(T *)(i * sizeof(T) + (s32)base)` against `base + i` decides the operand order of the `addu` (func_800BDFE4@ov_field).
+- `(T *)(i * sizeof(T) + (s32)base)` against `base + i` decides the operand order of the `addu` (evZoneHeightCall@ov_field).
 - Two digits in an inline helper: `s32 a = (u8)(n / 10); s32 c = (u8)(n % 10); return a | (...)` masks the quotient early; `+` does not
   (fighterLoadPlace@ov_battle).
 - Identical branches, `if (a) { X } else { X }`, are merged late and stop earlier sharing. Mark such lines `/* FAKE */`.
@@ -401,7 +401,7 @@ Most large functions at the end of round 15 came from a new version written from
 from editing an old near miss. Write 100-200 structural variants and rank them register-blind.
 
 - **The function's own return type.** An unfilled delay slot (`nop`) before a `return`, or v0 avoided on the last lines, means the
-  function is `s32` without a `return` statement, not `void` (func_800BF458@ov_field, nameGet@ov_name, smithDrawSellList@ov_shop, traderDrawItems@ov_shop).
+  function is `s32` without a `return` statement, not `void` (scriptByteSet@ov_field, nameGet@ov_name, smithDrawSellList@ov_shop, traderDrawItems@ov_shop).
 - Parameter types of callees (`u8`, `s16`) change hoisting and registers too (func_801D5210, func_801DD220).
 - Loop counters: write `y = i * 0x18 + 0x20;` inside the loop and let gcc make the counter; `y += 0x18` starts it too early.
   Several such counters are created in reverse order of the source.

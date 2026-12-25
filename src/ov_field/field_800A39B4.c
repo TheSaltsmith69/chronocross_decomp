@@ -495,7 +495,7 @@ void partyModelsLoad(void) {
         }
         imageClutLoad(D_8007E778[i], D_800E5598[i].x, D_800E5598[i].y, D_800E5598[i].clutX, D_800E5598[i].clutY);
         memFree(D_8007E778[i]);
-        func_800C08AC(i);
+        partyModelReady(i);
     }
 }
 
@@ -965,7 +965,7 @@ void fieldStateClear(void) {
     D_800E3A50.waterColor.r = i;
     D_800E3A50.waterColor.g = i;
     D_800E3A50.waterColor.b = 0xB4;
-    func_800C7960();
+    facesClear();
     for (i = 0; i < 16; i++) {
         D_800E3A50.light[i].r = D_800E3A50.light[i].g = D_800E3A50.light[i].b = 0x80;
     }
@@ -1338,7 +1338,7 @@ s32 fieldFrame(void) {
             D_800E39E4[1] = D_800E3A50.minY;
         }
     }
-    if (D_8007E69C == 0 && D_800E3A0A == 0 && !((D_800E411C >> 13) & 1) && D_800E3A08 != 0 && playerIsBusy() == 0 && func_800BDC54() == 0 && func_800CF354() == 0) {
+    if (D_8007E69C == 0 && D_800E3A0A == 0 && !((D_800E411C >> 13) & 1) && D_800E3A08 != 0 && playerIsBusy() == 0 && busyAny() == 0 && func_800CF354() == 0) {
         controllersRead();
         fieldResetCheck();
         func_800CFFE0(&D_80086FB4->ot2[4], D_800E3A44);
@@ -1378,7 +1378,7 @@ s32 fieldFrame(void) {
     }
     D_800E228C = 0;
     if (D_8006B457 != 0) {
-        if (D_8007E69C == 0 && D_8007E6E8 != 8 && D_8007E6E8 != 9 && func_800BD8D0() == 0 && D_800E5458 == 0 && D_800724FC == -1) {
+        if (D_8007E69C == 0 && D_8007E6E8 != 8 && D_8007E6E8 != 9 && busyAreaChange() == 0 && D_800E5458 == 0 && D_800724FC == -1) {
             if (D_800E417E & 2) {
                 speedMarkDraw(0xEC, 0xB4, &D_80086FB4->ot2[7], D_800E3A44, 0);
                 D_8007EE10 = VSync(-1) - 8;
@@ -1394,7 +1394,7 @@ s32 fieldFrame(void) {
             soundSetSpeed(0);
         }
     }
-    if (!((D_800E411C >> 1) & 1) && D_800724FC == -1 && func_800BD8D0() == 0) {
+    if (!((D_800E411C >> 1) & 1) && D_800724FC == -1 && busyAreaChange() == 0) {
         ailmentsDraw(&D_80086FB4->ot2[7], D_800E3A44);
     }
     frameUpdate();
@@ -1671,7 +1671,7 @@ void fieldEffectsStop(void) {
 void pauseAllow(void) {
     s32 f = (D_800E411C >> 14) & 1;
 
-    if (f == 1 && D_8007E69E == 0 && func_800BDC54() == 0 && D_8007E6E8 != 9 && D_8007E6E8 != 8 && D_8007E69C == 0) {
+    if (f == 1 && D_8007E69E == 0 && busyAny() == 0 && D_8007E6E8 != 9 && D_8007E6E8 != 8 && D_8007E69C == 0) {
         D_8006B43E = f;
     } else {
         D_8006B43E = 0;
@@ -1689,15 +1689,15 @@ void partyModelsReload(void) {
             return;
         }
         if (D_800E24D8[i] != D_8006EBC8.chars[c].portrait) {
-            func_800BF798(i, i);
+            partyModelLoad(i, i);
             filesWait(0);
-            func_800C0658(i);
+            partyActorsFree(i);
             *(CharModel *)D_800E5598[i].model = *(CharModel *)D_8007E6D8[i];
             memFree(D_8007E6D8[i]);
             imageClutLoad(D_8007E778[i], D_800E5598[i].x, D_800E5598[i].y, D_800E5598[i].clutX, D_800E5598[i].clutY);
             memFree(D_8007E778[i]);
-            func_800C08AC(i);
-            func_800C008C(&D_800E2508.objects[D_800724F0[i]], i);
+            partyModelReady(i);
+            objectSetPartyModel(&D_800E2508.objects[D_800724F0[i]], i);
         }
     }
 }
@@ -1747,7 +1747,7 @@ s32 fieldMenuOpen(void) {
     }
     if (D_800724FC == -1) {
         mode = 0;
-        if (func_800BDC54() == 0 && menuAllowed() == 0 && (D_800E5620 & 0x10) && !((D_800E411C >> 12) & 1) && memLargest() > 0x50FFF) {
+        if (busyAny() == 0 && menuAllowed() == 0 && (D_800E5620 & 0x10) && !((D_800E411C >> 12) & 1) && memLargest() > 0x50FFF) {
             menuProgramLoad(3);
             D_800E41D8 = 1;
         }
@@ -1772,7 +1772,7 @@ s32 fieldMenuOpen(void) {
                 D_800E25A9 = 0;
             }
             smallProgramFree();
-            func_800C7960();
+            facesClear();
             if (D_800E3A00 == 0) {
                 func_800D81DC(3);
             }
@@ -1880,7 +1880,7 @@ s32 fieldMenuOpen(void) {
                 func_800CF088();
             }
             packetBuffersMake(0x1C000, 0);
-            func_800C7960();
+            facesClear();
             D_800E3D4C = 1;
             fieldButtonsRead();
             fieldButtonsClear();
@@ -2071,7 +2071,7 @@ s32 areaRun(void) {
             func_800D6F08();
             D_1F800010 = -1;
             D_800E5458 = 0;
-            func_800C7960();
+            facesClear();
             if (D_800E5794 != 0) {
                 break;
             }
@@ -2657,7 +2657,7 @@ void placeSoundsStep(void) {
     MATRIX m, w;
     s32 xy, p, flag, x, y, z, i, j, pan, vol, id, d, used;
 
-    if (func_800BD950() == -1) {
+    if (busyBattle() == -1) {
         return;
     }
     x = D_800E257C[D_800E3C6C].x.h.hi;
@@ -5528,7 +5528,7 @@ void leaderChange(void) {
     if (!(D_800E5620 & 0x100)) {
         return;
     }
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         return;
     }
     if (D_8007E6C0[1] == 0xFF) {
@@ -5544,11 +5544,11 @@ void leaderChange(void) {
         return;
     }
     DrawSync(0);
-    func_800C0658(0);
-    func_800C0658(1);
-    func_800C0658(2);
-    func_800C0C98(0, 1);
-    func_800C0C98(1, 2);
+    partyActorsFree(0);
+    partyActorsFree(1);
+    partyActorsFree(2);
+    partyExchange(0, 1);
+    partyExchange(1, 2);
     if (D_8007E6C0[2] == 0xFF) {
         t = D_8007E6C0[0];
         D_8007E6C0[0] = D_8007E6C0[1];
@@ -5561,7 +5561,7 @@ void leaderChange(void) {
     }
     for (i = 0; i < 3; i++) {
         if (D_800724F0[i] != 0xFF) {
-            func_800C008C(&D_800E2508.objects[D_800724F0[i]], i);
+            objectSetPartyModel(&D_800E2508.objects[D_800724F0[i]], i);
         }
     }
     objectsPlace();
@@ -5820,7 +5820,7 @@ void evSoundAtObject(void) {
 void evFacePart(void) {
     s32 i, n, k;
 
-    i = func_800C6BA4(1);
+    i = scriptArgObject(1);
     if (i != 0xFF) {
         n = scriptArg(2);
         if (!(D_800E2508.objects[i].w38 & 0x4000)) {
@@ -5865,7 +5865,7 @@ void evLeanWithFloor(void) {
 
 /* Command AA: Turn an object around x, y or z. */
 void evObjectRotate(void) {
-    s32 n = func_800C6BA4(2);
+    s32 n = scriptArgObject(2);
 
     if (n != 0xFF) {
         s32 v = scriptArg(3);
@@ -6164,11 +6164,11 @@ void evPartyMotionsLoad(void) {
     MotionFile *f;
 
     if (D_800E14B8[D_1F800004->pc + 1] == 0) {
-        if (func_800BDC54() == -1) {
+        if (busyAny() == -1) {
             D_800E6480 = 1;
             return;
         }
-        n = func_800C6BA4(2);
+        n = scriptArgObject(2);
         if (n != 0xFF && (k = objectPartyPlace(n)) != -1) {
             if (D_800E2508.objects[n].w270.bit.hasMotionFile) {
                 filesWait(0);
@@ -6203,7 +6203,7 @@ void evPartyMotionsLoad(void) {
             return;
         }
         filesWait(0);
-        n = func_800C6BA4(-1);
+        n = scriptArgObject(-1);
         f = D_800E2508.objects[n].motionFile;
         actorSetMoreMotions(D_800E2508.objects[n].actor, (void *)((s32)f + f->motions));
         scriptSetMore(D_800E2508.objects[n].actor, (u8 *)f + f->w8);
@@ -6221,11 +6221,11 @@ void evPartyMotionsLoad(void) {
 void evPartyMotionsFree(void) {
     s32 n;
 
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         D_800E6480 = 1;
         return;
     }
-    n = func_800C6BA4(1);
+    n = scriptArgObject(1);
     if (n != 0xFF) {
         FieldMap *g = &D_800E2508;
 
@@ -6250,7 +6250,7 @@ void evSoundsLoad(void) {
     s32 id;
 
     if (D_800E14B8[D_1F800004->pc + 1] == 0) {
-        if (func_800BDC54() == -1) {
+        if (busyAny() == -1) {
             D_800E6480 = 1;
             return;
         }
@@ -6280,11 +6280,11 @@ void evMotionFileLoad(void) {
     MotionFile *h;
 
     if (D_800E14B8[D_1F800004->pc + 1] == 0) {
-        if (func_800BDC54() == -1) {
+        if (busyAny() == -1) {
             D_800E6480 = 1;
             return;
         }
-        id = func_800C6BA4(2);
+        id = scriptArgObject(2);
         k = scriptArg(3);
         if (!(k & 0x100)) {
             k = (k & 0xFF) + 0x7D6;
@@ -6322,7 +6322,7 @@ void evMotionFileLoad(void) {
             return;
         }
         filesWait(0);
-        id = func_800C6BA4(-3);
+        id = scriptArgObject(-3);
         h = D_800E2508.objects[id].motionFile;
         actorSetMoreMotions(D_800E2508.objects[id].actor, (void *)((s32)h + h->motions));
         scriptSetMore(D_800E2508.objects[id].actor, (u8 *)h + h->w8);
@@ -6533,7 +6533,7 @@ void evSongPlayVolume(void) {
         D_1F800004->pc += 5;
         return;
     }
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         D_800E6480 = 1;
         D_1F800004->pc--;
         return;
@@ -6560,7 +6560,7 @@ void evSongPlay(void) {
         D_1F800004->pc += 3;
         return;
     }
-    if (func_800BDC54() != -1) {
+    if (busyAny() != -1) {
         a = scriptArg(1);
         if (a != 0xFF) {
             s32 r = songNeedsPieces(a);
@@ -6580,7 +6580,7 @@ void evSongPlay(void) {
 
 /* Command 89: Load music for later. */
 void evSongLoad(void) {
-    if (func_800BDC54() != -1 && songChange(scriptArg(1), 0, 0) == 0) {
+    if (busyAny() != -1 && songChange(scriptArg(1), 0, 0) == 0) {
         D_1F800004->pc += 5;
     } else {
         D_800E6480 = 1;
@@ -6953,7 +6953,7 @@ void evParticlesStart(void) {
 void evParticlesAtBone(void) {
     SVECTOR *place;
     MATRIX *m;
-    s32 n = func_800C6BA4(5);
+    s32 n = scriptArgObject(5);
 
     if (n != 0xFF) {
         s32 pc = D_1F800004->pc;
@@ -6979,7 +6979,7 @@ void evParticlesAtBone(void) {
 
 /* Command 9B: ... at the object. */
 void evParticlesAtObject(void) {
-    s32 i = func_800C6BA4(5);
+    s32 i = scriptArgObject(5);
     s32 key;
     Resource *res;
 
@@ -7379,7 +7379,7 @@ void evDraw(void) {
 
 /* Command 36: An object is there or not; its motion starts anew. */
 void evObjectExists(void) {
-    s32 id = func_800C6BA4(2);
+    s32 id = scriptArgObject(2);
 
     if (id != 0xFF) {
         if (D_800E14B8[D_1F800004->pc + 1]) {
@@ -7746,7 +7746,7 @@ void evIfThing(void) {
 
 /* Command B3: If an object is on the screen. */
 void evIfOnScreen(void) {
-    s32 v = func_800C6BA4(1);
+    s32 v = scriptArgObject(1);
 
     if (v != 0xFF && !(D_800E257C[v].w38 & 0x8000)) {
         D_1F800004->pc += 4;
@@ -7858,7 +7858,7 @@ void evWaterDepth(void) {
 
 /* Command CF: How fast an object turns. */
 void evObjectTurnSpeed(void) {
-    s32 v = func_800C6BA4(1);
+    s32 v = scriptArgObject(1);
 
     if (v != 0xFF) {
         D_800E257C[v].turnSpeed = scriptArg(2);
@@ -7876,7 +7876,7 @@ void evTurnSpeed(void) {
 
 /* Command C4: Wait until the motion of an object is over. */
 void evMotionWait(void) {
-    s32 v = func_800C6BA4(1);
+    s32 v = scriptArgObject(1);
 
     if (v != 0xFF && !(D_800E257C[v].w38 & 0x4000) && !((D_800E257C[v].w274.w >> 8) & 1)) {
         D_800E6480 = 1;
@@ -7919,7 +7919,7 @@ void evObjectMotion(void) {
         D_800E6480 = 1;
         return;
     }
-    n = func_800C6BA4(1);
+    n = scriptArgObject(1);
     if (n != 0xFF) {
         FieldMap *g;
 
@@ -7941,7 +7941,7 @@ void evObjectMotion(void) {
 
 /* Command A1: Color of an object. */
 void evObjectColor(void) {
-    s32 i = func_800C6BA4(1);
+    s32 i = scriptArgObject(1);
 
     if (i != 0xFF) {
         D_800E2508.objects[i].r = scriptArg(2);
@@ -7982,7 +7982,7 @@ void evBattle200(void) {
         return;
     }
     D_800E3A40 = 1;
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         D_800E6480 = 1;
         return;
     }
@@ -8055,7 +8055,7 @@ void evBattle(void) {
         return;
     }
     D_800E3A40 = 1;
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         D_800E6480 = 1;
         return;
     }
@@ -8122,7 +8122,7 @@ void evBattle(void) {
 
 /* Command A2: Speed of an object, * 16. */
 void evObjectSpeed16(void) {
-    s32 v = func_800C6BA4(1);
+    s32 v = scriptArgObject(1);
 
     if (v != 0xFF) {
         D_800E257C[v].speed = scriptArg(2) << 4;
@@ -8132,7 +8132,7 @@ void evObjectSpeed16(void) {
 
 /* Command FE 0F: Speed of an object. */
 void evObjectSpeed(void) {
-    s32 v = func_800C6BA4(1);
+    s32 v = scriptArgObject(1);
 
     if (v != 0xFF) {
         D_800E257C[v].speed = scriptArg(2);
@@ -8156,7 +8156,7 @@ void evSpeed16(void) {
     D_1F800004->pc += 3;
 }
 
-/* Command 3F: Go to x, z, y, through the air; the ways are in objectFlyTo, func_800C3994, func_800C3E08 and objectFlyToObject. */
+/* Command 3F: Go to x, z, y, through the air; the ways are in objectFlyTo, objectWalkTo, objectWalkToObject and objectFlyToObject. */
 void evFlyTo(void) {
     FieldObject *c = D_1F800004;
 
@@ -8169,7 +8169,7 @@ void evWalkTo(void) {
     FieldObject *c = D_1F800004;
 
     c->scripts[c->slot].left = -1;
-    func_800C3994(9);
+    objectWalkTo(9);
 }
 
 /* Command 43: ... for some frames at most. */
@@ -8180,7 +8180,7 @@ void evWalkToTime(void) {
 
         c->scripts[c->slot].left = v;
     }
-    func_800C3994(0xB);
+    objectWalkTo(0xB);
 }
 
 /* Command 44: Walk to an object. */
@@ -8188,7 +8188,7 @@ void evWalkToObject(void) {
     FieldObject *c = D_1F800004;
 
     c->scripts[c->slot].left = -1;
-    func_800C3E08(3);
+    objectWalkToObject(3);
 }
 
 /* Command 45: ... for some frames at most. */
@@ -8199,7 +8199,7 @@ void evWalkToObjectTime(void) {
 
         c->scripts[c->slot].left = v;
     }
-    func_800C3E08(5);
+    objectWalkToObject(5);
 }
 
 /* Command B8: Walk to an object, up and down too. */
@@ -8240,7 +8240,7 @@ void objectFlyToObject(s32 length) {
     speed = objectGetSpeed(D_1F800004);
     D_1F800004->w38 |= 0x40;
     D_1F800004->w270.bit.moved = 1;
-    n = func_800C6BA4(2);
+    n = scriptArgObject(2);
     if (n != 0xFF) {
         if (D_800E14B8[D_1F800004->pc + 1] != 1) {
             D_1F800004->pc += length;
@@ -8361,64 +8361,64 @@ void objectFlyTo(s32 length) {
     D_1F800004->scripts[D_1F800004->slot].left--;
 }
 
-/* Is D_800E39E0 busy? Each of these returns -1 (yes) or 0. */
-s32 func_800BD774(void) {
+/* Is something going on? Each of these returns -1 (yes) or 0. This one: the menu, opened by a script. */
+s32 busyMenu(void) {
     if (D_800E39E0 == 1) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E3A1A */
-s32 func_800BD794(void) {
+/* ... the menu to save after the end */
+s32 busySaveAtEnd(void) {
     if (D_800E3A1A == 1) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E41D8 */
-s32 func_800BD7B4(void) {
+/* ... the menu, opened by the player */
+s32 busyMenuByPlayer(void) {
     if (D_800E41D8 == 1) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E41D3 */
-s32 func_800BD7D4(void) {
+/* ... the screen for a name */
+s32 busyNameEntry(void) {
     if (D_800E41D3 == 1) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E41D9 */
-s32 func_800BD7F4(void) {
+/* ... the element shop */
+s32 busyElementShop(void) {
     if (D_800E41D9 == 1) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E5049 */
-s32 func_800BD814(void) {
+/* ... the trader */
+s32 busyTrader(void) {
     if (D_800E5049 == 1) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E5460 */
-s32 func_800BD834(void) {
+/* ... the smith */
+s32 busySmith(void) {
     if (D_800E5460 == 1) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E41A4, D_800E41D2 */
-s32 func_800BD854(void) {
+/* ... the start screen, the choice of a game for New Game+ */
+s32 busyStartScreen(void) {
     if (D_800E41A4 == 1) {
         return -1;
     }
@@ -8429,15 +8429,15 @@ s32 func_800BD854(void) {
 }
 
 /* ... a character's model is being loaded */
-s32 func_800BD88C(void) {
+s32 busyPartyModel(void) {
     if (D_800E5464 != 0) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_8007E784 */
-s32 func_800BD8AC(void) {
+/* ... a song is being loaded */
+s32 busySong(void) {
     if (D_8007E784 != -1) {
         return -1;
     }
@@ -8445,7 +8445,7 @@ s32 func_800BD8AC(void) {
 }
 
 /* ... the area changes */
-s32 func_800BD8D0(void) {
+s32 busyAreaChange(void) {
     if (D_800E39E8 == 1) {
         return -1;
     }
@@ -8453,63 +8453,63 @@ s32 func_800BD8D0(void) {
 }
 
 /* ... a movie */
-s32 func_800BD8F0(void) {
+s32 busyMovie(void) {
     if (D_800E5458 == 1) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E41C8 */
-s32 func_800BD910(void) {
+/* ... a face for a window is being loaded */
+s32 busyFace(void) {
     if (D_800E41C8 != 0) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E25A8 */
-s32 func_800BD930(void) {
+/* ... motions are being loaded */
+s32 busyMotions(void) {
     if (D_800E25A8 != 0) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E575A */
-s32 func_800BD950(void) {
+/* ... a battle begins */
+s32 busyBattle(void) {
     if (D_800E575A != 0) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E5799 */
-s32 func_800BD970(void) {
+/* ... another picture for the windows is being loaded */
+s32 busyWindowPicture(void) {
     if (D_800E5799 != 0) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E61F0 */
-s32 func_800BD990(void) {
+/* ... the choice of the party */
+s32 busyPartyScreen(void) {
     if (D_800E61F0 != 0) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E3A00 */
-s32 func_800BD9B0(void) {
+/* ... the choice of three monsters */
+s32 busyMonsterScreen(void) {
     if (D_800E3A00 != 0) {
         return -1;
     }
     return 0;
 }
 
-/* ... D_800E5798 */
-s32 func_800BD9D0(void) {
+/* ... sounds are being loaded */
+s32 busySounds(void) {
     if (D_800E5798 != 0) {
         return -1;
     }
@@ -8517,110 +8517,110 @@ s32 func_800BD9D0(void) {
 }
 
 /* Tell the scripts in variable 0x4E what is busy, one bit each. */
-void func_800BD9F0(void) {
-    s16 f = func_800BD8D0() == -1;
+void busyTellScripts(void) {
+    s16 f = busyAreaChange() == -1;
 
-    if (func_800BD8AC() == -1) {
+    if (busySong() == -1) {
         f |= 2;
     }
-    if (func_800BD88C() == -1) {
+    if (busyPartyModel() == -1) {
         f |= 4;
     }
-    if (func_800BD950() == -1) {
+    if (busyBattle() == -1) {
         f |= 8;
     }
-    if (func_800BD910() == -1) {
+    if (busyFace() == -1) {
         f |= 0x10;
     }
-    if (func_800BD930() == -1) {
+    if (busyMotions() == -1) {
         f |= 0x20;
     }
     variableSet(0x4E, f);
 }
 
-/* All of them but two. */
-s32 func_800BDAA0(void) {
+/* Any of them but the song and the face? */
+s32 busyButSongOrFace(void) {
     if (D_800E546C != 0) {
         filesWait(0);
     }
-    if (func_800BD8D0() == -1) {
+    if (busyAreaChange() == -1) {
         return -1;
     }
-    if (func_800BD88C() == -1) {
+    if (busyPartyModel() == -1) {
         return -1;
     }
-    if (func_800BD950() == -1) {
+    if (busyBattle() == -1) {
         return -1;
     }
-    if (func_800BD990() == -1) {
+    if (busyPartyScreen() == -1) {
         return -1;
     }
-    if (func_800BD970() == -1) {
+    if (busyWindowPicture() == -1) {
         return -1;
     }
-    if (func_800BD9B0() == -1) {
+    if (busyMonsterScreen() == -1) {
         return -1;
     }
-    if (func_800BD9D0() == -1) {
+    if (busySounds() == -1) {
         return -1;
     }
-    if (func_800BD814() == -1) {
+    if (busyTrader() == -1) {
         return -1;
     }
-    if (func_800BD834() == -1) {
+    if (busySmith() == -1) {
         return -1;
     }
-    if (func_800BD7B4() == -1) {
+    if (busyMenuByPlayer() == -1) {
         return -1;
     }
-    if (func_800BD774() == -1) {
+    if (busyMenu() == -1) {
         return -1;
     }
-    if (func_800BD794() == -1) {
+    if (busySaveAtEnd() == -1) {
         return -1;
     }
-    if (func_800BD7D4() == -1) {
+    if (busyNameEntry() == -1) {
         return -1;
     }
-    if (func_800BD7F4() == -1) {
+    if (busyElementShop() == -1) {
         return -1;
     }
-    if (func_800BD854() == -1) {
+    if (busyStartScreen() == -1) {
         return -1;
     }
-    if (func_800BD8F0() == -1) {
+    if (busyMovie() == -1) {
         return -1;
     }
-    if (func_800BD930() == -1) {
-        return -1;
-    }
-    return 0;
-}
-
-/* ... but one. */
-s32 func_800BDC08(void) {
-    if (func_800BDAA0() == -1) {
-        return -1;
-    }
-    if (func_800BD8AC() == -1) {
+    if (busyMotions() == -1) {
         return -1;
     }
     return 0;
 }
 
-/* ... all of them. */
-s32 func_800BDC54(void) {
-    if (func_800BDC08() == -1) {
+/* ... but the face? */
+s32 busyButFace(void) {
+    if (busyButSongOrFace() == -1) {
         return -1;
     }
-    if (func_800BD910() == -1) {
+    if (busySong() == -1) {
+        return -1;
+    }
+    return 0;
+}
+
+/* ... any of them at all? */
+s32 busyAny(void) {
+    if (busyButFace() == -1) {
+        return -1;
+    }
+    if (busyFace() == -1) {
         return -1;
     }
     return 0;
 }
 
 /* Command DC: Where to go after a movie: area, entrance. */
-void func_800BDCA0(void) {
+void evAreaAfterMovie(void) {
     D_800E5760.area = scriptArg(1);
     D_800E5760.entrance = scriptArg(3);
     D_800E5760.h34 = 1;
@@ -8628,13 +8628,13 @@ void func_800BDCA0(void) {
 }
 
 /* Command 5A: Go to another area, as soon as nothing is busy: area, entrance. Variable 8 becomes the area left. */
-void func_800BDCFC(void) {
+void evAreaChange(void) {
     FieldObject *c;
     s32 v;
 
     D_1F800004->w270.w |= 1;
     D_800E3A50.bits.w |= 2;
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         D_800E6480 = 1;
         return;
     }
@@ -8652,13 +8652,13 @@ void func_800BDCFC(void) {
 }
 
 /* Command 59: Run 64 more commands in this frame. */
-void func_800BDDB8(void) {
+void evMoreCommands(void) {
     D_800E6470 += 0x40;
     D_1F800004->pc++;
 }
 
 /* 0: the point is inside the four corners, -1: it is not. */
-s32 func_800BDDE0(s32 a, s32 b, s32 c, s32 d, s32 point) {
+s32 pointInCorners(s32 a, s32 b, s32 c, s32 d, s32 point) {
     if (func_80026C64(a, b, point) < 0) {
         return -1;
     }
@@ -8675,10 +8675,10 @@ s32 func_800BDDE0(s32 a, s32 b, s32 c, s32 d, s32 point) {
 }
 
 /* Command 57: If the leader is in the zone, call a part of the script; up to four calls deep. */
-void func_800BDE84(void) {
+void evZoneCall(void) {
     s32 k = D_800E14B8[D_1F800004->pc + 1];
 
-    if (func_800BDDE0(CORNER(D_800E14BC[k].v[0]), CORNER(D_800E14BC[k].v[1]), CORNER(D_800E14BC[k].v[2]), CORNER(D_800E14BC[k].v[3]), (D_800E257C[D_800E3A50.leader].z.h.hi << 16) + D_800E257C[D_800E3A50.leader].x.h.hi) == 0 && D_1F800004->ncalls != 4) {
+    if (pointInCorners(CORNER(D_800E14BC[k].v[0]), CORNER(D_800E14BC[k].v[1]), CORNER(D_800E14BC[k].v[2]), CORNER(D_800E14BC[k].v[3]), (D_800E257C[D_800E3A50.leader].z.h.hi << 16) + D_800E257C[D_800E3A50.leader].x.h.hi) == 0 && D_1F800004->ncalls != 4) {
         D_800E14CC = k;
         D_1F800004->calls[D_1F800004->ncalls] = D_1F800004->pc + 4;
         D_1F800004->pc = scriptArgU16(2);
@@ -8690,13 +8690,13 @@ void func_800BDE84(void) {
 }
 
 /* Command 58: ... and the height of the zone is between feet and head. */
-void func_800BDFE4(void) {
+void evZoneHeightCall(void) {
     u8 *pc = (u8 *)(D_1F800004->pc + (s32)D_800E14B8);
     FieldObject *q = D_800E257C;
     FieldObject *o = (FieldObject *)(D_800E3A50.leader * sizeof(FieldObject) + (u32)q); /* FAKE: &D_800E257C[D_800E3A50.leader] */
 
     if (o->y.h.hi > D_800E14BC[pc[1]].v[0].y && o->y.h.hi - o->height < D_800E14BC[pc[1]].v[0].y) {
-        func_800BDE84();
+        evZoneCall();
     } else {
         D_1F800004->pc += 4;
         D_800E6470++;
@@ -8704,10 +8704,10 @@ void func_800BDFE4(void) {
 }
 
 /* Command 55: If the leader is in the zone. */
-void func_800BE0BC(void) {
+void evIfInZone(void) {
     s32 k = D_800E14B8[D_1F800004->pc + 1];
 
-    if (func_800BDDE0(CORNER(D_800E14BC[k].v[0]), CORNER(D_800E14BC[k].v[1]), CORNER(D_800E14BC[k].v[2]), CORNER(D_800E14BC[k].v[3]), (D_800E257C[D_800E3A50.leader].z.h.hi << 16) + D_800E257C[D_800E3A50.leader].x.h.hi) == 0) {
+    if (pointInCorners(CORNER(D_800E14BC[k].v[0]), CORNER(D_800E14BC[k].v[1]), CORNER(D_800E14BC[k].v[2]), CORNER(D_800E14BC[k].v[3]), (D_800E257C[D_800E3A50.leader].z.h.hi << 16) + D_800E257C[D_800E3A50.leader].x.h.hi) == 0) {
         D_800E14CC = k;
         D_1F800004->pc += 4;
         return;
@@ -8717,11 +8717,11 @@ void func_800BE0BC(void) {
 }
 
 /* Command 56: ... and the height of the zone is between feet and head. */
-void func_800BE1DC(void) {
+void evIfInZoneHeight(void) {
     s32 k = D_800E14B8[D_1F800004->pc + 1];
 
     if (D_800E257C[D_800E3A50.leader].y.h.hi > D_800E14BC[k].v[0].y && D_800E257C[D_800E3A50.leader].y.h.hi - D_800E257C[D_800E3A50.leader].height < D_800E14BC[k].v[0].y) {
-        func_800BE0BC();
+        evIfInZone();
     } else {
         D_1F800004->pc = scriptArgU16(2);
         D_800E6470++;
@@ -8729,13 +8729,13 @@ void func_800BE1DC(void) {
 }
 
 /* Command 54: Forget the buttons that were pressed so far. */
-void func_800BE2BC(void) {
+void evButtonsForget(void) {
     D_800E39BC = 0;
     D_1F800004->pc++;
 }
 
 /* If one of these buttons is among the pressed ones. */
-void func_800BE2E0(s32 buttons) {
+void scriptIfAnyButton(s32 buttons) {
     if ((u16)(scriptArgU16(1) & buttons) != 0) {
         D_1F800004->pc += 5;
     } else {
@@ -8744,7 +8744,7 @@ void func_800BE2E0(s32 buttons) {
 }
 
 /* If exactly these buttons are pressed. */
-void func_800BE344(s32 buttons) {
+void scriptIfButtons(s32 buttons) {
     if (scriptArgU16(1) == (u16)buttons) {
         D_1F800004->pc += 5;
     } else {
@@ -8753,29 +8753,29 @@ void func_800BE344(s32 buttons) {
 }
 
 /* Command 53: If exactly these buttons were held since command 54. */
-void func_800BE3A8(void) {
-    func_800BE344(D_800E39BC);
+void evIfButtonsSince(void) {
+    scriptIfButtons(D_800E39BC);
 }
 
 /* Command 52: ... are held now. */
-void func_800BE3D0(void) {
-    func_800BE344(D_800E417E);
+void evIfButtonsNow(void) {
+    scriptIfButtons(D_800E417E);
 }
 
 /* Command 51: If one of these buttons was held since command 54. */
-void func_800BE3F8(void) {
-    func_800BE2E0(D_800E39BC);
+void evIfAnyButtonSince(void) {
+    scriptIfAnyButton(D_800E39BC);
 }
 
 /* Command 50: ... is held now. */
-void func_800BE420(void) {
-    func_800BE2E0(D_800E417E);
+void evIfAnyButtonNow(void) {
+    scriptIfAnyButton(D_800E417E);
 }
 
 /* Command 4F: variable = distance of two objects */
-void func_800BE448(void) {
-    s32 i = func_800C6BA4(3);
-    s32 j = func_800C6BA4(4);
+void evVarObjectDistance(void) {
+    s32 i = scriptArgObject(3);
+    s32 j = scriptArgObject(4);
     s32 x0 = D_800E257C[i].x.h.hi;
     s32 z0 = D_800E257C[i].z.h.hi;
     s32 y0 = D_800E257C[i].y.h.hi;
@@ -8789,9 +8789,9 @@ void func_800BE448(void) {
 }
 
 /* Command 4E: ... without the height */
-void func_800BE534(void) {
-    s32 a = func_800C6BA4(3);
-    s32 b = func_800C6BA4(4);
+void evVarObjectDistance2D(void) {
+    s32 a = scriptArgObject(3);
+    s32 b = scriptArgObject(4);
     s32 ax = D_800E257C[a].x.h.hi;
     s32 az = D_800E257C[a].z.h.hi;
     s32 bx = D_800E257C[b].x.h.hi;
@@ -8803,7 +8803,7 @@ void func_800BE534(void) {
 }
 
 /* Command 4D: variable = distance of two points */
-void func_800BE604(void) {
+void evVarPointDistance(void) {
     s32 a = scriptArgFlag(3, D_800E14B8[D_1F800004->pc + 0xF], 0x40);
     s32 b = scriptArgFlag(5, D_800E14B8[D_1F800004->pc + 0xF], 0x20);
     s32 c = scriptArgFlag(7, D_800E14B8[D_1F800004->pc + 0xF], 0x10);
@@ -8817,7 +8817,7 @@ void func_800BE604(void) {
 }
 
 /* Command 4C: ... without the height */
-void func_800BE770(void) {
+void evVarPointDistance2D(void) {
     s32 a = scriptArgFlag(3, D_800E14B8[D_1F800004->pc + 0xB], 0x40);
     s32 b = scriptArgFlag(5, D_800E14B8[D_1F800004->pc + 0xB], 0x20);
     s32 c = scriptArgFlag(7, D_800E14B8[D_1F800004->pc + 0xB], 0x10);
@@ -8829,7 +8829,7 @@ void func_800BE770(void) {
 }
 
 /* Command 5D: Move the picture to x, y in some frames. 0: at once, 0x7FFF: one dot per frame. */
-void func_800BE880(void) {
+void evScrollTo(void) {
     s32 tx, ty, n, x0, y0;
 
     D_800E3A50.bits.w |= 1;
@@ -8870,19 +8870,19 @@ void func_800BE880(void) {
 }
 
 /* Command 60: The picture follows the leader. */
-void func_800BEABC(void) {
+void evScrollFollowLeader(void) {
     D_800E3A50.followed = 0xFF;
     D_1F800004->pc++;
 }
 
 /* Command 5F: The picture follows an object. */
-void func_800BEAE4(void) {
-    D_800E3A50.followed = func_800C6BA4(1);
+void evScrollFollowObject(void) {
+    D_800E3A50.followed = scriptArgObject(1);
     D_1F800004->pc += 2;
 }
 
 /* Command 69: If variable 0 < n (0x69 to 0x6D work with variable 0). */
-void func_800BEB24(void) {
+void evIfVar0Less(void) {
     s32 v = scriptArg(1);
 
     if (variableGet(0) < v) {
@@ -8893,7 +8893,7 @@ void func_800BEB24(void) {
 }
 
 /* Command CD: If variable 0 <= n. */
-void func_800BEB8C(void) {
+void evIfVar0LessEqual(void) {
     s32 v = scriptArg(1);
 
     if (v >= variableGet(0)) {
@@ -8904,7 +8904,7 @@ void func_800BEB8C(void) {
 }
 
 /* Command 6A: If variable 0 > n. */
-void func_800BEBF4(void) {
+void evIfVar0Greater(void) {
     s32 v = scriptArg(1);
 
     if (v < variableGet(0)) {
@@ -8915,7 +8915,7 @@ void func_800BEBF4(void) {
 }
 
 /* Command CE: If variable 0 >= n. */
-void func_800BEC5C(void) {
+void evIfVar0GreaterEqual(void) {
     s32 v = scriptArg(1);
 
     if (variableGet(0) >= v) {
@@ -8926,7 +8926,7 @@ void func_800BEC5C(void) {
 }
 
 /* Command 6B: If variable 0 == n. */
-void func_800BECC4(void) {
+void evIfVar0Equal(void) {
     s32 v = scriptArg(1);
 
     if (variableGet(0) == v) {
@@ -8937,14 +8937,14 @@ void func_800BECC4(void) {
 }
 
 /* Command 6C: variable 0 = n; and 32 more commands in this frame. */
-void func_800BED28(void) {
+void evVar0Set(void) {
     D_800E6470 += 0x20;
     variableSet(0, scriptArg(1));
     D_1F800004->pc += 3;
 }
 
 /* Command 6D: variable = variable 0 */
-void func_800BED80(void) {
+void evVar0Get(void) {
     s32 v = scriptArgU16(1) & 0xFFFF;
 
     variableSet(v, variableGet(0));
@@ -8952,7 +8952,7 @@ void func_800BED80(void) {
 }
 
 /* Command 6E: Exchange two variables. */
-void func_800BEDD8(void) {
+void evVarSwap(void) {
     s32 a = variableGet(scriptArgU16(1));
     s32 b = variableGet(scriptArgU16(3));
 
@@ -8962,7 +8962,7 @@ void func_800BEDD8(void) {
 }
 
 /* Command 6F: variable = byte of a table in the script */
-void func_800BEE68(void) {
+void evVarTableByte(void) {
     u16 v = scriptArgU16(1) + scriptArg(5);
 
     variableSet(scriptArgU16(3), D_800E14B8[v]);
@@ -8970,7 +8970,7 @@ void func_800BEE68(void) {
 }
 
 /* Command 70: variable = two bytes of a table in the script (0: without sign) */
-void func_800BEEDC(void) {
+void evVarTableShort(void) {
     u16 off = scriptArgU16(1) + scriptArg(5);
 
     if (D_800E14B8[D_1F800004->pc + 7] == 0) {
@@ -8982,7 +8982,7 @@ void func_800BEEDC(void) {
 }
 
 /* Command 71: Set a bit: number of the variable * 16 + bit. */
-void func_800BEFC0(void) {
+void evFlagBitSet(void) {
     u32 v = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 3], 0x80);
     u32 idx = v >> 4;
     s32 bit = 1 << (v & 0xF);
@@ -8992,7 +8992,7 @@ void func_800BEFC0(void) {
 }
 
 /* Command 72: Clear it. */
-void func_800BF050(void) {
+void evFlagBitClear(void) {
     u32 v = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 3], 0x80);
     u32 idx = v >> 4;
     s32 bit = 1 << (v & 0xF);
@@ -9002,7 +9002,7 @@ void func_800BF050(void) {
 }
 
 /* Command 73: If it is set. */
-void func_800BF0E4(void) {
+void evIfFlagBit(void) {
     u32 v = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 3], 0x80);
     s32 bit = 1 << (v & 0xF);
 
@@ -9014,7 +9014,7 @@ void func_800BF0E4(void) {
 }
 
 /* Command 68: Change the color of the screen: how, r, g, b, frames. */
-void func_800BF178(void) {
+void evScreenColor(void) {
     s32 a = scriptArg(9);
     s32 b = scriptArg(3) & 0xFF;
     s32 c = scriptArg(5) & 0xFF;
@@ -9025,7 +9025,7 @@ void func_800BF178(void) {
 }
 
 /* Command 67: Colors of the light on the 16 kinds of floor, from a table in the script. */
-void func_800BF21C(void) {
+void evGroundLights(void) {
     s32 i;
     u16 r = scriptArgU16(1);
 
@@ -9038,7 +9038,7 @@ void func_800BF21C(void) {
 }
 
 /* Command 66: Height of the water of kind 0 to 2. */
-void func_800BF2C0(void) {
+void evWaterHeight(void) {
     s32 v = scriptArgFlag(2, D_800E14B8[D_1F800004->pc + 4], 0x80);
 
     D_800E3A50.water[D_800E14B8[D_1F800004->pc + 1]] = v;
@@ -9046,13 +9046,13 @@ void func_800BF2C0(void) {
 }
 
 /* Command 64: How much lower the picture follows. */
-void func_800BF344(void) {
+void evFollowOffset(void) {
     D_800E3A50.followDy = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 3], 0x80);
     D_1F800004->pc += 4;
 }
 
 /* One of the bytes that the scripts keep. */
-s32 func_800BF3A4(s32 n, s32 i) {
+s32 scriptByteGet(s32 n, s32 i) {
     switch (i) {
     case 0:
         return D_800E256C[n][0];
@@ -9067,7 +9067,7 @@ s32 func_800BF3A4(s32 n, s32 i) {
 }
 
 /* Change it. (Returns nothing, but was declared as if.) */
-s32 func_800BF458(s32 n, s32 i, s32 value) {
+s32 scriptByteSet(s32 n, s32 i, s32 value) {
     switch (i) {
     case 0:
         ((s32 *)D_800E256C)[n] = (((s32 *)D_800E256C)[n] & ~0xFF) | value;
@@ -9088,41 +9088,41 @@ s32 func_800BF458(s32 n, s32 i, s32 value) {
 }
 
 /* Command 75: byte = n */
-void func_800BF520(void) {
+void evByteSet(void) {
     s32 v = scriptArg(3);
 
-    func_800BF458(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2], v);
+    scriptByteSet(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2], v);
     D_1F800004->pc += 5;
 }
 
 /* Command 76: byte |= n */
-void func_800BF588(void) {
-    s32 v = func_800BF3A4(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2]);
+void evByteOr(void) {
+    s32 v = scriptByteGet(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2]);
 
     v |= scriptArg(3);
-    func_800BF458(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2], v);
+    scriptByteSet(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2], v);
     D_1F800004->pc += 5;
 }
 
 /* Command 77: variable = byte */
-void func_800BF628(void) {
-    s32 v = func_800BF3A4(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2]);
+void evVarByte(void) {
+    s32 v = scriptByteGet(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2]);
 
     variableSet(scriptArgU16(3), v);
     D_1F800004->pc += 5;
 }
 
 /* Command 78: byte &= n */
-void func_800BF6A8(void) {
-    s32 v = func_800BF3A4(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2]);
+void evByteAnd(void) {
+    s32 v = scriptByteGet(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2]);
 
     v &= scriptArg(3);
-    func_800BF458(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2], v);
+    scriptByteSet(D_800E14B8[D_1F800004->pc + 1], D_800E14B8[D_1F800004->pc + 2], v);
     D_1F800004->pc += 5;
 }
 
 /* Look for a free place in the party. -1: none, or already in it. */
-s32 func_800BF748(s32 character, s32 *slot) {
+s32 partyFindFree(s32 character, s32 *slot) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -9138,7 +9138,7 @@ s32 func_800BF748(s32 character, s32 *slot) {
 }
 
 /* Begin to load the model and the texture of somebody in the party. */
-void func_800BF798(s32 character, s32 slot) {
+void partyModelLoad(s32 character, s32 slot) {
     s32 size;
 
     fileSetDirectory(5);
@@ -9156,11 +9156,11 @@ void func_800BF798(s32 character, s32 slot) {
 }
 
 /* Command D9: Give a character another model (clothes, for example). The second part waits for it. */
-void func_800BF90C(void) {
+void evCharModel(void) {
     s32 portrait, character, slot;
     Character *p;
 
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         D_800E6480 = 1;
         return;
     }
@@ -9179,7 +9179,7 @@ void func_800BF90C(void) {
                     p->portrait = portrait;
                     DrawSync(0);
                     D_800E5464 = 1;
-                    func_800BF798(character, slot);
+                    partyModelLoad(character, slot);
                     D_800E6480 = 1;
                     D_1F800004->pc += 5;
                 } else {
@@ -9194,7 +9194,7 @@ void func_800BF90C(void) {
 }
 
 /* Command DB: variable = number of the model of a character */
-void func_800BFA44(void) {
+void evVarCharModel(void) {
     s32 i = scriptCharNumber(scriptArg(1));
     s32 v = 0;
 
@@ -9206,18 +9206,18 @@ void func_800BFA44(void) {
 }
 
 /* Command 7B: Put a character into the party. */
-void func_800BFAD4(void) {
+void evPartyAdd(void) {
     s32 a, slot;
 
-    if (func_800BDC54() != -1 && D_800E5464 == 0) {
+    if (busyAny() != -1 && D_800E5464 == 0) {
         filesWait(0);
         a = scriptArg(1);
         if (a < 0x2C) {
             charJoin(a);
-            if (func_800BF748(a, &slot) == 0) {
+            if (partyFindFree(a, &slot) == 0) {
                 D_800E5464 = 1;
                 D_8007E6C0[slot] = a;
-                func_800BF798(a, slot);
+                partyModelLoad(a, slot);
                 D_1F800004->pc += 3;
                 return;
             }
@@ -9229,7 +9229,7 @@ void func_800BFAD4(void) {
 }
 
 /* Width and height of the model. */
-void func_800BFBC4(Actor *actor, FieldObject *object) {
+void objectSizeFromModel(Actor *actor, FieldObject *object) {
     s16 size[4];
 
     func_80095A08(actor, size);
@@ -9242,7 +9242,7 @@ void func_800BFBC4(Actor *actor, FieldObject *object) {
 }
 
 /* Somebody new in the party: start the object that says (with command 0E) that it is this character anew, at the leader's place. */
-void func_800BFC20(s32 character) {
+void partyObjectStart(s32 character) {
     s32 i, pc, oldObject, oldPc, old6478;
     FieldObject *old;
 
@@ -9297,7 +9297,7 @@ void func_800BFC20(s32 character) {
 }
 
 /* Make an actor from a model. */
-Actor *func_800C0048(void *model, s32 mode) {
+Actor *actorMakeFixed(void *model, s32 mode) {
     Actor *actor = memAlloc(0x1000, mode, 2);
 
     actorCreateAt(model, actor, (u8 *)actor + 0x1000);
@@ -9305,10 +9305,10 @@ Actor *func_800C0048(void *model, s32 mode) {
 }
 
 /* Give an object the model of somebody in the party. */
-void func_800C008C(FieldObject *object, s32 slot) {
+void objectSetPartyModel(FieldObject *object, s32 slot) {
     Actor *actor;
 
-    actor = func_800C0048(D_800E5598[slot].model, 0);
+    actor = actorMakeFixed(D_800E5598[slot].model, 0);
     object->actor = actor;
     actorClearFlags(actor, ACTOR_SHADOW);
     actorSetTexture(object->actor, 1, 0, D_800E5598[slot].x, D_800E5598[slot].y);
@@ -9318,7 +9318,7 @@ void func_800C008C(FieldObject *object, s32 slot) {
     actorBoneMatrices(object->actor);
     D_800A1258 = (MATRIX *)object;
     actorWorldMatrices(object->actor);
-    func_800BFBC4(object->actor, object);
+    objectSizeFromModel(object->actor, object);
     object->lastMotion = -1;
     object->b26D = 0;
     object->w274.w |= 0x100;
@@ -9327,7 +9327,7 @@ void func_800C008C(FieldObject *object, s32 slot) {
     object->speaker = D_8007E6C0[slot];
     if (object->w270.bit.split) {
         if (!((object->w270.w >> 28) & 1)) {
-            actor = func_800C0048(D_800E5598[slot].model, 0);
+            actor = actorMakeFixed(D_800E5598[slot].model, 0);
             object->actor2 = actor;
             actorClearFlags(actor, ACTOR_SHADOW);
             actorSetTexture(object->actor2, 1, 0, D_800E5598[slot].x, D_800E5598[slot].y);
@@ -9349,23 +9349,23 @@ void func_800C008C(FieldObject *object, s32 slot) {
 }
 
 /* Command DA: The second part of D9: wait until the model is there, then use it. */
-void func_800C02EC(void) {
+void evCharModelWait(void) {
     s32 n, m;
 
     if (filesWait(1) == 0) {
         filesWait(0);
-        func_800C0658(D_800E647C);
+        partyActorsFree(D_800E647C);
         *(CharModel *)D_800E5598[D_800E647C].model = *(CharModel *)D_8007E6D8[D_800E647C];
         memFree(D_8007E6D8[D_800E647C]);
         imageClutLoad(D_8007E778[D_800E647C], D_800E5598[D_800E647C].x, D_800E5598[D_800E647C].y, D_800E5598[D_800E647C].clutX, D_800E5598[D_800E647C].clutY);
         memFree(D_8007E778[D_800E647C]);
-        func_800C08AC(D_800E647C);
+        partyModelReady(D_800E647C);
         D_1F800004->pc -= 5;
         n = scriptCharNumber(scriptArg(1));
         if (n != 0xFF) {
             m = charPartyPlace(n);
             if (m != -1 && D_800724F0[m] != 0xFF) {
-                func_800C008C(&D_800E257C[D_800724F0[m]], m);
+                objectSetPartyModel(&D_800E257C[D_800724F0[m]], m);
             }
         }
         D_800E5464 = 0;
@@ -9376,7 +9376,7 @@ void func_800C02EC(void) {
 }
 
 /* Command 7C: The second part of 7B: wait until the model is there, then bring the character into the area. */
-void func_800C04D4(void) {
+void evPartyAddWait(void) {
     if (D_800E546C != 0) {
         filesWait(0);
     }
@@ -9386,8 +9386,8 @@ void func_800C04D4(void) {
         memFree(D_8007E6D8[D_800E647C]);
         imageClutLoad(D_8007E778[D_800E647C], D_800E5598[D_800E647C].x, D_800E5598[D_800E647C].y, D_800E5598[D_800E647C].clutX, D_800E5598[D_800E647C].clutY);
         memFree(D_8007E778[D_800E647C]);
-        func_800C08AC(D_800E647C);
-        func_800BFC20(D_800E6490);
+        partyModelReady(D_800E647C);
+        partyObjectStart(D_800E6490);
         partyPlaceBeside();
         D_1F800004->pc += 1;
         D_800E5464 = 0;
@@ -9397,7 +9397,7 @@ void func_800C04D4(void) {
 }
 
 /* Take the actors away from the object of somebody in the party. */
-void func_800C0658(s32 slot) {
+void partyActorsFree(s32 slot) {
     s32 object = D_800724F0[slot];
 
     if (object == 0xFF) {
@@ -9430,33 +9430,33 @@ void func_800C0658(s32 slot) {
 }
 
 /* Make the model at a place ready ... */
-void func_800C08AC(s32 slot) {
+void partyModelReady(s32 slot) {
     actorFileToPointers(D_800E5598[slot].model);
     actorFileMoveUvDown(D_800E5598[slot].model, 0, D_800E5598[slot].y);
 }
 
 /* ... undo it, so that it can be moved. */
-void func_800C08F4(s32 slot) {
+void partyModelUnready(s32 slot) {
     actorFileMoveUvUp(D_800E5598[slot].model, 0, D_800E5598[slot].y);
     actorFileToOffsets(D_800E5598[slot].model);
 }
 
 /* Move the model and texture of b to a. */
-void func_800C093C(s32 a, s32 b) {
+void partyModelMove(s32 a, s32 b) {
     if (D_8007E6C0[a] != 0xFF) {
-        func_800C08F4(a);
+        partyModelUnready(a);
     }
     if (D_8007E6C0[b] != 0xFF) {
-        func_800C08F4(b);
+        partyModelUnready(b);
         *(CharModel *)D_800E5598[a].model = *(CharModel *)D_800E5598[b].model;
         func_800D6C18(D_800E5598[b].x, D_800E5598[b].y, 0x40, 0x80, D_800E5598[a].x, D_800E5598[a].y);
         func_800D6C18(D_800E5598[b].clutX, D_800E5598[b].clutY, 0x100, 1, D_800E5598[a].clutX, D_800E5598[a].clutY);
-        func_800C08AC(a);
+        partyModelReady(a);
     }
 }
 
 /* Exchange them. */
-void func_800C0A78(s32 a, s32 b) {
+void partyModelsExchange(s32 a, s32 b) {
     void *buf;
 
     buf = memAlloc(0x4000, 0, 2);
@@ -9475,7 +9475,7 @@ void func_800C0A78(s32 a, s32 b) {
 }
 
 /* Exchange two characters of the party. */
-void func_800C0C98(s32 a, s32 b) {
+void partyExchange(s32 a, s32 b) {
     s32 t;
     u16 h;
 
@@ -9486,11 +9486,11 @@ void func_800C0C98(s32 a, s32 b) {
         D_800E57A0[0xB8] = D_8006EBC8.h2310[0xB8];
         D_800E57A0[0xB9] = D_8006EBC8.h2310[0xB9];
         D_800E57A0[0xBA] = D_8006EBC8.h2310[0xBA];
-        func_800C08F4(b);
-        func_800C08F4(a);
-        func_800C0A78(b, a);
-        func_800C08AC(a);
-        func_800C08AC(b);
+        partyModelUnready(b);
+        partyModelUnready(a);
+        partyModelsExchange(b, a);
+        partyModelReady(a);
+        partyModelReady(b);
         t = D_800E2508.objects[D_800724F0[b]].model2;
         D_800E2508.objects[D_800724F0[b]].model2 = D_800E2508.objects[D_800724F0[a]].model2;
         D_800E2508.objects[D_800724F0[a]].model2 = t;
@@ -9501,7 +9501,7 @@ void func_800C0C98(s32 a, s32 b) {
 }
 
 /* The object of somebody in the party goes away. */
-void func_800C0E84(s32 slot) {
+void partyObjectRemove(s32 slot) {
     if (D_800724F0[slot] != 0xFF) {
         objectReset(D_800724F0[slot], 1);
         D_800E257C[D_800724F0[slot]].w38 |= 0x10;
@@ -9510,7 +9510,7 @@ void func_800C0E84(s32 slot) {
 }
 
 /* Put the object of a where that of b is. */
-void func_800C0F08(s32 a, s32 b) {
+void partyObjectPlaceAt(s32 a, s32 b) {
     if (b == 0xFF || a == 0xFF) {
         return;
     }
@@ -9525,7 +9525,7 @@ void func_800C0F08(s32 a, s32 b) {
 }
 
 /* Command 7D: Take a character out of the party; those behind move up. */
-void func_800C1160(void) {
+void evPartyRemove(void) {
     s32 n, *q;
 
     if (D_800E5464 == 0) {
@@ -9533,20 +9533,20 @@ void func_800C1160(void) {
         if (D_800E546C != 0) {
             switch (n) {
             case 0:
-                func_800C093C(0, 1);
+                partyModelMove(0, 1);
                 D_8007E6C0[0] = D_8007E6C0[1];
                 D_8007E6C0[1] = 0xFF;
-                func_800C093C(1, 2);
+                partyModelMove(1, 2);
                 D_8007E6C0[1] = D_8007E6C0[2];
                 D_8007E6C0[2] = 0xFF;
                 break;
             case 1:
-                func_800C093C(1, 2);
+                partyModelMove(1, 2);
                 D_8007E6C0[1] = D_8007E6C0[2];
                 D_8007E6C0[2] = 0xFF;
                 break;
             case 2:
-                func_800C08F4(2);
+                partyModelUnready(2);
                 D_8007E6C0[2] = 0xFF;
                 break;
             }
@@ -9555,47 +9555,47 @@ void func_800C1160(void) {
             q = D_800724F0;
             switch (n) {
             case 0:
-                func_800C0658(0);
-                func_800C0658(1);
-                func_800C0658(2);
-                func_800C093C(0, 1);
+                partyActorsFree(0);
+                partyActorsFree(1);
+                partyActorsFree(2);
+                partyModelMove(0, 1);
                 D_8007E6C0[0] = D_8007E6C0[1];
                 D_8007E6C0[1] = 0xFF;
-                func_800C093C(1, 2);
+                partyModelMove(1, 2);
                 D_8007E6C0[1] = D_8007E6C0[2];
                 D_8007E6C0[2] = 0xFF;
                 if (q[1] == 0xFF) {
-                    func_800C0E84(0);
+                    partyObjectRemove(0);
                 } else {
-                    func_800C008C(&D_800E2508.objects[q[0]], 0);
+                    objectSetPartyModel(&D_800E2508.objects[q[0]], 0);
                     if (q[2] == 0xFF) {
-                        func_800C0E84(1);
+                        partyObjectRemove(1);
                     } else {
-                        func_800C008C(&D_800E2508.objects[q[1]], 1);
-                        func_800C0F08(1, 2);
-                        func_800C0E84(2);
+                        objectSetPartyModel(&D_800E2508.objects[q[1]], 1);
+                        partyObjectPlaceAt(1, 2);
+                        partyObjectRemove(2);
                     }
                 }
                 break;
             case 1:
-                func_800C0658(1);
-                func_800C0658(2);
-                func_800C093C(1, 2);
+                partyActorsFree(1);
+                partyActorsFree(2);
+                partyModelMove(1, 2);
                 D_8007E6C0[1] = D_8007E6C0[2];
                 D_8007E6C0[2] = 0xFF;
                 if (q[2] == 0xFF) {
-                    func_800C0E84(1);
+                    partyObjectRemove(1);
                 } else {
-                    func_800C008C(&D_800E2508.objects[q[1]], 1);
-                    func_800C0F08(1, 2);
-                    func_800C0E84(2);
+                    objectSetPartyModel(&D_800E2508.objects[q[1]], 1);
+                    partyObjectPlaceAt(1, 2);
+                    partyObjectRemove(2);
                 }
                 break;
             case 2:
-                func_800C0658(2);
-                func_800C08F4(2);
+                partyActorsFree(2);
+                partyModelUnready(2);
                 D_8007E6C0[2] = 0xFF;
-                func_800C0E84(2);
+                partyObjectRemove(2);
                 break;
             }
         }
@@ -9606,8 +9606,8 @@ void func_800C1160(void) {
 }
 
 /* Command 7A: If an object stands on this kind of floor. */
-void func_800C14A8(void) {
-    s32 i = func_800C6BA4(1);
+void evIfOnGround(void) {
+    s32 i = scriptArgObject(1);
 
     if (i != 0xFF && scriptArg(2) == D_800E2508.triangles[D_800E2508.objects[i].triangle].ground) {
         D_1F800004->pc += 6;
@@ -9617,8 +9617,8 @@ void func_800C14A8(void) {
 }
 
 /* Command 79: If an object is nearer than n. */
-void func_800C1560(void) {
-    s32 i = func_800C6BA4(1);
+void evIfNear(void) {
+    s32 i = scriptArgObject(1);
 
     if (i != 0xFF) {
         FieldObject *a = &D_800E257C[i];
@@ -9634,8 +9634,8 @@ void func_800C1560(void) {
 }
 
 /* Command D8: ... and in front, up to this angle to each side. */
-void func_800C162C(void) {
-    s32 n = func_800C6BA4(1);
+void evIfNearInFront(void) {
+    s32 n = scriptArgObject(1);
 
     if (n != 0xFF) {
         FieldObject *a = &D_800E257C[n];
@@ -9658,7 +9658,7 @@ void func_800C162C(void) {
 }
 
 /* Command 80: Turn off one of 64 switches. */
-void func_800C1768(void) {
+void evSwitchOff(void) {
     s32 v = scriptArg(1);
 
     D_800E3A50.flags[v >> 5] &= ~(1 << (v & 0x1F));
@@ -9666,7 +9666,7 @@ void func_800C1768(void) {
 }
 
 /* Command 81: Turn it on. */
-void func_800C17D0(void) {
+void evSwitchOn(void) {
     s32 v = scriptArg(1);
 
     D_800E3A50.flags[v >> 5] |= 1 << (v & 0x1F);
@@ -9674,7 +9674,7 @@ void func_800C17D0(void) {
 }
 
 /* Command 7F: Wait until the movie is over. */
-void func_800C1834(void) {
+void evMovieWait(void) {
     if (D_800E5458 == 1) {
         D_800E6480 = 1;
         return;
@@ -9683,10 +9683,10 @@ void func_800C1834(void) {
 }
 
 /* Command 7E: Play a movie: its number, 0: only the movie, 1: the field goes on. */
-void func_800C1870(void) {
+void evMoviePlay(void) {
     s32 r, n, k;
 
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         D_800E6480 = 1;
         return;
     }
@@ -9733,10 +9733,10 @@ void func_800C1870(void) {
 }
 
 /* Command D4: ... with flags as well; the low two bits: the same as in 7E. */
-void func_800C1A54(void) {
+void evMoviePlayFlags(void) {
     s32 r, n, k;
 
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         D_800E6480 = 1;
         return;
     }
@@ -9783,8 +9783,8 @@ void func_800C1A54(void) {
 }
 
 /* Command 82: Size of an object. 1: x, 2: y, 4: z. */
-void func_800C1C28(void) {
-    s32 a = func_800C6BA4(2);
+void evObjectScale(void) {
+    s32 a = scriptArgObject(2);
 
     if (a != 0xFF) {
         if (D_800E14B8[D_1F800004->pc + 1] & 1) {
@@ -9801,8 +9801,8 @@ void func_800C1C28(void) {
 }
 
 /* Command 74: Speed of the motion of an object. */
-void func_800C1D88(void) {
-    s32 v = func_800C6BA4(4);
+void evObjectMotionSpeed(void) {
+    s32 v = scriptArgObject(4);
 
     if (v != 0xFF) {
         D_800E257C[v].motionSpeed = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 3], 0x80);
@@ -9811,19 +9811,19 @@ void func_800C1D88(void) {
 }
 
 /* Command B7: Speed of its own motion. */
-void func_800C1E20(void) {
+void evMotionSpeed(void) {
     D_1F800004->motionSpeed = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 3], 0x80);
     D_1F800004->pc += 4;
 }
 
 /* Command 63: By how much the directions of the buttons are turned. */
-void func_800C1E7C(void) {
+void evButtonsTurn(void) {
     D_800E3A50.padAngle = scriptArg(1);
     D_1F800004->pc += 3;
 }
 
 /* Command 62: Place, size and flags of the windows for what the object says: x, y, columns, rows, flags. */
-void func_800C1EBC(void) {
+void evWindowPlace(void) {
     D_1F800004->windowX = scriptArg(1);
     D_1F800004->windowY = scriptArg(3);
     D_1F800004->windowColumns = scriptArg(5);
@@ -9833,12 +9833,12 @@ void func_800C1EBC(void) {
 }
 
 /* Command 61: Move the picture so that an object is in the middle, in some frames. */
-void func_800C1F3C(void) {
+void evScrollToObject(void) {
     s32 x, y, i, n, a, b;
 
     D_800E3A50.bits.w |= 1;
     if (D_800E14B8[D_1F800004->pc + 1] == 0) {
-        i = func_800C6BA4(2);
+        i = scriptArgObject(2);
         if (i != 0xFF) {
             objectToScreen(i, &x, &y, 0);
             y = 0x78 - y;
@@ -9893,7 +9893,7 @@ void func_800C1F3C(void) {
 }
 
 /* Command 5E: Move the picture back to the leader, in some frames. */
-void func_800C21E4(void) {
+void evScrollToLeader(void) {
     s32 x, y, a, b, tx, ty, n;
 
     if (D_800E14B8[D_1F800004->pc + 1] == 0) {
@@ -9934,7 +9934,7 @@ void func_800C21E4(void) {
 }
 
 /* Command 4B: For the developers: print a variable. */
-void func_800C2400(void) {
+void evDbgPrintVar(void) {
     s32 v = variableGet(scriptArgU16(1));
 
     if (D_8006B3F9 == 0) {
@@ -9943,14 +9943,14 @@ void func_800C2400(void) {
     D_1F800004->pc += 3;
 }
 
-/* Command 65: variable = D_800E4908 */
-void func_800C2468(void) {
+/* Command 65: variable = depth of the leader on the screen */
+void evVarLeaderDepth(void) {
     variableSet(scriptArgU16(1), D_800E4908);
     D_1F800004->pc += 3;
 }
 
 /* Command 49: variable = angle of the object */
-void func_800C24B4(void) {
+void evVarOwnAngle(void) {
     u16 v = scriptArgU16(1);
 
     variableSet(v, D_1F800004->angle & 0xFFF);
@@ -9958,8 +9958,8 @@ void func_800C24B4(void) {
 }
 
 /* Command 4A: variable = angle of another object */
-void func_800C250C(void) {
-    s32 v = func_800C6BA4(1);
+void evVarObjectAngle(void) {
+    s32 v = scriptArgObject(1);
 
     if (v != 0xFF) {
         variableSet(scriptArgU16(2), D_800E257C[v].angle & 0xFFF);
@@ -9970,8 +9970,8 @@ void func_800C250C(void) {
 }
 
 /* Command 48: variables = place of an object: x, z, y */
-void func_800C25AC(void) {
-    s32 i = func_800C6BA4(1);
+void evVarObjectPlace(void) {
+    s32 i = scriptArgObject(1);
 
     if (i != 0xFF) {
         variableSet(scriptArgU16(2), D_800E2508.objects[i].x.h.hi);
@@ -9986,7 +9986,7 @@ void func_800C25AC(void) {
 }
 
 /* Command 5C: Jump to x, z on a floor. Kind 0: in so many frames, 1: this fast, 2: this high; 3: under way. */
-void func_800C26C4(void) {
+void evJumpToFloor(void) {
     s32 n, x, y, z, g;
 
     switch (D_800E14B8[D_1F800004->pc + 1] & 3) {
@@ -10056,7 +10056,7 @@ void func_800C26C4(void) {
 }
 
 /* Command 5B: Jump to x, z, y; the same kinds. */
-void func_800C2B6C(void) {
+void evJumpTo(void) {
     s32 n, x, y, z, k, g;
 
     D_1F800004->w38 |= 0x40;
@@ -10127,13 +10127,13 @@ void func_800C2B6C(void) {
 }
 
 /* Command 47: Do not turn while walking. */
-void func_800C2FE8(void) {
+void evKeepAngle(void) {
     D_1F800004->scripts[D_1F800004->slot].keepAngle = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command 46: Walk in a direction for some frames. */
-void func_800C3030(void) {
+void evWalkAngle(void) {
     VECTOR v, o;
     s32 speed, x, z, d, k, angle, r;
 
@@ -10193,7 +10193,7 @@ void func_800C3030(void) {
 }
 
 /* Command BA: Fly in a direction for some frames: angle, angle up. (n << 13 should be n * 2, as for x and z: the goal is 4096 times too high.) */
-void func_800C34E0(void) {
+void evFlyAngle(void) {
     VECTOR v, o;
     s32 m, speed, x, y, z, d, angle, n;
 
@@ -10255,7 +10255,7 @@ void func_800C34E0(void) {
 }
 
 /* Walk to x, z (kind 2: that far from here). */
-void func_800C3994(s32 length) {
+void objectWalkTo(s32 length) {
     VECTOR v, o;
     s32 speed, x, z, d, k, angle, r;
 
@@ -10320,12 +10320,12 @@ void func_800C3994(s32 length) {
 }
 
 /* Walk to an object, until the two circles touch. */
-void func_800C3E08(s32 length) {
+void objectWalkToObject(s32 length) {
     VECTOR v, o;
     s32 speed, n, d, dx, dz, angle, t;
 
     speed = objectGetSpeed(D_1F800004);
-    n = func_800C6BA4(2);
+    n = scriptArgObject(2);
     if (n != 0xFF) {
         if (D_800E14B8[D_1F800004->pc + 1] != 1) {
             D_1F800004->pc += length;
@@ -10388,7 +10388,7 @@ void func_800C3E08(s32 length) {
 }
 
 /* Command 3E: Go on n commands of three bytes (01 address) further: a table of places to jump to. */
-void func_800C4224(void) {
+void evJumpTable(void) {
     s32 n = scriptArg(1);
 
     D_1F800004->pc += 3;
@@ -10396,7 +10396,7 @@ void func_800C4224(void) {
 }
 
 /* Command 3D: Which motion the object shows when it: 0 stands, 1 walks, 2 runs, 3 falls, 4, 6 climbs, 5 waits for long, 7, 8 turns. */
-void func_800C4264(void) {
+void evMotionFor(void) {
     switch (D_800E14B8[D_1F800004->pc + 1]) {
     case 0:
         D_1F800004->standMotion = scriptArg(2);
@@ -10430,21 +10430,21 @@ void func_800C4264(void) {
 }
 
 /* Command 3B: Stand still from now on (for ever). */
-void func_800C43BC(void) {
+void objectStandStill(void) {
     D_1F800004->hF8 |= 0x8000;
     vectorClear(&D_1F800004->move);
     D_800E6480 = 1;
 }
 
 /* Command 3A: Stand still. */
-void func_800C43FC(void) {
-    func_800C43BC();
+void evStandStill(void) {
+    objectStandStill();
     D_1F800004->pc++;
 }
 
 /* Command 35: 0: show an object, 1: do not draw it. */
-void func_800C4438(void) {
-    s32 object = func_800C6BA4(2);
+void evObjectDraw(void) {
+    s32 object = scriptArgObject(2);
 
     if (object != 0xFF) {
         if (D_800E14B8[D_1F800004->pc + 1] == 0) {
@@ -10458,14 +10458,14 @@ void func_800C4438(void) {
 }
 
 /* Command D6: The object that runs this is carried by another one (at this bone). 0: not any more. */
-void func_800C452C(void) {
+void evCarriedBy(void) {
     s32 object;
 
     if (D_800E14B8[D_1F800004->pc + 1] == 0) {
         D_1F800004->holder = 0;
         D_1F800004->w38 &= ~0x800000;
     } else {
-        object = func_800C6BA4(1);
+        object = scriptArgObject(1);
         if (object != 0xFF) {
             D_800E257C[object].w270.w |= 0x200;
             D_1F800004->holder = object;
@@ -10478,9 +10478,9 @@ void func_800C452C(void) {
 }
 
 /* Command 33: Turn an object towards another one. */
-void func_800C461C(void) {
-    s32 object = func_800C6BA4(1);
-    s32 other = func_800C6BA4(2);
+void evObjectTurnToObject(void) {
+    s32 object = scriptArgObject(1);
+    s32 other = scriptArgObject(2);
 
     if (object != 0xFF) {
         D_800E2508.objects[object].angle = (-func_80027684((D_800E2508.objects[other].z.w - D_800E2508.objects[object].z.w) >> 16, (D_800E2508.objects[other].x.w - D_800E2508.objects[object].x.w) >> 16) & 0xFFF) | 0x8000;
@@ -10492,8 +10492,8 @@ void func_800C461C(void) {
 }
 
 /* Command 31: Turn an object to an angle. */
-void func_800C471C(void) {
-    s32 object = func_800C6BA4(1);
+void evObjectTurnTo(void) {
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         D_800E2508.objects[object].angle = (scriptArg(2) & 0xFFF) | 0x8000;
@@ -10505,7 +10505,7 @@ void func_800C471C(void) {
 }
 
 /* Command A0: Stroll about. 1: does not stand still in between. */
-void func_800C47CC(void) {
+void evStroll(void) {
     s32 step;
 
     if (--D_1F800004->strollTime < 0) {
@@ -10548,13 +10548,13 @@ end:
 }
 
 /* Command 9F: The object has no face and no name. */
-void func_800C49E4(void) {
+void evNoSpeaker(void) {
     D_1F800004->speaker = -1;
     D_1F800004->pc++;
 }
 
 /* Command 9E: Whose face and name are shown when the object says something. */
-void func_800C4A08(void) {
+void evSpeaker(void) {
     s16 speaker = scriptArg(1);
 
     D_1F800004->speaker = speaker;
@@ -10562,8 +10562,8 @@ void func_800C4A08(void) {
 }
 
 /* Command 9D: Close the window of an object. */
-void func_800C4A44(void) {
-    s32 object = func_800C6BA4(1);
+void evWindowClose(void) {
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         s32 window = func_800CF4DC(object);
@@ -10577,8 +10577,8 @@ void func_800C4A44(void) {
 }
 
 /* Command 2E: Turn towards an object. */
-void func_800C4ABC(void) {
-    s32 object = func_800C6BA4(1);
+void evTurnToObject(void) {
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         D_1F800004->angle = (-func_80027684((D_800E257C[object].z.w - D_1F800004->z.w) >> 16, (D_800E257C[object].x.w - D_1F800004->x.w) >> 16) & 0xFFF) | 0x8000;
@@ -10590,7 +10590,7 @@ void func_800C4ABC(void) {
 }
 
 /* Command 2D: Wait some frames. */
-void func_800C4B84(void) {
+void evWait(void) {
     if (D_1F800004->scripts[D_1F800004->slot].wait == 0) {
         D_1F800004->scripts[D_1F800004->slot].wait = scriptArg(1);
     } else {
@@ -10603,7 +10603,7 @@ void func_800C4B84(void) {
 }
 
 /* Command 2B: The player can move the leader again, as far as this object is concerned. 1: no object holds it any more. */
-void func_800C4C50(void) {
+void evControlOn(void) {
     FieldObject *c = D_1F800004;
     s32 i;
 
@@ -10618,7 +10618,7 @@ void func_800C4C50(void) {
 }
 
 /* Command 2C: The player cannot move the leader until 2B. */
-void func_800C4D00(void) {
+void evControlOff(void) {
     FieldObject *p = D_1F800004;
 
     p->w270.w |= 1;
@@ -10628,7 +10628,7 @@ void func_800C4D00(void) {
 }
 
 /* Command 0F: The object gets a model of the area. */
-void func_800C4D48(void) {
+void evModel(void) {
     s32 n;
     Actor *actor;
 
@@ -10655,7 +10655,7 @@ void func_800C4D48(void) {
     actorBoneMatrices(D_1F800004->actor);
     D_800A1258 = (MATRIX *)D_1F800004;
     actorWorldMatrices(D_1F800004->actor);
-    func_800BFBC4(D_1F800004->actor, D_1F800004);
+    objectSizeFromModel(D_1F800004->actor, D_1F800004);
     objectToFloor(D_800E6474, 0);
     D_1F800004->b26D = 0;
     D_1F800004->model = n;
@@ -10664,7 +10664,7 @@ void func_800C4D48(void) {
 }
 
 /* Command D1: The same for a monster: it is there only until it has been beaten. */
-void func_800C4F4C(void) {
+void evMonster(void) {
     s32 n;
     Actor *actor;
 
@@ -10689,7 +10689,7 @@ void func_800C4F4C(void) {
     actorBoneMatrices(D_1F800004->actor);
     D_800A1258 = (MATRIX *)D_1F800004;
     actorWorldMatrices(D_1F800004->actor);
-    func_800BFBC4(D_1F800004->actor, D_1F800004);
+    objectSizeFromModel(D_1F800004->actor, D_1F800004);
     objectToFloor(D_800E6474, 0);
     D_1F800004->model = n;
     D_1F800004->w38 = (D_1F800004->w38 & ~0x4000) | 0x200100;
@@ -10705,7 +10705,7 @@ void func_800C4F4C(void) {
 }
 
 /* Command 0E: The object is this character. If it is not in the party, the object goes away. */
-void func_800C5198(void) {
+void evIsCharacter(void) {
     u32 place = charPartyPlace(scriptCharNumber(scriptArg(1)));
     s32 i;
 
@@ -10717,7 +10717,7 @@ void func_800C5198(void) {
         }
         D_1F800004->character = D_1F800004->speaker = *(u16 *)&D_8007E6C0[place];
         D_800724F0[place] = D_800E6474;
-        func_800C008C(D_1F800004, place);
+        objectSetPartyModel(D_1F800004, place);
         if (D_800E6484 == 0) {
             leaderToEntrance(variableGet(2));
         }
@@ -10739,12 +10739,12 @@ void func_800C5198(void) {
 }
 
 /* The object has just moved: some time until it may show idleMotion. */
-void func_800C533C(void) {
+void idleWaitStart(void) {
     D_1F800004->idleWait = (rand() & 0x3FF) + 0x200;
 }
 
 /* Command D0: If the stick is not moved (much). */
-void func_800C5370(void) {
+void evIfStickStill(void) {
     s32 moved = 0;
 
     if (CONTROLLERS.first.analog == 1) {
@@ -10760,7 +10760,7 @@ void func_800C5370(void) {
 }
 
 /* Command 0A: Each frame for the party. The leader goes where the player wants: a sprain (0x10) keeps it from running, the flu (0x20) leads it astray. The others follow on its trail; on ladders exactly. */
-void func_800C540C(void) {
+void evPartyControl(void) {
     VECTOR a, b;
     s32 i, sprained, flu, trail, point, angle, x, y, z, d, d2, speed, locked, triangle;
 
@@ -10865,7 +10865,7 @@ void func_800C540C(void) {
                     } else {
                         D_8007E6CC = 0;
                     }
-                    func_800C533C();
+                    idleWaitStart();
                     if (!(D_1F800004->hF8 & 0x8000)) {
                         D_1F800004->hF8 = (D_1F800004->hF8 + D_800E3A50.padAngle) & 0xFFF;
                     } else {
@@ -10938,7 +10938,7 @@ void func_800C540C(void) {
                 D_1F800004->w270.w |= 0x400;
                 D_1F800004->motion = D_1F800004->walkMotion;
                 D_1F800004->w274.w |= 0x100;
-                func_800C533C();
+                idleWaitStart();
                 if (trail == 0) {
                     trailAdd(D_800E6474, 1);
                 }
@@ -11006,7 +11006,7 @@ void func_800C540C(void) {
                 if (trail == 0) {
                     trailAdd(D_800E6474, 1);
                 }
-                func_800C533C();
+                idleWaitStart();
             } else {
                 D_1F800004->motion = D_1F800004->standMotion;
                 D_1F800004->w274.w |= 0x100;
@@ -11041,21 +11041,21 @@ void func_800C540C(void) {
 }
 
 /* Command 0B: The same, for ever. */
-void func_800C6550(void) {
+void evPartyControlLoop(void) {
     s32 pc = D_1F800004->pc;
 
-    func_800C540C();
+    evPartyControl();
     D_1F800004->pc = pc;
     D_800E6480 = 1;
 }
 
 /* Command FF: Does nothing. */
-void func_800C659C(void) {
+void evNothing(void) {
     D_1F800004->pc++;
 }
 
 /* Command 00: The end of a script. */
-void func_800C65BC(void) {
+void evEnd(void) {
     FieldObject *c = D_1F800004;
 
     D_800E6480 = 1;
@@ -11065,7 +11065,7 @@ void func_800C65BC(void) {
 }
 
 /* Command 01: Go on at another place. */
-void func_800C6614(void) {
+void evGoto(void) {
     D_1F800004->pc = scriptArgU16(1);
 }
 
@@ -11074,7 +11074,7 @@ __asm__(".section .rodata\n.align 3\n.section .text"); /* the next jump table st
 #define COMMAND ((u8 *)(D_1F800004->pc + (s32)D_800E14B8)) /* FAKE: D_800E14B8[D_1F800004->pc + n] */
 
 /* Command 02: If: two values (byte 5, upper half: which of them are variables), the comparison (lower half), where to go on if it is not true. */
-void func_800C6644(void) {
+void evIf(void) {
     s32 b = 0;
     s32 a = b;
     s32 yes;
@@ -11176,7 +11176,7 @@ void func_800C6644(void) {
 __asm__(".section .rodata\n.align 3\n.section .text");
 
 /* Command 05: Call a part of the script; up to four calls deep. */
-void func_800C68E0(void) {
+void evCall(void) {
     FieldObject *c = D_1F800004;
 
     if (c->ncalls != 4) {
@@ -11189,7 +11189,7 @@ void func_800C68E0(void) {
 }
 
 /* Command 0D: Return from it; or the end of the script. */
-void func_800C6958(void) {
+void evReturn(void) {
     FieldObject *c = D_1F800004;
     u8 n = c->ncalls;
 
@@ -11208,7 +11208,7 @@ void func_800C6958(void) {
 }
 
 /* Command 03: The end of the script, and script 1 (what the object always does) starts from the beginning. */
-void func_800C69EC(void) {
+void evRestart(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -11232,8 +11232,8 @@ void func_800C69EC(void) {
     D_1F800004->scripts[D_1F800004->slot].entry = 0xFF;
 }
 
-/* Command 04: End all scripts of the object. */
-s32 func_800C6AEC(void) {
+/* Command 04: End all scripts of the object. What should end its calls as well (ncalls) hits object 8 of the area instead, whoever that is: a bug of the original. */
+s32 evEndAll(void) {
     s32 i;
     FieldObject *q, *c, **pp;
 
@@ -11260,7 +11260,7 @@ s32 func_800C6AEC(void) {
 }
 
 /* Argument of a script command that means an object. 0xFF, 0xFE, 0xFD: the first, second, third of the party, 0xFB: itself, from 0x80 on: a character. Returns 0xFF if there is none. */
-s32 func_800C6BA4(s32 n) {
+s32 scriptArgObject(s32 n) {
     s32 v = D_800E14B8[D_1F800004->pc + n];
 
     if (v == 0xFF) {
@@ -11286,7 +11286,7 @@ s32 func_800C6BA4(s32 n) {
 }
 
 /* -1: the object has that script to run already. */
-s32 func_800C6C78(FieldObject *object, s32 entry) {
+s32 objectHasScript(FieldObject *object, s32 entry) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -11298,13 +11298,13 @@ s32 func_800C6C78(FieldObject *object, s32 entry) {
 }
 
 /* Command 07: Another object has to run one of its scripts: object, script (5 bits) and priority. Goes on at once. */
-void func_800C6CA8(void) {
+void evObjectRun(void) {
     s32 id;
     FieldObject *object;
     s32 i;
 
-    id = func_800C6BA4(1);
-    if (func_800BDAA0() == -1) {
+    id = scriptArgObject(1);
+    if (busyButSongOrFace() == -1) {
         D_800E6480 = 1;
         return;
     }
@@ -11313,7 +11313,7 @@ void func_800C6CA8(void) {
         if (object->w38 & 0x10) {
             D_1F800004->scripts[D_1F800004->slot].callState = 0;
             object->scripts[D_1F800004->scripts[D_1F800004->slot].calledSlot].awaited = 0;
-        } else if (func_800C6C78(object, D_800E14B8[D_1F800004->pc + 2] & 0x1F) != -1) {
+        } else if (objectHasScript(object, D_800E14B8[D_1F800004->pc + 2] & 0x1F) != -1) {
             for (i = 0; i < 8; i++) {
                 if (object->scripts[i].priority == 15 && object->scripts[i].awaited == 0) {
                     object->scripts[i].pc = scriptGetEntry(id, D_800E14B8[D_1F800004->pc + 2] & 0x1F);
@@ -11330,12 +11330,12 @@ void func_800C6CA8(void) {
 }
 
 /* Command 09: ... waits until it is done. */
-void func_800C6E9C(void) {
-    s32 id = func_800C6BA4(1);
+void evObjectRunWait(void) {
+    s32 id = scriptArgObject(1);
     s32 i, slot;
     FieldObject *object;
 
-    if (func_800BDAA0() == -1) {
+    if (busyButSongOrFace() == -1) {
         D_800E6480 = 1;
         return;
     }
@@ -11347,7 +11347,7 @@ void func_800C6E9C(void) {
         } else {
             switch (D_1F800004->scripts[D_1F800004->slot].callState) {
             case 0:
-                if (func_800C6C78(object, D_800E14B8[D_1F800004->pc + 2] & 0x1F) == -1) {
+                if (objectHasScript(object, D_800E14B8[D_1F800004->pc + 2] & 0x1F) == -1) {
                     break;
                 }
                 for (i = 0; i < 8; i++) {
@@ -11388,15 +11388,15 @@ void func_800C6E9C(void) {
 }
 
 /* Command 08: ... waits until it has begun. */
-void func_800C7218(void) {
+void evObjectRunStarted(void) {
     s32 id, i;
     FieldObject *object;
 
-    if (func_800BDAA0() == -1) {
+    if (busyButSongOrFace() == -1) {
         D_800E6480 = 1;
         return;
     }
-    id = func_800C6BA4(1);
+    id = scriptArgObject(1);
     if (id != 0xFF) {
         object = &D_800E257C[id];
         if ((s32)object->w38 & 0x10) {
@@ -11405,7 +11405,7 @@ void func_800C7218(void) {
         } else {
             switch (D_1F800004->scripts[D_1F800004->slot].callState) {
             case 0:
-                if (func_800C6C78(object, D_800E14B8[D_1F800004->pc + 2] & 0x1F) == -1) {
+                if (objectHasScript(object, D_800E14B8[D_1F800004->pc + 2] & 0x1F) == -1) {
                     break;
                 }
                 for (i = 0; i < 8; i++) {
@@ -11438,7 +11438,7 @@ void func_800C7218(void) {
 }
 
 /* Command E2: Wait until the window is closed; variable 4 is the line that was chosen. The window closes if the object goes off the screen. */
-void func_800C7558(void) {
+void evSayWait(void) {
     s32 window;
 
     if (func_800CF53C(D_800E6474) == -1) {
@@ -11470,7 +11470,7 @@ void func_800C7558(void) {
 }
 
 /* Command E1: The player can choose a line in the window: the first, the last one. */
-void func_800C76C4(void) {
+void evSayChoice(void) {
     if (func_800CF53C(D_800E6474) == 0) {
         s32 window = func_800CF4DC(D_800E6474);
 
@@ -11486,12 +11486,12 @@ void func_800C76C4(void) {
 }
 
 /* Command E4: An object says something: object, text, flags, 4 bytes more. */
-void func_800C77F8(void) {
-    s32 object = func_800C6BA4(1);
+void evObjectSayLong(void) {
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         D_1F800004->pc += 1;
-        if (func_800C7D18(object, 1) == -1) {
+        if (objectSay(object, 1) == -1) {
             D_1F800004->pc -= 1;
         }
         D_800E6480 = 1;
@@ -11501,12 +11501,12 @@ void func_800C77F8(void) {
 }
 
 /* Command E3: An object says something: object, text, flags, 2 bytes more. */
-void func_800C7898(void) {
-    s32 object = func_800C6BA4(1);
+void evObjectSay(void) {
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         D_1F800004->pc += 1;
-        if (func_800C7D18(object, 1) == -1) {
+        if (objectSay(object, 1) == -1) {
             D_1F800004->pc -= 1;
         }
         D_800E6480 = 1;
@@ -11516,12 +11516,12 @@ void func_800C7898(void) {
 }
 
 /* Command E0: The object says something: text, flags. */
-void func_800C7938(void) {
-    func_800C7D18(D_800E6474, 0);
+void evSay(void) {
+    objectSay(D_800E6474, 0);
 }
 
 /* No faces are loaded. */
-void func_800C7960(void) {
+void facesClear(void) {
     s32 i;
     s16 v = -1;
 
@@ -11534,7 +11534,7 @@ void func_800C7960(void) {
 }
 
 /* Which face an object has in a window. Pip (43) changes its face with its form; two flags change those of Serge and Kid. */
-s32 func_800C79A8(s32 object, s32 side) {
+s32 faceNumber(s32 object, s32 side) {
     u16 t;
     u8 face;
 
@@ -11553,7 +11553,7 @@ s32 func_800C79A8(s32 object, s32 side) {
 }
 
 /* Find the face of an object in the VRAM; there are 4 places. If it is not there, start to load it (-1: wait). `place` is -1 if it has no face. */
-s32 func_800C7A74(s32 *place, s32 object, s32 side) {
+s32 faceFind(s32 *place, s32 object, s32 side) {
     s32 unused[2]; /* FAKE: unused stack slot */
     s32 face, i;
     u16 *p;
@@ -11562,10 +11562,10 @@ s32 func_800C7A74(s32 *place, s32 object, s32 side) {
         *place = -1;
         return 0;
     }
-    if (func_800BDC08() == -1) {
+    if (busyButFace() == -1) {
         return -1;
     }
-    face = func_800C79A8(object, side);
+    face = faceNumber(object, side);
     if (D_800E41C8 != 0) {
         if (D_800E6414 != face) {
             return -1;
@@ -11611,12 +11611,12 @@ s32 func_800C7A74(s32 *place, s32 object, s32 side) {
  * Flags: 1: the window does not open from where the object is, 2: a big one in the middle (4: at the bottom),
  * bits 2 and 3: 0: above or below the object as there is room, 1: below, 2: above, 3: in the middle,
  * 0x40: without the face, 0x800, 0x1000: the face for left, for right, 0x400: stays when the object is off the screen. */
-s32 func_800C7D18(s32 object, s32 unused) {
+s32 objectSay(s32 object, s32 unused) {
     s32 place, x, y, px, py, x2, y2, t, text, face, under, angle, flags, side, window, columns, rows, width;
 
     face = 0;
     under = 0;
-    if (func_800BDC08() == -1 || D_800724FC != -1 || D_800E3A40 != 0) {
+    if (busyButFace() == -1 || D_800724FC != -1 || D_800E3A40 != 0) {
         return -1;
     }
     D_800E4182 = 1;
@@ -11637,7 +11637,7 @@ s32 func_800C7D18(s32 object, s32 unused) {
     if (flags & 0x800) {
         side = 1;
     }
-    if (func_800C7A74(&place, object, side) == -1) {
+    if (faceFind(&place, object, side) == -1) {
         return -1;
     }
     D_800E4182 = 0;
@@ -11949,7 +11949,7 @@ void func_800C8F54(void) {
                     goto end;
                 }
                 {
-                    D_1F800004->actor2 = func_800C0048(D_800E5598[model].model, 0);
+                    D_1F800004->actor2 = actorMakeFixed(D_800E5598[model].model, 0);
                     actorClearFlags(D_1F800004->actor2, ACTOR_SHADOW);
                     actorSetTexture(D_1F800004->actor2, 1, 0, D_800E5598[model].x, D_800E5598[model].y);
                     actorSetClut(D_1F800004->actor2, D_800E5598[model].clutX, D_800E5598[model].clutY);
@@ -12002,7 +12002,7 @@ void func_800C9210(void) {
                 } while (0);
                 s = s + t;
             }
-            r = (s32)func_800C0048(((CharSlot *)s)->model, 0);
+            r = (s32)actorMakeFixed(((CharSlot *)s)->model, 0);
             D_1F800004->actor2 = (Actor *)r;
             actorClearFlags((Actor *)r, ACTOR_SHADOW);
             actorSetTexture(D_1F800004->actor2, 1, 0, ((CharSlot *)s)->x, ((CharSlot *)s)->y);
@@ -12089,7 +12089,7 @@ void func_800C9564(void) {
 
 /* Command FE 0C: ... another object. */
 void func_800C9608(void) {
-    s32 object = func_800C6BA4(2);
+    s32 object = scriptArgObject(2);
 
     if (object != 0xFF) {
         FieldMap *map = &D_800E2508;
@@ -12139,7 +12139,7 @@ void func_800C978C(void) {
 
 /* Command FE 45: Give an object other colors; 0: only clear the flag. */
 void func_800C982C(void) {
-    s32 object = func_800C6BA4(2);
+    s32 object = scriptArgObject(2);
 
     if (object != 0xFF) {
         if (!(D_800E2508.objects[object].w38 & 0x4000) && D_800E14B8[D_1F800004->pc + 1] != 0) {
@@ -12162,7 +12162,7 @@ void func_800C982C(void) {
 
 /* Command FE 08: Tell the effects which object is number n of the others. */
 void func_800C99AC(void) {
-    s32 object = func_800C6BA4(1);
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         D_800E3A50.otherObject[scriptArg(2)] = object;
@@ -12172,7 +12172,7 @@ void func_800C99AC(void) {
 
 /* Command FE 09: ... of the party. */
 void func_800C9A14(void) {
-    s32 object = func_800C6BA4(1);
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         D_800E3A50.partyObject[scriptArg(2)] = object;
@@ -12182,7 +12182,7 @@ void func_800C9A14(void) {
 
 /* Command FE 0A: ... of the monsters. */
 void func_800C9A7C(void) {
-    s32 object = func_800C6BA4(1);
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         D_800E3A50.monsterObject[scriptArg(2)] = object;
@@ -12239,7 +12239,7 @@ void func_800C9CB0(void) {
 
 /* Command CC: ... another object. */
 void func_800C9D0C(void) {
-    s32 object = func_800C6BA4(1);
+    s32 object = scriptArgObject(1);
 
     if (object == 0xFF || (D_800E257C[object].ground & 0xC000) || ((D_800E257C[object].hFC + 0x400) & 0xFFF) == (D_800E257C[object].angle & 0xFFF)) {
         D_1F800004->pc += 2;
@@ -12414,7 +12414,7 @@ void func_800CA4F8(void) {
 
 /* Command FE 1B: Begin to load another picture for the windows. */
 void func_800CA534(void) {
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         FieldObject *c = D_1F800004;
         s32 pc = c->pc;
 
@@ -12588,7 +12588,7 @@ void func_800CADD8(void) {
     VECTOR v;
     s32 i, angle;
 
-    i = func_800C6BA4(6);
+    i = scriptArgObject(6);
     if (i != 0xFF && !(D_800E2508.objects[i].w38 & 0x4000)) {
         angle = (scriptArgFlag(3, D_800E14B8[D_1F800004->pc + 5], 0x40) + D_800E2508.objects[i].hFC + 0x400) & 0xFFF;
         v.vx = (func_80025114(angle) << 12) >> 12;
@@ -12659,7 +12659,7 @@ void func_800CB2A0(void) {
     VECTOR v;
     s32 i, angle;
 
-    i = func_800C6BA4(4);
+    i = scriptArgObject(4);
     if (i != 0xFF && !(D_800E2508.objects[i].w38 & 0x4000)) {
         angle = (D_800E2508.objects[i].hFC + 0x400) & 0xFFF;
         v.vx = (func_80025114(angle) << 12) >> 12;
@@ -12695,7 +12695,7 @@ void func_800CB53C(void) {
     VECTOR v;
     s32 i;
 
-    i = func_800C6BA4(8);
+    i = scriptArgObject(8);
     if (i != 0xFF && !(D_800E2508.objects[i].w38 & 0x4000)) {
         v.vx = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 7], 0x80);
         v.vy = scriptArgFlag(5, D_800E14B8[D_1F800004->pc + 7], 0x20);
@@ -12763,8 +12763,8 @@ void func_800CB9E0(void) {
     VECTOR v;
     s32 object, other;
 
-    object = func_800C6BA4(1);
-    other = func_800C6BA4(2);
+    object = scriptArgObject(1);
+    other = scriptArgObject(2);
     if (other != 0xFF && object != 0xFF && !(D_800E2508.objects[other].w38 & 0x4000) && !(D_800E2508.objects[object].w38 & 0x4000)) {
         actorGetPointPos(D_800E2508.objects[object].actor, 1, &v);
         D_800E2508.objects[other].actor->look.vx = v.vx;
@@ -12795,7 +12795,7 @@ void func_800CB9E0(void) {
 /* Command FE 31: The object looks at another one. */
 void func_800CBC68(void) {
     VECTOR v;
-    s32 object = func_800C6BA4(1);
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF && !(D_1F800004->w38 & 0x4000) && !(D_800E257C[object].w38 & 0x4000)) {
         actorGetPointPos(D_800E257C[object].actor, 1, &v);
@@ -12839,7 +12839,7 @@ void func_800CBE44(void) {
 
 /* Command FE 70: The object that the next battle starts at. */
 void func_800CBED0(void) {
-    s32 object = func_800C6BA4(1);
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         D_800E3A50.fighter = object;
@@ -12849,7 +12849,7 @@ void func_800CBED0(void) {
 
 /* Command FE 56: ... another object. */
 void func_800CBF20(void) {
-    s32 i = func_800C6BA4(1);
+    s32 i = scriptArgObject(1);
 
     if (i != 0xFF) {
         if (!(D_800E2508.objects[i].w38 & 0x4000)) {
@@ -13106,7 +13106,7 @@ void func_800CC8DC(void) {
 
 /* Command FE 64: Object bit 10 of w274: actorSetFlags(actor, 0x100). */
 void func_800CC974(void) {
-    s32 object = func_800C6BA4(2);
+    s32 object = scriptArgObject(2);
 
     if (object != 0xFF) {
         D_800E257C[object].w274.bit.b10 = D_800E14B8[D_1F800004->pc + 1];
@@ -13116,7 +13116,7 @@ void func_800CC974(void) {
 
 /* Command FE 63: Set D_8007257C, when nothing is being loaded. */
 void func_800CCA14(void) {
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         D_800E6480 = 1;
         D_1F800004->pc--;
     } else {
@@ -13127,7 +13127,7 @@ void func_800CCA14(void) {
 
 /* Command FE 62: How slowly the head of an object turns. */
 void func_800CCA80(void) {
-    s32 object = func_800C6BA4(1);
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         D_800E257C[object].headEase = scriptArg(2);
@@ -13194,7 +13194,7 @@ void func_800CCC9C(void) {
 
 /* Command FE 5C: The sound of the steps of an object: which of the two, sound (0xFF: from the ground). (Its bit is set in the object that runs this, not in the other one: probably a mistake.) */
 void func_800CCD48(void) {
-    s32 object = func_800C6BA4(2);
+    s32 object = scriptArgObject(2);
     s32 sound;
 
     if (object != 0xFF) {
@@ -13368,7 +13368,7 @@ void func_800CD544(void) {
 /* Command FE 48: variables = place of a bone: object, bone, x, z, y. */
 void func_800CD5F0(void) {
     VECTOR v;
-    s32 object = func_800C6BA4(1);
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         actorGetPointPos(D_800E257C[object].actor, scriptArg(2), &v);
@@ -13393,7 +13393,7 @@ void func_800CD6F4(void) {
 
 /* Command FE 4F: The place of an object is remembered: object, which of 8. */
 void func_800CD754(void) {
-    s32 object = func_800C6BA4(1);
+    s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
         D_800E3A50.watched[scriptArg(2) & 7] = object;
@@ -13403,7 +13403,7 @@ void func_800CD754(void) {
 
 /* Command FE 4C: This object is the leader now. */
 void func_800CD7C4(void) {
-    s32 object = func_800C6BA4(1);
+    s32 object = scriptArgObject(1);
     s32 i;
 
     if (object != 0xFF) {
@@ -13439,11 +13439,11 @@ void func_800CD908(void) {
         }
     }
     if ((u32)(i - 1) < 2) {
-        func_800C08F4(i);
-        func_800C08F4(0);
-        func_800C0A78(i, 0);
-        func_800C08AC(0);
-        func_800C08AC(i);
+        partyModelUnready(i);
+        partyModelUnready(0);
+        partyModelsExchange(i, 0);
+        partyModelReady(0);
+        partyModelReady(i);
         t = D_8007E6C0[0];
         D_8007E6C0[0] = D_8007E6C0[i];
         D_8007E6C0[i] = t;
@@ -13499,7 +13499,7 @@ void func_800CDA20(void) {
 /* Not now (1)? Something is being loaded or a window is open; then the command is tried again. */
 s32 func_800CDC78(void) {
     D_800E6480 = 1;
-    if (func_800BDC54() == -1 || func_800CF354() != 0) {
+    if (busyAny() == -1 || func_800CF354() != 0) {
         D_1F800004->pc--;
         return 1;
     }
@@ -13815,7 +13815,7 @@ void func_800CE9C8(void) {
 
 /* Command FE 75: Choose three monsters: which row. */
 void func_800CEA1C(void) {
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         D_1F800004->pc--;
     } else {
         FieldObject *c;
@@ -13832,7 +13832,7 @@ void func_800CEA1C(void) {
 
 /* Command FE 5B: Choose the party. */
 void func_800CEA9C(void) {
-    if (func_800BDC54() == -1) {
+    if (busyAny() == -1) {
         D_1F800004->pc--;
     } else {
         D_800E61F0 = 1;
@@ -13900,7 +13900,7 @@ void func_800CED44(s32 n) {
 
     D_800E6480 = 0;
     D_800E6470 = n;
-    func_800BD9F0();
+    busyTellScripts();
     for (i = 0; i < D_800E6470; i++) {
         FieldObject *c = D_1F800004;
         u8 *p = D_800E14B8;

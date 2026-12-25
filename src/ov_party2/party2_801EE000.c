@@ -753,8 +753,8 @@ void func_801F0A84(void) {
     packetBuffersFree();
     for (i = 0; i < 3; i++) {
         if (D_8007E6C0[i] != 0xFF) {
-            func_800C0658(i);
-            func_800C08F4(i);
+            partyActorsFree(i);
+            partyModelUnready(i);
         }
     }
     hp = memAlloc(0x10000, 0, 2);
@@ -915,15 +915,15 @@ void func_801F0A84(void) {
         if (D_8007E6C0[i] == 0xFF) {
             break;
         }
-        func_800BF798(D_8007E6C0[i], i);
+        partyModelLoad(D_8007E6C0[i], i);
         filesWait(0);
         *(ModelData *)D_800E5598[D_800E647C].model = *(ModelData *)D_8007E6D8[D_800E647C];
         memFree(D_8007E6D8[D_800E647C]);
         imageClutLoad(D_8007E778[D_800E647C], D_800E5598[D_800E647C].x, D_800E5598[D_800E647C].y, D_800E5598[D_800E647C].clutX, D_800E5598[D_800E647C].clutY);
         memFree(D_8007E778[D_800E647C]);
-        func_800C08AC(D_800E647C);
+        partyModelReady(D_800E647C);
         D_800E5464 = 0;
-        func_800BFC20(D_800E6490);
+        partyObjectStart(D_800E6490);
         partyPlaceBeside();
     }
     br = 0;
