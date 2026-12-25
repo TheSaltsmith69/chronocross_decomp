@@ -242,9 +242,9 @@ void func_801C62B0(void) {
 
     func_80029C68(D_801C8B3C);
     effectScriptStart();
-    temp_v0 = func_80041F0C(0xA, 0x3065696B);
+    temp_v0 = resourceFind(0xA, 0x3065696B);
     if (temp_v0 != 0) {
-        D_801C8B38 = (s32)func_80041F6C(temp_v0);
+        D_801C8B38 = (s32)resourceData(temp_v0);
     }
 }
 
@@ -296,7 +296,7 @@ void func_801C6330(Actor *o, s32 near, s32 range) {
     T4 *q4;
     T5 *q5;
 
-    pts = func_8003D8F4(D_800A125C * 8, 1, 1);
+    pts = memAlloc(D_800A125C * 8, 1, 1);
     o->flags |= 1;
     actorTransformVerts(o, &D_800A123C);
     charPlace(&m, 1, 0xB);
@@ -782,7 +782,7 @@ end:
             }
         }
     }
-    func_8003D504(pts);
+    memFree(pts);
 }
 
 /* Put a particle at the middle of every visible textured polygon of a model. Nothing is drawn. */
@@ -807,8 +807,8 @@ void func_801C7BF4(Actor *o, s32 name) {
     T4_2 *q4;
     T5_2 *q5;
 
-    h = (s32)func_80041F6C(func_80041F0C(0xA, name));
-    pts = func_8003D8F4(D_800A125C * 8, 1, 1);
+    h = (s32)resourceData(resourceFind(0xA, name));
+    pts = memAlloc(D_800A125C * 8, 1, 1);
     o->flags |= 1;
     actorTransformVerts(o, &D_800A123C);
     SetRotMatrix(&m);
@@ -1090,5 +1090,5 @@ void func_801C7BF4(Actor *o, s32 name) {
             e->vz = t->vz << 16;
         }
     }
-    func_8003D504(pts);
+    memFree(pts);
 }

@@ -36,7 +36,7 @@ extern void func_800293E4_hArea(void) asm("func_800293E4");
 extern void func_800293BC_hArea(void) asm("func_800293BC");
 extern void func_80028BB4_hArea(void *, s32) asm("func_80028BB4");
 extern s32 _spu_t_hArea(s32, ...) asm("_spu_t");
-extern s32 func_80043B28_hArea() asm("func_80043B28");
+extern s32 printfStub_hArea() asm("printfStub");
 extern s32 WaitEvent_hArea(s32) asm("WaitEvent");
 extern s32 _SpuIsInAllocateArea__hArea(s32) asm("_SpuIsInAllocateArea_");
 s32 SpuClearReverbWorkArea(s32 mode) {

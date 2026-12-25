@@ -154,7 +154,7 @@ void func_801C5F4C(void) {
     actorSetFlags(D_801C772C, ACTOR_HIDDEN);
     n = D_1F800010;
     if (n != 0) {
-        p = func_8003D8F4(n << 9, 1, (h = n << 1, 6));
+        p = memAlloc(n << 9, 1, (h = n << 1, 6));
         r.x = 0x1C0;
         r.y = 0x100;
         r.w = 0x80;
@@ -173,7 +173,7 @@ void func_801C5F4C(void) {
         r.h = h;
         LoadImage(&r, p);
         DrawSync(0);
-        func_8003D504(p);
+        memFree(p);
     }
 }
 

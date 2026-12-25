@@ -98,7 +98,7 @@ extern volatile u16 *D_8006AD00_h7D60 asm("D_8006AD00");
 extern s32 D_8006AD08_h7D60 asm("D_8006AD08");
 extern char D_800627D0_h7D60[] asm("D_800627D0");
 extern char D_800627EC_h7D60[] asm("D_800627EC");
-extern s32 func_80043B28_h7D60() asm("func_80043B28");
+extern s32 printfStub_h7D60() asm("printfStub");
 extern void ReturnFromException_h7D60() asm("ReturnFromException");
 extern void ChangeClearPAD_h7D60(s32) asm("ChangeClearPAD");
 extern void ChangeClearRCnt_h7D60(s32, s32) asm("ChangeClearRCnt");
@@ -106,7 +106,7 @@ void func_80027D60(void) {
     s32 i;
     u16 m;
     if (!D_80069C70_h7D60.on) {
-        func_80043B28_h7D60(D_800627D0_h7D60, *D_8006ACFC_h7D60);
+        printfStub_h7D60(D_800627D0_h7D60, *D_8006ACFC_h7D60);
         ReturnFromException_h7D60();
     }
     D_80069C70_h7D60.in = 1;
@@ -122,7 +122,7 @@ void func_80027D60(void) {
     }
     if (*D_8006ACFC_h7D60 & *D_8006AD00_h7D60) {
         if (D_8006AD08_h7D60++ > 0x800) {
-            func_80043B28_h7D60(D_800627EC_h7D60, *D_8006ACFC_h7D60, *D_8006AD00_h7D60);
+            printfStub_h7D60(D_800627EC_h7D60, *D_8006ACFC_h7D60, *D_8006AD00_h7D60);
             D_8006AD08_h7D60 = 0;
             *D_8006ACFC_h7D60 = 0;
         }
@@ -140,7 +140,7 @@ extern volatile u16 *D_8006AD00_h7F30 asm("D_8006AD00");
 extern s32 D_8006AD08_h7F30 asm("D_8006AD08");
 extern char D_800627D0_h7F30[] asm("D_800627D0");
 extern char D_800627EC_h7F30[] asm("D_800627EC");
-extern s32 func_80043B28_h7F30() asm("func_80043B28");
+extern s32 printfStub_h7F30() asm("printfStub");
 extern void ReturnFromException_h7F30() asm("ReturnFromException");
 extern void ChangeClearPAD_h7F30(s32) asm("ChangeClearPAD");
 extern void ChangeClearRCnt_h7F30(s32, s32) asm("ChangeClearRCnt");

@@ -116,11 +116,11 @@ void func_801C6088(void) {
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
-    func_80041F0C(0x1A, 0x627573);
+    resourceFind(0x1A, 0x627573);
     if (!((lookupCaster(0)->w14 >> 13) & 1)) {
-        e = func_80041F0C(0x14, 0x30746361);
+        e = resourceFind(0x14, 0x30746361);
         if (e != 0) {
-            k = func_80041F6C(e);
+            k = resourceData(e);
             actorSetTexture(k, 1, 0, 0x1C0, 0x100);
             actorSetClut(k, 0x100, 0xE2);
             scriptStart(k, 0, 0);
@@ -128,9 +128,9 @@ void func_801C6088(void) {
             otherCasterSet(k, 0);
         }
     } else {
-        e = func_80041F0C(0x14, 0x31746361);
+        e = resourceFind(0x14, 0x31746361);
         if (e != 0) {
-            k = func_80041F6C(e);
+            k = resourceData(e);
             actorSetTexture(k, 1, 0, 0x200, 0x100);
             actorSetClut(k, 0x100, 0xE3);
             scriptStart(k, 0, 0);
@@ -138,7 +138,7 @@ void func_801C6088(void) {
             otherCasterSet(k, 0);
         }
     }
-    if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
+    if (resourceFind(0x1A, 0x6E69616D) != 0) {
         i = 0;
         while ((ac = lookupCaster(i)) != 0) {
             ac->hC = 0x80;

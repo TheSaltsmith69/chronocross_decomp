@@ -8,7 +8,7 @@ extern void *D_80064280_hInit asm("D_80064280");
 extern void *D_80064284_hInit asm("D_80064284");
 extern void *D_8006B4D0_hInit asm("D_8006B4D0");
 extern s32 D_8006B4D4_hInit asm("D_8006B4D4");
-extern s32 func_80043B28_hInit(char *) asm("func_80043B28");
+extern s32 func_80043B28_hInit(char *) asm("printfStub");
 extern char D_80063B50_hInit[] asm("D_80063B50");
 s32 CdInit(void) {
     s32 i = 4;

@@ -16,7 +16,7 @@ extern u8 D_8007EAA8[];           /* ... and what the library writes, 0x24 bytes
 
 void func_80022974(void);
 void func_80028648(void);
-void func_80042B10(void *stack);
+void stackSet(void *stack);
 void func_8031BCF8(void);
 
 /* Set everything up, enter the programs into the list and run them: the field first, or the title
@@ -27,7 +27,7 @@ int main(void) {
 
     ResetCallback();
     func_80022974();
-    func_80042B10((void *)0x801FFF90);
+    stackSet((void *)0x801FFF90);
     if (D_8006B3F7 == 0) {
         if (D_80042AE4 == 0) {
             func_80028648();
@@ -46,8 +46,8 @@ int main(void) {
             } while (0); } while (0); } while (0);
         }
     }
-    func_8001A350();
-    func_8001A654();
+    machineInit();
+    vblankInit();
     programsAddField();
     programsAddBattle();
     programsAddTest();
@@ -67,15 +67,15 @@ int main(void) {
         fd = PCopen("c:/work/cdrom/prog/title.prg", 0, 0);
         size = PClseek(fd, 0, 2);
         PClseek(fd, 0, 0);
-        func_8003DB84((u8 *)func_80042AE0 + size);
+        memSetStart((u8 *)func_80042AE0 + size);
         PCread(fd, func_80042AE0, size);
         func_80028614(fd);
         e = &D_80072418[D_8006CE2C.now];
-        func_8003FA64();
+        instructionCacheClear();
         initActors();
         e->run();
     }
-    func_8001A448();
+    filesInit();
     if (D_8006B3F7 != 0) {
         D_8006B457 = 0;
     }
@@ -93,5 +93,5 @@ int main(void) {
             } while ((u32)p <= TEST_MEMORY_END);
         }
     }
-    func_8001A14C();
+    programsRun();
 }

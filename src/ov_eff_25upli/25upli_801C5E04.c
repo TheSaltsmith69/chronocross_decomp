@@ -485,9 +485,9 @@ void func_801C7188(void) {
             D_801C8770[i].vy = rand() % 30 - 15;
             D_801C8770[i].vz = rand() % 30 - 15;
         }
-        genStart(func_80041F0C(0xA, 0x6D656B68));
-        genStart(func_80041F0C(0xA, 0x6B617262));
-        genStart(func_80041F0C(0xA, 0x7467696C));
+        genStart(resourceFind(0xA, 0x6D656B68));
+        genStart(resourceFind(0xA, 0x6B617262));
+        genStart(resourceFind(0xA, 0x7467696C));
         break;
     }
     D_801C85EC = 0;
@@ -530,42 +530,42 @@ void func_801C75B0(void)
     D_801C8630.vx = 0x400;
     D_801C8638 = D_801C8630;
   }
-  while ((p = func_8004208C(p, 0x13, 0)) != 0)
+  while ((p = resourceFindNext(p, 0x13, 0)) != 0)
   {
-    D_801C862C = func_80041F6C(p);
+    D_801C862C = resourceData(p);
     D_801C862C->h12 = 1;
     D_801C862C->h1C = 0x64;
   }
 
   for (i = 0; i < 4; i++)
   {
-    while ((p = func_8004208C(p, 0xE, ((i + 0x31) << 8) + 0x757A0038)) != 0)
+    while ((p = resourceFindNext(p, 0xE, ((i + 0x31) << 8) + 0x757A0038)) != 0)
     {
-      D_801C8650[i] = func_80041F6C(p);
+      D_801C8650[i] = resourceData(p);
       func_801C5EAC(D_801C8650[i], D_801C862C, 2, D_801C8630.vx, D_801C8630.vz);
       func_801C6E98(D_801C8650[i], &D_801C8660[i]);
     }
 
   }
 
-  while ((p = func_8004208C(p, 0xE, 0x757A3538)) != 0)
+  while ((p = resourceFindNext(p, 0xE, 0x757A3538)) != 0)
   {
-    D_801C8794 = func_80041F6C(p);
+    D_801C8794 = resourceData(p);
     func_801C5EAC(D_801C8794, D_801C862C, 2, D_801C8630.vx, D_801C8630.vz);
   }
 
-  while ((p = func_8004208C(p, 0xE, 0x33686168)) != 0)
+  while ((p = resourceFindNext(p, 0xE, 0x33686168)) != 0)
   {
-    D_801C8640 = func_80041F6C(p);
+    D_801C8640 = resourceData(p);
     func_801C5EAC(D_801C8640, D_801C862C, 1, D_801C8630.vx, D_801C8630.vz);
   }
 
-  p = func_80041F0C(0xA, 0x30303531);
+  p = resourceFind(0xA, 0x30303531);
   if (p)
   {
     genSetPos(p, &D_801C8630);
   }
-  p = func_80041F0C(0xA, 0x30303631);
+  p = resourceFind(0xA, 0x30303631);
   if (p)
   {
     genSetPos(p, &D_801C8630);
@@ -721,11 +721,11 @@ void func_801C797C(void) {
             D_801C86F0[i].vy += D_801C8730[i].vy * D_1F800010 >> 12;
             D_801C86F0[i].vz += D_801C8730[i].vz * D_1F800010 >> 12;
             if (D_801C86F0[i].vy > 0) {
-                q = func_80041F0C(0xA, 0x306D656B);
+                q = resourceFind(0xA, 0x306D656B);
                 if (q) {
                     D_801C86F0[i].vy = 0;
                     genSetPos(q, &D_801C86F0[i]);
-                    genMakeParticle(func_80041F6C(q));
+                    genMakeParticle(resourceData(q));
                 }
                 modelSetFlags((Mo *)((Mo **)D_801C8650)[i], 1);
             }
@@ -749,28 +749,28 @@ void func_801C797C(void) {
     v.vz = D_801C8630.vz + 0x200;
     v.vy = D_801C8630.vy + 0x400;
     {
-        Resource *q = func_80041F0C(0xA, 0x336D656B);
+        Resource *q = resourceFind(0xA, 0x336D656B);
 
         if (q) {
             genSetPos(q, &v);
         }
     }
     {
-        Resource *q = func_80041F0C(0xA, 0x616E6F6B);
+        Resource *q = resourceFind(0xA, 0x616E6F6B);
 
         if (q) {
             genSetPos(q, &v);
         }
     }
     {
-        Resource *q = func_80041F0C(0xA, 0x31306773);
+        Resource *q = resourceFind(0xA, 0x31306773);
 
         if (q) {
             genSetPos(q, &v);
         }
     }
     {
-        Resource *q = func_80041F0C(0xA, 0x6F726F62);
+        Resource *q = resourceFind(0xA, 0x6F726F62);
 
         if (q) {
             genSetPos(q, &v);

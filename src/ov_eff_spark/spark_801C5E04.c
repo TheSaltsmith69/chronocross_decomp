@@ -510,7 +510,7 @@ s32 func_801C704C(s32 k) {
 void func_801C7288(Resource *arg0, SVECTOR *arg1)
 {
   u8 *temp_v0;
-  temp_v0 = particleFindCommand((u8 *)*((s32 *) ((func_80041F6C(arg0)) + 0x14)), 0xA);
+  temp_v0 = particleFindCommand((u8 *)*((s32 *) ((resourceData(arg0)) + 0x14)), 0xA);
   *((u16 *) (temp_v0 + 2)) = (u16) ((u16)arg1->vx);
   *((u16 *) (temp_v0 + 4)) = (u16) ((u16)arg1->vy);
   *((u16 *) (temp_v0 + 6)) = (u16) ((u16)arg1->vz);
@@ -518,7 +518,7 @@ void func_801C7288(Resource *arg0, SVECTOR *arg1)
 
 void func_801C72DC(Resource *arg0, s32 arg1)
 {
-  *((s8 *) ((particleFindCommand((u8 *)*((s32 *) ((func_80041F6C(arg0)) + 0x14)), 0x39)) + 2)) = (s8) (arg1 + 0xD);
+  *((s8 *) ((particleFindCommand((u8 *)*((s32 *) ((resourceData(arg0)) + 0x14)), 0x39)) + 2)) = (s8) (arg1 + 0xD);
 }
 
 void func_801C7314(s32 a) {
@@ -541,13 +541,13 @@ void func_801C7314(s32 a) {
     o.vz = p.vz + ((d.vz * D_801C7958[a]) >> 5);
     D_801C7958[a] += D_1F800010;
     if (D_801C7958[a] > 40 && D_801C7940[a] < 2) {
-        h = func_80041F0C(0x10, 0x31746968);
+        h = resourceFind(0x10, 0x31746968);
         if (a != 0) {
             s = func_8002AAAC(h, 1);
-            func_8002AD1C(func_80041F6C(s), 0, a);
-            func_8002A200(func_80041F6C(s), h->name);
+            func_8002AD1C(resourceData(s), 0, a);
+            func_8002A200(resourceData(s), h->name);
         } else {
-            func_8002A200(func_80041F6C(h), h->name);
+            func_8002A200(resourceData(h), h->name);
         }
         if (a == D_801C79C0 - 1) {
             D_800A1288 = 0;
@@ -555,11 +555,11 @@ void func_801C7314(s32 a) {
         D_801C7940[a] = 2;
     }
     if (D_801C7940[a] == 0) {
-        h = func_80041F0C(0xA, 0x30303074);
+        h = resourceFind(0xA, 0x30303074);
         func_801C7288(h, &d);
         genSetPos(h, &p);
         if (h != 0) {
-            q = func_80041F6C(h);
+            q = resourceData(h);
             for (i = 0; i < q->hE; i++) {
                 genMakeParticle(q);
             }

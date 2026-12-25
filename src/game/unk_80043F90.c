@@ -19,7 +19,7 @@ typedef struct {
 
 typedef struct CdCmdList {
     u8 next;             /* the next command to send */
-    u8 onError;          /* what to do first if one fails, see func_800452E4. 0: this is such a list itself, ... */
+    u8 onError;          /* what to do first if one fails, see cdListRetry. 0: this is such a list itself, ... */
     u8 count;
     u8 max;
     CdCmd cmds[8];
@@ -37,7 +37,7 @@ extern CdCmdList D_800878A0;          /* those after an error */
 extern CdCmdList *D_80087978;         /* the list that is running */
 extern void *D_8008781C;              /* callback that is switched off now */
 extern s32 D_8008793C;                /* 1: commands are running */
-extern s32 D_80087908, D_80087948;    /* 1: try again after so many calls of func_80044DD4 */
+extern s32 D_80087908, D_80087948;    /* 1: try again after so many calls of filesLoading */
 extern u32 D_80087944;                /* errors in a row */
 
 extern u8 *D_80087950;                /* the DiscSetup: the table of the files, ... */
@@ -81,36 +81,36 @@ extern s16 D_80087924;                /* the next sector of the picture of a mov
 extern s32 D_8006B4B4, D_8006B4B8, D_8006B4BC;    /* commands: sent, failed, done */
 extern s32 D_8006B4C0, D_8006B4C4, D_8006B4C8;    /* sectors: all, good, from a wrong place */
 
-void func_80044F6C(CdCmdList *, u8 onError);
-s32 func_80044FCC(CdCmdList *, u8 cmd, u8 *param, u8 flags);
-s32 func_800450F8(CdCmdList *);
-s32 func_8004515C(CdCmdList *);
-void func_800452E4(s32);
-void func_800455A0(s32);
-void func_800455E4(u8, u8 *);
-void func_800458F4();
-s32 func_80044484(s32);
-s32 func_80044630(s32);
-s32 func_800448C8(s32 file);
-void func_80044B0C(s32 mode);
-void func_80044CD0(s32 sector);
-s32 func_8004600C(s32 file, void *dst, s32 how);
-void func_80045CCC(s32 sector, s32 size, void *dst, FileLoad *list);
-void func_800468AC(u8, u8 *);
-void func_80046BC4(u8, u8 *);
-void func_80046FB4(u8, u8 *);
-void func_800475C8(u8, s32);
-void func_80047724(u8, s32);
-SectorBuffer *func_80047760(SectorBuffer *);
-s32 func_80047844(void);
-void func_8004928C(u8, u8 *);
-void func_80049960(u8, u8 *);
+void cdListBegin(CdCmdList *, u8 onError);
+s32 cdListAdd(CdCmdList *, u8 cmd, u8 *param, u8 flags);
+s32 cdListSend(CdCmdList *);
+s32 cdListNext(CdCmdList *);
+void cdListRetry(s32);
+void cdListGoOn(s32);
+void cdCommandDone(u8, u8 *);
+void filesCancel();
+s32 discFileSector(s32);
+s32 discFileSize(s32);
+s32 fileSector(s32 file);
+void discSetMode(s32 mode);
+void discSeekNoWait(s32 sector);
+s32 fileLoadStart(s32 file, void *dst, s32 how);
+void fileLoadPrepare(s32 sector, s32 size, void *dst, FileLoad *list);
+void cdSectorToFile(u8, u8 *);
+void cdSectorToBuffer(u8, u8 *);
+void cdSectorToList(u8, u8 *);
+void cdSectorArrived(u8, s32);
+void cdListSectorArrived(u8, s32);
+SectorBuffer *sectorBufferUse(SectorBuffer *);
+s32 sectorBufferClear(void);
+void imagesSectorArrived(u8, u8 *);
+void imagesSectorFromPc(u8, u8 *);
 void func_80028648(void);             /* PCinit */
-void *func_8003D8B4();                /* get memory (size, 0, kind) */
-void func_8003DD14(void *);           /* free */
+void *memAllocTop();                  /* get memory (size, 0, kind) */
+void memFree2(void *);                /* free */
 
 /* Start: disc says where the tables of the files are. */
-void func_80043F90(DiscSetup *disc) {
+void discInit(DiscSetup *disc) {
     *(DiscSetup *)&D_80087950 = *disc;
     if (D_80087958 == 0 || D_80087958 == -1) {
         while (CdInit() == 0) {}
@@ -120,8 +120,8 @@ void func_80043F90(DiscSetup *disc) {
         CdReadyCallback(0);
         D_8008793C = 0;
         CdControlF(CdlStandby, 0);
-        func_80044B0C(CdlModeSpeed | CdlModeSize1);
-        func_80044EE0(0);
+        discSetMode(CdlModeSpeed | CdlModeSize1);
+        filesWait(0);
         VSync(3);
     } else {
         func_80028648();
@@ -135,10 +135,10 @@ void func_80043F90(DiscSetup *disc) {
     D_80087898 = 0;
     if (D_80087958 == 0) {
         D_80087898 = 1;
-        func_80045E78(D_80087960, D_80087950, D_8008796C, 0);
-        func_80044EE0(0);
-        func_80045E78(D_80087964, D_80087954, D_80087970, 0);
-        func_80044EE0(0);
+        sectorsLoad(D_80087960, D_80087950, D_8008796C, 0);
+        filesWait(0);
+        sectorsLoad(D_80087964, D_80087954, D_80087970, 0);
+        filesWait(0);
     }
     if (D_80087958 == -1) {
         D_80087898 = -1;
@@ -147,23 +147,23 @@ void func_80043F90(DiscSetup *disc) {
 }
 
 /* Stop loading and wait; the drive reads with double speed after that, ... */
-void func_80044190(void) {
+void discStop(void) {
     s32 unused;
     s32 i;
     u8 buf[4];
-    func_800458F4(0);
-    func_80044EE0(0);
+    filesCancel(0);
+    filesWait(0);
     if (D_80087958 == 0) {
         for (i = 0; i < 4; i++) {
             buf[i] = 0;
         }
         buf[0] = CdlModeSpeed | CdlModeSize1;
-        func_80044F6C(&D_80087830, 1);
-        func_80044FCC(&D_80087830, CdlPause, 0, 0);
-        func_80044FCC(&D_80087830, CdlSetmode, buf, 0);
-        func_80044FCC(&D_80087830, CdlPause, 0, 0);
-        func_800450F8(&D_80087830);
-        func_80044EE0(0);
+        cdListBegin(&D_80087830, 1);
+        cdListAdd(&D_80087830, CdlPause, 0, 0);
+        cdListAdd(&D_80087830, CdlSetmode, buf, 0);
+        cdListAdd(&D_80087830, CdlPause, 0, 0);
+        cdListSend(&D_80087830);
+        filesWait(0);
         VSync(3);
         CdDataCallback(0);
         CdSyncCallback(0);
@@ -175,23 +175,23 @@ void func_80044190(void) {
 }
 
 /* ... with single speed, and it stops. */
-void func_80044304(void) {
+void discStopSlow(void) {
     s32 unused;
     s32 i;
     u8 buf[4];
-    func_800458F4(0);
-    func_80044EE0(0);
+    filesCancel(0);
+    filesWait(0);
     if (D_80087958 == 0) {
         for (i = 0; i < 4; i++) {
             buf[i] = 0;
         }
         buf[0] = CdlModeSpeed;
-        func_80044F6C(&D_80087830, 1);
-        func_80044FCC(&D_80087830, CdlStop, 0, 0);
-        func_80044FCC(&D_80087830, CdlSetmode, buf, 0);
-        func_80044FCC(&D_80087830, CdlStop, 0, 0);
-        func_800450F8(&D_80087830);
-        func_80044EE0(0);
+        cdListBegin(&D_80087830, 1);
+        cdListAdd(&D_80087830, CdlStop, 0, 0);
+        cdListAdd(&D_80087830, CdlSetmode, buf, 0);
+        cdListAdd(&D_80087830, CdlStop, 0, 0);
+        cdListSend(&D_80087830);
+        filesWait(0);
         VSync(3);
         CdDataCallback(0);
         CdSyncCallback(0);
@@ -204,7 +204,7 @@ void func_80044304(void) {
 }
 
 /* First sector of file n of the disc. */
-s32 func_80044484(s32 n) {
+s32 discFileSector(s32 n) {
     s32 ret;
     s32 *fat2;
     FatEntry *fat1;
@@ -226,7 +226,7 @@ s32 func_80044484(s32 n) {
 
 /* Its size. In format 2 this comes from the start of the next one: bits 0 to 22: sector, 23: there is no
  * such file, 24 to 31: how much of the last sector is not used, in 8 bytes. */
-s32 func_80044630(s32 n) {
+s32 discFileSize(s32 n) {
     s32 ret;
     s32 unused;
     u32 *fat2;
@@ -253,32 +253,32 @@ s32 func_80044630(s32 n) {
 }
 
 /* First sector of a file of the directory. */
-s32 func_800448C8(s32 file) {
-    return func_80044484(D_8008787C + file);
+s32 fileSector(s32 file) {
+    return discFileSector(D_8008787C + file);
 }
 
 /* Size of a file of the directory; on a developer's machine that of the file on the PC, if there is one. */
-s32 func_80044924(s32 file) {
+s32 fileSize(s32 file) {
     s32 size;
     s32 fd;
     size = 0;
     if (D_80087958 != 0) {
-        fd = PCopen(func_80044A88(file), 0, 0);
+        fd = PCopen(fileNameOnPc(file), 0, 0);
         if (fd != -1) {
             size = PClseek(fd, 0, 2);
             func_80028614(fd);
         }
     }
     if (size == 0) {
-        size = func_80044630(D_8008787C + file);
+        size = discFileSize(D_8008787C + file);
     }
     return size;
 }
 
 /* A negative size (format 0 or 1) without the sign; 0 for the others. */
-s16 func_80044A08(s32 file) {
+s16 fileSizeNegative(s32 file) {
     s32 size;
-    size = func_80044924(file);
+    size = fileSize(file);
     if (size < 0) {
         return -size;
     } else {
@@ -287,7 +287,7 @@ s16 func_80044A08(s32 file) {
 }
 
 /* Name of a file on the PC; 0 if it comes from the disc. */
-char *func_80044A88(s32 file) {
+char *fileNameOnPc(s32 file) {
     if (D_80087958 != 0) {
         return ((char (*)[64])D_80087958)[D_8008787C + file];
     } else {
@@ -296,64 +296,64 @@ char *func_80044A88(s32 file) {
 }
 
 /* CdlSetmode, then pause. */
-void func_80044B0C(s32 mode) {
+void discSetMode(s32 mode) {
     s32 i;
     u8 buf[4];
     for (i = 0; i < 4; i++) {
         buf[i] = 0;
     }
     buf[0] = mode;
-    func_80044EE0(0);
-    func_80044F6C(&D_80087830, 1);
-    func_80044FCC(&D_80087830, CdlSetmode, buf, 0);
-    func_80044FCC(&D_80087830, CdlPause, 0, 0);
-    func_800450F8(&D_80087830);
+    filesWait(0);
+    cdListBegin(&D_80087830, 1);
+    cdListAdd(&D_80087830, CdlSetmode, buf, 0);
+    cdListAdd(&D_80087830, CdlPause, 0, 0);
+    cdListSend(&D_80087830);
 }
 
 /* Move there when everything is loaded; 0: only pause. */
-void func_80044BF8(s32 sector) {
+void discSeek(s32 sector) {
     u8 pos[4];
-    func_80044EE0(0);
-    func_80044F6C(&D_80087830, 1);
+    filesWait(0);
+    cdListBegin(&D_80087830, 1);
     if (sector != 0) {
         CdIntToPos(sector, pos);
-        func_80044FCC(&D_80087830, CdlSetloc, pos, 0);
-        func_80044FCC(&D_80087830, CdlSeekL, 0, CMD_RESTART);
+        cdListAdd(&D_80087830, CdlSetloc, pos, 0);
+        cdListAdd(&D_80087830, CdlSeekL, 0, CMD_RESTART);
     } else {
-        func_80044FCC(&D_80087830, CdlPause, 0, 0);
+        cdListAdd(&D_80087830, CdlPause, 0, 0);
     }
-    func_800450F8(&D_80087830);
+    cdListSend(&D_80087830);
 }
 
 /* The same without waiting. */
-void func_80044CD0(s32 sector) {
+void discSeekNoWait(s32 sector) {
     u8 pos[4];
-    func_80044F6C(&D_80087830, 1);
+    cdListBegin(&D_80087830, 1);
     if (sector != 0) {
         CdIntToPos(sector, pos);
-        func_80044FCC(&D_80087830, CdlSetloc, pos, 0);
-        func_80044FCC(&D_80087830, CdlSeekL, 0, CMD_RESTART);
+        cdListAdd(&D_80087830, CdlSetloc, pos, 0);
+        cdListAdd(&D_80087830, CdlSeekL, 0, CMD_RESTART);
     } else {
-        func_80044FCC(&D_80087830, CdlPause, 0, 0);
+        cdListAdd(&D_80087830, CdlPause, 0, 0);
     }
-    func_800450F8(&D_80087830);
+    cdListSend(&D_80087830);
 }
 
 /* 1: files come from the disc. */
-s32 func_80044D9C(void) {
+s32 filesFromDisc(void) {
     return D_80087898;
 }
 
 /* How many files are still loading, or 1 while the drive is busy. After an error this is what tries again: it
  * has to be called again and again. */
-s32 func_80044DD4(void) {
+s32 filesLoading(void) {
     s32 ret;
     ret = D_800878F0;
     if (D_80087908 != 0) {
         if (D_80087948 != 0) {
             D_80087948--;
         } else {
-            func_800455A0(0);
+            cdListGoOn(0);
         }
     } else {
         D_80087948 = 0;
@@ -372,20 +372,20 @@ s32 func_80044DD4(void) {
 }
 
 /* 0: wait until everything is loaded. */
-s32 func_80044EE0(s32 how) {
+s32 filesWait(s32 how) {
     switch (how) {
     case 0: {
-        while (func_80044DD4() > 0) {}
+        while (filesLoading() > 0) {}
         break;
     }
     default:
         break;
     }
-    return func_80044DD4();
+    return filesLoading();
 }
 
 /* Start a list of commands, ... */
-void func_80044F6C(CdCmdList *list, u8 onError) {
+void cdListBegin(CdCmdList *list, u8 onError) {
     list->next = 0;
     list->onError = onError;
     list->count = 0;
@@ -393,7 +393,7 @@ void func_80044F6C(CdCmdList *list, u8 onError) {
 }
 
 /* ... add one, ... */
-s32 func_80044FCC(CdCmdList *list, u8 cmd, u8 *param, u8 flags) {
+s32 cdListAdd(CdCmdList *list, u8 cmd, u8 *param, u8 flags) {
     CdCmd *e;
     if (list->count < list->max) {
         e = &list->cmds[list->count];
@@ -413,14 +413,14 @@ s32 func_80044FCC(CdCmdList *list, u8 cmd, u8 *param, u8 flags) {
 }
 
 /* ... and send them. */
-s32 func_800450F8(CdCmdList *list) {
-    CdSyncCallback(func_800455E4);
+s32 cdListSend(CdCmdList *list) {
+    CdSyncCallback(cdCommandDone);
     D_80087978 = list;
-    return func_8004515C(list);
+    return cdListNext(list);
 }
 
 /* Send the next one; -1: that was the last. */
-s32 func_8004515C(CdCmdList *list) {
+s32 cdListNext(CdCmdList *list) {
     if (list->next < list->count) {
         D_8008793C = 1;
         D_8006B4B4++;
@@ -437,8 +437,8 @@ s32 func_8004515C(CdCmdList *list) {
 }
 
 /* A command has failed. Do these first: 1: look at the state of the drive and the disc, 2: and pause, 3: and stop the
- * motor. Then it goes on with the list. func_80044DD4 starts it. */
-void func_800452E4(s32 what) {
+ * motor. Then it goes on with the list. filesLoading starts it. */
+void cdListRetry(s32 what) {
     D_80087908 = 1;
     if (D_80087978->cmds[D_80087978->next - 1].flags & CMD_RESTART) {
         D_80087978->next = 0;
@@ -448,37 +448,38 @@ void func_800452E4(s32 what) {
     if (what != 0) {
         D_800878A0.parent = D_80087978;
         D_80087978 = &D_800878A0;
-        func_80044F6C(D_80087978, 0);
+        cdListBegin(D_80087978, 0);
         switch (what) {
         case 1:
-            func_80044FCC(D_80087978, CdlNop, 0, CMD_LID);
-            func_80044FCC(D_80087978, CdlGetTN, 0, CMD_RESTART);
+            cdListAdd(D_80087978, CdlNop, 0, CMD_LID);
+            cdListAdd(D_80087978, CdlGetTN, 0, CMD_RESTART);
             break;
         case 2:
             D_8008781C = (void *)CdReadyCallback(0);
-            func_80044FCC(D_80087978, CdlNop, 0, CMD_LID);
-            func_80044FCC(D_80087978, CdlGetTN, 0, CMD_RESTART);
-            func_80044FCC(D_80087978, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
+            cdListAdd(D_80087978, CdlNop, 0, CMD_LID);
+            cdListAdd(D_80087978, CdlGetTN, 0, CMD_RESTART);
+            cdListAdd(D_80087978, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
             break;
         case 3:
             D_8008781C = (void *)CdReadyCallback(0);
-            func_80044FCC(D_80087978, CdlNop, 0, CMD_LID);
-            func_80044FCC(D_80087978, CdlGetTN, 0, CMD_RESTART);
-            func_80044FCC(D_80087978, CdlPause, 0, CMD_RESTART);
-            func_80044FCC(D_80087978, CdlStop, 0, CMD_RESTART);
-            func_80044FCC(D_80087978, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
+            cdListAdd(D_80087978, CdlNop, 0, CMD_LID);
+            cdListAdd(D_80087978, CdlGetTN, 0, CMD_RESTART);
+            cdListAdd(D_80087978, CdlPause, 0, CMD_RESTART);
+            cdListAdd(D_80087978, CdlStop, 0, CMD_RESTART);
+            cdListAdd(D_80087978, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
             break;
         }
     }
 }
 
-void func_800455A0(s32 arg0) {
+/* Try again after an error. */
+void cdListGoOn(s32 arg0) {
     D_80087908 = 0;
-    func_8004515C(D_80087978);
+    cdListNext(D_80087978);
 }
 
 /* A command is done (callback). */
-void func_800455E4(u8 status, u8 *result) {
+void cdCommandDone(u8 status, u8 *result) {
     s32 err;
     err = 0;
     if (status != CdlComplete) {
@@ -492,26 +493,26 @@ void func_800455E4(u8 status, u8 *result) {
         if (D_80087978->cmds[D_80087978->next - 1].flags & CMD_READY_OFF) {
             D_8008781C = (void *)CdReadyCallback(0);
         }
-        func_800452E4(D_80087978->onError);
+        cdListRetry(D_80087978->onError);
     } else {
         D_8006B4BC++;
         if (D_80087978->cmds[D_80087978->next - 1].flags & CMD_READY_ON) {
             CdReadyCallback(D_8008781C);
         }
-        if (func_8004515C(D_80087978) != 0) {
+        if (cdListNext(D_80087978) != 0) {
             if (D_80087978->onError != 0) {
                 CdSyncCallback(0);
                 D_8008793C = 0;
             } else {
                 D_80087978 = D_80087978->parent;
-                func_8004515C(D_80087978);
+                cdListNext(D_80087978);
             }
         }
     }
 }
 
 /* File numbers count from this directory now. */
-s32 func_8004582C(s32 dir) {
+s32 fileSetDirectory(s32 dir) {
     if (1) {
         D_8008787C = D_80087954[dir];
         D_80087878 = dir;
@@ -522,12 +523,13 @@ s32 func_8004582C(s32 dir) {
     return D_8008787C;
 }
 
-s32 func_800458BC(void) {
+/* The directory that is in use. */
+s32 fileGetDirectory(void) {
     return D_80087878;
 }
 
 /* Stop loading. */
-void func_800458F4(void) {
+void filesCancel(void) {
     s32 i;
     s32 ret;
     D_80087928 = 1;
@@ -548,7 +550,7 @@ void func_800458F4(void) {
 
 /* For the developers: something did not work for the (n + 1)th time. Each time gives a bar on the screen: red: open a
  * file, green: read it, blue: close it. The fourth one is white and everything stops. */
-void func_800459D0(s32 n, s32 r, s32 g, s32 b) {
+void pcErrorBar(s32 n, s32 r, s32 g, s32 b) {
     RECT rect;
     rect.x = n * 10 + 10;
     rect.y = 0;
@@ -567,17 +569,17 @@ void func_800459D0(s32 n, s32 r, s32 g, s32 b) {
 }
 
 /* Load a file from the PC. */
-void func_80045ACC(s32 file) {
+void pcFileLoad(s32 file) {
     s32 i;
     s32 ret;
     s32 fd;
     if (D_80087958 != 0) {
         for (i = 0; i < 4; i++) {
-            fd = PCopen(func_80044A88(file), 0, 0);
+            fd = PCopen(fileNameOnPc(file), 0, 0);
             if (fd != -1) {
                 break;
             }
-            func_800459D0(i, 0xFF, 0, 0);
+            pcErrorBar(i, 0xFF, 0, 0);
         }
         if (D_8008792C != 0) {
             for (i = 0; i < 4; i++) {
@@ -585,7 +587,7 @@ void func_80045ACC(s32 file) {
                 if (ret != 0) {
                     break;
                 }
-                func_800459D0(i, 0, 0xFF, 0);
+                pcErrorBar(i, 0, 0xFF, 0);
             }
         }
         i = 0;
@@ -594,7 +596,7 @@ void func_80045ACC(s32 file) {
             if (ret == 0) {
                 break;
             }
-            func_800459D0(i, 0, 0, 0xFF);
+            pcErrorBar(i, 0, 0, 0xFF);
             i++;
         }
         D_800878F4 = 0;
@@ -603,7 +605,7 @@ void func_80045ACC(s32 file) {
 }
 
 /* Set the variables for one file, or for a list of them. */
-void func_80045CCC(s32 sector, s32 size, void *dst, FileLoad *list) {
+void fileLoadPrepare(s32 sector, s32 size, void *dst, FileLoad *list) {
     s32 i;
     for (i = 0; i < 3; i++) {
         D_80087810[i] = 0;
@@ -617,8 +619,8 @@ void func_80045CCC(s32 sector, s32 size, void *dst, FileLoad *list) {
     if (list != 0) {
         D_80087930 = D_800878FC[D_800878EC].file;
         D_8008792C = D_800878FC[D_800878EC].dst;
-        D_80087904 = func_800448C8(D_80087930);
-        D_800878F4 = func_80044924(D_80087930);
+        D_80087904 = fileSector(D_80087930);
+        D_800878F4 = fileSize(D_80087930);
     } else {
         D_8008792C = dst;
         D_80087904 = sector;
@@ -629,84 +631,85 @@ void func_80045CCC(s32 sector, s32 size, void *dst, FileLoad *list) {
 }
 
 /* Load sectors; from the disc only (without a result otherwise). */
-s32 func_80045E78(s32 sector, void *dst, s32 size, s32 how) {
+s32 sectorsLoad(s32 sector, void *dst, s32 size, s32 how) {
     if (D_80087958 != 0) {
         return;
     }
-    func_80044EE0(0);
-    func_80045CCC(sector, size, dst, 0);
-    return func_8004600C(0, dst, how);
+    filesWait(0);
+    fileLoadPrepare(sector, size, dst, 0);
+    return fileLoadStart(0, dst, how);
 }
 
-/* Load a file. how: 0x100: dst is a SectorBuffer, func_800479AC gives the data; 0x200: a movie. -3: it is empty. */
-s32 func_80045F14(s32 file, void *dst, s32 how) {
-    if (file < 0 || func_80044924(file) <= 0 || dst == 0) {
+/* Load a file. how: 0x100: dst is a SectorBuffer, sectorNext gives the data; 0x200: a movie. -3: it is empty. */
+s32 fileLoad(s32 file, void *dst, s32 how) {
+    if (file < 0 || fileSize(file) <= 0 || dst == 0) {
         return -3;
     }
-    func_80044EE0(0);
+    filesWait(0);
     D_800878F8 = D_8008787C;
-    func_80045CCC(func_800448C8(file), func_80044924(file), dst, 0);
-    return func_8004600C(file, dst, how);
+    fileLoadPrepare(fileSector(file), fileSize(file), dst, 0);
+    return fileLoadStart(file, dst, how);
 }
 
-s32 func_8004600C(s32 file, void *dst, s32 how) {
+/* Start to load the file for which the variables have been set. */
+s32 fileLoadStart(s32 file, void *dst, s32 how) {
     s32 i;
     D_800878E8 = how;
     D_80087930 = file;
     D_800878F0 = 1;
     if (how & 0x100) {
-        func_80047760(dst);
-        func_80047844();
+        sectorBufferUse(dst);
+        sectorBufferClear();
         if (D_80087958 != 0) {
             for (i = 0; i < 4; i++) {
-                D_8006B4CC = PCopen(func_80044A88(file), 0, 0);
+                D_8006B4CC = PCopen(fileNameOnPc(file), 0, 0);
                 if (D_8006B4CC != -1) {
                     break;
                 }
-                func_800459D0(i, 0xFF, 0, 0);
+                pcErrorBar(i, 0xFF, 0, 0);
             }
             return 0;
         }
-        CdDataCallback(func_800475C8);
-        CdReadyCallback(func_80046BC4);
-        func_80044F6C(&D_80087830, 2);
-        func_80044FCC(&D_80087830, CdlSetloc, D_80087920, 0);
-        func_80044FCC(&D_80087830, CdlReadN, 0, CMD_RESTART);
-        func_800450F8(&D_80087830);
+        CdDataCallback(cdSectorArrived);
+        CdReadyCallback(cdSectorToBuffer);
+        cdListBegin(&D_80087830, 2);
+        cdListAdd(&D_80087830, CdlSetloc, D_80087920, 0);
+        cdListAdd(&D_80087830, CdlReadN, 0, CMD_RESTART);
+        cdListSend(&D_80087830);
         return 0;
     }
     if (how & 0x200) {
         D_800878E8 = (how & 0xFDFF) | 0xA0;
         D_80087924 = 0;
-        func_80047760(dst);
-        func_80047844();
+        sectorBufferUse(dst);
+        sectorBufferClear();
         if (D_80087958 != 0) {
             for (i = 0; i < 4; i++) {
-                D_8006B4CC = PCopen(func_80044A88(file), 0, 0);
+                D_8006B4CC = PCopen(fileNameOnPc(file), 0, 0);
                 if (D_8006B4CC != -1) {
                     break;
                 }
-                func_800459D0(i, 0xFF, 0, 0);
+                pcErrorBar(i, 0xFF, 0, 0);
             }
             return 0;
         }
         return 0;
     }
     if (D_80087958 != 0) {
-        func_80045ACC(file);
+        pcFileLoad(file);
         return 0;
     }
     CdDataCallback(0);
-    CdReadyCallback(func_800468AC);
-    func_80044F6C(&D_80087830, 2);
-    func_80044FCC(&D_80087830, CdlSetloc, D_80087920, 0);
-    func_80044FCC(&D_80087830, CdlReadN, 0, CMD_RESTART);
-    func_800450F8(&D_80087830);
+    CdReadyCallback(cdSectorToFile);
+    cdListBegin(&D_80087830, 2);
+    cdListAdd(&D_80087830, CdlSetloc, D_80087920, 0);
+    cdListAdd(&D_80087830, CdlReadN, 0, CMD_RESTART);
+    cdListSend(&D_80087830);
     return 0;
 }
 
 /* Sort a list by file number, so that the drive goes in one direction; returns how many there are. */
-s32 func_80046388(FileLoad *list) {
+s32 fileListSort(FileLoad *list) {
     s32 i;
     s32 j;
     s32 min;
@@ -745,17 +748,17 @@ s32 func_80046388(FileLoad *list) {
 }
 
 /* Load all files of a list. */
-s32 func_80046698(FileLoad *list, s32 how) {
+s32 fileListLoad(FileLoad *list, s32 how) {
     s32 n;
     s32 i;
     s32 pos;
-    n = func_80046388(list);
+    n = fileListSort(list);
     if (n == 0) {
         return -3;
     }
-    func_80044EE0(0);
+    filesWait(0);
     D_800878F8 = D_8008787C;
-    func_80045CCC(0, 0, 0, list);
+    fileLoadPrepare(0, 0, 0, list);
     D_800878E8 = how;
     D_800878F0 = n;
     D_8008791C = n;
@@ -763,22 +766,22 @@ s32 func_80046698(FileLoad *list, s32 how) {
         for (i = 0; i < n; i++) {
             pos = D_800878FC[i].file;
             D_8008792C = D_800878FC[i].dst;
-            D_800878F4 = func_80044924(pos);
-            func_80045ACC(pos);
+            D_800878F4 = fileSize(pos);
+            pcFileLoad(pos);
         }
         return 0;
     }
-    CdDataCallback(func_80047724);
-    CdReadyCallback(func_80046FB4);
-    func_80044F6C(&D_80087830, 2);
-    func_80044FCC(&D_80087830, CdlSetloc, D_80087920, 0);
-    func_80044FCC(&D_80087830, CdlReadN, 0, CMD_RESTART);
-    func_800450F8(&D_80087830);
+    CdDataCallback(cdListSectorArrived);
+    CdReadyCallback(cdSectorToList);
+    cdListBegin(&D_80087830, 2);
+    cdListAdd(&D_80087830, CdlSetloc, D_80087920, 0);
+    cdListAdd(&D_80087830, CdlReadN, 0, CMD_RESTART);
+    cdListSend(&D_80087830);
     return 0;
 }
 
 /* A sector has come (callback): one file. */
-void func_800468AC(u8 status, u8 *result) {
+void cdSectorToFile(u8 status, u8 *result) {
     D_8006B4C0++;
     if (status == CdlDataReady) {
         if (D_80087928 != 0) {
@@ -804,7 +807,7 @@ void func_800468AC(u8 status, u8 *result) {
         done:
             CdReadyCallback(0);
             D_800878F4 = 0;
-            func_80044CD0(0);
+            discSeekNoWait(0);
             D_800878F0 = 0;
             return;
         }
@@ -814,19 +817,19 @@ void func_800468AC(u8 status, u8 *result) {
         D_80087978->next = 1;
         CdIntToPos(D_80087904, D_80087920);
         D_80087978->cmds[0].param = *(s32 *)D_80087920;
-        CdSyncCallback(func_800455E4);
+        CdSyncCallback(cdCommandDone);
         if (D_80087944 < 4) {
-            func_800452E4(D_80087978->onError);
+            cdListRetry(D_80087978->onError);
         } else {
             D_80087948 = 0x1E;
             D_80087944 = 0;
-            func_800452E4(3);
+            cdListRetry(3);
         }
     }
 }
 
 /* ... into a SectorBuffer. If it has no free place, the drive has to read this sector again later. */
-void func_80046BC4(u8 status, u8 *result) {
+void cdSectorToBuffer(u8 status, u8 *result) {
     s32 i;
     u16 *ent;
     s32 idx;
@@ -836,7 +839,7 @@ void func_80046BC4(u8 status, u8 *result) {
             CdReadyCallback(0);
             CdDataCallback(0);
             D_800878F4 = 0;
-            func_80044CD0(0);
+            discSeekNoWait(0);
             D_800878F0 = 0;
             return;
         }
@@ -873,7 +876,7 @@ void func_80046BC4(u8 status, u8 *result) {
         if (D_800878F4 <= 0) {
             CdReadyCallback(0);
             D_800878F4 = 0;
-            func_80044CD0(0);
+            discSeekNoWait(0);
             return;
         }
     } else {
@@ -882,19 +885,19 @@ void func_80046BC4(u8 status, u8 *result) {
         D_80087978->next = 1;
         CdIntToPos(D_80087904, D_80087920);
         D_80087978->cmds[0].param = *(s32 *)D_80087920;
-        CdSyncCallback(func_800455E4);
+        CdSyncCallback(cdCommandDone);
         if (D_80087944 < 4) {
-            func_800452E4(D_80087978->onError);
+            cdListRetry(D_80087978->onError);
         } else {
             D_80087948 = 0x1E;
             D_80087944 = 0;
-            func_800452E4(3);
+            cdListRetry(3);
         }
     }
 }
 
 /* ... a list of files. If the next one is close, the sectors between are read and dropped, that is faster than a seek. */
-void func_80046FB4(u8 status, u8 *result) {
+void cdSectorToList(u8 status, u8 *result) {
     s32 pos;
     u32 start;
     D_8006B4C0++;
@@ -903,7 +906,7 @@ void func_80046FB4(u8 status, u8 *result) {
             CdReadyCallback(0);
             CdDataCallback(0);
             D_800878F4 = 0;
-            func_80044CD0(0);
+            discSeekNoWait(0);
             D_8008791C = 0;
             D_800878F0 = 0;
             return;
@@ -931,8 +934,8 @@ void func_80046FB4(u8 status, u8 *result) {
             pos = D_800878FC[D_800878EC].file;
             D_8008792C = D_800878FC[D_800878EC].dst;
             if (pos >= 0 && D_8008792C != 0) {
-                start = func_80044484(D_800878F8 + pos);
-                D_800878F4 = func_80044630(D_800878F8 + pos);
+                start = discFileSector(D_800878F8 + pos);
+                D_800878F4 = discFileSize(D_800878F8 + pos);
                 if (start > D_80087904 && D_80087904 + D_80087884 >= start) {
                     D_80087910 = 1;
                     D_800878F4 = (D_80087904 - start) * SECTOR;
@@ -945,18 +948,18 @@ void func_80046FB4(u8 status, u8 *result) {
                     D_80087904 = start;
                     CdIntToPos(D_80087904, D_80087920);
                     D_8008781C = (void *)CdReadyCallback(0);
-                    CdSyncCallback(func_800455E4);
-                    func_80044F6C(&D_80087830, 2);
-                    func_80044FCC(&D_80087830, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
-                    func_80044FCC(&D_80087830, CdlSetloc, D_80087920, 0);
-                    func_80044FCC(&D_80087830, CdlReadN, 0, CMD_RESTART);
-                    func_800450F8(&D_80087830);
+                    CdSyncCallback(cdCommandDone);
+                    cdListBegin(&D_80087830, 2);
+                    cdListAdd(&D_80087830, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
+                    cdListAdd(&D_80087830, CdlSetloc, D_80087920, 0);
+                    cdListAdd(&D_80087830, CdlReadN, 0, CMD_RESTART);
+                    cdListSend(&D_80087830);
                     D_8008791C--;
                 }
             } else {
                 D_800878F4 = 0;
                 CdReadyCallback(0);
-                func_80044CD0(0);
+                discSeekNoWait(0);
                 D_8008791C = 0;
                 D_800878F0 = 0;
             }
@@ -967,19 +970,19 @@ void func_80046FB4(u8 status, u8 *result) {
         D_80087978->next = 1;
         CdIntToPos(D_80087904, D_80087920);
         D_80087978->cmds[0].param = *(s32 *)D_80087920;
-        CdSyncCallback(func_800455E4);
+        CdSyncCallback(cdCommandDone);
         if (D_80087944 < 4) {
-            func_800452E4(D_80087978->onError);
+            cdListRetry(D_80087978->onError);
         } else {
             D_80087948 = 0x1E;
             D_80087944 = 0;
-            func_800452E4(3);
+            cdListRetry(3);
         }
     }
 }
 
 /* The data of a sector is in its SectorBuffer (callback of the DMA). */
-void func_800475C8(u8 status, s32 result) {
+void cdSectorArrived(u8 status, s32 result) {
     s16 i;
     u16 *p;
     s32 unused;
@@ -1001,12 +1004,13 @@ void func_800475C8(u8 status, s32 result) {
     }
 }
 
-void func_80047724(u8 status, s32 result) {
+/* The same for a list of files. */
+void cdListSectorArrived(u8 status, s32 result) {
     D_800878F0 = D_8008791C;
 }
 
 /* Use this SectorBuffer, ... */
-SectorBuffer *func_80047760(SectorBuffer *buffer) {
+SectorBuffer *sectorBufferUse(SectorBuffer *buffer) {
     s32 n;
     SectorBuffer *p;
     D_80087828 = buffer;
@@ -1025,7 +1029,7 @@ SectorBuffer *func_80047760(SectorBuffer *buffer) {
 }
 
 /* ... all of it is free. */
-s32 func_80047844(void) {
+s32 sectorBufferClear(void) {
     s32 i;
     s32 n;
     SectorBuffer *p;
@@ -1047,7 +1051,7 @@ s32 func_80047844(void) {
 }
 
 /* The next sector, 0: it is not there yet. From the PC it is read here. */
-u8 *func_800479AC(void) {
+u8 *sectorNext(void) {
     s32 i;
     s32 ret;
     s32 n;
@@ -1085,7 +1089,7 @@ u8 *func_800479AC(void) {
                 if (ret != 0) {
                     break;
                 }
-                func_800459D0(i, 0, 0xFF, 0);
+                pcErrorBar(i, 0, 0xFF, 0);
             }
             D_800878F4 -= SECTOR;
             if (D_800878F4 <= 0) {
@@ -1095,7 +1099,7 @@ u8 *func_800479AC(void) {
                     if (ret == 0) {
                         break;
                     }
-                    func_800459D0(i, 0, 0, 0xFF);
+                    pcErrorBar(i, 0, 0, 0xFF);
                 }
                 D_8006B4CC = -1;
                 D_800878F0 = 0;
@@ -1120,7 +1124,7 @@ u8 *func_800479AC(void) {
 }
 
 /* Done with it. */
-u16 func_80047E18(u8 *piece) {
+u16 sectorFree(u8 *piece) {
     u32 idx;
     s32 n;
     SectorBuffer *p;
@@ -1144,7 +1148,7 @@ u16 func_80047E18(u8 *piece) {
 }
 
 /* 1: not all of these n sectors have this state. */
-s32 func_80047F44(s32 first, s32 n, s32 state) {
+s32 sectorsDiffer(s32 first, s32 n, s32 state) {
     s32 i;
     u16 *ent;
     for (i = 0; i < n; i++) {
@@ -1161,7 +1165,7 @@ s32 func_80047F44(s32 first, s32 n, s32 state) {
 }
 
 /* Join free sectors with the free ones after them. */
-void func_8004803C(s32 i) {
+void sectorsJoinFree(s32 i) {
     u16 *ent;
     u16 *ent2;
     s16 n;
@@ -1188,7 +1192,7 @@ extern s16 D_80087936, D_80087934;    /* how many it has, its number */
 
 /* The next picture of a movie; 1: it is not there yet. The headers of its sectors come first, then the data without
  * gaps. From the disc: another part of the program fills the buffer. */
-s32 func_80048140(u8 **dataOut, SectorHeader **headerOut) {
+s32 movieNextPicture(u8 **dataOut, SectorHeader **headerOut) {
     s32 i;
     s32 n;
     SectorBuffer *p;
@@ -1242,7 +1246,7 @@ s32 func_80048140(u8 **dataOut, SectorHeader **headerOut) {
                     e[SECTOR_LENGTH] = D_80087936 + 1;
                     e[(D_80087936 + 1) * 4 + SECTOR_LENGTH] = rem - 1;
                     e[(D_80087936 + 1) * 4 + SECTOR_STATE] = 0;
-                    func_8004803C(D_80087936 + 1);
+                    sectorsJoinFree(D_80087936 + 1);
                 }
                 D_80087938++;
                 D_80087820 = data + i * SECTOR + D_80087936 * 32;
@@ -1294,7 +1298,7 @@ end:
     hdr = (SectorHeader *)&data[i * SECTOR];
     *headerOut = hdr;
     *dataOut = data + i * SECTOR + hdr->nsectors * 32;
-    if (func_80047F44(i, hdr->nsectors, 3) != 0) {
+    if (sectorsDiffer(i, hdr->nsectors, 3) != 0) {
         return 1;
     }
     D_8008789C += hdr->nsectors;
@@ -1302,7 +1306,7 @@ end:
 }
 
 /* Done with it. */
-u16 func_800489A8(u8 *picture) {
+u16 moviePictureFree(u8 *picture) {
     s32 k;
     u32 idx;
     s32 n;
@@ -1327,18 +1331,18 @@ u16 func_800489A8(u8 *picture) {
     for (k = hdr->nsectors; k > 0; k--) {
         ent[(idx + k - 1) * 4] = 0;
     }
-    func_8004803C(idx);
+    sectorsJoinFree(idx);
     return ret;
 }
 
 /* Memory for a SectorBuffer.
- * bug: func_8003D8B4 has a third parameter, whose memory it is; it gets what is left in $a2. */
-SectorBuffer *func_80048B44(s32 sectors, s32 unused) {
+ * bug: memAllocTop has a third parameter, whose memory it is; it gets what is left in $a2. */
+SectorBuffer *sectorBufferAlloc(s32 sectors, s32 unused) {
     SectorBuffer *buffer;
     if (sectors <= 0) {
         return 0;
     }
-    buffer = func_8003D8B4(sectors * 0x808 + DATA_OFFSET, unused);
+    buffer = memAllocTop(sectors * 0x808 + DATA_OFFSET, unused);
     if (buffer == 0) {
         return 0;
     }
@@ -1347,7 +1351,7 @@ SectorBuffer *func_80048B44(s32 sectors, s32 unused) {
 }
 
 /* Read a whole file from the PC; 0: it did not work. */
-void *func_80048C00(char *name, s32 *sizeOut) {
+void *pcFileRead(char *name, s32 *sizeOut) {
     void *buf;
     s32 fd;
     s32 size;
@@ -1367,7 +1371,7 @@ void *func_80048C00(char *name, s32 *sizeOut) {
             *sizeOut = size;
         }
         PClseek(fd, 0, 0);
-        buf = func_8003D8B4(size, 0);
+        buf = memAllocTop(size, 0);
         ret = 0;
         if (buf != 0) {
             for (i = 0; i < 4; i++) {
@@ -1379,7 +1383,7 @@ void *func_80048C00(char *name, s32 *sizeOut) {
         }
         if (ret == 0) {
             if (buf != 0) {
-                func_8003DD14(buf);
+                memFree2(buf);
             }
             buf = 0;
         }
@@ -1392,7 +1396,7 @@ void *func_80048C00(char *name, s32 *sizeOut) {
         }
         if (ret != 0) {
             if (buf != 0) {
-                func_8003DD14(buf);
+                memFree2(buf);
             }
             buf = 0;
         }
@@ -1410,21 +1414,21 @@ extern s32 D_80087914;                /* pieces that are left, 0: the next pictu
 
 /* Load a file with pictures; each sector goes to the VRAM when it comes. picHow and clutHow: see imagesLoad.
  * -3: nothing to do, -6: the file on the PC cannot be closed (bug: this never comes, see below). */
-s32 func_80048E6C(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s16 y, s16 clutHow, s16 clutX,
+s32 imagesLoadFile(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s16 y, s16 clutHow, s16 clutX,
                   s16 clutY) {
     s16 i;
     char *name;
-    if (file < 0 || func_80044924(file) <= 0 || buffer == 0 || (u32)buffer->count < 2) {
+    if (file < 0 || fileSize(file) <= 0 || buffer == 0 || (u32)buffer->count < 2) {
         return -3;
     }
-    func_80044EE0(0);
+    filesWait(0);
     D_800878F8 = D_8008787C;
-    func_80045CCC(func_800448C8(file), func_80044924(file), buffer, 0);
+    fileLoadPrepare(fileSector(file), fileSize(file), buffer, 0);
     D_800878E8 = how;
     D_80087930 = file;
     D_800878F0 = 1;
-    func_80047760(buffer);
-    func_80047844();
+    sectorBufferUse(buffer);
+    sectorBufferClear();
     D_80087826 = picHow;
     D_8008788C = x;
     D_8008788E = y;
@@ -1438,18 +1442,18 @@ s32 func_80048E6C(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s1
     D_80087918 = 0;
     D_80087914 = 0;
     if (D_80087958 != 0) {
-        name = func_80044A88(file);
+        name = fileNameOnPc(file);
         for (i = 0; i < 4; i++) {
             D_8006B4CC = PCopen(name, 0, 0);
             if (D_8006B4CC != -1) {
                 break;
             }
-            func_800459D0(i, 0xFF, 0, 0);
+            pcErrorBar(i, 0xFF, 0, 0);
         }
         {
             while (1) {
-                func_80049960(0, 0);
-                func_8004928C(0, 0);
+                imagesSectorFromPc(0, 0);
+                imagesSectorArrived(0, 0);
                 if (D_800878F0 <= 0) {
                     break;
                 }
@@ -1461,7 +1465,7 @@ s32 func_80048E6C(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s1
                 if (i == 0) {
                     break;
                 }
-                func_800459D0(i, 0, 0, 0xFF);
+                pcErrorBar(i, 0, 0, 0xFF);
             }
         }
         if (i != 0) {
@@ -1471,17 +1475,17 @@ s32 func_80048E6C(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s1
         D_800878F4 = 0;
         return 0;
     }
-    CdDataCallback(func_8004928C);
-    CdReadyCallback(func_80046BC4);
-    func_80044F6C(&D_80087830, 2);
-    func_80044FCC(&D_80087830, CdlSetloc, D_80087920, 0);
-    func_80044FCC(&D_80087830, CdlReadN, 0, CMD_RESTART);
-    func_800450F8(&D_80087830);
+    CdDataCallback(imagesSectorArrived);
+    CdReadyCallback(cdSectorToBuffer);
+    cdListBegin(&D_80087830, 2);
+    cdListAdd(&D_80087830, CdlSetloc, D_80087920, 0);
+    cdListAdd(&D_80087830, CdlReadN, 0, CMD_RESTART);
+    cdListSend(&D_80087830);
     return 0;
 }
 
 /* A sector has arrived (callback): 0x1200: start of a picture, 0x1201: of colors; the ones after it are its pieces. */
-void func_8004928C(u8 status, u8 *result) {
+void imagesSectorArrived(u8 status, u8 *result) {
     s32 i;
     u16 *e;
     s32 tag;
@@ -1576,7 +1580,7 @@ void func_8004928C(u8 status, u8 *result) {
 }
 
 /* The next sector, from the PC. */
-void func_80049960(u8 status, u8 *result) {
+void imagesSectorFromPc(u8 status, u8 *result) {
     s16 i;
     u16 *ent;
     s32 idx;
@@ -1603,7 +1607,7 @@ void func_80049960(u8 status, u8 *result) {
                 if (ret != 0) {
                     break;
                 }
-                func_800459D0(i, 0, 0xFF, 0);
+                pcErrorBar(i, 0, 0xFF, 0);
             }
             D_8006B4C4++;
             D_80087904++;

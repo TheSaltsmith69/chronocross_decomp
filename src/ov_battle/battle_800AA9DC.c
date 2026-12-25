@@ -2276,7 +2276,7 @@ s32 scriptCamera(Actor *a) {
         Resource *own = a->model->file;
 
         if (own) {
-            r = func_8004227C(0xC, name, own->flags & 0x3F);
+            r = fileFindResource(0xC, name, own->flags & 0x3F);
         }
         if (r) {
             cameraScriptStartRes(r);
@@ -2304,10 +2304,10 @@ s32 scriptGenerator(Actor *a) {
         Resource *own = D_800A32D4;
 
         if (own || (own = D_8006AF4C)) {
-            r = func_8004227C(0x10, name, own->flags & 0x3F);
+            r = fileFindResource(0x10, name, own->flags & 0x3F);
         }
         if (r) {
-            func_8002A200(func_80041F6C(r), r->name);
+            func_8002A200(resourceData(r), r->name);
         } else {
             func_8002A228(name);
         }
@@ -2324,10 +2324,10 @@ s32 scriptGeneratorAlways(Actor *a) {
     Resource *own = D_800A32D4;
 
     if (own || (own = D_8006AF4C)) {
-        r = func_8004227C(0x10, name, own->flags & 0x3F);
+        r = fileFindResource(0x10, name, own->flags & 0x3F);
     }
     if (r) {
-        func_8002A200(func_80041F6C(r), r->name);
+        func_8002A200(resourceData(r), r->name);
     } else {
         func_8002A228(name);
     }
@@ -3065,9 +3065,9 @@ s32 scriptSoundAt(Actor *a) {
     z = 0x1FFF - z;
     y = (z * 96 >> 13) + 0x20;
     r = 0;
-    while ((r = func_8004208C(r, 0x16, 0)) != 0) {
+    while ((r = resourceFindNext(r, 0x16, 0)) != 0) {
         if (r->name == name) {
-            soundPlayData(func_80041F6C(r), 0, x, y);
+            soundPlayData(resourceData(r), 0, x, y);
         }
     }
     return 4;
@@ -3084,9 +3084,9 @@ s32 scriptSound(Actor *a) {
     Resource *r = 0;
     s32 name = arg[1] | (arg[2] << 16);
 
-    while ((r = func_8004208C(r, 0x16, 0)) != 0) {
+    while ((r = resourceFindNext(r, 0x16, 0)) != 0) {
         if (r->name == name) {
-            soundPlayData(func_80041F6C(r), 0, 0x80, (u16)arg[3] & 0x7F);
+            soundPlayData(resourceData(r), 0, 0x80, (u16)arg[3] & 0x7F);
         }
     }
     return 4;

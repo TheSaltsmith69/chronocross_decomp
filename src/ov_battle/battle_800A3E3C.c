@@ -1083,31 +1083,31 @@ void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
 
 /* Free a ground. */
 void groundFree(Ground *g) {
-    func_8003D504(g->verts);
+    memFree(g->verts);
     if (g->prims4) {
-        func_8003D504(g->prims4);
+        memFree(g->prims4);
     }
     if (g->prims20) {
-        func_8003D504(g->prims20);
+        memFree(g->prims20);
     }
-    func_8003D504(g->cells);
-    func_8003D504(g);
+    memFree(g->cells);
+    memFree(g);
 }
 
 /* Make a ground out of a model: quads go into the grid, triangles stay as they are. */
 Ground *groundMake(Model *s, s32 h) {
     s32 *l = s->prims;
     SVECTOR *v = s->verts;
-    Ground *o = func_8003D8F4(sizeof(Ground), h, 6);
+    Ground *o = memAlloc(sizeof(Ground), h, 6);
     s32 n;
 
-    o->verts = func_8003D8F4(s->nverts * sizeof(SVECTOR), h, 6);
+    o->verts = memAlloc(s->nverts * sizeof(SVECTOR), h, 6);
     memcpy(o->verts, v, s->nverts * sizeof(SVECTOR));
     o->nverts = s->nverts;
     o->hE = s->nfaces;
     o->flags = s->flags;
     o->color = s->color;
-    o->cells = func_8003D8F4(100 * sizeof(GroundCell), h, 6);
+    o->cells = memAlloc(100 * sizeof(GroundCell), h, 6);
     o->nprims20 = 0;
     o->prims20 = 0;
     o->nprims4 = 0;
@@ -1117,7 +1117,7 @@ Ground *groundMake(Model *s, s32 h) {
         switch (((PrimList *)l)->type) {
         case 0x24:
             o->nprims4 = ((PrimList *)l)->count;
-            o->prims4 = func_8003D8F4(((PrimList *)l)->count * sizeof(ModelFT3), h, 6);
+            o->prims4 = memAlloc(((PrimList *)l)->count * sizeof(ModelFT3), h, 6);
             memcpy(o->prims4, ((PrimList *)l)->data, ((PrimList *)l)->count * sizeof(ModelFT3));
             break;
         case 0x2C:
@@ -1125,7 +1125,7 @@ Ground *groundMake(Model *s, s32 h) {
             break;
         case 0x34:
             o->nprims20 = ((PrimList *)l)->count;
-            o->prims20 = func_8003D8F4(((PrimList *)l)->count * sizeof(ModelGT3), h, 6);
+            o->prims20 = memAlloc(((PrimList *)l)->count * sizeof(ModelGT3), h, 6);
             memcpy(o->prims20, ((PrimList *)l)->data, ((PrimList *)l)->count * sizeof(ModelGT3));
             break;
         case 0x3C:
@@ -1302,16 +1302,16 @@ void numberShow(BattleChar *c) {
 
     switch (c->h10) {
     case 3:
-        res = func_8004227C(10, 0x76696167, D_800DDF38->flags & 0x3F); /* "gaiv" */
+        res = fileFindResource(10, 0x76696167, D_800DDF38->flags & 0x3F); /* "gaiv" */
         break;
     case 1:
-        res = func_8004227C(10, 0x76727567, D_800DDF38->flags & 0x3F); /* "gurv" */
+        res = fileFindResource(10, 0x76727567, D_800DDF38->flags & 0x3F); /* "gurv" */
         break;
     default:
-        res = func_8004227C(10, 0x766D6164, D_800DDF38->flags & 0x3F); /* "damv" */
+        res = fileFindResource(10, 0x766D6164, D_800DDF38->flags & 0x3F); /* "damv" */
         break;
     }
-    gen = func_80041F6C(res);
+    gen = resourceData(res);
     code = particleFindCommand(gen->script, PTC_LIFE);
     n = (u16)c->h2A;
     life = code[1];
@@ -1373,7 +1373,7 @@ void numberShowCaster(BattleChar *c) {
 /* Particle: the second part of a digit; at its end the third one ("dam2") takes over. */
 void digitSecondPart(Particle *a) {
     if ((u8)particleIsLastFrame(a)) {
-        Particle *p = particleMakeAll(func_80041F6C(func_8004227C(10, 0x326D6164, D_800DDF38->flags & 0x3F)));
+        Particle *p = particleMakeAll(resourceData(fileFindResource(10, 0x326D6164, D_800DDF38->flags & 0x3F)));
 
         if (p) {
             p->x = 0;
@@ -1407,7 +1407,7 @@ void digitFirstPart(Particle *a) {
         return;
     }
     if ((u8)particleIsLastFrame(a)) {
-        Particle *p = particleMakeAll(func_80041F6C(func_8004227C(10, 0x316D6164, D_800DDF38->flags & 0x3F)));
+        Particle *p = particleMakeAll(resourceData(fileFindResource(10, 0x316D6164, D_800DDF38->flags & 0x3F)));
 
         if (p) {
             p->x = a->x;
@@ -1432,8 +1432,8 @@ void bgDecoreOff(void) {
 
     genOffByName(0x30697462);
     r = 0;
-    while ((r = func_8004208C(r, 10, 0x30697462)) != 0) {
-        ParticleGen *g = func_80041F6C(r);
+    while ((r = resourceFindNext(r, 10, 0x30697462)) != 0) {
+        ParticleGen *g = resourceData(r);
 
         if (!(g->flags & 1)) {
             genSetOff(g, 1);
@@ -1449,8 +1449,8 @@ void bgDecoreOn(void) {
 
     genOnByName(0x30697462);
     r = 0;
-    while ((r = func_8004208C(r, 10, 0x30697462)) != 0) {
-        ParticleGen *g = func_80041F6C(r);
+    while ((r = resourceFindNext(r, 10, 0x30697462)) != 0) {
+        ParticleGen *g = resourceData(r);
 
         if (g->flags & 1) {
             genSetOff(g, 0);
@@ -1484,7 +1484,7 @@ BattleChar *otherCaster(void) {
 void otherTargetSet(Actor *a, s32 enemy) {
     BattleChar *c = &D_800D9AE8;
 
-    func_8003F884(c, sizeof(BattleChar));
+    memClear(c, sizeof(BattleChar));
     D_800D9AE8.actor = a;
     if (enemy) {
         c->w14 |= 0x80;
@@ -1497,7 +1497,7 @@ void otherTargetSet(Actor *a, s32 enemy) {
 void otherCasterSet(Actor *a, s32 enemy) {
     BattleChar *c = &D_800D9AB8;
 
-    func_8003F884(c, sizeof(BattleChar));
+    memClear(c, sizeof(BattleChar));
     D_800D9AB8.actor = a;
     if (enemy) {
         c->w14 |= 0x80;
@@ -1563,7 +1563,7 @@ void battleVSync(void) {
 /* Free the effect with which the battle starts. */
 void battleOpeningFree(void) {
     if (D_800D8694) {
-        func_80041C0C(D_800D8694);
+        fileClose(D_800D8694);
         D_800D8694 = 0;
     }
 }
@@ -1638,13 +1638,13 @@ void actionPrepare(void) {
             songFade(0, 0x6D, 0xE6);
         }
         if (p->b2F != 0x3F && p->b2F != 0) {
-            t = func_80041F0C(0x25, (D_800D9B18 << 24) + 0x30306863); /* "ch00", "ch01" ... */
+            t = resourceFind(0x25, (D_800D9B18 << 24) + 0x30306863); /* "ch00", "ch01" ... */
             if (t != 0) {
-                D_8006AF54 = unpackNew(func_80041F6C(t), 1);
+                D_8006AF54 = unpackNew(resourceData(t), 1);
                 if (p->h18 > 0x40) {
-                    func_8003F940(0x6E69736D, 0x100, 0x80, 0x7F); /* "msin" */
+                    soundPlayByName(0x6E69736D, 0x100, 0x80, 0x7F); /* "msin" */
                 } else {
-                    func_8003F940(0x676E6973, 0x100, 0x80, 0x7F); /* "sing" */
+                    soundPlayByName(0x676E6973, 0x100, 0x80, 0x7F); /* "sing" */
                 }
             }
         }
@@ -1664,16 +1664,16 @@ void actionLoadEffect(void) {
     if (D_8006AF54 != 0) {
         name = 0x30306863;
         name += D_800D9B18 << 24;
-        func_80041AEC(D_8006AF54);
+        fileOpen(D_8006AF54);
         i = 1;
-        func_80042004(D_8006AF54);
+        fileUseAll(D_8006AF54);
         func_8002A228(name);
         fightersFaceEachOther();
-        h = func_80041F0C(0x10, name);
+        h = resourceFind(0x10, name);
         while (lookupCaster(i) != 0) {
             e = func_8002AAAC(h, 1);
-            func_8002AD1C(func_80041F6C(e), i, 0);
-            func_8002A1DC(func_80041F6C(e), e->name);
+            func_8002AD1C(resourceData(e), i, 0);
+            func_8002A1DC(resourceData(e), e->name);
             i++;
         }
         c = lookupCaster(0)->b2F;

@@ -16,9 +16,9 @@ void L8003F63C(void) asm(".L8003F63C");   /* its label: it looks like a part of 
 
 void cameraMoveStep(void);            /* start with the text of this frame */
 void updateParticles(void);           /* particles and tasks */
-void func_8003EC44(void);
-void func_8003EE10(void);
-void func_8003FD00(void);             /* pause */
+void fightersMove(void);
+void fightersDraw(void);
+void pauseRun(void);                  /* pause */
 
 /* Developers' tools, not on the disc. */
 void func_803356C8(void);
@@ -37,7 +37,7 @@ extern u8 D_80350714;                 /* ... if this is on */
 
 /* Blur, first part: draw the last picture on itself, which sets the mask bit of every pixel. As a texture it
  * can be blended then. */
-void func_8003DD74(void) {
+void blurMaskPicture(void) {
     DRAWENV env;
     RECT r;
     s32 tileW = 0x40;
@@ -96,7 +96,7 @@ void func_8003DD74(void) {
 }
 
 /* Second part: draw the last picture over the new one, moved and turned a little. */
-void func_8003E074(void) {
+void blurDraw(void) {
     DRAWENV env;
     RECT r;
     MATRIX m;
@@ -194,7 +194,7 @@ static inline void slowGame(s32 n) {
 #undef MUSIC
 }
 
-/* A piece of the memory that func_8003D8F4 gives out, see unk_8003CB78.c. */
+/* A piece of the memory that memAlloc gives out, see unk_8003CB78.c. */
 typedef struct MemBlock {
     struct MemBlock *next;
     u32 prev : 21, kind : 3, rest : 8;
@@ -202,7 +202,7 @@ typedef struct MemBlock {
 extern MemBlock *D_8007EE54;
 
 /* Everything that the field, battles and menus have in common, once per frame. */
-void func_8003E444(void) {
+void frameUpdate(void) {
     s16 count[8];
     s32 i, d, total, largest, size;
     MemBlock *b;
@@ -215,12 +215,12 @@ void func_8003E444(void) {
         L8003F63C();
     }
     if (D_8006B43E != 0 && D_8006B3F4 == 0 && (D_8007E9E8[0].pressed & PAD_START)) {
-        func_8003FD00();
+        pauseRun();
     }
     if (D_8006B474 != 0) {
         effectLoadStep();
     }
-    if (D_8006AF50 != 0 && D_8006B474 == 0 && func_80044DD4() == 0) {
+    if (D_8006AF50 != 0 && D_8006B474 == 0 && filesLoading() == 0) {
         effectStart();
         semaphoreDown();
         D_8006AF50 = 0;
@@ -269,7 +269,7 @@ void func_8003E444(void) {
     D_8007EE10 = VSync(-1);
     cameraMoveStep();
     dbgTextReset();
-    if (D_8006B456 != 0 && func_80044DD4() != 0) {
+    if (D_8006B456 != 0 && filesLoading() != 0) {
         dbgPrintf("cd read");
     }
     if (D_8006B3F4 != 0) {
@@ -296,15 +296,15 @@ void func_8003E444(void) {
         }
         pushStack(FAST_STACK);
         allocVertexBuffer(D_800A125C + 0x14, 1);
-        func_8003EC44();
+        fightersMove();
         effectFrame();
         updateParticles();
         ReadGeomOffset(&D_8007EE60, &D_8007EE64);
-        func_8003EE10();
+        fightersDraw();
         freeVertexBuffer();
         if (D_8006B454 != 0) {
-            func_8003DD74();
-            func_8003E074();
+            blurMaskPicture();
+            blurDraw();
         }
         popStack();
     }
@@ -361,7 +361,7 @@ void func_8003E444(void) {
 void updateActors(void);
 
 /* Move the characters. */
-void func_8003EC44(void) {
+void fightersMove(void) {
     s32 i;
     BattleChar *c;
     Actor *a;
@@ -411,7 +411,7 @@ void func_8003EC44(void) {
 extern MATRIX D_8006B3C0;             /* no rotation */
 
 /* Draw the characters that can be seen: twelve points of the box around each are tried. */
-void func_8003EE10(void) {
+void fightersDraw(void) {
     Actor *list[16];
     MATRIX m;
     s32 unused[4];
@@ -499,7 +499,8 @@ extern DVECTOR D_80086FAC;            /* ... this much */
 extern DVECTOR D_80086FB8;            /* change per frame */
 extern DVECTOR D_80086FBC;            /* now */
 
-void func_8003F2A8(void) {
+/* At every vertical blank: shake the picture. */
+void shakeStep(void) {
     DISPENV env;
     s32 t;
 
@@ -543,12 +544,12 @@ extern u8 D_8006B458;                 /* collect the buttons, too */
 extern u16 D_8007EE08;                /* ... here */
 
 /* At every vertical blank. */
-void func_8003F414(void) {
+void vblankCallback(void) {
     VBlankCall *t;
 
     if (D_8006B394 == 0) {
         D_8006B488++;
-        func_8003F2A8();
+        shakeStep();
         for (t = D_8006B48C; t != 0; t = t->next) {
             t->func(t);
         }
@@ -581,7 +582,7 @@ void func_8003F414(void) {
     }
 
 /* Something is wrong: a red screen until start is pressed. */
-void func_8003F528(void) {
+void redScreenShow(void) {
     RECT r;
 
     if (D_8006B476 == 0) {
@@ -607,12 +608,12 @@ void controllerClear(Controller *c);  /* stop its motors */
 void func_80022964(void);             /* EnterCriticalSection */
 void func_80022974(void);             /* ExitCriticalSection */
 void soundExit(void);
-void func_800458F4(void);
-void func_80044304(void);
+void filesCancel(void);
+void discStopSlow(void);
 void func_8003FC70(void);
-void func_8003F934(void);
+void vblankCallsClear(void);
 void particlesClear(void);
-void func_80042364(void);
+void resourcesInit(void);
 void cameraScriptEndAll(void);
 void func_80029F04(void);
 void clearFinders(void);
@@ -627,9 +628,9 @@ static inline void setUp(void) {
     D_8006B47B = 0;
     D_8006B47C = 0;
     D_8006B476 = 0;
-    func_8003F934();
+    vblankCallsClear();
     particlesClear();
-    func_80042364();
+    resourcesInit();
     if (D_8006B3F4 != 0) {
         func_80336CD8();
         func_803356C8();
@@ -649,9 +650,9 @@ void L8003F63C(void) {
     func_80022974();
     soundStop(0, 0xFFFFFF);
     soundExit();
-    func_800458F4();
-    func_80044EE0(0);
-    func_80044304();
+    filesCancel();
+    filesWait(0);
+    discStopSlow();
     PadStopCom();
     DrawSync(0);
     VSync(0);
@@ -662,7 +663,7 @@ void L8003F63C(void) {
     SetDispMask(0);
     ResetGraph(0);
     VSync(4);
-    func_8003FA64();
+    instructionCacheClear();
     if (D_8006B3F8 == 0) {
         setUp();
         initActors();
@@ -673,12 +674,13 @@ void L8003F63C(void) {
     }
 }
 
-void func_8003F7D4(void) {
+/* Set everything up again, before each program. */
+void gameSetUp(void) {
     setUp();
 }
 
 /* Fill with 0. */
-void func_8003F884(void *dst, u32 size) {
+void memClear(void *dst, u32 size) {
     while (size > 4) {
         *(s32 *)dst = 0;
         size -= 4;
@@ -692,7 +694,7 @@ void func_8003F884(void *dst, u32 size) {
 }
 
 /* Remove a call from the list. */
-void func_8003F8C4(s32 *call) {
+void vblankCallRemove(s32 *call) {
     VBlankCall *prev = 0;
     VBlankCall *t;
 
@@ -709,26 +711,27 @@ void func_8003F8C4(s32 *call) {
 }
 
 /* Add one. */
-void func_8003F920(s32 *call) {
+void vblankCallAdd(s32 *call) {
     ((VBlankCall *)call)->next = D_8006B48C;
     D_8006B48C = (VBlankCall *)call;
 }
 
-void func_8003F934(void) {
+/* No calls. */
+void vblankCallsClear(void) {
     D_8006B48C = 0;
 }
 
 /* Play the sound with this name. */
-void func_8003F940(s32 name, s32 voices, s32 pan, s32 volume) {
-    Resource *r = func_80041F0C(0x16, name);
+void soundPlayByName(s32 name, s32 voices, s32 pan, s32 volume) {
+    Resource *r = resourceFind(0x16, name);
 
     if (r != 0) {
-        soundPlayData(func_80041F6C(r), voices, pan, volume);
+        soundPlayData(resourceData(r), voices, pan, volume);
     }
 }
 
 /* Do not shake any more. */
-void func_8003F9AC(void) {
+void shakeStop(void) {
     D_80086FBC.vy = 0;
     D_80086FBC.vx = 0;
     D_80086FB8.vy = 0;
@@ -737,7 +740,7 @@ void func_8003F9AC(void) {
 }
 
 /* Shake it: x, y in pixels, reached after so many frames. */
-void func_8003F9D8(s32 x, s32 y, s32 frames) {
+void shakeStart(s32 x, s32 y, s32 frames) {
     if (frames != 0) {
         s32 speedY, speedX;
 
@@ -757,24 +760,24 @@ void func_8003F9D8(s32 x, s32 y, s32 frames) {
     }
 }
 
-void func_80042B20(void);             /* 1,024 times nop, then the return */
+void instructionCacheFill(void);      /* 1,024 times nop, then the return */
 
 /* Empty the instruction cache: run a function that is as large as it and does nothing. The unpacker uses its
  * place as a window, so it is written again first. */
-void func_8003FA64(void) {
-    s32 *p = (s32 *)func_80042B20;
+void instructionCacheClear(void) {
+    s32 *p = (s32 *)instructionCacheFill;
     s32 i;
 
     func_80022964();
     for (i = 0; i != 0x400; i++) {
         *p++ = 0;
     }
-    func_80042B20();
+    instructionCacheFill();
     func_80022974();
 }
 
-/* As func_8003F528, on the same stack. Nobody calls it. */
-void func_8003FAB4(void) {
+/* As redScreenShow, on the same stack. Nobody calls it. */
+void redScreenShow2(void) {
     RECT r;
 
     SetDispMask(1);
@@ -801,7 +804,7 @@ void func_80095A08(Actor *, s16 *size);
 
 /* How large effects are on a character: half as different from normal as its height, and as its width.
  * bug: 0x8000 and more is below 0 in the s16. */
-void func_8003FB60(Actor *a) {
+void actorSetEffectSize(Actor *a) {
     s16 size[12];
     s32 t;
 

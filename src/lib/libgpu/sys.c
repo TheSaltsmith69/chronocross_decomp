@@ -4,7 +4,7 @@ typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); u8 e[
 typedef struct { s32 (*f[16])(); } Fn_hraph;
 extern char D_800565B8_hraph[] asm("D_800565B8");
 extern char D_800565D8_hraph[] asm("D_800565D8");
-extern s32 func_80043B28_hraph() asm("func_80043B28");
+extern s32 func_80043B28_hraph() asm("printfStub");
 extern void func_80014B3C_hraph(void *, s32, s32) asm("func_80014B3C");
 extern s32 ResetCallback_hraph() asm("ResetCallback");
 extern s32 func_800228F4_hraph(u32) asm("func_800228F4");
@@ -900,7 +900,7 @@ extern s32 func_80014518_h4258() asm("func_80014518");
 extern s32 D_8006CEB8_h4258[] asm("D_8006CEB8");
 extern s32 D_8006CFC0_h4258[] asm("D_8006CFC0");
 extern char D_80056760_h4258[] asm("D_80056760");
-extern s32 func_80043B28_h4258() asm("func_80043B28");
+extern s32 printfStub_h4258() asm("printfStub");
 s32 func_80014258(s32 mode) {
     D_80063F18_h4258 = SetIntrMask_h4258(0);
     D_80063F08_h4258 = D_80063F0C_h4258 = 0;
@@ -947,7 +947,7 @@ extern s32 func_80014518_h43A8() asm("func_80014518");
 extern s32 D_8006CEB8_h43A8[] asm("D_8006CEB8");
 extern s32 D_8006CFC0_h43A8[] asm("D_8006CFC0");
 extern char D_80056760_h43A8[] asm("D_80056760");
-extern s32 func_80043B28_h43A8() asm("func_80043B28");
+extern s32 printfStub_h43A8() asm("printfStub");
 s32 func_800143A8(s32 mode) {
     s32 n;
     if (mode == 0) {
@@ -1002,11 +1002,11 @@ extern s32 func_80014518_h4518() asm("func_80014518");
 extern s32 D_8006CEB8_h4518[] asm("D_8006CEB8");
 extern s32 D_8006CFC0_h4518[] asm("D_8006CFC0");
 extern char D_80056760_h4518[] asm("D_80056760");
-extern s32 func_80043B28_h4518() asm("func_80043B28");
+extern s32 printfStub_h4518() asm("printfStub");
 s32 func_80014518(void) {
     if (VSync_h4518(-1) > D_80063F1C_h4518 || D_80063F20_h4518++ > 0xF0000) {
         *D_80063EE8_h4518;
-        func_80043B28_h4518(D_80056760_h4518, (D_80063F08_h4518 - D_80063F0C_h4518) & 0x3F, *D_80063EE8_h4518, *D_80063EF4_h4518, *D_80063EEC_h4518);
+        printfStub_h4518(D_80056760_h4518, (D_80063F08_h4518 - D_80063F0C_h4518) & 0x3F, *D_80063EE8_h4518, *D_80063EF4_h4518, *D_80063EEC_h4518);
         D_80063F18_h4518 = SetIntrMask_h4518(0);
         D_80063F08_h4518 = D_80063F0C_h4518 = 0;
         *D_80063EF4_h4518 = 0x401;

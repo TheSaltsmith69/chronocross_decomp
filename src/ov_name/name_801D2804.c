@@ -115,20 +115,20 @@ void nameEntry(s32 a) {
     q->draw.r0 = 0x48;
     q->draw.g0 = 0x40;
     q->draw.b0 = 0x38;
-    func_8003CB78(0xBB80, 0);
+    packetBuffersMake(0xBB80, 0);
     nameLoadPortrait(a);
     p = 0;
-    while ((p = func_8004208C(p, 0xE, 0x6F636564 /* deco */)) != 0) {
-        D_801D6410 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 0xE, 0x6F636564 /* deco */)) != 0) {
+        D_801D6410 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 0xE, 0x69726168 /* hari */)) != 0) {
-        D_801D6414 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 0xE, 0x69726168 /* hari */)) != 0) {
+        D_801D6414 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6E69616D /* main */)) != 0) {
-        D_801D6418 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6E69616D /* main */)) != 0) {
+        D_801D6418 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6F667375 /* usfo */)) != 0) {
-        D_800E6908 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6F667375 /* usfo */)) != 0) {
+        D_800E6908 = resourceData(p);
     }
     D_801D61B0 = 1;
     nameUploadText("\x82\x60\x82\x61\x82\x62\x82\x63\x82\x64", 0x2D);
@@ -214,7 +214,7 @@ void nameLoop(s32 a0) {
     old = DrawSyncCallback(nameDrawDone);
     VSync(0);
     D_801D620C = GetODE() == 0;
-    func_8003F920(cb);
+    vblankCallAdd(cb);
     while (1) {
         if (n >= 3) {
             SetDispMask(1);
@@ -222,12 +222,12 @@ void nameLoop(s32 a0) {
         i = n & 1;
         D_801D63D4 = &D_8007EE88[i];
         ClearOTagR(D_801D63D4->ot, 0x100);
-        func_8003CC2C(i);
+        packetBufferUse(i);
         D_8007EE0C = D_801D63D4->ot;
         D_8007EDFC = D_801D63D4->ot;
         dbgSetOt(&D_801D63D4->ot[2]);
         cameraUse(e);
-        func_8003E444();
+        frameUpdate();
         nameDrawBackground(D_8007EE0C + 0xFF);
         if (m != 6) {
             nameDrawOrnament(0x48, 0x187, 0x1000, D_8007EE0C + 9);
@@ -245,11 +245,11 @@ void nameLoop(s32 a0) {
         n++;
     }
     DrawSync(0);
-    func_8003F8C4(cb);
+    vblankCallRemove(cb);
     DrawSyncCallback(old);
     DrawSync(0);
     ResetGraph(1);
-    func_8003CCB0();
+    packetBuffersFree();
 }
 
 /* Take the name character a has now, filled up with spaces. It does not return a value though declared so. */
@@ -561,8 +561,8 @@ void nameGreyPalette(void) {
     clut = ((FontLetter *)(D_800E6908->letters[0] + (u32)D_800E6908))->clut;
     rect.x = (clut & 0x3F) * 16;
     rect.y = clut >> 6;
-    src = func_8003D8F4(0x20, 1, 6);
-    dst = func_8003D8F4(0x20, 1, 6);
+    src = memAlloc(0x20, 1, 6);
+    dst = memAlloc(0x20, 1, 6);
     rect.w = 16;
     rect.h = 1;
     StoreImage(&rect, src);
@@ -586,8 +586,8 @@ void nameGreyPalette(void) {
     rect.y++;
     LoadImage(&rect, dst);
     DrawSync(0);
-    func_8003D504(src);
-    func_8003D504(dst);
+    memFree(src);
+    memFree(dst);
 }
 
 /* Draw a letter of the font, with the palette cy lines below its own. */
@@ -1033,7 +1033,7 @@ void nameDrawDigits(s32 x, s32 y, u8 *s, u32 *ot) {
             if (*s != '0') {
                 n = *s - '0';
             }
-            func_8004257C(x, y, D_801D6418, n + 9, ot, 0, col);
+            shapeDraw(x, y, D_801D6418, n + 9, ot, 0, col);
         }
         s++;
         x += 0xC;
@@ -1063,7 +1063,7 @@ void nameDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, u32 *ot) {
                 } else {
                     glyph = *s - '0';
                 }
-                func_8004257C(x, y, D_801D6418, glyph + 0x15, ot, 0, col);
+                shapeDraw(x, y, D_801D6418, glyph + 0x15, ot, 0, col);
             }
             s++;
             c = *s;
@@ -1144,7 +1144,7 @@ void nameDrawPart(s32 x, s32 y, void *a2, s32 a3, u32 *ot, s32 a5, s32 col) {
     c = (u8 *)&col;
     c[1] = c[1] * D_801D63B4 / 128;
     c[2] = c[2] * D_801D63B4 / 128;
-    func_8004257C(x, y, a2, a3, ot, a5, col);
+    shapeDraw(x, y, a2, a3, ot, a5, col);
 }
 
 /* An arrow; its red goes up and down while it is active. */
@@ -1375,15 +1375,15 @@ void nameDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *
 void nameLoadPortrait(s32 arg0) {
     void *buf;
 
-    func_8004582C(9);
-    buf = func_8003D8F4(0x7220, 0, 6);
-    func_80045F14(arg0 + 0xD, buf, 0);
-    func_80044EE0(0);
+    fileSetDirectory(9);
+    buf = memAlloc(0x7220, 0, 6);
+    fileLoad(arg0 + 0xD, buf, 0);
+    filesWait(0);
     D_801D61B0 = 1;
     func_800DC7EC(buf, 0, 0x1C2, 0x2C0, 0);
     DrawSync(0);
     D_801D61B0 = 0;
-    func_8003D504(buf);
+    memFree(buf);
 }
 
 /* Play a sound. */

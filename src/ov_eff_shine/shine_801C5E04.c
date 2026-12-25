@@ -71,7 +71,7 @@ void func_801C5F88(void) {
     func_80029C68(D_801C61C0);
     trailsAlloc(1);
     trailsClear();
-    if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
+    if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
         while ((c = lookupCaster(i)) != 0) {
             c->hC = 0x80;

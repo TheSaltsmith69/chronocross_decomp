@@ -23,8 +23,8 @@ extern s16 D_80086FC8;                /* angle for the color */
 
 void controllerSetVibration(s32 on);  /* set D_8006B43D */
 void L8003F63C(void) asm(".L8003F63C");   /* soft reset */
-void func_800404F4(u32 *ot);
-void func_80040780(void);
+void pauseDrawPicture(u32 *ot);
+void pauseMakeGrey(void);
 void soundPause(u32);                 /* stop the sound ... */
 void soundResume(u32);                /* ... and go on */
 s32 AverageZ3(s32 z0, s32 z1, s32 z2);
@@ -38,11 +38,11 @@ void func_803395E8(void);
 #define pushStack(top) __asm__ ("move $t0, %0\nsw $sp, 0($t0)\naddiu $t0, $t0, -4\nmove $sp, $t0" : : "r"(top) : "t0", "memory")
 #define popStack() __asm__ ("addiu $sp, $sp, 4\nlw $sp, 0($sp)\nnop" : : : "memory")
 
-#define drawText(x, y, n) func_80042928(x, y, text, n, ot, 3, 0x808080);
+#define drawText(x, y, n) shapeDrawResource(x, y, text, n, ot, 3, 0x808080);
 
 /* Pause until start is pressed. The buffers for packets, which nobody needs now, keep what was in the video
  * memory where the grey picture goes. */
-void func_8003FD00(void) {
+void pauseRun(void) {
     DRAWENV oldDraw;
     DISPENV oldDisp;
     PauseBuffer buffers[2];
@@ -56,7 +56,7 @@ void func_8003FD00(void) {
     s32 x, y;
 
     rumble = 0;
-    if ((u32)func_8003DC64(D_8007EE20[0]) > 0x37FFF) {
+    if ((u32)memSize(D_8007EE20[0]) > 0x37FFF) {
         D_8006B394 = 1;
         soundPause(0);
         DrawSync(0);
@@ -79,7 +79,7 @@ void func_8003FD00(void) {
         GetDispEnv(&oldDisp);
         D_1F800014 = D_8007EE20[0];
         pushStack(0x1F8003FC);
-        func_80040780();
+        pauseMakeGrey();
         popStack();
         SetDefDispEnv(&buffers[0].disp, 0x140, 0, 0x140, 0xE0);
         SetDefDrawEnv(&buffers[1].draw, 0x140, 0, 0x140, 0xE0);
@@ -100,7 +100,7 @@ void func_8003FD00(void) {
             b = &buffers[1];
             i = 1;
         }
-        text = func_80041F0C(3, 0x73756170 /* "paus" */);
+        text = resourceFind(3, 0x73756170 /* "paus" */);
         while (1) {
             b = b == &buffers[0] ? &buffers[1] : &buffers[0];
             ot = b->ot;
@@ -113,7 +113,7 @@ void func_8003FD00(void) {
                 pollhost();
             }
             dbgTextReset();
-            func_800404F4(ot);
+            pauseDrawPicture(ot);
             D_8007EC18 = ot;
             /* L1 L2 R1 R2 select start */
             if ((D_8007E9E8[0].raw & 0x90F) == 0x90F) {
@@ -192,7 +192,7 @@ void func_8003FD00(void) {
             ClearOTagR(ot, 0x20);
             i = 1 - i;
             D_8007EE38 = D_1F800014 = D_8007EE20[i];
-            func_800404F4(ot);
+            pauseDrawPicture(ot);
             DrawSync(0);
             VSync(0);
             PutDispEnv(&oldDisp);
@@ -223,7 +223,7 @@ void func_8003FD00(void) {
 }
 
 /* Draw the grey picture; its color changes all the time. */
-void func_800404F4(u32 *ot) {
+void pauseDrawPicture(u32 *ot) {
     RECT r;
     s32 unused[8];
     s32 tileW, w, h, tileH;
@@ -277,7 +277,7 @@ void func_800404F4(u32 *ot) {
 }
 
 /* Make a grey copy of the picture at 0, 0x100, in five strips: while one is worked on, the next one is read. */
-void func_80040780(void) {
+void pauseMakeGrey(void) {
     DISPENV env;
     RECT r;
     u16 *p, *even = (u16 *)D_1F800014, *odd = (u16 *)((u8 *)even + 0x8000);

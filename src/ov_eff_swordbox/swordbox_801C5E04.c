@@ -94,7 +94,7 @@ void func_801C5EF0(void) {
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
-    if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
+    if (resourceFind(0x1A, 0x6E69616D) != 0) {
         i = 0;
         while ((a = lookupCaster(i)) != 0) {
             a->hC = 0x80;
@@ -103,7 +103,7 @@ void func_801C5EF0(void) {
         }
     }
     f = (u32)func_801C5ECC;
-    p = particleFindCommand(((ParticleGen *)func_80041F6C(func_80041F0C(10, 0x746F7073)))->script, 0x48);
+    p = particleFindCommand(((ParticleGen *)resourceData(resourceFind(10, 0x746F7073)))->script, 0x48);
     if (p != 0) {
         p[2] = f;
         p[3] = f >> 16;

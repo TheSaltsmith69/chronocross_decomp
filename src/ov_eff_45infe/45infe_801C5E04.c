@@ -97,8 +97,8 @@ void func_801C6000() {
     k = D_801C6A40->actor;
     actorClearFlags(k, ACTOR_HIDDEN);
     k->pos.vy = 0;
-    while ((e = func_8004208C(e, 0x1A, 0x64616564)) != 0) {
-        x = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0x1A, 0x64616564)) != 0) {
+        x = resourceData(e);
     }
     scriptSetMore(k, x);
     scriptStart(k, 0x80, 7);

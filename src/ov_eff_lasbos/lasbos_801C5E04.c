@@ -176,17 +176,17 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             D_801C7FF4->x9C = 0;
             D_801C7FF4->x94 |= 2;
         } else {
-            Resource *e = func_80041F0C(0xA, 0x616B7579);
+            Resource *e = resourceFind(0xA, 0x616B7579);
             Tk *t;
 
             genKill(e);
-            t = genMakeParticle(func_80041F6C(e));
+            t = genMakeParticle(resourceData(e));
             taskSetFunc(t, func_801C7548);
             D_801C7FF4 = t;
-            D_801C7FF8 = genNextParticle(0, func_80041F0C(0xA, 0x676E6972));
+            D_801C7FF8 = genNextParticle(0, resourceFind(0xA, 0x676E6972));
         }
         {
-            Mo *m = func_80041F6C(func_80041F0C(0x13, 0));
+            Mo *m = resourceData(resourceFind(0x13, 0));
             D_801C7F10 = m;
             m->h12 |= 1;
         }
@@ -199,9 +199,9 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     }
     case 0x100:
-        D_801C7F14 = (s32)func_80048B44(0x20, 0);
-        func_8004582C(0xB);
-        func_80048E6C(a->h[4] * 3 + 2, (SectorBuffer *)D_801C7F14, 0, 0, 0, 0, 0, 0, 0);
+        D_801C7F14 = (s32)sectorBufferAlloc(0x20, 0);
+        fileSetDirectory(0xB);
+        imagesLoadFile(a->h[4] * 3 + 2, (SectorBuffer *)D_801C7F14, 0, 0, 0, 0, 0, 0, 0);
         break;
     case 0x101: {
         Mo *m = D_801C7F10;
@@ -214,37 +214,37 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             taskFree(D_801C7FF4);
             D_801C7FF4 = 0;
         }
-        func_80041C0C(D_800DDEE8);
-        func_8003D504(D_800DDEE8);
+        fileClose(D_800DDEE8);
+        memFree(D_800DDEE8);
         D_801C7FF0 = (Nd *)((u8 *)D_800DDEE8 - 8);
         D_801C7FF0 = D_801C7FF0->next;
-        func_8004582C(0xB);
-        func_8003D070(func_80044924(a->h[4] * 3 + 3), D_800DDEE8);
-        func_80045F14(a->h[4] * 3 + 3, D_800DDEE8, 0);
+        fileSetDirectory(0xB);
+        memAllocAt(fileSize(a->h[4] * 3 + 3), D_800DDEE8);
+        fileLoad(a->h[4] * 3 + 3, D_800DDEE8, 0);
         break;
     }
     case 0x102: {
         Hd *h;
         u32 n;
 
-        func_80041AEC(D_800DDEE8);
-        func_80042004(D_800DDEE8);
-        func_80041FD4(D_800DDEE8);
-        func_80042214(D_800DDEE8);
+        fileOpen(D_800DDEE8);
+        fileUseAll(D_800DDEE8);
+        fileDropAfterDraw(D_800DDEE8);
+        fileMakeAll(D_800DDEE8);
         h = (Hd *)((((D_801C7FF0->w4 & 0x1FFFFF) << 2) | 0x80000000) + 8);
-        n = func_8003DC64(h);
+        n = memSize(h);
         if (n >= 0x11) {
-            h = (Hd *)func_8003D070(n, h);
-            func_8003F884(h, 0xC);
-            func_80041F94((Resource *)h);
+            h = (Hd *)memAllocAt(n, h);
+            memClear(h, 0xC);
+            resourceInit((Resource *)h);
             h->w4 = 0x6C6C6966;
             h->f0 = 7;
             h->f7 = 1;
-            func_80041EB4((Resource *)h, 0);
+            resourceAdd((Resource *)h, 0);
             h->f8 = ((Hd *)D_800DDEE8)->f0;
         }
         if (D_801C7F14 != 0) {
-            func_8003D504((void *)D_801C7F14);
+            memFree((void *)D_801C7F14);
         }
         break;
     }
@@ -563,11 +563,11 @@ void func_801C75C4(s32 arg0, s32 arg1, s32 arg2) {
     Obj *temp_s0_2;
     Resource *temp_v0;
 
-    temp_s0 = func_80041F0C(0x13, 0);
-    temp_v0 = func_80041F0C(0xE, arg0);
+    temp_s0 = resourceFind(0x13, 0);
+    temp_v0 = resourceFind(0xE, arg0);
     if (temp_v0 != 0) {
-        temp_s0_2 = func_80041F6C(temp_v0);
-        func_801C655C(temp_s0_2, func_80041F6C(temp_s0), 2, arg1, arg2);
+        temp_s0_2 = resourceData(temp_v0);
+        func_801C655C(temp_s0_2, resourceData(temp_s0), 2, arg1, arg2);
     }
 }
 
@@ -580,10 +580,10 @@ void func_801C764C(void) {
     func_80029C68(D_801C7F18);
     effectScriptStart();
     func_801C75C4(0x72616E61, 0, 0);
-    D_801C7FFC = func_80041F6C(func_80041F0C(0xE, 0x72616E61));
-    e = (s32)func_80041F0C(0xE, 0x32616E61);
+    D_801C7FFC = resourceData(resourceFind(0xE, 0x72616E61));
+    e = (s32)resourceFind(0xE, 0x32616E61);
     D_801C8008 = e;
-    m = func_80041F6C((Resource *)e);
+    m = resourceData((Resource *)e);
     D_801C8000 = m;
     for (i = 0; i != m->h14; i++) {
         SVECTOR *v = &m->w4[i];
@@ -597,18 +597,18 @@ void func_801C764C(void) {
         }
     }
     {
-        Mo *q = func_80041F6C(func_80041F0C(0x13, 0));
+        Mo *q = resourceData(resourceFind(0x13, 0));
         D_801C7F10 = q;
         q->h12 |= 1;
     }
     if (D_801C7FF4 == 0) {
-        e = (s32)func_80041F0C(0xA, 0x616B7579);
+        e = (s32)resourceFind(0xA, 0x616B7579);
         genKill((Resource *)e);
-        e = (s32)genMakeParticle(func_80041F6C((Resource *)e));
+        e = (s32)genMakeParticle(resourceData((Resource *)e));
         taskSetFunc((void *)e, func_801C7548);
         D_801C7FF4 = (Tk *)e;
     }
-    D_801C7FF8 = genNextParticle(0, func_80041F0C(0xA, 0x676E6972));
+    D_801C7FF8 = genNextParticle(0, resourceFind(0xA, 0x676E6972));
 }
 
 void func_801C7848(Wk *wk) {

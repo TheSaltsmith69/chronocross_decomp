@@ -239,13 +239,13 @@ void func_801C5FD4() {
     D_801C8E48 = 0;
     D_801C8E3C = 0;
     D_801C8E40 = 0;
-    while ((e = func_8004208C(e, 0xA, 0x7261656E)) != 0) {
+    while ((e = resourceFindNext(e, 0xA, 0x7261656E)) != 0) {
         o = genNextParticle(0, e);
         if (o != 0 && (o->res->flags & 0x3F) == 0xE) {
             taskSetDraw(o, particleDrawModel);
         }
     }
-    while ((e = func_8004208C(e, 0xA, 0x726166)) != 0) {
+    while ((e = resourceFindNext(e, 0xA, 0x726166)) != 0) {
         q = 0;
         while ((q = genNextParticle(q, e)) != 0) {
             if ((q->res->flags & 0x3F) == 0xE) {
@@ -264,7 +264,7 @@ void func_801C6100(u8 *arg0) {
 
     busy = particleSetGte((Particle *)arg0);
     obj = arg0;
-    spr = func_80041F6C((Resource *)*(s32 *)(obj + 0x1C));
+    spr = resourceData((Resource *)*(s32 *)(obj + 0x1C));
     if (busy == 0) {
         *(u16 *)((u8 *)spr + 0x26) = *(u16 *)(obj + 0x7E);
         if (*(s32 *)(obj + 0x88) & 7) {
@@ -287,12 +287,12 @@ void func_801C61D0(void) {
 
     D_801C8E2C = 0;
     e = 0;
-    while ((e = func_8004208C(e, 0x13, 0)) != 0) {
-        D_801C8EA4 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
+        D_801C8EA4 = resourceData(e);
         D_801C8EA4->h12 = 1;
         D_801C8EA4->h1C = 0x64;
     }
-    while ((e = func_8004208C(e, 0xA, 0x7261656E)) != 0) {
+    while ((e = resourceFindNext(e, 0xA, 0x7261656E)) != 0) {
         t = 0;
         while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
@@ -300,7 +300,7 @@ void func_801C61D0(void) {
             }
         }
     }
-    while ((e = func_8004208C(e, 0xA, 0x726166)) != 0) {
+    while ((e = resourceFindNext(e, 0xA, 0x726166)) != 0) {
         t = 0;
         while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
@@ -569,7 +569,7 @@ void func_801C6F74(Actor *arg0, u32 *arg1) {
 
 void func_801C7024(Md *o, u32 *a) {
     SVECTOR *old = o->w4;
-    SVECTOR *buf = func_8003D8F4(0x3E80, 1, 6);
+    SVECTOR *buf = memAlloc(0x3E80, 1, 6);
     SVECTOR pad;
     MATRIX m0, m1;
     MATRIX m2 = D_801C8DAC;
@@ -608,7 +608,7 @@ void func_801C7024(Md *o, u32 *a) {
         modelDrawFog(o, (s32)a);
     }
     o->w4 = old;
-    func_8003D504(buf);
+    memFree(buf);
 }
 
 void func_801C722C(Dw *p, s32 ot) {

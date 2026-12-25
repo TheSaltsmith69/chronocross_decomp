@@ -428,14 +428,14 @@ void func_801C7178(void) {
     s32 i;
 
     e = 0;
-    while ((e = func_8004208C(e, 0x13, 0)) != 0) {
-        D_801C860C = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
+        D_801C860C = resourceData(e);
         D_801C860C->h12 = 1;
         D_801C860C->h1C = 0x64;
     }
     for (i = 0; i < 10; i++) {
-        while ((e = func_8004208C(e, 0xE, ((i + 0x30) << 16) + 0x306D)) != 0) {
-            D_801C8620[i] = func_80041F6C(e);
+        while ((e = resourceFindNext(e, 0xE, ((i + 0x30) << 16) + 0x306D)) != 0) {
+            D_801C8620[i] = resourceData(e);
             D_801C8620[i]->h = 0x64;
             func_801C5E9C(D_801C8620[i], D_801C860C, 1, D_801C88B8.vx, D_801C88B8.vz);
             func_801C6E88(D_801C8620[i], &D_801C8680[i]);
@@ -449,54 +449,54 @@ void func_801C7178(void) {
             D_801C8860[i] = 0;
         }
     }
-    while ((e = func_8004208C(e, 0xE, 0x756B6177)) != 0) {
-        D_801C8678 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0xE, 0x756B6177)) != 0) {
+        D_801C8678 = resourceData(e);
         D_801C8678->h = 0x64;
         func_801C5E9C(D_801C8678, D_801C860C, 1, D_801C88B8.vx, D_801C88B8.vz);
     }
-    while ((e = func_8004208C(e, 0xE, 0x65686168)) != 0) {
-        D_801C8610 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0xE, 0x65686168)) != 0) {
+        D_801C8610 = resourceData(e);
         func_801C5E9C(D_801C8610, D_801C860C, 1, D_801C88B8.vx, D_801C88B8.vz);
     }
-    while ((e = func_8004208C(e, 0xE, 0x30306D68)) != 0) {
-        D_801C8610 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0xE, 0x30306D68)) != 0) {
+        D_801C8610 = resourceData(e);
         func_801C5E9C(D_801C8610, D_801C860C, 1, D_801C88B8.vx, D_801C88B8.vz);
     }
-    while ((e = func_8004208C(e, 0xE, 0x31306D68)) != 0) {
-        D_801C8610 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0xE, 0x31306D68)) != 0) {
+        D_801C8610 = resourceData(e);
         func_801C5E9C(D_801C8610, D_801C860C, 1, D_801C88B8.vx, D_801C88B8.vz);
     }
-    while ((e = func_8004208C(e, 0xE, 0x61306D68)) != 0) {
-        D_801C8610 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0xE, 0x61306D68)) != 0) {
+        D_801C8610 = resourceData(e);
         func_801C5E9C(D_801C8610, D_801C860C, 1, D_801C88B8.vx, D_801C88B8.vz);
     }
-    while ((e = func_8004208C(e, 0xE, 0x62306D68)) != 0) {
-        D_801C8610 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0xE, 0x62306D68)) != 0) {
+        D_801C8610 = resourceData(e);
         func_801C5E9C(D_801C8610, D_801C860C, 1, D_801C88B8.vx, D_801C88B8.vz);
     }
-    while ((e = func_8004208C(e, 0xE, 0x61316D68)) != 0) {
-        D_801C8610 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0xE, 0x61316D68)) != 0) {
+        D_801C8610 = resourceData(e);
         func_801C5E9C(D_801C8610, D_801C860C, 1, D_801C88B8.vx, D_801C88B8.vz);
     }
-    while ((e = func_8004208C(e, 0xE, 0x62316D68)) != 0) {
-        D_801C8610 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0xE, 0x62316D68)) != 0) {
+        D_801C8610 = resourceData(e);
         func_801C5E9C(D_801C8610, D_801C860C, 1, D_801C88B8.vx, D_801C88B8.vz);
     }
     for (i = 0; i < 10; i++) {
-        while ((e = func_8004208C(e, 0xE, ((i + 0x30) << 16) + 0x316D)) != 0) {
-            D_801C8650[i] = func_80041F6C(e);
+        while ((e = resourceFindNext(e, 0xE, ((i + 0x30) << 16) + 0x316D)) != 0) {
+            D_801C8650[i] = resourceData(e);
             D_801C8650[i]->h = 0x64;
             func_801C5E9C(D_801C8650[i], D_801C860C, 2, D_801C88B8.vx, D_801C88B8.vz);
             func_801C6E88(D_801C8650[i], &D_801C8720[i]);
         }
     }
-    while ((e = func_8004208C(e, 0xE, 0x316B6177)) != 0) {
-        D_801C867C = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0xE, 0x316B6177)) != 0) {
+        D_801C867C = resourceData(e);
         D_801C867C->h = 0x64;
         func_801C5E9C(D_801C867C, D_801C860C, 2, D_801C88B8.vx, D_801C88B8.vz);
     }
-    while ((e = func_8004208C(e, 0x1A, 0x64616564)) != 0) {
-        D_801C89C0 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0x1A, 0x64616564)) != 0) {
+        D_801C89C0 = resourceData(e);
     }
 }
 
@@ -538,23 +538,23 @@ void func_801C7894(void) {
         D_801C88B8.vz = 0;
     }
     func_801C7178();
-    D_801C88C0 = func_80041F0C(0xA, 0x31);
+    D_801C88C0 = resourceFind(0xA, 0x31);
     genSetPos(D_801C88C0, &D_801C88B8);
-    D_801C88C0 = func_80041F0C(0xA, 0x32);
+    D_801C88C0 = resourceFind(0xA, 0x32);
     genSetPos(D_801C88C0, &D_801C88B8);
-    D_801C88C0 = func_80041F0C(0xA, 0x33);
+    D_801C88C0 = resourceFind(0xA, 0x33);
     genSetPos(D_801C88C0, &D_801C88B8);
-    D_801C88C0 = func_80041F0C(0xA, 0x34);
+    D_801C88C0 = resourceFind(0xA, 0x34);
     genSetPos(D_801C88C0, &D_801C88B8);
-    D_801C88C0 = func_80041F0C(0xA, 0x35);
+    D_801C88C0 = resourceFind(0xA, 0x35);
     genSetPos(D_801C88C0, &D_801C88B8);
-    D_801C88C0 = func_80041F0C(0xA, 0x36);
+    D_801C88C0 = resourceFind(0xA, 0x36);
     genSetPos(D_801C88C0, &D_801C88B8);
     a = D_801C88B8;
     a.vy = -0x1388;
-    D_801C88C0 = func_80041F0C(0xA, 0x37);
+    D_801C88C0 = resourceFind(0xA, 0x37);
     genSetPos(D_801C88C0, &a);
-    D_801C88C0 = func_80041F0C(0xA, 0x38);
+    D_801C88C0 = resourceFind(0xA, 0x38);
     genSetPos(D_801C88C0, &a);
     effectScriptStart();
 }
@@ -685,7 +685,7 @@ void func_801C7BC8(void) {
                     VECTOR pad;
 
                     D_801C85F0[i]->pos.vy = 0;
-                    D_801C88C0 = func_80041F0C(0xA, ((i + 0x30) << 24) + 0x30306B);
+                    D_801C88C0 = resourceFind(0xA, ((i + 0x30) << 24) + 0x30306B);
                     s.vx = D_801C88D0[i].vx >> 12;
                     s.vy = D_801C88D0[i].vy >> 12;
                     s.vz = D_801C88D0[i].vz >> 12;

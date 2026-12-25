@@ -400,16 +400,16 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
 /* Load the three portraits, once those of the last file are out of the way. */
 void cardLoadPortraits(s32 a, s32 b, s32 c) {
     if (D_801F3C88 != 0) {
-        if (func_80044DD4() != 0) {
+        if (filesLoading() != 0) {
             if (D_801F4474 == 0) {
-                func_800458F4();
+                filesCancel();
                 D_801F4474 = 1;
             }
         } else {
             D_801F3C84 = 0;
             D_801F3C88 = 0;
             D_801F4474 = 0;
-            func_8004582C(5);
+            fileSetDirectory(5);
             if (a != 0xFF) {
                 D_801F4490[0].file = a + 0x736;
                 D_801F4490[0].dst = D_801F4480[0];
@@ -427,7 +427,7 @@ void cardLoadPortraits(s32 a, s32 b, s32 c) {
             }
             D_801F4478 = D_801F3C84;
             D_801F4490[D_801F3C84].dst = 0;
-            func_80046698(D_801F4490, 0);
+            fileListLoad(D_801F4490, 0);
         }
     }
 }
@@ -438,7 +438,7 @@ s32 cardUploadPortraits(void) {
     if (D_801F3C84 == 0) {
         return 0;
     }
-    if (D_801F4474 == 0 && func_80044DD4() == 0 && D_801F3C7C >= 2) {
+    if (D_801F4474 == 0 && filesLoading() == 0 && D_801F3C7C >= 2) {
         func_800DC7EC(D_801F4480[D_801F3C84 - 1], 0, D_801F3C84 + 0x1C0, 0x2C0, (D_801F3C84 - 1) << 6);
         D_801F3C84--;
     }
@@ -1124,12 +1124,12 @@ s32 cardPage(s32 buffer) {
         D_801F3CBC[0] = D_801F3CBC[1] = 0;
         D_801F4688 = 0;
         if (D_801F31A4 == 0) {
-            func_8003D504(D_801F44B8);
+            memFree(D_801F44B8);
         }
-        func_8003D504(D_801F4480[0]);
-        func_8003D504(D_801F4480[1]);
-        func_8003D504(D_801F4480[2]);
-        func_8003D504(D_801F44E4);
+        memFree(D_801F4480[0]);
+        memFree(D_801F4480[1]);
+        memFree(D_801F4480[2]);
+        memFree(D_801F44E4);
         cardSync(0, &e8[0], &e8[1]);
         cardStop();
         D_801F4100.firstPage = 0;
@@ -1150,10 +1150,10 @@ s32 cardPage(s32 buffer) {
             D_801F4100.item = 2;
             D_801F3CBC[0] = D_801F3CBC[1] = 0;
             D_801F4688 = 0;
-            func_8003D504(D_801F4480[0]);
-            func_8003D504(D_801F4480[1]);
-            func_8003D504(D_801F4480[2]);
-            func_8003D504(D_801F44E4);
+            memFree(D_801F4480[0]);
+            memFree(D_801F4480[1]);
+            memFree(D_801F4480[2]);
+            memFree(D_801F44E4);
             cardSync(0, &e9[0], &e9[1]);
             cardStop();
             D_801F4100.item = 5;
@@ -1170,10 +1170,10 @@ s32 cardPage(s32 buffer) {
                 cardSetMessages(D_801F4100.page);
                 break;
             }
-            func_8003D504(D_801F4480[0]);
-            func_8003D504(D_801F4480[1]);
-            func_8003D504(D_801F4480[2]);
-            func_8003D504(D_801F44E4);
+            memFree(D_801F4480[0]);
+            memFree(D_801F4480[1]);
+            memFree(D_801F4480[2]);
+            memFree(D_801F44E4);
             cardSync(0, &e10[0], &e10[1]);
             cardStop();
             D_800641B8 = D_801F3C68;

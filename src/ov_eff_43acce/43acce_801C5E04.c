@@ -97,8 +97,8 @@ void func_801C6030() {
     Actor *q = p->actor;
     void *r;
     D_801C6684 = p;
-    while ((i = func_8004208C(i, 0x1A, 0x64616564)) != 0) {
-        r = func_80041F6C(i);
+    while ((i = resourceFindNext(i, 0x1A, 0x64616564)) != 0) {
+        r = resourceData(i);
     }
     scriptSetMore(q, r);
     scriptStart(q, 0x80, 7);
@@ -125,13 +125,13 @@ void func_801C6158(void) {
     v.vx = q->pos.vx >> 12;
     v.vy = q->pos.vy >> 12;
     v.vz = q->pos.vz >> 12;
-    genSetPos(func_80041F0C(0xA, 0x2D7A616B), &v);
-    genSetPos(func_80041F0C(0xA, 0x2D313061), &v);
-    genSetPos(func_80041F0C(0xA, 0x2D6D696A), &v);
+    genSetPos(resourceFind(0xA, 0x2D7A616B), &v);
+    genSetPos(resourceFind(0xA, 0x2D313061), &v);
+    genSetPos(resourceFind(0xA, 0x2D6D696A), &v);
     v.vy = -0x37F;
-    genSetPos(func_80041F0C(0xA, 0x2D316E72), &v);
+    genSetPos(resourceFind(0xA, 0x2D316E72), &v);
     v.vy = -0x5BF;
-    genSetPos(func_80041F0C(0xA, 0x2D306E72), &v);
+    genSetPos(resourceFind(0xA, 0x2D306E72), &v);
 }
 
 void func_801C6244(void) {
@@ -139,7 +139,7 @@ void func_801C6244(void) {
     Particle *t;
 
     e = 0;
-    while ((e = func_8004208C(e, 0xA, 0x2D3333)) != 0) {
+    while ((e = resourceFindNext(e, 0xA, 0x2D3333)) != 0) {
         t = 0;
         while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
@@ -148,7 +148,7 @@ void func_801C6244(void) {
         }
     }
     e = 0;
-    while ((e = func_8004208C(e, 0xA, 0x2D3535)) != 0) {
+    while ((e = resourceFindNext(e, 0xA, 0x2D3535)) != 0) {
         t = 0;
         while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
@@ -157,7 +157,7 @@ void func_801C6244(void) {
         }
     }
     e = 0;
-    while ((e = func_8004208C(e, 0xA, 0x2D3939)) != 0) {
+    while ((e = resourceFindNext(e, 0xA, 0x2D3939)) != 0) {
         t = 0;
         while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {

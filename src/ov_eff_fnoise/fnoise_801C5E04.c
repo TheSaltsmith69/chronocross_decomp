@@ -162,7 +162,7 @@ extern CVECTOR D_801C943C;
 extern u16 D_801C9440;
 extern u16 D_801C9442;
 extern s32 *D_801C9444;
-s32 func_8003D370(s32, s32);
+s32 memShrink(s32, s32);
 void func_801C619C(Ob *, u16, u16, s32);
 void func_801C7714(SVECTOR *, SVECTOR *, SVECTOR *, SVECTOR *, s8 *, s8 *, s8 *, s8 *, u32, u32);
 
@@ -219,8 +219,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 }
 
 void func_801C5ECC(Ob *arg0) {
-    func_8003D504(arg0->t);
-    func_8003D504(arg0);
+    memFree(arg0->t);
+    memFree(arg0);
 }
 
 /* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
@@ -396,8 +396,8 @@ s32 func_801C6938(Actor *arg0, s32 arg1)
   s32 temp_s1;
   s32 new_var2;
   int new_var;
-  temp_s1 = (s32)func_8003D8F4(0x10, arg1, 6);
-  *((s32 *) (temp_s1 + 4)) = (s32)func_8003D8F4(0x1D4C0, arg1, 6);
+  temp_s1 = (s32)memAlloc(0x10, arg1, 6);
+  *((s32 *) (temp_s1 + 4)) = (s32)memAlloc(0x1D4C0, arg1, 6);
   actorBoneMatrices(arg0);
   actorWorldMatrices(arg0);
   new_var = 4;
@@ -412,7 +412,7 @@ s32 func_801C6938(Actor *arg0, s32 arg1)
     ((void (*)())func_801C6A18)(arg0);
     new_var2 = D_801C93F8;
     *((s32 *) temp_s1) = (s32) D_801C93F8;
-    func_8003D370(*((s32 *) (temp_s1 + new_var)), new_var2 * 0x30);
+    memShrink(*((s32 *) (temp_s1 + new_var)), new_var2 * 0x30);
   }
   return temp_s1;
 }

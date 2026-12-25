@@ -7,7 +7,7 @@
 typedef struct MemBlock {
     struct MemBlock *next;
     u32 prev : 21;           /* address / 4, see prevOf */
-    u32 kind : 3;            /* 0: free, else whose it is: 1 miya, 2 yoshi, 3 hig, 4 kazu, 5 other, 6 ohno, 7 ker (see func_8003E444) */
+    u32 kind : 3;            /* 0: free, else whose it is: 1 miya, 2 yoshi, 3 hig, 4 kazu, 5 other, 6 ohno, 7 ker (see frameUpdate) */
     u32 rest : 8;
 } MemBlock;
 #define blockOf(p) ((MemBlock *)((u8 *)(p) - sizeof(MemBlock)))
@@ -45,9 +45,9 @@ void func_8033CB60(MemBlock *);       /* one that is gone */
 void func_8033CAA0(void);             /* the list has changed */
 #define WATCHED (D_8006B3F4 != 0 && D_8006B3EC != 0)
 
-void func_8003F528(void);             /* red screen */
-void *func_8003CD38(s32 size, s32 top);
-s32 func_8003D9E0(void);
+void redScreenShow(void);             /* red screen */
+void *memTake(s32 size, s32 top);
+s32 memLargest(void);
 
 #define returnAddress(r) __asm__ volatile ("sw $31, 0(%0)" : : "r"(&r) : "memory")
 
@@ -58,12 +58,12 @@ s32 func_8003D9E0(void);
     __asm__ volatile ("addiu $29, $29, 4\n\tlw $29, 0($29)" : : : "memory");
 
 /* Make the packet buffers. */
-void func_8003CB78(s32 size, s32 top) {
+void packetBuffersMake(s32 size, s32 top) {
     u8 *p;
 
     D_8007EE1C = size;
-    func_8003DB78("packet buffer");
-    p = func_8003D8F4(size * 2, top, 1);
+    memNameNext("packet buffer");
+    p = memAlloc(size * 2, top, 1);
     D_8007EE20[0] = p;
     D_8007EE20[1] = p + size;
     D_8007EE40[0] = D_805F5F78;
@@ -75,7 +75,7 @@ void func_8003CB78(s32 size, s32 top) {
 }
 
 /* Start a frame with buffer i. */
-void func_8003CC2C(s32 i) {
+void packetBufferUse(s32 i) {
     u8 *p;
 
     D_8007EE30[1] = D_8007EE38;
@@ -89,8 +89,8 @@ void func_8003CC2C(s32 i) {
 }
 
 /* Give them back. */
-void func_8003CCB0(void) {
-    func_8003D504(D_8007EE20[0]);
+void packetBuffersFree(void) {
+    memFree(D_8007EE20[0]);
     D_8007EE20[0] = 0;
     D_8007EE20[1] = 0;
     D_1F80000C = 0;
@@ -98,7 +98,7 @@ void func_8003CCB0(void) {
 }
 
 /* Add a copy of the packet. */
-void func_8003CCF8(void *ot, DR_TPAGE *packet) {
+void packetAddCopy(void *ot, DR_TPAGE *packet) {
     DR_TPAGE *p = (DR_TPAGE *)D_1F800014;
 
     *p = *packet;
@@ -113,7 +113,7 @@ const char D_800635F4[] = "\203q\201[\203v\203T\203C\203Y\225\317\215X";
 #define NO_MEMORY "\203\201\203\202\203\212\202\252\202\313\202\245\201I\ntotal %6x\n\215\305\221\345    %6x\n\227v\213\201    %6x\n"
 
 /* Get a block, the first that fits: from the start or (top) from the end of the memory. 0: there is none. */
-void *func_8003CD38(s32 size, s32 top) {
+void *memTake(s32 size, s32 top) {
     MemBlock *b, *next, *rest, *x;
     s32 p;
     u32 w;
@@ -159,7 +159,7 @@ void *func_8003CD38(s32 size, s32 top) {
             }
             b = b->next;
             if (b == D_8007EE48) {
-                func_8003D9E0();
+                memLargest();
                 func_80029DD8(NO_MEMORY, D_8006B430, D_8006B434, size);
                 showError()
                 return 0;
@@ -169,7 +169,7 @@ void *func_8003CD38(s32 size, s32 top) {
         b = D_8007EE48;
     previous:
         if (b->prev == 0) {
-            func_8003D9E0();
+            memLargest();
             func_80029DD8(NO_MEMORY, D_8006B430, D_8006B434, size);
             showError()
             return 0;
@@ -215,7 +215,7 @@ done:
 }
 
 /* Get a block at an address. */
-Resource *func_8003D070(s32 size, void *address) {
+Resource *memAllocAt(s32 size, void *address) {
 #define at ((s32)address)
     u32 link;
     MemBlock *b, *next, *rest, *x;
@@ -248,7 +248,7 @@ Resource *func_8003D070(s32 size, void *address) {
                 DrawSync(0);
                 VSync(50);
             }
-            func_8003D9E0();
+            memLargest();
             /* "no memory at all" ("zettai", which is also in "absolute address"); FAKE: want is used again */
             func_80029DD8("\220\342\221\316" NO_MEMORY, (want = (MemBlock *)D_8006B430), (want = (MemBlock *)D_8006B434), size);
             showError()
@@ -302,7 +302,7 @@ Resource *func_8003D070(s32 size, void *address) {
     }
 
 /* Make a block smaller. */
-void func_8003D370(void *p, s32 size) {
+void memShrink(void *p, s32 size) {
     MemBlock *block;
     MemBlock *next;
     MemBlock *rest;
@@ -336,7 +336,7 @@ void func_8003D370(void *p, s32 size) {
     if (WATCHED) {
         func_8033CAA0();
     }
-    func_8003D504(rest + 1);
+    memFree(rest + 1);
 }
 
 static inline u8 isBlock(void *p) {
@@ -348,7 +348,7 @@ static inline u8 isBlock(void *p) {
 }
 
 /* Free a block, together with free ones next to it. */
-void func_8003D504(void *p) {
+void memFree(void *p) {
     MemBlock *block, *prev, *next;
 
     if (WATCHED) {
@@ -362,7 +362,7 @@ void func_8003D504(void *p) {
             return;
         }
     } else if (!isBlock(p)) {
-        func_8003F528();
+        redScreenShow();
         return;
     }
     block = blockOf(p);
@@ -389,7 +389,7 @@ void func_8003D504(void *p) {
 }
 
 /* Move a block up to the end of the free memory after it. Returns where it is now. */
-void *func_8003D704(void *p) {
+void *memMoveUp(void *p) {
     MemBlock *block = blockOf(p);
     MemBlock *free = block->next;
     MemBlock *x, *data;
@@ -428,37 +428,38 @@ void *func_8003D704(void *p) {
         func_8033C9A8(block);
         func_8033CAA0();
     }
-    func_8003D504(p);
+    memFree(p);
     return block + 1;
 }
 
-/* The kind for the next func_8003CD38. */
-void func_8003D8A8(s32 kind) {
+/* The kind for the next memTake. */
+void memSetKind(s32 kind) {
     D_8007EE5C = kind;
 }
 
 /* As malloc. */
-void *func_8003D8B4(s32 size, s32 unused, s32 kind) {
+void *memAllocTop(s32 size, s32 unused, s32 kind) {
     u32 ra;
 
     returnAddress(ra);
     kind = 7;    /* FAKE: in the register of an argument */
     D_8007EE5C = kind;
     D_8007EE50 = ra;
-    return func_8003CD38(size, 1);
+    return memTake(size, 1);
 }
 
-void *func_8003D8F4(s32 size, s32 top, s32 kind) {
+/* As malloc, with the end of the memory it comes from (as memTake) and whose it is. */
+void *memAlloc(s32 size, s32 top, s32 kind) {
     u32 ra;
 
     returnAddress(ra);
     D_8007EE5C = kind;
     D_8007EE50 = ra;
-    return func_8003CD38(size, top);
+    return memTake(size, top);
 }
 
 /* This is the memory to give out. */
-void func_8003D92C(void *start, s32 size) {
+void memInit(void *start, s32 size) {
     MemBlock *first = start;
     MemBlock *end;
 
@@ -500,30 +501,31 @@ static inline void measure(void) {
 }
 
 /* The largest block there can be. */
-s32 func_8003D9E0(void) {
+s32 memLargest(void) {
     measure();
     return D_8006B434 - sizeof(MemBlock);
 }
 
 /* All free memory. */
-s32 func_8003DA88(void) {
+s32 memTotalFree(void) {
     measure();
     return D_8006B430;
 }
 
-u8 func_8003DB34(void) {
+/* Let the tools check all blocks. (Without them it returns nothing sensible.) */
+u8 memCheck(void) {
     if (WATCHED) {
         return func_8033B4B4();
     }
 }
 
 /* Name the next block. */
-void func_8003DB78(void *name) {
+void memNameNext(void *name) {
     D_8007EE4C = name;
 }
 
 /* The memory starts here now: programs before it have become longer or shorter. */
-void func_8003DB84(void *start) {
+void memSetStart(void *start) {
     MemBlock *b = D_8007EE54;
     MemBlock *next;
     u32 link;
@@ -550,23 +552,24 @@ void func_8003DB84(void *start) {
 }
 
 /* Size of a block. */
-s32 func_8003DC64(void *p) {
+s32 memSize(void *p) {
     return (s32)blockOf(p)->next - (s32)p;
 }
 
-void func_8003DC70(void) {
+/* Measure the free memory. */
+void memMeasure(void) {
     measure();
 }
 
 /* As free. */
-void func_8003DD14(void *p) {
-    func_8003D504(p);
+void memFree2(void *p) {
+    memFree(p);
 }
 
 extern u8 *D_8006AE10;                /* registers of the sound processor */
 
 /* Is its reverb on? */
-s32 func_8003DD34(void) {
+s32 spuReverbIsOn(void) {
     s32 mask = 0x80;
 
     return (*(u16 *)(D_8006AE10 + 0x1AA) & mask) != 0;

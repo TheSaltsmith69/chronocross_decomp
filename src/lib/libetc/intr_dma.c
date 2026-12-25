@@ -19,7 +19,7 @@ extern Fn_h8370 D_8006AD4C_h8370[] asm("D_8006AD4C");
 extern volatile u32 *D_8006AD6C_h8370 asm("D_8006AD6C");
 extern char D_8006280C_h8370[] asm("D_8006280C");
 extern char D_80062828_h8370[] asm("D_80062828");
-extern void func_80043B28_h8370(char *, ...) asm("func_80043B28");
+extern void printfStub_h8370(char *, ...) asm("printfStub");
 void func_80028370(void) {
     s32 i;
     u32 m;
@@ -35,9 +35,9 @@ void func_80028370(void) {
         }
     }
     if ((*D_8006AD48_h8370 & 0xFF000000) == 0x80000000 || (*D_8006AD48_h8370 & 0x8000)) {
-        func_80043B28_h8370(D_8006280C_h8370, *D_8006AD48_h8370);
+        printfStub_h8370(D_8006280C_h8370, *D_8006AD48_h8370);
         for (i = 0; i < 7; i++) {
-            func_80043B28_h8370(D_80062828_h8370, i, D_8006AD6C_h8370[i * 4]);
+            printfStub_h8370(D_80062828_h8370, i, D_8006AD6C_h8370[i * 4]);
         }
     }
 }

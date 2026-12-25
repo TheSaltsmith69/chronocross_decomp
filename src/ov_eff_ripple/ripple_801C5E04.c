@@ -503,9 +503,9 @@ void func_801C7580(void) {
     Model *t;
     Ground *u;
 
-    D_801C8A3C = func_80041F0C(0x13, 0);
+    D_801C8A3C = resourceFind(0x13, 0);
     if (D_801C8A3C != 0) {
-        u = func_80041F6C(D_801C8A3C);
+        u = resourceData(D_801C8A3C);
         D_801C8A34 = u;
         u->flags = 1;
         u->h1C = 0x64;
@@ -513,31 +513,31 @@ void func_801C7580(void) {
     D_801C8A88.vx = 0;
     D_801C8A88.vy = 0;
     D_801C8A88.vz = 0;
-    D_801C8A3C = func_80041F0C(0xE, 0x676E6972); /* "ring" */
+    D_801C8A3C = resourceFind(0xE, 0x676E6972); /* "ring" */
     if (D_801C8A3C != 0) {
-        D_801C8A38 = func_80041F6C(D_801C8A3C);
+        D_801C8A38 = resourceData(D_801C8A3C);
         func_801C5EF8(D_801C8A38, D_801C8A34, 2, D_801C8A88.vx, D_801C8A88.vz);
         D_801C8B9C = D_801C8A38;
     }
-    D_801C8A3C = func_80041F0C(0xE, 0x646E6168); /* "hand" */
+    D_801C8A3C = resourceFind(0xE, 0x646E6168); /* "hand" */
     if (D_801C8A3C != 0) {
-        D_801C8A38 = func_80041F6C(D_801C8A3C);
+        D_801C8A38 = resourceData(D_801C8A3C);
         func_801C5EF8(D_801C8A38, D_801C8A34, 2, D_801C8A88.vx, D_801C8A88.vz);
-        D_801C8A3C = func_80041F0C(0xE, 0x316E6168); /* "han1" */
+        D_801C8A3C = resourceFind(0xE, 0x316E6168); /* "han1" */
         if (D_801C8A3C != 0) {
-            t = func_80041F6C(D_801C8A3C);
+            t = resourceData(D_801C8A3C);
             func_801C71D4(D_801C8A38, t);
             D_801C8B88[0] = t;
         }
-        D_801C8A3C = func_80041F0C(0xE, 0x673268); /* "h2g" */
+        D_801C8A3C = resourceFind(0xE, 0x673268); /* "h2g" */
         if (D_801C8A3C != 0) {
-            t = func_80041F6C(D_801C8A3C);
+            t = resourceData(D_801C8A3C);
             func_801C71D4(D_801C8A38, t);
             D_801C8B88[1] = t;
         }
-        D_801C8A3C = func_80041F0C(0xE, 0x303067); /* "g00" */
+        D_801C8A3C = resourceFind(0xE, 0x303067); /* "g00" */
         if (D_801C8A3C != 0) {
-            t = func_80041F6C(D_801C8A3C);
+            t = resourceData(D_801C8A3C);
             func_801C71D4(D_801C8A38, t);
             D_801C8B88[2] = t;
         }

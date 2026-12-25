@@ -83,9 +83,9 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x100:
-        e = func_80041F0C(0xA, 0x706D756A);
+        e = resourceFind(0xA, 0x706D756A);
         if (e != 0) {
-            void *w = func_80041F6C(e);
+            void *w = resourceData(e);
             BattleChar *ac = lookupTarget(D_8006AEE8->h1C);
             Actor *k = ac->actor;
             Ob *o;
@@ -151,16 +151,16 @@ void func_801C5F54(Tk *p) {
         m->scale.vz = 0x1000;
         m->pos.vy = 0;
         scriptStart(q->w0, q->hC = 0x80, 7);
-        e = func_80041F0C(0xA, 0x31746968);
+        e = resourceFind(0xA, 0x31746968);
         if (e != 0) {
-            s32 *t = genMakeParticle(func_80041F6C(e));
+            s32 *t = genMakeParticle(resourceData(e));
             t[0] = m->pos.vx << 4;
             t[1] = m->pos.vy << 4;
             t[2] = m->pos.vz << 4;
         }
-        e = func_80041F0C(0xA, 0x32746968);
+        e = resourceFind(0xA, 0x32746968);
         if (e != 0) {
-            s32 *t = genMakeParticle(func_80041F6C(e));
+            s32 *t = genMakeParticle(resourceData(e));
             t[0] = m->pos.vx << 4;
             t[1] = m->pos.vy << 4;
             t[2] = m->pos.vz << 4;
@@ -437,11 +437,11 @@ void func_801C716C(s32 arg0, s32 arg1, s32 arg2) {
     Obj *temp_s0_2;
     Resource *temp_v0;
 
-    temp_s0 = func_80041F0C(0x13, 0);
-    temp_v0 = func_80041F0C(0xE, arg0);
+    temp_s0 = resourceFind(0x13, 0);
+    temp_v0 = resourceFind(0xE, arg0);
     if (temp_v0 != 0) {
-        temp_s0_2 = func_80041F6C(temp_v0);
-        func_801C6180(temp_s0_2, func_80041F6C(temp_s0), 2, arg1, arg2);
+        temp_s0_2 = resourceData(temp_v0);
+        func_801C6180(temp_s0_2, resourceData(temp_s0), 2, arg1, arg2);
     }
 }
 

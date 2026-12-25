@@ -613,9 +613,9 @@ void func_801C750C(void) {
     u16 *p;
     u32 fp;
     for (i = 0; i < 13; i++) {
-        while ((r = func_8004208C(r, 0xA, t.t[i])) != 0) {
+        while ((r = resourceFindNext(r, 0xA, t.t[i])) != 0) {
             fp = (u32)func_801C75F4;
-            p = particleFindCommand(((ParticleGen *)func_80041F6C(r))->script, 0x48);
+            p = particleFindCommand(((ParticleGen *)resourceData(r))->script, 0x48);
             p[2] = fp;
             p[3] = fp >> 16;
         }
@@ -637,7 +637,7 @@ void func_801C75F4(Tk *a0) {
 
     c = (u8)particleSetGte((Particle *)a0);
     s = a0;
-    m = func_80041F6C(s->w1C);
+    m = resourceData(s->w1C);
     m->h26 = s->h7E;
     m->w1C = s->w74;
     if (s->c23) {
@@ -669,7 +669,7 @@ void func_801C75F4(Tk *a0) {
         wd = *(s32 *)((u8 *)t + 0x94);
         fl[0] = wd & 0x1FF;
         if (wd & 2) {
-            tex = func_80041F6C(t->w98);
+            tex = resourceData(t->w98);
             if (tex == 0) {
                 fl[0] ^= 2;
             }
@@ -703,9 +703,9 @@ void func_801C75F4(Tk *a0) {
             modelClearFlags(m, 2);
         }
         if (s->c17 && D_8006B30C != 0) {
-            modelSetDraw(func_80041F6C(s->w1C), modelDrawFog);
+            modelSetDraw(resourceData(s->w1C), modelDrawFog);
         } else {
-            modelResetDraw(func_80041F6C(s->w1C));
+            modelResetDraw(resourceData(s->w1C));
         }
         modelDraw((Model *)m, D_8007EE0C);
     }

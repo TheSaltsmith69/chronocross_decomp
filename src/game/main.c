@@ -60,8 +60,8 @@ void fighterDraw(Actor *a, u32 *ot);   /* a function of ov_battle */
 
 void func_80018D34(void);
 void func_800190E4(void);
-void func_80019510(void);
-void func_80019550(void);
+void battleProgram(void);
+void battleTestProgram(void);
 void soundPause(u32);
 void soundResume(u32);
 void songFade(s32, s32 frames, s32 volume);
@@ -92,14 +92,14 @@ void actorDrawParts(Actor *actor, u32 *ot);
 
 /* When the machine starts. */
 void mainInit(void) {
-    func_80019FE4();
+    saveDataInitAtStart();
     settingsReset();
 }
 
 /* The test program and the title screen: programs that can be started. */
 void programsAddTest(void) {
-    func_8001A0E0("miyatest", D_800A3AA8, PROGRAM_TEST);
-    func_8001A0E0(D_8006CE20, D_800A343C, PROGRAM_TITLE);
+    programAdd("miyatest", D_800A3AA8, PROGRAM_TEST);
+    programAdd(D_8006CE20, D_800A343C, PROGRAM_TITLE);
 }
 
 /* What comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+. */
@@ -166,19 +166,19 @@ s32 songChangeVictoryStep(void) {
 
 /* The field; the second one goes back to it (its name has a slip of the pen). */
 void programsAddField(void) {
-    func_8001A0E0("FIELD", D_800AAA20, PROGRAM_FIELD);
-    func_8001A0E0("FILED", D_800AAA20, PROGRAM_FIELD_AGAIN);
+    programAdd("FIELD", D_800AAA20, PROGRAM_FIELD);
+    programAdd("FILED", D_800AAA20, PROGRAM_FIELD_AGAIN);
 }
 
 /* Start to load the area D_8007E6E8, if that has not been done ahead. */
 void areaLoad(void) {
     if (D_8007E7B8 == 0) {
-        func_8004582C(5);
+        fileSetDirectory(5);
         D_8007E6A0 = -1;
         D_8007E6A8 = D_8007E6E8;
-        D_800724E8 = func_8003D8F4(func_80044924(FILE_AREA(D_8007E6E8) + 2), 1, 2);
-        D_8007E698 = func_8003D8F4(func_80044924(FILE_AREA(D_8007E6E8)), 1, 2);
-        D_8007E6B0 = func_8003D8F4(func_80044924(FILE_AREA(D_8007E6E8) + 1), 1, 2);
+        D_800724E8 = memAlloc(fileSize(FILE_AREA(D_8007E6E8) + 2), 1, 2);
+        D_8007E698 = memAlloc(fileSize(FILE_AREA(D_8007E6E8)), 1, 2);
+        D_8007E6B0 = memAlloc(fileSize(FILE_AREA(D_8007E6E8) + 1), 1, 2);
         D_8007E6F0[1].dst = D_8007E6B0;
         D_8007E6F0[3].file = 0;
         D_8007E6F0[3].dst = 0;
@@ -187,7 +187,7 @@ void areaLoad(void) {
         D_8007E6F0[1].file = FILE_AREA(D_8007E6E8) + 1;
         D_8007E6F0[2].file = FILE_AREA(D_8007E6E8) + 2;
         D_8007E6F0[2].dst = D_800724E8;
-        func_80046698(D_8007E6F0, 0);
+        fileListLoad(D_8007E6F0, 0);
         D_8007E7B8 = 1;
     }
 }
@@ -223,38 +223,38 @@ void areaLoadCommon(void) {
     for (i = 0; i < 3; i++) {
         D_8007E6C0[i] = D_8006EBC8.b2DE4[i];
     }
-    func_8004582C(5);
+    fileSetDirectory(5);
     D_8007E7D8[0].file = FILE_FIELD;
-    D_8007E7D8[0].dst = D_80072578 = func_8003D8F4(func_80044924(FILE_FIELD), 1, 2);
+    D_8007E7D8[0].dst = D_80072578 = memAlloc(fileSize(FILE_FIELD), 1, 2);
     D_8007E7D8[1].file = FILE_WINDOW(D_8007E7A4);
-    D_8007E7D8[1].dst = D_80072518 = func_8003D8F4(func_80044924(FILE_WINDOW(D_8007E7A4)), 1, 2);
+    D_8007E7D8[1].dst = D_80072518 = memAlloc(fileSize(FILE_WINDOW(D_8007E7A4)), 1, 2);
     for (i = 0; i < 3; i++) {
         if (D_8007E6C0[i] == 0xFF) {
             break;
         }
         D_8007E7D8[2 + i * 2].file = FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait);
-        D_8007E7D8[2 + i * 2].dst = D_8007E6D8[i] = func_8003D8F4(sizeof(CharModel), 1, 2);
-        size = func_80044924(FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait) + 1);
+        D_8007E7D8[2 + i * 2].dst = D_8007E6D8[i] = memAlloc(sizeof(CharModel), 1, 2);
+        size = fileSize(FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait) + 1);
         D_8007E7D8[3 + i * 2].file = FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait) + 1;
-        D_8007E7D8[3 + i * 2].dst = D_8007E778[i] = func_8003D8F4(size, 1, 2);
+        D_8007E7D8[3 + i * 2].dst = D_8007E778[i] = memAlloc(size, 1, 2);
     }
     D_8007E7D8[2 + i * 2].dst = 0;
     D_8007E7D8[2 + i * 2].file = 0;
-    func_80046698(D_8007E7D8, 0);
+    fileListLoad(D_8007E7D8, 0);
     D_8007E7A8 = 1;
 }
 
 /* Start to load the battle song. */
 void battleSongLoad(s32 unused) {
-    func_8004582C(6);
-    D_8007E7C0[0].dst = D_80072398 = func_8003D8F4(func_80044924(14), 0, 2);
+    fileSetDirectory(6);
+    D_8007E7C0[0].dst = D_80072398 = memAlloc(fileSize(14), 0, 2);
     D_8007E7C0[0].file = 14;
-    D_8007E7C0[1].dst = D_8007240C = func_8003D8F4(func_80044924(13), 0, 2);
+    D_8007E7C0[1].dst = D_8007240C = memAlloc(fileSize(13), 0, 2);
     D_8007E7C0[1].file = 13;
     D_8007E7C0[2].dst = 0;
     D_8007E7C0[2].file = 0;
-    func_80046698(D_8007E7C0, 0);
-    func_8004582C(5);
+    fileListLoad(D_8007E7C0, 0);
+    fileSetDirectory(5);
 }
 
 /* Something is being loaded (a bit for each kind of thing). */
@@ -273,7 +273,7 @@ void loadingClear(s32 arg0) {
 void areaLoadAfterBattle(void) {
     s32 i, n;
 
-    func_8004582C(5);
+    fileSetDirectory(5);
     if (D_8006EBC1 == 1 && !(D_8007E7AA & 2)) {
         D_8007E6E8 = 9;
         D_8006417C = 0;
@@ -282,9 +282,9 @@ void areaLoadAfterBattle(void) {
     }
     D_8007E6A0 = -1;
     D_8007E6A8 = D_8007E6E8;
-    D_800724E8 = func_8003D8F4(func_80044924(FILE_AREA(D_8007E6E8) + 2), 1, 2);
-    D_8007E698 = func_8003D8F4(func_80044924(FILE_AREA(D_8007E6E8)), 1, 2);
-    D_8007E6B0 = func_8003D8F4(func_80044924(FILE_AREA(D_8007E6E8) + 1), 1, 2);
+    D_800724E8 = memAlloc(fileSize(FILE_AREA(D_8007E6E8) + 2), 1, 2);
+    D_8007E698 = memAlloc(fileSize(FILE_AREA(D_8007E6E8)), 1, 2);
+    D_8007E6B0 = memAlloc(fileSize(FILE_AREA(D_8007E6E8) + 1), 1, 2);
     D_8007E6F0[0].file = FILE_AREA(D_8007E6E8);
     D_8007E6F0[0].dst = D_8007E698;
     D_8007E6F0[1].file = FILE_AREA(D_8007E6E8) + 1;
@@ -292,9 +292,9 @@ void areaLoadAfterBattle(void) {
     D_8007E6F0[2].file = FILE_AREA(D_8007E6E8) + 2;
     D_8007E6F0[2].dst = D_800724E8;
     D_8007E6F0[3].file = FILE_FIELD;
-    D_8007E6F0[3].dst = D_80072578 = func_8003D8F4(func_80044924(FILE_FIELD), 1, 2);
+    D_8007E6F0[3].dst = D_80072578 = memAlloc(fileSize(FILE_FIELD), 1, 2);
     D_8007E6F0[4].file = FILE_WINDOW(D_8007E7A4);
-    D_8007E6F0[4].dst = D_80072518 = func_8003D8F4(func_80044924(FILE_WINDOW(D_8007E7A4)), 1, 2);
+    D_8007E6F0[4].dst = D_80072518 = memAlloc(fileSize(FILE_WINDOW(D_8007E7A4)), 1, 2);
     for (i = 0; i < 3; i++) {
         D_8007E6C0[i] = D_8006EBC8.b2DE4[i];
     }
@@ -306,14 +306,14 @@ void areaLoadAfterBattle(void) {
             D_8006EBC8.chars[D_8007E6C0[i]].portrait = 0x3B;
         }
         D_8007E6F0[i * 2 + 5].file = FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait);
-        D_8007E6F0[i * 2 + 5].dst = D_8007E6D8[i] = func_8003D8F4(sizeof(CharModel), 1, 2);
-        n = func_80044924(FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait) + 1);
+        D_8007E6F0[i * 2 + 5].dst = D_8007E6D8[i] = memAlloc(sizeof(CharModel), 1, 2);
+        n = fileSize(FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait) + 1);
         D_8007E6F0[i * 2 + 6].file = FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait) + 1;
-        D_8007E6F0[i * 2 + 6].dst = D_8007E778[i] = func_8003D8F4(n, 1, 2);
+        D_8007E6F0[i * 2 + 6].dst = D_8007E778[i] = memAlloc(n, 1, 2);
     }
     D_8007E6F0[i * 2 + 5].dst = 0;
     D_8007E6F0[i * 2 + 5].file = 0;
-    func_80046698(D_8007E6F0, 0);
+    fileListLoad(D_8007E6F0, 0);
     D_8007E7B8 = 1;
     D_8007E7A8 = 1;
 }
@@ -374,9 +374,9 @@ void newGameStory(void) {
 /* When the machine starts: a new game, nothing loaded. */
 void newGameInit(void) {
     newGameStory();
-    func_8004582C(5);
-    func_80045F14(FILE_WIDTHS, D_80072580, 0);
-    func_80044EE0(0);
+    fileSetDirectory(5);
+    fileLoad(FILE_WIDTHS, D_80072580, 0);
+    filesWait(0);
     D_8007E7B0 = 1;
     D_8007E6A8 = -1;
     D_8006417C = 0;
@@ -414,9 +414,9 @@ void newGameInit(void) {
 s32 songNeedsPieces(s32 song) {
     s32 room;
 
-    func_8004582C(10);
-    room = func_8003D9E0();
-    return func_80044924(FILE_SONG(song) + 1) + 0xE100 >= room;
+    fileSetDirectory(10);
+    room = memLargest();
+    return fileSize(FILE_SONG(song) + 1) + 0xE100 >= room;
 }
 
 /* A step of a color to black (8 of them). */
@@ -434,13 +434,13 @@ s32 songSoundsGive(void) {
     u8 *p;
 
     while (1) {
-        busy = func_80044DD4();
-        p = func_800479AC();
+        busy = filesLoading();
+        p = sectorNext();
         if (p == NULL) {
             break;
         }
         instrumentsPartsNext(p, 0x800, 1);
-        func_80047E18(p);
+        sectorFree(p);
     }
     if (busy != 0) {
         return -1;
@@ -454,15 +454,15 @@ s32 songSoundsGive(void) {
 /* Go on with changing the song (D_8007E784 is the step), once per frame; 0: done.
  * With D_8007257C the sounds go to the sound processor piece by piece while they are loaded. */
 s32 songChangeStep(s32 a) {
-    func_8004582C(10);
+    fileSetDirectory(10);
     if (D_8007E784 != -1) {
         loadingSet(0);
     }
     if (D_8007257C != 0) {
         switch (D_8007E784) {
         case 0:
-            D_8007E6A4 = func_8003D8F4(sizeof(Song), 1, 2);
-            func_80045F14(FILE_SONG(D_8007E774), D_8007E6A4, 0);
+            D_8007E6A4 = memAlloc(sizeof(Song), 1, 2);
+            fileLoad(FILE_SONG(D_8007E774), D_8007E6A4, 0);
             if (D_8007E6BC != 0) {
                 if (a != 0) {
                     D_80076690 = 8;
@@ -481,12 +481,12 @@ s32 songChangeStep(s32 a) {
             }
             return -1;
         case 2:
-            if (func_80044EE0(1) != 0) {
+            if (filesWait(1) != 0) {
                 return -1;
             }
             instrumentsPartsBegin();
-            D_8007668C = func_80048B44(0x10, 1);
-            func_80045F14(FILE_SONG(D_8007E6B8) + 1, D_8007668C, 0x100);
+            D_8007668C = sectorBufferAlloc(0x10, 1);
+            fileLoad(FILE_SONG(D_8007E6B8) + 1, D_8007668C, 0x100);
             D_8007E784++;
             return -1;
         case 3:
@@ -496,15 +496,15 @@ s32 songChangeStep(s32 a) {
             D_8007E784++;
             return -1;
         case 4:
-            if (func_80044EE0(1) != 0) {
+            if (filesWait(1) != 0) {
                 return -1;
             }
             if (instrumentsBusy() != 0) {
                 return -1;
             }
-            func_8003D504(D_8007668C);
+            memFree(D_8007668C);
             D_80072680 = *D_8007E6A4;
-            func_8003D504(D_8007E6A4);
+            memFree(D_8007E6A4);
             D_80076684 = songPlay(&D_80072680);
             songFadeFrom(0, D_8007E7B9 << 5, 0, D_80076688);
             if (D_800724D9 != 0) {
@@ -533,20 +533,20 @@ s32 songChangeStep(s32 a) {
         __asm__(".section .rodata\n.word 0\n.section .text"); /* FAKE: alignment word between the jump tables */
         switch (D_8007E784) {
         case 0:
-            D_8007668C = func_8003D8F4(func_80044924(FILE_SONG(D_8007E6B8) + 1), 1, 2);
-            func_80045F14(FILE_SONG(D_8007E6B8) + 1, D_8007668C, 0);
+            D_8007668C = memAlloc(fileSize(FILE_SONG(D_8007E6B8) + 1), 1, 2);
+            fileLoad(FILE_SONG(D_8007E6B8) + 1, D_8007668C, 0);
             D_8007E784++;
             return -1;
         case 1:
-            if (func_80044EE0(1) != 0) {
+            if (filesWait(1) != 0) {
                 return -1;
             }
-            D_8007E6A4 = func_8003D8F4(sizeof(Song), 1, 2);
-            func_80045F14(FILE_SONG(D_8007E774), D_8007E6A4, 0);
+            D_8007E6A4 = memAlloc(sizeof(Song), 1, 2);
+            fileLoad(FILE_SONG(D_8007E774), D_8007E6A4, 0);
             D_8007E784++;
             return -1;
         case 2:
-            if (func_80044EE0(1) != 0) {
+            if (filesWait(1) != 0) {
                 return -1;
             }
             if (D_8007E6BC != 0) {
@@ -569,9 +569,9 @@ s32 songChangeStep(s32 a) {
             if (instrumentsBusy() != 0) {
                 return -1;
             }
-            func_8003D504(D_8007668C);
+            memFree(D_8007668C);
             D_80072680 = *D_8007E6A4;
-            func_8003D504(D_8007E6A4);
+            memFree(D_8007E6A4);
             D_80076684 = songPlay(&D_80072680);
             songFadeFrom(0, D_8007E7B9 << 5, 0, D_80076688);
             D_8007E784 = 5;
@@ -658,8 +658,8 @@ s32 charHasJoined(s32 character) {
 
 /* The battle. */
 void programsAddBattle(void) {
-    func_8001A0E0("battle(now construction) 1999/3/3", func_80019550, PROGRAM_BATTLE_TEST);
-    func_8001A0E0("do not select!!!!!", func_80019510, PROGRAM_BATTLE);
+    programAdd("battle(now construction) 1999/3/3", battleTestProgram, PROGRAM_BATTLE_TEST);
+    programAdd("do not select!!!!!", battleProgram, PROGRAM_BATTLE);
 }
 
 /* Start the memory card. */
@@ -1980,7 +1980,7 @@ void lensFlareDraw(u16 *images, SVECTOR *pos, u32 *ot, u32 color) {
         for (i = 0; i < n; i++) {
             SetRotMatrix(D_8007ED6C);
             SetTransMatrix(D_8007ED6C);
-            func_8004257C((s16)(x >> 12), (s16)(y >> 12), images, i + 1, ot + 1, 2, 0x808080);
+            shapeDraw((s16)(x >> 12), (s16)(y >> 12), images, i + 1, ot + 1, 2, 0x808080);
             x += stepX;
             y += stepY;
         }

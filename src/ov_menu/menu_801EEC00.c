@@ -514,7 +514,7 @@ loop:
 void saveLoad(s32 a) {
     D_801F3C94 = 0;
     if (D_801F3CA4 == 0 && (D_801F3CBC[D_801F3CB0] & 0x10)) {
-        D_801F3CD0 = func_8003D8F4(0x2000, 0, 6);
+        D_801F3CD0 = memAlloc(0x2000, 0, 6);
         D_801F3CB8 = 3;
         D_801F3CCC = 1;
         strcpy(D_801F46A0, D_801F46D0[a][D_801F3CB0].name);
@@ -550,9 +550,9 @@ void saveWrite(s32 a, s32 b) {
         D_801F44E8.id[1] = 'R';
         D_801F44E8.id[2] = 'D';
         D_801F44E8.id[3] = '0';
-        res = func_80041F0C(7, 0x7762 + (((a + 1) / 10 + '0') << 16) + (((a + 1) % 10 + '0') << 24));
+        res = resourceFind(7, 0x7762 + (((a + 1) / 10 + '0') << 16) + (((a + 1) % 10 + '0') << 24));
         if (res != 0) {
-            memcpy(&D_801F44E8.image, func_80041F6C(res), 0x80);
+            memcpy(&D_801F44E8.image, resourceData(res), 0x80);
         }
         bitsBegin(D_801F44E8.info);
         for (i = 0; i < 12; i++) {
@@ -648,7 +648,7 @@ s32 savePack(void) {
     } else {
         D_8006EBC8.w30B0 &= ~0x400;
     }
-    D_801F3CD0 = func_8003D8F4(0x1E80, 0, 6);
+    D_801F3CD0 = memAlloc(0x1E80, 0, 6);
     if (D_8006EBC8.h2310[0xB8] != 0) {
         D_8006EBC8.chars[D_8006EBC8.b2DE4[0]].portrait = D_801F4054;
         D_8006EBC8.chars[D_8006EBC8.b2DE4[1]].portrait = D_801F4056;
@@ -835,16 +835,16 @@ void saveSetGrids(void) {
     CharacterBase *h;
     s32 i, j;
 
-    func_8004582C(6);
-    h = func_8003D8F4(func_80044924(0x7D), 0, 6);
-    func_80045F14(0x7D, h, 0);
-    func_80044EE0(0);
+    fileSetDirectory(6);
+    h = memAlloc(fileSize(0x7D), 0, 6);
+    fileLoad(0x7D, h, 0);
+    filesWait(0);
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 8; j++) {
             D_8006EBC8.chars[i].h30[j] = h[i].h30[j];
         }
     }
-    func_8003D504(h);
+    memFree(h);
 }
 
 /* Unpack a loaded game into the save data; older versions lack the last parts. */
@@ -1064,7 +1064,7 @@ void saveUnpack(void) {
 /* Free the buffer of the saved game. */
 void saveFree(void) {
     if (D_801F3CD0) {
-        func_8003D504(D_801F3CD0);
+        memFree(D_801F3CD0);
         D_801F3CD0 = 0;
     }
 }

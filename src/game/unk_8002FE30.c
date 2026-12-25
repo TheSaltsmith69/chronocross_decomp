@@ -598,15 +598,15 @@ static inline s32 countKeys(CameraScript *s) {
 
 static inline void freePaths(CameraTask *o) {
     if (o->eye != 0) {
-        func_8003D504(o->eye);
+        memFree(o->eye);
         o->eye = 0;
     }
     if (o->at != 0) {
-        func_8003D504(o->at);
+        memFree(o->at);
         o->at = 0;
     }
     if (o->lens != 0) {
-        func_8003D504(o->lens);
+        memFree(o->lens);
         o->lens = 0;
     }
 }
@@ -692,7 +692,7 @@ void cameraScriptStep(CameraTask *o) {
         }
     }
     if (D_8006B3EF != 0 && D_8006B3F4 != 0) {
-        func_8003F884(name, 8);
+        memClear(name, 8);
         *(s32 *)name = o->name;
         dbgPrintf("                       %s\n", name);
     }
@@ -849,12 +849,12 @@ void cameraMakePaths(CameraKey *keys, Path **eyeOut, Path **atOut, Path **lensOu
     } else {
         n = cnt;
     }
-    buf = func_8003D8F4(n << 4, 0, 1);
+    buf = memAlloc(n << 4, 0, 1);
     n <<= 7;
     n += sizeof(Path);
-    eye = func_8003D8F4(n, 1, 1);
-    at = func_8003D8F4(n, 1, 1);
-    lens = func_8003D8F4(n, 1, 1);
+    eye = memAlloc(n, 1, 1);
+    at = memAlloc(n, 1, 1);
+    lens = memAlloc(n, 1, 1);
     eye->count = 0;
     at->count = 0;
     lens->count = 0;
@@ -901,7 +901,7 @@ void cameraMakePaths(CameraKey *keys, Path **eyeOut, Path **atOut, Path **lensOu
             d2++;
         } while (++i != n);
     }
-    func_8003D504(buf);
+    memFree(buf);
     *eyeOut = eye;
     *atOut = at;
     *lensOut = lens;
@@ -1088,7 +1088,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             Particle *e = (Particle *)q->actor;    /* a particle stands for it */
 
             if ((e->res->flags & 0x3F) == 0x14) {
-                actorAttachPoint(func_80041F6C(e->res), part, &c, m);
+                actorAttachPoint(resourceData(e->res), part, &c, m);
                 rotate(&r, m, 0, o->rot.vy, 0)     /* bug: nothing has set o */
                 ret = o;
             } else {
@@ -1400,10 +1400,10 @@ void cameraScriptEndAll(void) {
 
 /* Start the camera script with this name, if there is one. */
 void cameraScriptStartByName(s32 name) {
-    Resource *r = func_80041F0C(0xC, name);
+    Resource *r = resourceFind(0xC, name);
 
     if (r != 0) {
-        cameraScriptStart(func_80041F6C(r), name);
+        cameraScriptStart(resourceData(r), name);
         D_8006B23C = 0;
     }
 }
@@ -1468,7 +1468,7 @@ void cameraScriptEnd(Resource *r) {
 restart:
     o = D_8006B210;
     while (o != 0) {
-        if (o->name == r->name || o->script == func_80041F6C(r)) {
+        if (o->name == r->name || o->script == resourceData(r)) {
             freePaths(o);
             cameraScriptUnlink(o);
             taskFree(o);
@@ -1480,7 +1480,7 @@ restart:
 
 /* Start this camera script. */
 void cameraScriptStartRes(Resource *r) {
-    cameraScriptStart(func_80041F6C(r), r->name);
+    cameraScriptStart(resourceData(r), r->name);
     D_8006B23C = 0;
 }
 
@@ -1488,7 +1488,7 @@ void cameraScriptStartRes(Resource *r) {
 void cameraScriptEndByName(s32 name) {
     Resource *r = 0;
 
-    while ((r = func_8004208C(r, 0xC, name)) != 0) {
+    while ((r = resourceFindNext(r, 0xC, name)) != 0) {
         cameraScriptEnd(r);
     }
 }
@@ -1687,7 +1687,7 @@ typedef struct {
     s32 byte;
     s32 count;        /* bytes so far */
 } BitReader;
-extern u8 func_80042B20[];            /* code that is not needed any more: the window */
+extern u8 instructionCacheFill[];     /* code that is not needed any more: the window */
 extern char D_80063428[];             /* "Fatal error in InputBit!" */
 extern char D_80063444[];             /* "ym effect work" */
 
@@ -1735,7 +1735,7 @@ static inline u32 readBits(BitReader *b, s32 n) {
 void lzssUnpack(BitReader *b, u8 *dst) {
     u8 *out = dst;
     s32 at;
-    u8 *window = func_80042B20;
+    u8 *window = instructionCacheFill;
     s32 c, from, n, i;
 
     b->src += 0xC;
@@ -1780,7 +1780,7 @@ void unpackTo(void *src, u8 *dst) {
 /* Unpack to new memory. */
 Resource *unpackNew(void *src, s32 owner) {
     BitReader b;
-    void *dst = func_8003D8F4(unpackedSize(src), owner, 1);
+    void *dst = memAlloc(unpackedSize(src), owner, 1);
 
     startReader(src, &b);
     lzssUnpack(&b, dst);
@@ -1995,7 +1995,7 @@ Particle *particleMakeAll(ParticleGen *gen) {
         while (D_8007EDB4 != 0) {
             s32 i = 0;
 
-            gen = func_80041F6C(D_8007EDB4);
+            gen = resourceData(D_8007EDB4);
             D_8007EDB4 = 0;
             for (; i <= gen->more; i++) {
                 Particle *n = particleMake(gen);
@@ -2108,7 +2108,7 @@ void particleDrawPicturesTwice(Particle *);
 
 /* Address in two halves. When there is none yet, the name comes after it. */
 #define pointerArg(n) ((void *)((u16)k->v[n] | ((u16)k->v[(n) + 1] << 16)))
-#define setPointerArg(n, type, name) { u32 p_ = (u32)func_80041F0C(type, name); k->v[n] = p_; k->v[(n) + 1] = p_ >> 16; }
+#define setPointerArg(n, type, name) { u32 p_ = (u32)resourceFind(type, name); k->v[n] = p_; k->v[(n) + 1] = p_ >> 16; }
 #define findNamed(type) if (pointerArg(1) == 0) { if (pointerArg(3) != 0) setPointerArg(1, type, (u32)pointerArg(3)) }
 #define byteArg(n) (((u8 *)k)[(n) + 2])
 #define wave(n) waveValue((Wave *)&k->v[n], a)
@@ -2200,7 +2200,7 @@ Particle *particleMake(ParticleGen *a) {
                 break;
             }
             if ((o->res->flags & 0x3F) == 0x14) {
-                otherCasterSet(func_80041F6C(o->res), 0);
+                otherCasterSet(resourceData(o->res), 0);
             } else {
                 otherCasterSet((Actor *)o, 1);
             }
@@ -2211,7 +2211,7 @@ Particle *particleMake(ParticleGen *a) {
                 break;
             }
             if ((o->res->flags & 0x3F) == 0x14) {
-                otherTargetSet(func_80041F6C(o->res), 0);
+                otherTargetSet(resourceData(o->res), 0);
             } else {
                 otherTargetSet((Actor *)o, 1);
             }
@@ -2223,7 +2223,7 @@ Particle *particleMake(ParticleGen *a) {
             if (pointerArg(1) == 0) {
                 break;
             }
-            path = func_80041F6C(pointerArg(1));
+            path = resourceData(pointerArg(1));
             if (mt != 0) {
                 large->pathMatrix = *mt;
             } else {
@@ -2244,7 +2244,7 @@ Particle *particleMake(ParticleGen *a) {
         case PTC_GPATHLINE:
             findNamed(0x18)
             if (pointerArg(1) == 0) break;
-            path = func_80041F6C(pointerArg(1));
+            path = resourceData(pointerArg(1));
             if (mt == 0) {
                 charPlaceBetween(&path->m, path->who, path->part, path->who2, path->part2, 0);
             }
@@ -2400,7 +2400,7 @@ Particle *particleMake(ParticleGen *a) {
             r = o->res;
             if (((r->flags >> 8) & 0x3F) == 0) {
                 n = r->name;
-                while ((r = func_8004208C(r, 0x14, n)) != 0) {
+                while ((r = resourceFindNext(r, 0x14, n)) != 0) {
                     if (((r->flags >> 8) & 0x3F) != 0) {
                         break;
                     }
@@ -2411,7 +2411,7 @@ Particle *particleMake(ParticleGen *a) {
                     ((u16 *)particleFindCommand(a->script, PTC_GRA_RESOURCE))[3] = (u32)r >> 16;
                 }
             }
-            actor = func_80041F6C(o->res);
+            actor = resourceData(o->res);
             if (byteArg(3) != 0) {
                 Actor *q = actorCreate(actor->model, 0);
 
@@ -2422,7 +2422,7 @@ Particle *particleMake(ParticleGen *a) {
                 actorBoneMatrices(q);
                 actorWorldMatrices(q);
                 *(HeldItems *)q->held = *(HeldItems *)actor->held;
-                o->res = func_800420FC(0x14, o->res->name, q);
+                o->res = resourceWrap(0x14, o->res->name, q);
                 actor = q;
                 o->flags |= 1 << PF_OWN_ACTOR;
                 o->flags |= 1 << PF_CLEAN_UP;
@@ -2518,7 +2518,7 @@ Particle *particleMake(ParticleGen *a) {
                 }
                 o->h7A = D_8006B2C0;
                 particleSoundPlace(o, &pan, &volume);
-                soundPlayData(func_80041F6C(o->res), D_8006B2C0, pan, volume);
+                soundPlayData(resourceData(o->res), D_8006B2C0, pan, volume);
                 break;
             case 0xE:
                 taskSetDraw(o, particleDrawModelTwice);
@@ -2938,7 +2938,7 @@ extern SVECTOR *D_8007E870;
 extern u16 D_80086FB0;                /* how many lines of the screen the generators took */
 extern DR_TPAGE *D_8006B420[];        /* one for each way to blend */
 extern ParticleGen *D_803DEFCC;       /* tool for tests: the generator that is in its editor */
-void func_8003CCF8(void *ot, DR_TPAGE *);     /* add a copy of the packet */
+void packetAddCopy(void *ot, DR_TPAGE *);     /* add a copy of the packet */
 void func_80043F0C(void);             /* run the tasks */
 
 /* Cover the screen with a color. */
@@ -2963,7 +2963,7 @@ static inline void coverScreen(u32 *ot, CVECTOR *c, s32 blend) {
     p->x3 = 0x160;
     p->y3 = 0x110;
     AddPrim(ot, p);
-    func_8003CCF8(ot, D_8006B420[blend]);
+    packetAddCopy(ot, D_8006B420[blend]);
 }
 
 static inline void makeParticles(ParticleGen *g) {
@@ -3230,7 +3230,7 @@ void particleReborn(Particle *o) {
         }
         D_8006B254 = &m;
     }
-    gen = func_80041F6C(o->after);
+    gen = resourceData(o->after);
     for (i = 0; i <= gen->more; i++) {
         Particle *n = particleMakeAll(gen);
 
@@ -3329,7 +3329,7 @@ void particleMoveSync(Particle *o) {
     m.t[1] = o->y >> 16;
     m.t[2] = o->z >> 16;
     D_8006B254 = &m;
-    gen = func_80041F6C(o->trail);
+    gen = resourceData(o->trail);
     for (j = 0; j != D_1F800010; j++) {
         gen->wait--;
         if (gen->wait == -1) {
@@ -3529,7 +3529,7 @@ s32 particleSetGte(Particle *arg) {
     if (flag(o, PF_CULL)) {
         if ((o->res->flags & 0x3F) == 0xE) {
             /* six corners of the box around the model */
-            corner = func_80041F6C(o->res);
+            corner = resourceData(o->res);
             out = 1;
             gte1Ldv3(&corner[5], &corner[6], &corner[7]);
             gte_rtpt();
@@ -3600,12 +3600,12 @@ static inline void moveImage(DR_MOVE *p, RECT *r, s16 x, s16 y) {
     if (flag(o, PF_FIXED_DEPTH)) { \
         AddPrim(D_8007EE0C + (o)->depth, p); \
         if ((o)->flags & 7) { \
-            func_8003CCF8(D_8007EE0C + (o)->depth, tpageFor(o)); \
+            packetAddCopy(D_8007EE0C + (o)->depth, tpageFor(o)); \
         } \
     } else { \
         AddPrim(D_8007EE0C + z, p); \
         if ((o)->flags & 7) { \
-            func_8003CCF8(D_8007EE0C + z, tpageFor(o)); \
+            packetAddCopy(D_8007EE0C + z, tpageFor(o)); \
         } \
     }
 
@@ -3729,7 +3729,7 @@ void particleDrawActor(ParticleEx *arg) {
     MATRIX m;
     s32 count[2];
     s32 flat;
-    Actor *a = func_80041F6C(o->p.res);
+    Actor *a = resourceData(o->p.res);
 
     if (flag(&o->p, PF_DRAW)) {
         *(s32 *)&a->color = *(s32 *)&o->p.color;
@@ -3815,7 +3815,7 @@ void particleDrawLensFlare(Particle *o) {
     } else {
         setPlace16(v, o)
     }
-    lensFlareDraw(func_80041F6C(o->res), &v, D_8007EE0C, *color);
+    lensFlareDraw(resourceData(o->res), &v, D_8007EE0C, *color);
 }
 
 void lightSet(s32 light, VECTOR *pos, CVECTOR *color, s32, s32);
@@ -3874,7 +3874,7 @@ void particleDrawModel(Particle *arg) {
 
     out = particleSetGte(arg);
     o = (ParticleEx *)arg;
-    model = func_80041F6C(o->p.res);
+    model = resourceData(o->p.res);
     model->h26 = o->p.depth;
     *(s32 *)&model->color = *(s32 *)&o->p.color;
     if (flag(&o->p, PF_FIXED_DEPTH)) {
@@ -3907,7 +3907,7 @@ void particleDrawModel(Particle *arg) {
         w = e->draw.w;
         flags[0] = w & 0x1FF;
         if (w & DRAW_MIX) {
-            with = func_80041F6C(e->mixWith);
+            with = resourceData(e->mixWith);
             if (e->mixWith == 0) {
                 flags[0] ^= DRAW_MIX;
             }
@@ -3936,9 +3936,9 @@ void particleDrawModel(Particle *arg) {
             modelClearFlags(model, 2);
         }
         if (flag(&o->p, PF_FOG) && D_8006B30C != 0) {
-            modelSetDraw(func_80041F6C(o->p.res), modelDrawFog);
+            modelSetDraw(resourceData(o->p.res), modelDrawFog);
         } else {
-            modelResetDraw(func_80041F6C(o->p.res));
+            modelResetDraw(resourceData(o->p.res));
         }
         modelDraw(model, D_8007EE0C);
     }
@@ -3963,9 +3963,9 @@ void particleDrawPictures(Particle *o) {
         }
     }
     if (!out) {
-        if (!(u8)pictureDraw(D_8007EE0C, func_80041F6C(o->res), o->h7A, o->flags & 7, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), useFog(o))) {
+        if (!(u8)pictureDraw(D_8007EE0C, resourceData(o->res), o->h7A, o->flags & 7, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), useFog(o))) {
             o->h7A = 1;
-            pictureDraw(D_8007EE0C, func_80041F6C(o->res), o->h7A, o->flags & 7, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), useFog(o));
+            pictureDraw(D_8007EE0C, resourceData(o->res), o->h7A, o->flags & 7, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), useFog(o));
         }
     }
 }
@@ -3982,7 +3982,7 @@ void particleDrawModelTwice(ParticleEx *arg) {
 
     out = particleSetGte(&arg->p);
     o = arg;
-    model = func_80041F6C(o->p.res);
+    model = resourceData(o->p.res);
     model->h26 = o->p.depth;
     *(s32 *)&model->color = *(s32 *)&o->p.color;
     if (flag(&o->p, PF_DRAW)) {
@@ -3993,7 +3993,7 @@ void particleDrawModelTwice(ParticleEx *arg) {
         e = o;
         flags[0] = w & 0x1FF;
         if (w & DRAW_MIX) {
-            with = func_80041F6C(o->mixWith);
+            with = resourceData(o->mixWith);
             if (with == 0) {
                 flags[0] ^= DRAW_MIX;
             }
@@ -4024,9 +4024,9 @@ void particleDrawModelTwice(ParticleEx *arg) {
             return;
         }
         if (flag(&o->p, PF_FOG) && D_8006B30C != 0) {
-            modelSetDraw(func_80041F6C(o->p.res), modelDrawFog);
+            modelSetDraw(resourceData(o->p.res), modelDrawFog);
         } else {
-            modelResetDraw(func_80041F6C(o->p.res));
+            modelResetDraw(resourceData(o->p.res));
         }
         modelSetFlags(model, 2);
         if ((o->p.flags & 7) == 5) {
@@ -4045,7 +4045,7 @@ void particleDrawModelTwice(ParticleEx *arg) {
 
 /* The same for pictures; they stand still. */
 void particleDrawPicturesTwice(Particle *o) {
-#define drawPicture(blend, fog) pictureDraw(D_8007EE0C, func_80041F6C(o->res), o->h7A, blend, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), fog)
+#define drawPicture(blend, fog) pictureDraw(D_8007EE0C, resourceData(o->res), o->h7A, blend, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), fog)
     if ((u8)particleSetGte(o) == 0) {
         if ((o->flags & 7) == 5) {
             if ((u8)drawPicture(2, useFog(o)) == 0) {
@@ -4271,7 +4271,7 @@ static inline void turn(ParticleGen *g, u32 off) {
 
 /* Copy a generator with its script, which is in one piece then. */
 GenResource *genCopy(Resource *from, s32 owner) {
-    ParticleGen *g = func_80041F6C(from);
+    ParticleGen *g = resourceData(from);
     ParticleGen *n;
     CommandHead16 *k, *k2, *dst;
     GenResource *r;
@@ -4289,8 +4289,8 @@ GenResource *genCopy(Resource *from, s32 owner) {
         } while (k != 0);
     }
     size += sizeof(ParticleGen);
-    r = func_8003D8F4(size, owner, 1);
-    func_80041F94((Resource *)r);
+    r = memAlloc(size, owner, 1);
+    resourceInit((Resource *)r);
     r->data = &r->gen.g;
     n = r->data;
     r->flags.type = ((ResourceFlags *)&from->flags)->type;
@@ -4298,7 +4298,7 @@ GenResource *genCopy(Resource *from, s32 owner) {
     r->flags.pointer = 1;
     r->name = 0x6F646173; /* "sado" */
     r->flags.ready = 0;
-    func_80041EB4((Resource *)r, 0);
+    resourceAdd((Resource *)r, 0);
     n->start = g->start;
     n->length = g->length;
     n->time = g->time;
@@ -4321,7 +4321,7 @@ GenResource *genCopy(Resource *from, s32 owner) {
         } while (k2 != 0);
     }
     turn(n, (n->flags >> 2) & 1);
-    func_80040DD0((Resource *)r);
+    resourceUse((Resource *)r);
     return r;
 }
 
@@ -4455,8 +4455,8 @@ void genEndByName(s32 name) {
     ParticleGen *g;
     Task *t;
 
-    while ((r = func_8004208C(r, 10, name)) != 0) {
-        g = func_80041F6C(r);
+    while ((r = resourceFindNext(r, 10, name)) != 0) {
+        g = resourceData(r);
         turnOff(g);
         if (D_1F800008 != 0) {
         restart:
@@ -4497,8 +4497,8 @@ void taskMemoryMake(s32 size, s32 owner) {
     Task *first;
     Task *end;
 
-    func_8003DB78(D_80063444);
-    memory = func_8003D8F4(size, owner, 1);
+    memNameNext(D_80063444);
+    memory = memAlloc(size, owner, 1);
     D_1F800008 = memory;
     D_8006B244 = end = (Task *)((u8 *)memory + size - TASK_HEAD);
     D_8006B240 = 0;
@@ -4555,7 +4555,7 @@ void *genMakeParticle(ParticleGen *g) {
 
 /* Give the task memory back. */
 void taskMemoryFree(void) {
-    func_8003D504(D_1F800008);
+    memFree(D_1F800008);
     D_1F800008 = 0;
     D_8006B240 = 0;
     D_8006B244 = 0;
@@ -4567,8 +4567,8 @@ void genResetAll(void) {
     Resource *r = 0;
 
     D_8006B250 = 0;
-    while ((r = func_8004208C(r, 10, 0)) != 0) {
-        ParticleGen *g = func_80041F6C(r);
+    while ((r = resourceFindNext(r, 10, 0)) != 0) {
+        ParticleGen *g = resourceData(r);
         u32 flags = g->flags;
         u32 off = (flags >> 2) & 1;
 
@@ -4601,7 +4601,7 @@ void particlesClear(void) {
     charsSetFog(0);
 }
 
-#define scriptOf(r) (((ParticleGen *)func_80041F6C(r))->script)
+#define scriptOf(r) (((ParticleGen *)resourceData(r))->script)
 
 /* Set the place in the script of a generator. */
 void genSetPos(Resource *r, SVECTOR *pos) {
@@ -4637,7 +4637,7 @@ void genSetMatrix(Resource *r, MATRIX *m) {
 
 /* Start a generator, from the beginning. */
 void genStart(Resource *r) {
-    ParticleGen *g = func_80041F6C(r);
+    ParticleGen *g = resourceData(r);
 
     if (g->flags & 1) {
         turnOn(g);
@@ -4649,7 +4649,7 @@ void genStart(Resource *r) {
 
 /* Stop a generator; its particles live on. */
 void genStop(Resource *r) {
-    ParticleGen *g = func_80041F6C(r);
+    ParticleGen *g = resourceData(r);
 
     if (!(g->flags & 1)) {
         genUnlink(g);
@@ -4661,8 +4661,8 @@ void genStop(Resource *r) {
 void genStartByName(s32 name) {
     Resource *r = 0;
 
-    while ((r = func_8004208C(r, 10, name)) != 0) {
-        ParticleGen *g = func_80041F6C(r);
+    while ((r = resourceFindNext(r, 10, name)) != 0) {
+        ParticleGen *g = resourceData(r);
 
         if (g->flags & 1) {
             turnOn(g);
@@ -4677,8 +4677,8 @@ void genStartByName(s32 name) {
 void genStopByName(s32 name) {
     Resource *r = 0;
 
-    while ((r = func_8004208C(r, 10, name)) != 0) {
-        ParticleGen *g = func_80041F6C(r);
+    while ((r = resourceFindNext(r, 10, name)) != 0) {
+        ParticleGen *g = resourceData(r);
 
         if (!(g->flags & 1)) {
             genUnlink(g);
@@ -4764,7 +4764,7 @@ again: \
 
 /* Turn a generator off, with all its particles. */
 void genKill(Resource *r) {
-    ParticleGen *g = func_80041F6C(r);
+    ParticleGen *g = resourceData(r);
     Task *t;
 
     turnOff(g);
@@ -4824,10 +4824,10 @@ s32 genCopySize(ParticleGen *g) {
 
 /* Put the tasks and generators away; tasksBringBack brings them back. */
 s32 *tasksPutAway(s32 owner) {
-    s32 *save = func_8003D8F4(12, owner, 1);
+    s32 *save = memAlloc(12, owner, 1);
     s32 a, b, c, n;
 
-    func_8003F884(save, 12);
+    memClear(save, 12);
     a = (s32)D_1F800008;
     b = (s32)D_8006B244;
     c = (s32)D_8006B248;
@@ -4849,7 +4849,7 @@ void tasksBringBack(s32 *save) {
     D_8006B244 = (Task *)save[1];
     D_8006B248 = (ParticleGen *)save[2];
     D_8006B258--;
-    func_8003D504(save);
+    memFree(save);
 }
 
 /* A generator from a file: its script comes right after it. */
@@ -4892,7 +4892,7 @@ Particle *genNextParticle(Particle *prev, Resource *r) {
     Task *t;
     Particle *o;
     s32 next;
-    ParticleGen *g = func_80041F6C(r);
+    ParticleGen *g = resourceData(r);
 
     if (D_1F800008 == 0) {
         goto none;
@@ -4942,7 +4942,7 @@ void *taskFindNext(void *prev, void *func) {
 
 /* How long a generator runs. */
 s16 genLength(Resource *r) {
-    return ((ParticleGen *)func_80041F6C(r))->length;
+    return ((ParticleGen *)resourceData(r))->length;
 }
 
 /* Turn a generator off or on; its particles stay. */
@@ -4977,7 +4977,7 @@ void genEnd(ParticleGen *g) {
 
 /* The same for a resource. */
 void genEndRes(Resource *r) {
-    ParticleGen *g = func_80041F6C(r);
+    ParticleGen *g = resourceData(r);
     Task *t;
 
     turnOff(g);
@@ -4991,8 +4991,8 @@ void particleEnd(void *task) {
     if ((s32)o->flags < 0) {    /* PF_CLEAN_UP */
         if (o->res != 0) {
             if (flag(o, PF_OWN_ACTOR)) {
-                actorFree(func_80041F6C(o->res));
-                func_800421E8(o->res);
+                actorFree(resourceData(o->res));
+                resourceUnwrap(o->res);
             } else if ((o->res->flags & 0x3F) == 0x11) {
                 lightOff(o->h7A);
             }
@@ -5062,7 +5062,7 @@ void particleDrawGround(Particle *arg) {
 
     out = particleSetGte(arg);
     o = arg;
-    g = func_80041F6C(o->res);
+    g = resourceData(o->res);
     if (out == 0) {
 #define half(offset) (*(u16 *)((u8 *)g + (offset)))
         half(0x1C) = o->depth;

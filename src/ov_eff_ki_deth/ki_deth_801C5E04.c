@@ -150,8 +150,8 @@ void func_801C5EF8(EffectMsg *arg0) {
     rect.y = D_801C7E74;
     rect.h = 1;
     for (i = 0; i < 2; i++) {
-        D_801C7E20[i] = func_8003D8F4(0x200, 0, 6);
-        D_801C7E28[i] = func_8003D8F4(0x200, 0, 6);
+        D_801C7E20[i] = memAlloc(0x200, 0, 6);
+        D_801C7E28[i] = memAlloc(0x200, 0, 6);
         StoreImage(&rect, D_801C7E20[i]);
         DrawSync(0);
         rect.y++;
@@ -171,10 +171,10 @@ void func_801C6038() {
     rect.y++;
     LoadImage(&rect, D_801C7E20[1]);
     DrawSync(0);
-    func_8003D504(D_801C7E20[0]);
-    func_8003D504(D_801C7E20[1]);
-    func_8003D504(D_801C7E28[0]);
-    func_8003D504(D_801C7E28[1]);
+    memFree(D_801C7E20[0]);
+    memFree(D_801C7E20[1]);
+    memFree(D_801C7E28[0]);
+    memFree(D_801C7E28[1]);
 }
 
 void func_801C60F0(EffectMsg *a) {
@@ -229,7 +229,7 @@ void func_801C627C(void) {
     Resource *r;
     VECTOR *p;
     for (i = 0; i < 6; i++) {
-        r = func_80041F0C(0xA, ((i + '0') << 24) + 0x6B6968);
+        r = resourceFind(0xA, ((i + '0') << 24) + 0x6B6968);
         if (r != 0) {
             p = 0;
             while ((p = (VECTOR *)genNextParticle((Particle *)p, r)) != 0) {

@@ -85,13 +85,13 @@ void func_801C60FC(void) {
     Actor *u;
 
     m = lookupCaster(0);
-    t = func_80041F0C(0x25, 0x706D6F63);
+    t = resourceFind(0x25, 0x706D6F63);
     if (t) {
-        D_801C64F0 = unpackNew(func_80041F6C(t), 0);
-        func_80041AEC(D_801C64F0);
-        func_80042004(D_801C64F0);
-        func_80041FD4(D_801C64F0);
-        func_80042214(D_801C64F0);
+        D_801C64F0 = unpackNew(resourceData(t), 0);
+        fileOpen(D_801C64F0);
+        fileUseAll(D_801C64F0);
+        fileDropAfterDraw(D_801C64F0);
+        fileMakeAll(D_801C64F0);
     }
     D_801C64EC = 0;
     D_801C64E8 = 0;
@@ -116,8 +116,8 @@ void func_801C60FC(void) {
     }
     setTargetFinder(func_801C6090);
     setCasterFinder(func_801C6024);
-    u = func_80041F6C(func_80041F0C(0x14, 0x37396565));
-    actorSetWeapon(u, func_80041F6C(func_80041F0C(2, 0x69726179)), 0);
+    u = resourceData(resourceFind(0x14, 0x37396565));
+    actorSetWeapon(u, resourceData(resourceFind(2, 0x69726179)), 0);
     actorMakeWeapons(u, 0);
     D_801C6E3C = u;
     func_80029C68(D_801C64F4);
@@ -133,8 +133,8 @@ void func_801C6440(void) {
     setTargetFinder(D_801C6E44);
     setCasterFinder(D_801C6E40);
     if (D_801C64F0 != 0) {
-        func_80041C0C(D_801C64F0);
-        func_8003D504(D_801C64F0);
+        fileClose(D_801C64F0);
+        memFree(D_801C64F0);
         D_801C64F0 = 0;
     }
 }

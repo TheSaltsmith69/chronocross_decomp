@@ -168,12 +168,12 @@ s32 curveTime(s32 t, s32 curve) {
 Resource *lightMakeForEditor(void) {
     Resource *p = func_80029B50(0x20);
 
-    func_8003F884(p, 0x20);
-    func_80041F94(p);
+    memClear(p, 0x20);
+    resourceInit(p);
     p->flags = (p->flags & ~0x3F) | RES_LIGHT;
     p->name = func_80029D44(RES_LIGHT, 0);
-    func_80041EB4(p, D_803DE7B4);
-    func_80040DD0(p);
+    resourceAdd(p, D_803DE7B4);
+    resourceUse(p);
     return p;
 }
 
@@ -522,13 +522,13 @@ void effectLoadStep(void) {
     void *p;
 
 loop:
-    if (D_8006B474 != 0 && func_80044DD4() == 0) {
-        func_8004582C(0xB);
+    if (D_8006B474 != 0 && filesLoading() == 0) {
+        fileSetDirectory(0xB);
         switch (D_8006B474) {
         case 1:
             DrawSync(0);
             if (D_8006AF58 != NULL) {
-                func_8003D504(D_8006AF58);
+                memFree(D_8006AF58);
             }
             D_8006AF58 = NULL;
             D_8006B474++;
@@ -536,10 +536,10 @@ loop:
         case 2:
             cameraFreePaths();
             file = n + 2;
-            size = func_80044924(file);
-            func_8003DB78((char *)prd);
-            p = func_8003D8F4(size, 0, 1);
-            func_80045F14(file, p, 0);
+            size = fileSize(file);
+            memNameNext((char *)prd);
+            p = memAlloc(size, 0, 1);
+            fileLoad(file, p, 0);
             D_8006AF4C = p;
             D_8006B474++;
             goto loop;
@@ -549,7 +549,7 @@ loop:
                     func_80029CEC(D_8006AF4C, 0xB, (s16)(n + 2));
                 }
             }
-            func_80045F14(n + 3, EFFECT_PROGRAM, 0);
+            fileLoad(n + 3, EFFECT_PROGRAM, 0);
             D_8006B474++;
             goto loop;
         case 4:
@@ -580,8 +580,8 @@ void effectFrame(void) {
 void lensFlaresOff(void) {
     Resource *p = NULL;
 
-    while ((p = func_8004208C(p, RES_GENERATOR, 0)) != NULL) {
-        ParticleGen *gen = func_80041F6C(p);
+    while ((p = resourceFindNext(p, RES_GENERATOR, 0)) != NULL) {
+        ParticleGen *gen = resourceData(p);
 
         if (((s16 *)particleFindCommand(gen->script, PTC_GRA_RESOURCE))[6] == 0x15) {
             genKill(p);
@@ -594,8 +594,8 @@ void lensFlaresOff(void) {
 void lensFlaresOn(void) {
     Resource *p = NULL;
 
-    while ((p = func_8004208C(p, RES_GENERATOR, 0)) != NULL) {
-        ParticleGen *gen = func_80041F6C(p);
+    while ((p = resourceFindNext(p, RES_GENERATOR, 0)) != NULL) {
+        ParticleGen *gen = resourceData(p);
 
         if (((s16 *)particleFindCommand(gen->script, PTC_GRA_RESOURCE))[6] == 0x15) {
             genKill(p);
@@ -618,8 +618,8 @@ void effectStart(void) {
     func_80029F58(NULL);
     if (D_8006AF54 != NULL) {
         cameraScriptEndByName(0);
-        func_80041C0C(D_8006AF54);
-        func_8003D504(D_8006AF54);
+        fileClose(D_8006AF54);
+        memFree(D_8006AF54);
         cameraFreePaths();
         D_8006AF54 = NULL;
     }
@@ -633,11 +633,11 @@ void effectStart(void) {
         }
         D_800D9AE8.actor = NULL;
         D_800D9AB8.actor = NULL;
-        func_80041AEC(res);
-        func_80042004(res);
-        func_80041FD4(res);
-        func_80042214(res);
-        func_8003FA64();
+        fileOpen(res);
+        fileUseAll(res);
+        fileDropAfterDraw(res);
+        fileMakeAll(res);
+        instructionCacheClear();
         D_8007EAF8 = 1;
         D_8006B238 = 1;
         effect(EFFECT_START, NULL);
@@ -649,10 +649,10 @@ void effectStart(void) {
 void effectEnd(void) {
     if (D_8006AF4C != NULL) {
         effectRunCommand(EFFECT_END, NULL);
-        func_80041C0C(D_8006AF4C);
-        func_8003D504(D_8006AF4C);
+        fileClose(D_8006AF4C);
+        memFree(D_8006AF4C);
         D_8006AF4C = NULL;
-        func_8003D504(EFFECT_PROGRAM);
+        memFree(EFFECT_PROGRAM);
         D_8006B238 = 0;
         D_800D8688 = 100;
     }
@@ -801,9 +801,9 @@ void taskEndAllOf(void *func) {
 void genOffByName(s32 name) {
     Resource *p = NULL;
 
-    while ((p = func_8004208C(p, RES_GENERATOR, name)) != NULL) {
+    while ((p = resourceFindNext(p, RES_GENERATOR, name)) != NULL) {
         genKill(p);
-        genSetOff(func_80041F6C(p), 1);
+        genSetOff(resourceData(p), 1);
     }
 }
 
@@ -811,8 +811,8 @@ void genOffByName(s32 name) {
 void genOnByName(s32 name) {
     Resource *p = NULL;
 
-    while ((p = func_8004208C(p, RES_GENERATOR, name)) != NULL) {
-        s16 *gen = func_80041F6C(p);
+    while ((p = resourceFindNext(p, RES_GENERATOR, name)) != NULL) {
+        s16 *gen = resourceData(p);
 
         if (gen[3] == 0) {
             genSetOff(gen, 0);
@@ -874,7 +874,7 @@ void groundDepthTask(NumberFade *t) {
 /* Free the file that effectImagesTask has used. */
 void effectImagesFree(void *task) {
     if (D_8006AF58 != NULL) {
-        func_8003D504(D_8006AF58);
+        memFree(D_8006AF58);
     }
     D_8006AF58 = NULL;
     taskFree(task);
@@ -883,7 +883,7 @@ void effectImagesFree(void *task) {
 
 /* Task: use a file as soon as it has been loaded. */
 void effectImagesTask(void *task) {
-    if (func_80044DD4() == 0) {
+    if (filesLoading() == 0) {
         imagesLoad(D_8006AF58, 0, 0, 0, 0, 0, 0);
         taskSetFunc(task, effectImagesFree);
     }
@@ -945,26 +945,26 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         break;
     case EFC_SCHEDULER:
         if (t->target != 0) {
-            Resource *p = func_8002AAAC(func_80041F0C(RES_SCRIPT, c->w[3]), 1);
+            Resource *p = func_8002AAAC(resourceFind(RES_SCRIPT, c->w[3]), 1);
 
-            func_8002AD1C(func_80041F6C(p), 0, t->target);
-            func_8002A1DC(func_80041F6C(p), p->name)->parentTarget = t->target;
+            func_8002AD1C(resourceData(p), 0, t->target);
+            func_8002A1DC(resourceData(p), p->name)->parentTarget = t->target;
             func_8002A0A8();
         } else if (t->parentTarget != 0) {
-            Resource *p = func_8002AAAC(func_80041F0C(RES_SCRIPT, c->w[3]), 1);
+            Resource *p = func_8002AAAC(resourceFind(RES_SCRIPT, c->w[3]), 1);
 
-            func_8002AD1C(func_80041F6C(p), 0, t->parentTarget);
-            func_8002A1DC(func_80041F6C(p), c->w[3])->parentTarget = t->parentTarget;
+            func_8002AD1C(resourceData(p), 0, t->parentTarget);
+            func_8002A1DC(resourceData(p), c->w[3])->parentTarget = t->parentTarget;
             func_8002A0A8();
         } else {
-            func_8002A1DC(func_80041F6C(func_80041F0C(RES_SCRIPT, c->w[3])), c->w[3])->parentTarget = t->target;
+            func_8002A1DC(resourceData(resourceFind(RES_SCRIPT, c->w[3])), c->w[3])->parentTarget = t->target;
             func_8002A0A8();
         }
         break;
     case EFC_SCH_END:
         if (t->target != 0) {
             if (c->w[2] == 0) {
-                c->w[2] = (s32)func_80041F0C(RES_GENERATOR, c->w[3]);
+                c->w[2] = (s32)resourceFind(RES_GENERATOR, c->w[3]);
                 if (c->w[2] == 0) {
                     break;
                 }
@@ -972,7 +972,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             genStart(func_8002AC64((Resource *)c->w[2], 0, t->target));
         } else {
             if (c->w[2] == 0) {
-                c->w[2] = (s32)func_80041F0C(RES_GENERATOR, c->w[3]);
+                c->w[2] = (s32)resourceFind(RES_GENERATOR, c->w[3]);
                 if (c->w[2] == 0) {
                     break;
                 }
@@ -1035,9 +1035,9 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
     case EFC_JOUTYU_RELOAD:
         taskEndAllOf(effectImagesTask);
         taskAllocMust(0, effectImagesTask);
-        func_8004582C(0xB);
-        D_8006AF58 = func_8003D8F4(func_80044924(3), 1, 1);
-        func_80045F14(3, D_8006AF58, 0);
+        fileSetDirectory(0xB);
+        D_8006AF58 = memAlloc(fileSize(3), 1, 1);
+        fileLoad(3, D_8006AF58, 0);
         semaphoreUp();
         D_8006AF5C = 1;
         break;
@@ -1278,7 +1278,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         effectStartWhenLoaded();
         break;
     case EFC_SHAKE:
-        func_8003F9D8(c->b[8], c->b[9], c->h[2]);
+        shakeStart(c->b[8], c->b[9], c->h[2]);
         break;
     case EFC_FOG_ON:
         charsSetFog(1);
@@ -1379,9 +1379,9 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         semaphoreUp();
         break;
     case EFC_SEP:
-        c->w[2] = (s32)func_80041F0C(RES_SOUNDS, c->w[3]);
+        c->w[2] = (s32)resourceFind(RES_SOUNDS, c->w[3]);
         if (c->w[2] != 0) {
-            soundPlayData(func_80041F6C((Resource *)c->w[2]), c->w[5], c->h[9], c->h[8]);
+            soundPlayData(resourceData((Resource *)c->w[2]), c->w[5], c->h[9], c->h[8]);
         }
         break;
     case EFC_SYS_SE:
@@ -1482,7 +1482,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         break;
     case EFC_DELETE_GENERATER:
         if (c->w[2] != 0) {
-            Resource *p = func_80041F0C(RES_GENERATOR, c->w[2]);
+            Resource *p = resourceFind(RES_GENERATOR, c->w[2]);
 
             if (p != NULL) {
                 genKill(p);
@@ -1573,10 +1573,10 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             break;
         }
     case 0x2A: { /* move the light for particles to this one */
-            Resource *p = func_80041F0C(RES_LIGHT, c->w[3]);
+            Resource *p = resourceFind(RES_LIGHT, c->w[3]);
 
             if (p != NULL) {
-                s16 *q = func_80041F6C(p);
+                s16 *q = resourceData(p);
 
                 D_8006AF0C.m[0][0] = q[0];
                 D_8006AF0C.m[0][1] = q[1];
@@ -1688,9 +1688,9 @@ void effectScriptStart(void) {
     BattleChar *target = lookupTarget(0);
     s32 name;
 
-    if (caster->actor == target->actor && func_80041F0C(RES_SCRIPT, NAME_OWN) != NULL) {
+    if (caster->actor == target->actor && resourceFind(RES_SCRIPT, NAME_OWN) != NULL) {
         name = NAME_OWN;
-    } else if (func_80041F0C(RES_SCRIPT, NAME_MAIN) != NULL) {
+    } else if (resourceFind(RES_SCRIPT, NAME_MAIN) != NULL) {
         name = NAME_MAIN;
     } else {
         return;
@@ -1708,21 +1708,21 @@ void effectLoad(s32 n) {
 
     effectEnd();
     D_8006AF50 = 0;
-    func_8004582C(0xB);
+    fileSetDirectory(0xB);
     first = n * 3;
     k = first + 1;
     D_8007EE80 = k;
-    if (func_80044924(first + 3) < 0x40 || func_80044924(first + 4) == 0) {
+    if (fileSize(first + 3) < 0x40 || fileSize(first + 4) == 0) {
         k = 1;
     }
-    func_8003DB78((char *)prog);
-    func_8003D070(func_80044924(k + 3), EFFECT_PROGRAM);
+    memNameNext((char *)prog);
+    memAllocAt(fileSize(k + 3), EFFECT_PROGRAM);
     D_8006B474 = 2;
     file = k + 1;
-    if (func_80044924(file) > 0x100) {
-        p = func_80048B44(0x20, 0);
+    if (fileSize(file) > 0x100) {
+        p = sectorBufferAlloc(0x20, 0);
         D_8006AF58 = p;
-        func_80048E6C(file, p, 0, 0, 0, 0, 0, 0, 0);
+        imagesLoadFile(file, p, 0, 0, 0, 0, 0, 0, 0);
         D_8006B474 = 1;
     }
 }
@@ -1843,7 +1843,7 @@ s32 pathRemoveDoubles(Path *l) {
 
     m = l->count - 1;
     if (m > 0) {
-        buf = func_8003D8F4(l->count * sizeof(PathPoint), 1, 1);
+        buf = memAlloc(l->count * sizeof(PathPoint), 1, 1);
         d = buf;
         s = &l->points[0];
         q = &l->points[1];
@@ -1867,7 +1867,7 @@ s32 pathRemoveDoubles(Path *l) {
             func_80029D9C();
         }
         memcpy(l->points, buf, count * sizeof(PathPoint));
-        func_8003D504(buf);
+        memFree(buf);
         if (l->count != count) {
             l->count = count;
             return count;
@@ -1899,14 +1899,14 @@ Path *pathMake(PathData *o) {
     if (k < 5) {
         k = 5;
     }
-    path = func_8003D8F4(k * 16 * sizeof(PathPoint) + sizeof(Path), 0, 1);
+    path = memAlloc(k * 16 * sizeof(PathPoint) + sizeof(Path), 0, 1);
     path->count = 0;
     n = countNodes(o);
     k = n;
     if (k < 5) {
         k = 5;
     }
-    points = func_8003D8F4(k * 0x10, 0, 1);
+    points = memAlloc(k * 0x10, 0, 1);
     d = points;
     p = o->u.nodes;
     for (i = 0; i != n; i++, d++) {
@@ -1918,17 +1918,17 @@ Path *pathMake(PathData *o) {
     splineLines(n, points, pathAddLine, path);
     path->count++;
     pathMeasure(path);
-    func_8003D504(points);
+    memFree(points);
     return path;
 }
 
 /* Free what a resource of type 0x18 has besides itself. */
 void pathFree(Resource *res) {
-    PathData *p = func_80041F6C(res);
+    PathData *p = resourceData(res);
 
     if ((p->flags >> 5) & 1) {
         if (p->path != NULL) {
-            func_8003D504(p->path);
+            memFree(p->path);
         }
     }
 }
@@ -1945,7 +1945,7 @@ void pathRemake(PathData *o, Path *path) {
     if (m < 5) {
         n = 5;
     }
-    points = func_8003D8F4(n * 16, 0, 1);
+    points = memAlloc(n * 16, 0, 1);
     d = points;
     p = o->u.nodes;
     for (i = 0; i != m; i++) {
@@ -1958,7 +1958,7 @@ void pathRemake(PathData *o, Path *path) {
     splineLines(m, points, pathAddLine, path);
     path->count++;
     pathMeasure(path);
-    func_8003D504(points);
+    memFree(points);
 }
 
 /* Add a line to a path (count is one too low until the end). */

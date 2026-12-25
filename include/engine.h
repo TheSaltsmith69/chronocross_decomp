@@ -457,7 +457,7 @@ typedef struct {
     void *dst;
 } FileLoad;
 
-/* Sectors of a file go round in this while it is loading (func_80045F14 with 0x100 or 0x200). The data starts 0x20
+/* Sectors of a file go round in this while it is loading (fileLoad with 0x100 or 0x200). The data starts 0x20
  * bytes after the last entry. */
 enum { SECTOR_STATE, SECTOR_NUMBER, SECTOR_LENGTH };   /* 0: free, 1: just read, 2: in use, 3: ready;
                        * they are given out in the order of the numbers; how many in a row belong together */
@@ -537,7 +537,7 @@ void func_80011554(void *p);   /* start a POLY_F4 */
 void func_80011574(void *p);   /* start a POLY_FT4 */
 void func_800115B4(void *p);   /* start a POLY_GT4 */
 void func_80011614(void *p);   /* start a SPRT */
-void func_800197C0(u8);
+void gridOpenStarPlaces(u8);
 s32 charHasJoined(s32 character);
 void modelDrawFlags(s32 flags, Model *a, Model *b, s16 t, u32 *ot, s32, s32, s32, s32, s32 color);
 void actorSkin();
@@ -601,43 +601,43 @@ void *taskFindNext(void *prev, void *func);    /* next task with this function *
 void genSetOff(void *gen, s32);
 void particleEnd(void *);
 void *taskAllocMust(s32 size, void *func);     /* start a task */
-void func_8003CB78(s32, s32);
-void func_8003CCB0(void);
-Resource *func_8003D070(s32 size, void *);
-void func_8003D504(void *);                    /* free */
-void *func_8003D8F4(s32 size, s32, s32);
-void func_8003DB78(void *);
-s32 func_8003DC64(void *);
-void func_8003F884(void *, u32);
+void packetBuffersMake(s32, s32);
+void packetBuffersFree(void);
+Resource *memAllocAt(s32 size, void *);
+void memFree(void *);                          /* free */
+void *memAlloc(s32 size, s32, s32);
+void memNameNext(void *);
+s32 memSize(void *);
+void memClear(void *, u32);
 extern u32 *D_8007EDFC;
 void dbgSetOt(u32 *ot);
 void cameraUse(void *);
-void func_8003CC2C(s32 buffer);
-void func_8003E444(void);
-void func_8003F8C4(s32 *);     /* removes from the list of what every vertical blank calls, ... */
-void func_8003F920(s32 *);     /* ... adds: function, next */
-void func_80041AEC(Resource *);
-void func_80041C0C(Resource *);
-void func_80041EB4(Resource *, Resource *);
-Resource *func_80041F0C(u32 type, u32 name);   /* find a resource by type and name */
-void *func_80041F6C(Resource *res);            /* its data */
-void func_80041F94(Resource *);
-void func_80041FD4(Resource *);
-void func_80042004(Resource *);
-Resource *func_8004208C(Resource *prev, u32 type, u32 name);
-void func_80042214(Resource *);
-Resource *func_8004227C(u32 type, u32 name, u32 owner);
-Resource *func_800422E8(Resource *prev, u32 type, u32 name, u32 owner);
-void func_8004257C(s16 x, s16 y, void *shapes, s32 n, void *ot, s32 blend, s32 color);
+void packetBufferUse(s32 buffer);
+void frameUpdate(void);
+void vblankCallRemove(s32 *);  /* removes from the list of what every vertical blank calls, ... */
+void vblankCallAdd(s32 *);     /* ... adds: function, next */
+void fileOpen(Resource *);
+void fileClose(Resource *);
+void resourceAdd(Resource *, Resource *);
+Resource *resourceFind(u32 type, u32 name);    /* find a resource by type and name */
+void *resourceData(Resource *res);             /* its data */
+void resourceInit(Resource *);
+void fileDropAfterDraw(Resource *);
+void fileUseAll(Resource *);
+Resource *resourceFindNext(Resource *prev, u32 type, u32 name);
+void fileMakeAll(Resource *);
+Resource *fileFindResource(u32 type, u32 name, u32 owner);
+Resource *fileFindNextResource(Resource *prev, u32 type, u32 name, u32 owner);
+void shapeDraw(s16 x, s16 y, void *shapes, s32 n, void *ot, s32 blend, s32 color);
 void func_80043B30(Particle *);
-s32 func_80044924(s32 file);                   /* size of a file */
-s32 func_80044DD4(void);                       /* files that are still loading */
-s32 func_80044EE0(s32);                        /* 0: wait until all are there */
-s32 func_8004582C(s32);                        /* file numbers count from this directory now */
-s32 func_80045F14(s32 file, void *dst, s32 how);   /* load a file */
-s32 func_80046698(FileLoad *list, s32 how);        /* load some */
-SectorBuffer *func_80048B44(s32 sectors, s32);     /* memory for one */
-s32 func_80048E6C(s32 file, SectorBuffer *, s32, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);   /* pictures: from the disc to the VRAM */
+s32 fileSize(s32 file);                        /* size of a file */
+s32 filesLoading(void);                        /* files that are still loading */
+s32 filesWait(s32);                            /* 0: wait until all are there */
+s32 fileSetDirectory(s32);                     /* file numbers count from this directory now */
+s32 fileLoad(s32 file, void *dst, s32 how);        /* load a file */
+s32 fileListLoad(FileLoad *list, s32 how);         /* load some */
+SectorBuffer *sectorBufferAlloc(s32 sectors, s32); /* memory for one */
+s32 imagesLoadFile(s32 file, SectorBuffer *, s32, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);  /* pictures: from the disc to the VRAM */
 s32 instrumentsLoad(void *, s32);
 void modelDraw(Model *model, u32 *ot);
 void modelDrawNormal(Model *, u32 *ot);

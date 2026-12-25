@@ -110,13 +110,13 @@ void func_801C5F88(void) {
     D_801C6910[0] = *near;
     setTargetFinder(func_801C5F1C);
     setCasterFinder(func_801C5EB0);
-    h = func_80041F0C(0x25, 0x706D6F63);
+    h = resourceFind(0x25, 0x706D6F63);
     if (h != 0) {
-        D_801C68C4 = unpackNew(func_80041F6C(h), 0);
-        func_80041AEC(D_801C68C4);
-        func_80042004(D_801C68C4);
-        func_80041FD4(D_801C68C4);
-        func_80042214(D_801C68C4);
+        D_801C68C4 = unpackNew(resourceData(h), 0);
+        fileOpen(D_801C68C4);
+        fileUseAll(D_801C68C4);
+        fileDropAfterDraw(D_801C68C4);
+        fileMakeAll(D_801C68C4);
     }
     func_80029C68(D_801C68D0);
     effectScriptStart();
@@ -129,11 +129,11 @@ void func_801C6204(s32 arg0, EffectMsg *arg1)
 {
   Resource *temp_s1;
   Wk *temp_v0;
-  temp_s1 = func_8004227C(0x14, 0, (D_8006AF4C->flags) & 0x3F);
+  temp_s1 = fileFindResource(0x14, 0, (D_8006AF4C->flags) & 0x3F);
   temp_v0 = taskAllocMust(0x14, func_801C629C);
   temp_v0->t = 0;
   temp_v0->dur = (u16) (arg1->u[2]);
-  temp_v0->obj = func_80041F6C(temp_s1);
+  temp_v0->obj = resourceData(temp_s1);
   temp_v0->amp = (u16) (arg1->u[4]);
   temp_v0->k = (u16) (arg1->u[5]);
   func_8002A228(0x70617274);
@@ -244,8 +244,8 @@ void func_801C629C(Wk *wk) {
 void func_801C6830(void) {
     func_80029C94(D_801C68D0);
     if (D_801C68C4 != 0) {
-        func_80041C0C(D_801C68C4);
-        func_8003D504(D_801C68C4);
+        fileClose(D_801C68C4);
+        memFree(D_801C68C4);
         D_801C68C4 = 0;
     }
     setTargetFinder(D_801C6F14);

@@ -4,7 +4,7 @@
 
 #include "engine.h"
 
-/* Programs of the game (func_8001A14C). 1 to 7 are files of the disc, loaded to one address. */
+/* Programs of the game (programsRun). 1 to 7 are files of the disc, loaded to one address. */
 #define PROGRAM_FIELD       2
 #define PROGRAM_TEST        3    /* "miyatest" */
 #define PROGRAM_TITLE       5
@@ -31,7 +31,7 @@ typedef struct { u8 b[0xB0]; } NewCharacter;
 
 typedef struct { u8 b[0x4000]; } Song;
 
-/* Where things are on the disc; copied by func_80043F90. */
+/* Where things are on the disc; copied by discInit. */
 typedef struct {
     s32 headerSector, fatSector, fidSector, wC;
     s32 fatSize, fidSize;
@@ -157,7 +157,7 @@ void splineLines(s32 n, SVECTOR *points, void (*line)(VECTOR *a, VECTOR *b, Path
 void backColorSet(s32 r, s32 g, s32 b);            /* set D_8006B308 */
 void fogSetNearFar(s32 near, s32 far, s32 h);      /* set the fog */
 void fogSetColor(s32 r, s32 g, s32 b);             /* its color */
-void func_8003F9D8(s32 x, s32 y, s32 frames);      /* shake the picture */
+void shakeStart(s32 x, s32 y, s32 frames);         /* shake the picture */
 /* The flags of a Resource. */
 typedef struct {
     u32 type : 6;
@@ -165,7 +165,7 @@ typedef struct {
     u32 pointer : 1;         /* the word after it points to the data; else the data comes there */
     u32 owner : 6;           /* number of the file it came from */
     u32 size : 17;           /* of the data, in words */
-    u32 ready : 1;           /* func_80040DD0 has seen it */
+    u32 ready : 1;           /* resourceUse has seen it */
 } ResourceFlags;
 
 /* Types. The first eleven have these names in the developers' effect editor. */
@@ -185,7 +185,7 @@ enum ResourceType {
     RES_PATH = 0x18,
     RES_MOTIONS,             /* for everybody in the battle, or (names tech, tec1 to tec5) for one character */
     RES_ACTOR_SCRIPTS,
-    RES_COPY,                /* 0x1B to 0x23: copies for the developers' tools, see func_80041E2C */
+    RES_COPY,                /* 0x1B to 0x23: copies for the developers' tools, see resourceCopyType */
     RES_BACK_COLOR = 0x24    /* for backColorSet */
 };
 
@@ -209,9 +209,9 @@ typedef struct {
     u16 offsets[1];
 } ShapeFile;
 
-void func_80040DD0(Resource *);  /* it is loaded: give it to the part of the program that needs it */
-Resource *func_800420FC(u32 type, u32 name, void *data);   /* make a resource */
-void func_800421E8(Resource *);  /* free it */
+void resourceUse(Resource *);    /* it is loaded: give it to the part of the program that needs it */
+Resource *resourceWrap(u32 type, u32 name, void *data);    /* make a resource */
+void resourceUnwrap(Resource *); /* free it */
 
 extern void *func_80042AE0;      /* where programs 1 to 7 are loaded: a word in the code */
 extern s32 D_80042AE4;
@@ -233,16 +233,16 @@ extern Song *D_8007240C;         /* the battle song */
 extern Song D_80072680;          /* the song that is played */
 extern s32 D_80076684;           /* its number for the sound library */
 
-void func_8001A14C(void);
-void func_8001A350(void);
-void func_8001A448(void);
-void func_8001A654(void);
+void programsRun(void);
+void machineInit(void);
+void filesInit(void);
+void vblankInit(void);
 void mainInit(void);
 void programsAddTest(void);
 void programsAddField(void);
 void newGameInit(void);
 void programsAddBattle(void);
-void func_8001A0E0(char *name, void *run, u32 number);
+void programAdd(char *name, void *run, u32 number);
 void memcardStart(void);
 void memcardKeepPad(void);
 s32 func_80028614(s32 fd);       /* PCclose */
@@ -253,15 +253,15 @@ void controllersInit(void);
 void dbgFontLoad(s32 x, s32 y);
 void dbgTextWindow(s32, s32, s32, s32, s32, s32);
 void taskMemoryMake(s32 size, s32);
-void func_8003D92C(void *start, s32 size);   /* the memory that func_8003D8F4 gives out */
-void func_8003DB84(void *start);             /* it begins here now */
-void func_8003F414(void);
-void func_8003F7D4(void);
-void func_8003FA64(void);
-void func_80043F90(DiscSetup *);
-char *func_80044A88(s32 file);   /* its name on the PC */
-s32 func_80045E78(s32 sector, void *dst, s32 size, s32 how);
-void *func_80048C00(char *name, s32 *size);  /* read a file of the PC */
+void memInit(void *start, s32 size);         /* the memory that memAlloc gives out */
+void memSetStart(void *start);               /* it begins here now */
+void vblankCallback(void);
+void gameSetUp(void);
+void instructionCacheClear(void);
+void discInit(DiscSetup *);
+char *fileNameOnPc(s32 file);    /* its name on the PC */
+s32 sectorsLoad(s32 sector, void *dst, s32 size, s32 how);
+void *pcFileRead(char *name, s32 *size);     /* read a file of the PC */
 s32 soundInit(void);             /* start the sound driver */
 s32 soundSetFile(void *sounds);         /* the file with the sounds */
 u32 songPlay(void *song);               /* start a song */
@@ -270,8 +270,8 @@ void songFadeFrom(s32 song, s32 frames, s32 from, s32 to);    /* change the volu
 s32 instrumentsBusy(void);       /* the sound processor is still getting data */
 s32 instrumentsPartsBegin(void); /* the next file with instruments comes in pieces: */
 s32 instrumentsPartsNext(void *src, u32 size, s32 wait); /* give it some */
-u8 *func_800479AC(void);         /* the next piece of the file that is loading */
-u16 func_80047E18(u8 *piece);    /* done with it */
+u8 *sectorNext(void);            /* the next piece of the file that is loading */
+u16 sectorFree(u8 *piece);       /* done with it */
 void initActors(void);
 s32 func_8033C948(s32 fd);       /* size of the file */
 

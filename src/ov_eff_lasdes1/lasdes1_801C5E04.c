@@ -310,8 +310,8 @@ void func_801C659C(void) {
     effectScriptStart();
     D_801C8008 = lookupTarget(0)->actor;
     actorCountVerts(D_801C8008, &D_801C800C);
-    D_801C8000 = func_8003D8F4((D_801C800C + 0x14) * 4, 1, 1);
-    D_801C8004 = func_8003D8F4((D_801C800C + 0x14) * 8, 1, 1);
+    D_801C8000 = memAlloc((D_801C800C + 0x14) * 4, 1, 1);
+    D_801C8004 = memAlloc((D_801C800C + 0x14) * 8, 1, 1);
     i = 0;
     p = D_801C8000;
     D_801C8008->flags |= 1;
@@ -325,9 +325,9 @@ void func_801C659C(void) {
     f = (u32)func_801C6380;
     e = 0;
     n = D_8006AF4C->flags & 0x3F;
-    while ((e = func_800422E8(e, 0xA, 0, n)) != 0) {
+    while ((e = fileFindNextResource(e, 0xA, 0, n)) != 0) {
         if ((e->name & 0xFFFFFF) == 0x2D2D2D) {
-            o = particleFindCommand(((ParticleGen *)func_80041F6C(e))->script, 0x48);
+            o = particleFindCommand(((ParticleGen *)resourceData(e))->script, 0x48);
             if (o != 0) {
                 o->h4 = f;
                 o->h6 = f >> 16;
@@ -364,10 +364,10 @@ void func_801C6728(void) {
 
 void func_801C6880(void) {
     if (D_801C8000 != 0) {
-        func_8003D504(D_801C8000);
+        memFree(D_801C8000);
     }
     if (D_801C8004 != 0) {
-        func_8003D504(D_801C8004);
+        memFree(D_801C8004);
     }
     func_80029C94(D_801C8018);
     D_801C8008->flags = (u16) (D_801C8008->flags & 0xFFFE);

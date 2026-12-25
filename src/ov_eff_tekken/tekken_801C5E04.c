@@ -92,7 +92,7 @@ extern Model *D_801C7D28;
 extern Resource *D_801C7D2C;
 extern s32 D_801C7D48;
 extern C3 D_801C7D4C;
-void func_800413F8(Nh *);
+void resourceMake(Nh *);
 void modelFileToPointers(void *);
 void modelFileToOffsets(Hd *);
 void modelSetColor(Model *, u8 *);
@@ -462,22 +462,22 @@ void func_801C7188(Ob *p) {
         v.vy = p->w1C >> 4;
         v.vz = p->w20 >> 4;
         if (p->w48 == 0) {
-            D_801C7D2C = func_80041F0C(0xA, 0x6B6F6D73);
+            D_801C7D2C = resourceFind(0xA, 0x6B6F6D73);
             if (D_801C7D2C != 0) {
                 a.vx = v.vx;
                 a.vy = v.vy;
                 a.vz = v.vz;
                 genSetPos(D_801C7D2C, &a);
-                genMakeParticle(func_80041F6C(D_801C7D2C));
+                genMakeParticle(resourceData(D_801C7D2C));
                 p->w48 = 1;
             }
-            D_801C7D2C = func_80041F0C(0xA, ((rand() % 3 + '0') << 24) | 0x313068);
+            D_801C7D2C = resourceFind(0xA, ((rand() % 3 + '0') << 24) | 0x313068);
             if (D_801C7D2C != 0) {
                 b.vx = v.vx;
                 b.vy = v.vy;
                 b.vz = v.vz;
                 genSetPos(D_801C7D2C, &b);
-                genMakeParticle(func_80041F6C(D_801C7D2C));
+                genMakeParticle(resourceData(D_801C7D2C));
                 p->w48 = 1;
             }
         }
@@ -552,9 +552,9 @@ void func_801C74B4(EffectMsg *e) {
     z = y1 << 12;
     st = ((y0 - y1) << 12) / n;
     for (i = 0; i < n + 1; i++) {
-        Resource *k = func_80041F0C(0xE, ((i + 0x30) << 16) + 0x30003062);
+        Resource *k = resourceFind(0xE, ((i + 0x30) << 16) + 0x30003062);
         if (k != 0) {
-            D_801C7D28 = func_80041F6C(k);
+            D_801C7D28 = resourceData(k);
             D_801C7D28->h26 = 0x50;
             func_801C7498(x, z >> 12, &b);
             func_801C5EAC(D_801C7D28, D_801C7B88, 2, b.vx, b.vz);
@@ -577,12 +577,12 @@ void func_801C76F0(void) {
 
     D_801C7B38 = 0;
     r = 0;
-    while ((r = (Nh *)func_8004208C((Resource *)r, 0x13, 0)) != 0) {
-        D_801C7B88 = func_80041F6C((Resource *)r);
+    while ((r = (Nh *)resourceFindNext((Resource *)r, 0x13, 0)) != 0) {
+        D_801C7B88 = resourceData((Resource *)r);
         D_801C7B88->h12 = 0;
         D_801C7B88->h1C = 100;
     }
-    e = particleFindCommand((u8 *)((Hd *)func_80041F6C(func_80041F0C(0xA, 0x676E6972)))->w14, 0x20);
+    e = particleFindCommand((u8 *)((Hd *)resourceData(resourceFind(0xA, 0x676E6972)))->w14, 0x20);
     c.x = e->y;
     c.y = e->z;
     c.z = e->w;
@@ -590,23 +590,23 @@ void func_801C76F0(void) {
     D_801C7D4C.g = c.y >> 4;
     D_801C7D4C.b = c.z >> 4;
     for (i = 0; i < 30; i++) {
-        r = (Nh *)func_80041F0C(2, ((rand() % 3 + 0x30) << 24) | 0x303062);
+        r = (Nh *)resourceFind(2, ((rand() % 3 + 0x30) << 24) | 0x303062);
         n = r->sz * 4;
-        modelFileToOffsets(func_80041F6C((Resource *)r));
+        modelFileToOffsets(resourceData((Resource *)r));
         n += 0xC;
-        d = func_8003D8F4(n, 1, 6);
+        d = memAlloc(n, 1, 6);
         memcpy(d, r, n);
         d->f31 = 0;
         d->f7 = 0;
         d->w4 = 0x30003062 + ((i + 0x31) << 16);
         d->w0 = 0;
         modelFileToPointers(d->d);
-        func_80041EB4((Resource *)d, 0);
-        func_800413F8(d);
-        modelFileToPointers(func_80041F6C((Resource *)r));
+        resourceAdd((Resource *)d, 0);
+        resourceMake(d);
+        modelFileToPointers(resourceData((Resource *)r));
     }
     for (j = 0; j < 6; j++) {
-        func_801C5EAC(func_80041F6C(func_80041F0C(0xE, ((j + 0x30) << 24) + 0x303068)), D_801C7B88, 2, D_801C7B00[j].vx, D_801C7B00[j].vz);
+        func_801C5EAC(resourceData(resourceFind(0xE, ((j + 0x30) << 24) + 0x303068)), D_801C7B88, 2, D_801C7B00[j].vx, D_801C7B00[j].vz);
     }
     D_801C7B84 = lookupCaster(0);
     D_801C7B58 = D_801C7B84->actor;

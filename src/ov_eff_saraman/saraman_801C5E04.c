@@ -547,12 +547,12 @@ void func_801C7204(void) {
     D_801C8B78 = 0;
     partyTakeAway(1);
     p = 0;
-    while ((p = func_8004208C(p, 0x13, 0)) != 0) {
-        D_801C8BF4 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 0x13, 0)) != 0) {
+        D_801C8BF4 = resourceData(p);
         D_801C8BF4->flags = 0;
     }
-    while ((p = func_8004208C(p, 0x14, 0x61726173)) != 0) {
-        D_801C8BE8 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 0x14, 0x61726173)) != 0) {
+        D_801C8BE8 = resourceData(p);
         D_801C8BE8->pos.vx = 0;
         D_801C8BE8->pos.vy = 0;
         D_801C8BE8->pos.vz = 0;
@@ -566,21 +566,21 @@ void func_801C7204(void) {
         D_801C8B8C = 0;
         D_801C8BE8->loop = 0;
     }
-    while ((D_801C8BF8 = func_8004208C(D_801C8BF8, 0xE, 0x65736162)) != 0) {
-        D_801C8BFC = func_80041F6C(D_801C8BF8);
+    while ((D_801C8BF8 = resourceFindNext(D_801C8BF8, 0xE, 0x65736162)) != 0) {
+        D_801C8BFC = resourceData(D_801C8BF8);
         D_801C8BFC->flags = 0;
     }
     for (i = 0; i < 0x12; i++) {
         c = i / 10;
         h = (c + 0x30) << 8;
         d = ((i - c * 10 + 0x30) << 16) + 0x6D;
-        while ((D_801C8BF8 = func_8004208C(D_801C8BF8, 0xE, h + d)) != 0) {
-            D_801C8C18[i] = func_80041F6C(D_801C8BF8);
+        while ((D_801C8BF8 = resourceFindNext(D_801C8BF8, 0xE, h + d)) != 0) {
+            D_801C8C18[i] = resourceData(D_801C8BF8);
         }
     }
     for (i = 0; i < 4; i++) {
-        while ((D_801C8BF8 = func_8004208C(D_801C8BF8, 0xE, ((i + 0x30) << 24) + 0x686168)) != 0) {
-            func_801C6218(func_80041F6C(D_801C8BF8), D_801C8BF4, 1, D_801C8B6C, D_801C8B70);
+        while ((D_801C8BF8 = resourceFindNext(D_801C8BF8, 0xE, ((i + 0x30) << 24) + 0x686168)) != 0) {
+            func_801C6218(resourceData(D_801C8BF8), D_801C8BF4, 1, D_801C8B6C, D_801C8B70);
         }
     }
     for (i = 3; i >= 0; i--) D_801C8FD8[i] = 0;
@@ -589,9 +589,9 @@ void func_801C7204(void) {
         actorClearFlags(D_801C8BF0->actor, ACTOR_BLINKS);
         i++;
     }
-    func_8004582C(0xB);
-    D_801C8FE8 = func_8003D8F4(func_80044924(0x2C), 0, 6);
-    func_80045F14(0x2C, D_801C8FE8, 0);
+    fileSetDirectory(0xB);
+    D_801C8FE8 = memAlloc(fileSize(0x2C), 0, 6);
+    fileLoad(0x2C, D_801C8FE8, 0);
     D_801C8BB0 = 0;
     actorSetFlags(D_801C8BE8, ACTOR_HIDDEN);
     D_801C8BA8 = 0;
@@ -658,9 +658,9 @@ void func_801C77C0() {
 void func_801C77EC()
 {
   s32 temp_v0;
-  temp_v0 = (s32)func_8003D8F4(func_80044924(D_801C8B90 + 0x2D), 0, 6);
+  temp_v0 = (s32)memAlloc(fileSize(D_801C8B90 + 0x2D), 0, 6);
   D_801C8FD8[D_801C8B90] = (u8 *)temp_v0;
-  func_80045F14(D_801C8B90 + 0x2D, (void *)temp_v0, 0);
+  fileLoad(D_801C8B90 + 0x2D, (void *)temp_v0, 0);
   D_801C8B88 = 1;
 }
 
@@ -695,13 +695,13 @@ void func_801C798C() {
     s32 i;
 
     D_801C8B78 += D_1F800010;
-    if (D_801C8BB0 == 0 && func_80044EE0(1) == 0 && D_801C8B78 > 0x50) {
+    if (D_801C8BB0 == 0 && filesWait(1) == 0 && D_801C8B78 > 0x50) {
         D_801C8BB0 = 1;
         instrumentsLoad(D_801C8FE8, 1);
-        func_8003D504(D_801C8FE8);
+        memFree(D_801C8FE8);
         func_801C77EC(0);
     }
-    if (D_801C8B88 != 0 && func_80044EE0(1) == 0) {
+    if (D_801C8B88 != 0 && filesWait(1) == 0) {
         if (D_801C8B90 == 0) {
             effectScriptStart();
             semaphoreDown();
@@ -732,7 +732,7 @@ void func_801C798C() {
                 }
                 actorClearFlags(D_801C8BE8, ACTOR_HIDDEN);
                 if (D_801C8B8C > 0) {
-                    func_8003D504(D_801C8FD8[D_801C8B8C - 1]);
+                    memFree(D_801C8FD8[D_801C8B8C - 1]);
                     D_801C8FD8[D_801C8B8C - 1] = 0;
                 }
                 D_801C8B8C++;
@@ -744,7 +744,7 @@ void func_801C798C() {
                 D_801C8FD8[2][i] = 1;
             }
             actorUpdateMotion(D_801C8BE8);
-            func_8003D504(D_801C8FD8[2]);
+            memFree(D_801C8FD8[2]);
             D_801C8FD8[2] = 0;
             partyLoadAgain();
         }
@@ -819,7 +819,7 @@ void func_801C8048(void)
     temp_a0 = *var_s0;
     if (temp_a0 != 0)
     {
-      func_8003D504((void *)temp_a0);
+      memFree((void *)temp_a0);
     }
     var_s1 += 1;
     var_s0 += 1;

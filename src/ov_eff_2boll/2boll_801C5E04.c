@@ -447,13 +447,13 @@ void func_801C6E88(void) {
 
     D_801C8570 = 0;
     e = 0;
-    while ((e = func_8004208C(e, 0x13, 0)) != 0) {
-        D_801C85A0 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
+        D_801C85A0 = resourceData(e);
         D_801C85A0->h12 = 1;
         D_801C85A0->h1C = 0x64;
     }
-    while ((e = func_8004208C(e, 0xE, 0x316C646D)) != 0) {
-        D_801C85A4 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0xE, 0x316C646D)) != 0) {
+        D_801C85A4 = resourceData(e);
         D_801C85A4->h = 0x64;
         func_801C5E9C(D_801C85A4, D_801C85A0, 1, 0, 0);
     }
@@ -480,7 +480,7 @@ void func_801C6FC8(Ob *p) {
             D_801C85C4[D_801C857C][x][z].w = 0x800;
         }
         if (D_801C8578 == 0) {
-            e = func_80041F0C(0xA, '6');
+            e = resourceFind(0xA, '6');
             {
                 s32 a = q->h2, b;
                 v.vx = a;
@@ -489,8 +489,8 @@ void func_801C6FC8(Ob *p) {
                 v.vz = b;
             }
             genSetPos(e, &v);
-            genMakeParticle(func_80041F6C(e));
-            e = func_80041F0C(0xA, 0x3331);
+            genMakeParticle(resourceData(e));
+            e = resourceFind(0xA, 0x3331);
             {
                 s32 a = q->h2, b;
                 v.vx = a;
@@ -500,7 +500,7 @@ void func_801C6FC8(Ob *p) {
             }
             genSetPos(e, &v);
             genStart(e);
-            e = func_80041F0C(0xA, '3');
+            e = resourceFind(0xA, '3');
             {
                 s32 a = q->h2, b;
                 v.vx = a;
@@ -534,11 +534,11 @@ void func_801C7210(void) {
     Particle *r = 0;
 
     D_801C8570 += D_1F800010;
-    D_801C85A8 = func_80041F0C(0xA, 0x32);
+    D_801C85A8 = resourceFind(0xA, 0x32);
     while ((r = genNextParticle(r, D_801C85A8)) != 0) {
         taskSetFunc(r, func_801C6FC8);
     }
-    D_801C85A8 = func_80041F0C(0xA, 0x33);
+    D_801C85A8 = resourceFind(0xA, 0x33);
     while ((r = genNextParticle(r, D_801C85A8)) != 0) {
         taskSetFunc(r, func_801C7160);
     }

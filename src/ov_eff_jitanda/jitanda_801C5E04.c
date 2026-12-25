@@ -467,13 +467,13 @@ void func_801C6F78(void) {
     D_801C85D4 = ((m->pos.vx >> 12) + 0x1400) >> 9;
     D_801C85D6 = ((m->pos.vz >> 12) + 0x1400) >> 9;
     e = 0;
-    while ((e = func_8004208C(e, 0x13, 0)) != 0) {
-        D_801C85B0 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
+        D_801C85B0 = resourceData(e);
         D_801C85B0->flags = 1;
         D_801C85B0->h1C = 100;
     }
-    while ((e = func_8004208C(e, 0xE, 0x316C646D)) != 0) {
-        D_801C85B4 = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0xE, 0x316C646D)) != 0) {
+        D_801C85B4 = resourceData(e);
         D_801C85B4->h26 = 100;
         func_801C5EB4(D_801C85B4, D_801C85B0, 1, 0, 0);
     }

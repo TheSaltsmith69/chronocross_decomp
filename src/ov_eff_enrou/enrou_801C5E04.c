@@ -17,8 +17,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     switch (mode) {
     case 0x6A:
         if (D_801C61D4 != 0) {
-            func_80041C0C(D_801C61D4);
-            func_8003D504(D_801C61D4);
+            fileClose(D_801C61D4);
+            memFree(D_801C61D4);
             D_801C61D4 = 0;
         }
         ret = effectCommand(0x6A, a);
@@ -28,8 +28,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             s32 k = a->w[2];
 
             e = 0;
-            while ((e = func_8004208C(e, 0xA, k)) != 0) {
-                func_801C60E4(func_80041F6C(e));
+            while ((e = resourceFindNext(e, 0xA, k)) != 0) {
+                func_801C60E4(resourceData(e));
             }
         }
         break;
@@ -56,22 +56,22 @@ void func_801C5F30(void) {
 
     func_80029C68(D_801C61D8);
     effectScriptStart();
-    res = func_80041F0C(0x25, 0x65726874);
+    res = resourceFind(0x25, 0x65726874);
     if (res != 0) {
-        copy = unpackNew(func_80041F6C(res), 0);
+        copy = unpackNew(resourceData(res), 0);
         D_801C61D4 = copy;
-        func_80041AEC(copy);
-        func_80042004(D_801C61D4);
-        func_80041FD4(D_801C61D4);
-        func_80042214(D_801C61D4);
+        fileOpen(copy);
+        fileUseAll(D_801C61D4);
+        fileDropAfterDraw(D_801C61D4);
+        fileMakeAll(D_801C61D4);
     }
 }
 
 void func_801C5FC0(void) {
     func_80029C94(D_801C61D8);
     if (D_801C61D4 != 0) {
-        func_80041C0C(D_801C61D4);
-        func_8003D504(D_801C61D4);
+        fileClose(D_801C61D4);
+        memFree(D_801C61D4);
         D_801C61D4 = 0;
     }
 }

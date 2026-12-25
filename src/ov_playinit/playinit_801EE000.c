@@ -93,14 +93,14 @@ void func_801EE0B0(void) {
         }
         D_8006EBC8.h30AC = D_800E4184->h30AC;
         D_8006EBC8.h30AE = D_800E4184->h30AE;
-        func_800197C0(1);
+        gridOpenStarPlaces(1);
         D_8006EBC8.h37C4 |= D_800E4184->h37C4;
         for (i = 0; i < 0x10; i++) {
             D_8006EBC8.h2310[i + 0x1F0] |= D_800E4184->h2310[i + 0x1F0];
         }
         D_800E581E = 2;
         D_8006EBC8.h2310[0x3F] = 2;
-        func_8003D504(D_800E4184);
+        memFree(D_800E4184);
         D_8006EBC8.w2710[1] |= 0x30000000; /* Relief Charm, Time Shifter */
     }
     D_800E39E1 = 0;

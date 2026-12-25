@@ -50,33 +50,33 @@ void enctCopyScreen(void);
 void resultMain(void);
 
 /* Start to load a battle: the program, its start and, unless the song goes on, the battle song. */
-void func_800191D4(void) {
+void battleLoad(void) {
     s32 n;
 
-    func_8004582C(6);
-    func_8003D070(func_80044924(FILE_ENCT), ENCT_ADDR);
-    D_8006EA88 = func_8003D8F4(func_80044924(FILE_BATTLE), 1, 3);
+    fileSetDirectory(6);
+    memAllocAt(fileSize(FILE_ENCT), ENCT_ADDR);
+    D_8006EA88 = memAlloc(fileSize(FILE_BATTLE), 1, 3);
     D_8006EA98[0].file = FILE_BATTLE;
     D_8006EA98[0].dst = D_8006EA88;
     D_8006EA98[1].file = FILE_ENCT;
     D_8006EA98[1].dst = ENCT_ADDR;
     n = 0;
     if (D_8006401C != 0xFF) {
-        D_8007240C = func_8003D8F4(func_80044924(FILE_BATTLE_SONG), 1, 3);
+        D_8007240C = memAlloc(fileSize(FILE_BATTLE_SONG), 1, 3);
         D_8006EA98[2].file = FILE_BATTLE_SONG;
         D_8006EA98[2].dst = D_8007240C;
-        D_80072398 = func_8003D8F4(func_80044924(FILE_BATTLE_SOUND), 1, 3);
+        D_80072398 = memAlloc(fileSize(FILE_BATTLE_SOUND), 1, 3);
         D_8006EA98[3].file = FILE_BATTLE_SOUND;
         D_8006EA98[3].dst = D_80072398;
         n = 2;
     }
     D_8006EA98[n + 2].file = 0;
     D_8006EA98[n + 2].dst = 0;
-    func_80046698(D_8006EA98, 0x80);
+    fileListLoad(D_8006EA98, 0x80);
 }
 
 /* A battle from the start to the results. */
-void func_800192E8(void) {
+void battleRun(void) {
     RECT r;
     s32 n;
     s32 k;
@@ -86,15 +86,15 @@ void func_800192E8(void) {
         enctCopyScreen();
     }
     if (D_8006401C != 0xFF) {
-        func_8003D504(D_8007240C);
+        memFree(D_8007240C);
     }
     /* the battle program takes the place of the field */
-    func_8004582C(6);
-    n = func_80044924(FILE_BATTLE) + 3;
+    fileSetDirectory(6);
+    n = fileSize(FILE_BATTLE) + 3;
     n = n & ~3;
-    func_8003DB84((u8 *)func_80042AE0 + n);
+    memSetStart((u8 *)func_80042AE0 + n);
     memmove(func_80042AE0, D_8006EA88, n);
-    func_8003D504(D_8006EA88);
+    memFree(D_8006EA88);
     /* some battles need more memory for packets, ... */
     k = 0x1020;
     if (D_8006EBBE == 0x3CE) {
@@ -104,7 +104,7 @@ void func_800192E8(void) {
         k = 0x11A0;
     }
     n = k * 40;
-    func_8003CB78(n, 0);
+    packetBuffersMake(n, 0);
     D_80064004 = 0;
     /* ... some for tasks */
     k = 0xC000;
@@ -119,7 +119,7 @@ void func_800192E8(void) {
     }
     taskMemoryMake(k, 0);
     VSync(0);
-    func_8003FA64();
+    instructionCacheClear();
     if (D_8006EBC0 != 0) {
         enctOpening();
     }
@@ -129,10 +129,10 @@ void func_800192E8(void) {
     if (D_8006EBC0 != 0) {
         battleOpeningFree();
     }
-    func_8003D504(ENCT_ADDR);
+    memFree(ENCT_ADDR);
     battleMain();      /* the battle itself */
     VSync(0);
-    func_8003FA64();
+    instructionCacheClear();
     resultMain();
     r.x = 0;
     r.y = 0;
@@ -140,40 +140,40 @@ void func_800192E8(void) {
     r.h = 240;
     ClearImage(&r, 0, 0, 0);
     VSync(0);
-    func_8003FA64();
+    instructionCacheClear();
     D_8006EBC0 = 0;
-    func_8003D504(RESULT_ADDR);
+    memFree(RESULT_ADDR);
     VSync(0);
-    func_8003FA64();
+    instructionCacheClear();
     VSync(0);
 }
 
 /* PROGRAM_BATTLE: back to the field after it. */
-void func_80019510(void) {
-    func_800192E8();
+void battleProgram(void) {
+    battleRun();
     D_8006CE2C.now = PROGRAM_FIELD_AGAIN;
     D_8006CE2C.last = 11;
 }
 
 /* PROGRAM_BATTLE_TEST: a battle by itself, with its own song; back to the title after it. */
-void func_80019550(void) {
+void battleTestProgram(void) {
     D_8006401C = 0;
-    func_800191D4();
-    while (func_80044DD4() != 0) {
+    battleLoad();
+    while (filesLoading() != 0) {
     }
     D_80072680 = *D_8007240C;
     instrumentsLoad(D_80072398, 1);
     VSync(2);
     D_80076684 = songPlay(&D_80072680);
-    func_8003D504(D_80072398);
-    func_800192E8();
+    memFree(D_80072398);
+    battleRun();
     songStop(D_80076684);
     D_8006CE2C.now = PROGRAM_TITLE;
     D_8006CE2C.last = 11;
 }
 
 /* A random number from lo to hi. Small ones come from a table, one after the other. */
-u16 func_80019690(u16 lo, u16 hi) {
+u16 randomRange(u16 lo, u16 hi) {
     s32 range;
 
     if (lo == 0xFFFF) {
@@ -199,7 +199,7 @@ u16 func_80019690(u16 lo, u16 hi) {
 }
 
 /* Text n of a kind; 1 is the names of the characters. */
-u8 *func_80019794(s32 kind, s32 n) {
+u8 *textGet(s32 kind, s32 n) {
     u8 *p = (u8 *)&D_8005783C + D_8005783C.offsets[kind];
 
     return p + ((u16 *)p)[n];
@@ -207,21 +207,21 @@ u8 *func_80019794(s32 kind, s32 n) {
 
 /* Open the places in the grids that the stars so far have brought. load: get the table first,
  * 0: it is there (a new game), then every element can be used 5 times. */
-void func_800197C0(u8 load) {
+void gridOpenStarPlaces(u8 load) {
     s32 i, j, b, k;
     u8 v;
     Character *c;
     u16 *open;
 
     if (load) {
-        func_8004582C(6);
-        D_8006EB50 = func_8003D8F4(func_80044924(FILE_STAR_PLACES), 1, 3);
+        fileSetDirectory(6);
+        D_8006EB50 = memAlloc(fileSize(FILE_STAR_PLACES), 1, 3);
         D_8006EB20[0].file = FILE_STAR_PLACES;
         D_8006EB20[0].dst = D_8006EB50;
         D_8006EB20[1].file = 0;
         D_8006EB20[1].dst = 0;
-        func_80046698(D_8006EB20, 0x80);
-        func_80044EE0(0);
+        fileListLoad(D_8006EB20, 0x80);
+        filesWait(0);
     }
     for (i = 0; i < 44; i++) {
         c = &D_8006EBC8.chars[i];
@@ -253,12 +253,12 @@ void func_800197C0(u8 load) {
             D_8006EBC8.b3374[i] = 0x55;
         }
     } else {
-        func_8003D504(D_8006EB50);
+        memFree(D_8006EB50);
     }
 }
 
 /* The save data at the start of a game. names: the characters get their names, too. */
-void func_80019A00(u8 names) {
+void saveDataInit(u8 names) {
     s32 i, j;
     Character *c;
     u8 *s;
@@ -275,7 +275,7 @@ void func_80019A00(u8 names) {
             for (j = 0; j < 16; j++) {
                 D_8006EBC8.names[i].b[j] = 0;
             }
-            s = func_80019794(1, i);
+            s = textGet(1, i);
             for (j = 0; j < 12; j++) {
                 D_8006EBC8.names[i].b[j] = *s;
                 if (*s == 0) {
@@ -288,7 +288,7 @@ void func_80019A00(u8 names) {
             D_8006EBC8.h30B4[i * 8 + j] = D_80064020[j];
         }
     }
-    func_8003D504(D_8006EB48);
+    memFree(D_8006EB48);
     for (i = 0; i < 0x180; i++) {
         D_8006EBC8.b2A18[i] = 0;
         D_8006EBC8.h2718[i] = 0;
@@ -324,8 +324,8 @@ void func_80019A00(u8 names) {
 
 /* How much a stat grows with the next star: by chance up to twice the part that would bring it to
  * its end with the last one, rounded. */
-u32 func_80019CD4(s32 missing) {
-    u32 t = (u16)func_80019690(1, 999);
+u32 statGrowth(s32 missing) {
+    u32 t = (u16)randomRange(1, 999);
     u32 m = missing * 1000;
 
     t *= m;
@@ -338,7 +338,7 @@ u32 func_80019CD4(s32 missing) {
 }
 
 /* Keep the stats of all characters at this star and choose what the next one adds. */
-void func_80019DA0(void) {
+void statsChooseGrowth(void) {
     s32 i;
     Character *c;
     MostStats *most;
@@ -354,67 +354,67 @@ void func_80019DA0(void) {
         c->bC6 = c->b1B;
         c->bC8 = c->b1C;
         c->bCA = c->b1D;
-        c->hBE = func_80019CD4(most->hp - c->h16) + 2;
-        c->bC1 = func_80019CD4(most->strength - c->b18);
-        c->bC3 = func_80019CD4(most->accuracy - c->b1A);
-        c->bC5 = func_80019CD4(most->resistance - c->b19);
-        c->bC7 = func_80019CD4(most->agility - c->b1B);
-        c->bC9 = func_80019CD4(most->magic - c->b1C);
-        c->bCB = func_80019CD4(most->magicResistance - c->b1D);
+        c->hBE = statGrowth(most->hp - c->h16) + 2;
+        c->bC1 = statGrowth(most->strength - c->b18);
+        c->bC3 = statGrowth(most->accuracy - c->b1A);
+        c->bC5 = statGrowth(most->resistance - c->b19);
+        c->bC7 = statGrowth(most->agility - c->b1B);
+        c->bC9 = statGrowth(most->magic - c->b1C);
+        c->bCB = statGrowth(most->magicResistance - c->b1D);
     }
 }
 
 /* Load the tables for the start of a game, three files from this one on and FILE_ELEMENT_USE. */
-void func_80019ED8(u16 file) {
-    func_8004582C(6);
-    D_8006EB48 = func_8003D8F4(func_80044924(file), 1, 3);
+void startTablesLoad(u16 file) {
+    fileSetDirectory(6);
+    D_8006EB48 = memAlloc(fileSize(file), 1, 3);
     D_8006EB20[0].file = file;
     D_8006EB20[0].dst = D_8006EB48;
-    D_8006EB4C = func_8003D8F4(func_80044924(file + 1), 1, 3);
+    D_8006EB4C = memAlloc(fileSize(file + 1), 1, 3);
     D_8006EB20[1].file = file + 1;
     D_8006EB20[1].dst = D_8006EB4C;
-    D_8006EB50 = func_8003D8F4(func_80044924(file + 2), 1, 3);
+    D_8006EB50 = memAlloc(fileSize(file + 2), 1, 3);
     D_8006EB20[2].file = file + 2;
     D_8006EB20[2].dst = D_8006EB50;
-    D_8006EB54 = func_8003D8F4(func_80044924(FILE_ELEMENT_USE), 1, 3);
+    D_8006EB54 = memAlloc(fileSize(FILE_ELEMENT_USE), 1, 3);
     D_8006EB20[3].file = FILE_ELEMENT_USE;
     D_8006EB20[3].dst = D_8006EB54;
     D_8006EB20[4].file = 0;
     D_8006EB20[4].dst = 0;
-    func_80046698(D_8006EB20, 0x80);
-    func_80044EE0(0);
+    fileListLoad(D_8006EB20, 0x80);
+    filesWait(0);
 }
 
 /* Set the save data when the machine starts: with 20 stars. */
-void func_80019FE4(void) {
-    func_80019ED8(FILE_START);
-    func_80019A00(1);
+void saveDataInitAtStart(void) {
+    startTablesLoad(FILE_START);
+    saveDataInit(1);
     D_8006EBC8.w30B0 = 2;
     D_8006EBC8.h30AE = 20;
     D_8006EBC8.h30AC = 20;
     D_8006EBC8.b2DE4[3] = 0xFF;
-    func_80019DA0();
-    func_800197C0(0);
-    func_8003D504(D_8006EB4C);
-    func_8003D504(D_8006EB50);
-    func_8003D504(D_8006EB54);
+    statsChooseGrowth();
+    gridOpenStarPlaces(0);
+    memFree(D_8006EB4C);
+    memFree(D_8006EB50);
+    memFree(D_8006EB54);
 }
 
 /* A new game begins: no stars, the names stay. */
-void func_8001A06C(void) {
-    func_80019ED8(FILE_NEW_GAME);
-    func_80019A00(0);
+void saveDataInitNewGame(void) {
+    startTablesLoad(FILE_NEW_GAME);
+    saveDataInit(0);
     D_8006EBC8.h30AE = 0;
     D_8006EBC8.h30AC = 0;
-    func_80019DA0();
-    func_800197C0(0);
-    func_8003D504(D_8006EB4C);
-    func_8003D504(D_8006EB50);
-    func_8003D504(D_8006EB54);
+    statsChooseGrowth();
+    gridOpenStarPlaces(0);
+    memFree(D_8006EB4C);
+    memFree(D_8006EB50);
+    memFree(D_8006EB54);
 }
 
 /* Enter a program into the list. */
-void func_8001A0E0(char *name, void *run, u32 number) {
+void programAdd(char *name, void *run, u32 number) {
     Program *p;
 
     if (number >= 16) {
@@ -433,7 +433,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/unk_800191D4", D_8005783C);
 INCLUDE_RODATA("asm/nonmatchings/game/unk_800191D4", D_800622E8);
 
 /* Load the sounds that are always there, then run one program after the other: each chooses the next. */
-void func_8001A14C(void) {
+void programsRun(void) {
     s32 unused[2];   /* FAKE: for the size of the stack */
     char name[64];
     void *p;
@@ -441,47 +441,47 @@ void func_8001A14C(void) {
     s32 size;
     s32 file;
 
-    func_8004582C(8);
-    p = func_8003D8F4(func_80044924(FILE_SOUND), 0, 1);
-    func_80045F14(FILE_SOUND, p, 0);
-    func_80044EE0(0);
+    fileSetDirectory(8);
+    p = memAlloc(fileSize(FILE_SOUND), 0, 1);
+    fileLoad(FILE_SOUND, p, 0);
+    filesWait(0);
     instrumentsLoad(p, 1);
-    func_8003D504(p);
-    func_8004582C(8);
-    n = func_80044924(FILE_EFFECTS);
-    func_8003DB78("koukaon");   /* "sound effects" */
-    p = func_8003D8F4(n, 1, 1);
-    func_80045F14(FILE_EFFECTS, p, 0);
-    func_80044EE0(0);
+    memFree(p);
+    fileSetDirectory(8);
+    n = fileSize(FILE_EFFECTS);
+    memNameNext("koukaon");     /* "sound effects" */
+    p = memAlloc(n, 1, 1);
+    fileLoad(FILE_EFFECTS, p, 0);
+    filesWait(0);
     soundSetFile(p);
     SpuSetReverb(1);
 next:   /* FAKE: with a real loop the compiler takes constants out of it */
     {
         Program *program = &D_80072418[RUNNING];
 
-        func_8003F7D4();
+        gameSetUp();
         initActors();
-        func_8004582C(8);
+        fileSetDirectory(8);
         file = RUNNING;
         if (file != 0 && file < 8) {
-            size = func_80044924(file);
+            size = fileSize(file);
             size += 3;
             size &= ~3;
-            func_8003DB84((u8 *)func_80042AE0 + size);
+            memSetStart((u8 *)func_80042AE0 + size);
             if (D_8006B3F6 != 0) {
                 s32 fd;
 
-                strcpy(name, func_80044A88(RUNNING));
+                strcpy(name, fileNameOnPc(RUNNING));
                 fd = PCopen(name, 0, 0);
                 PCread(fd, func_80042AE0, func_8033C948(fd));
                 func_80028614(fd);
             } else {
                 size = RUNNING;
-                func_80045F14(size, func_80042AE0, 0);
-                func_80044EE0(0);
+                fileLoad(size, func_80042AE0, 0);
+                filesWait(0);
             }
         }
-        func_8003FA64();
+        instructionCacheClear();
         program->run();
     }
     if (RUNNING != 0) {
@@ -490,7 +490,7 @@ next:   /* FAKE: with a real loop the compiler takes constants out of it */
 }
 
 /* Set up the screen, sound, controllers and memory. */
-void func_8001A350(void) {
+void machineInit(void) {
     RECT r;
     RECT screen;
 
@@ -515,12 +515,12 @@ void func_8001A350(void) {
     screen = (RECT){ 0, 0, 320, 220 };
     func_80029C3C(&screen);
     memcardKeepPad();
-    func_8003D92C((void *)0x80120000, 0xDF000);
+    memInit((void *)0x80120000, 0xDF000);
 }
 
 /* Find the files: on the developers' PC (their names go to the extra memory), or on the disc. Sector 23 says which of
  * the two discs it is. */
-void func_8001A448(void) {
+void filesInit(void) {
     DiscSetup disc;
     s32 unused[2];   /* FAKE: for the size of the stack */
     u8 header[0x38];
@@ -528,17 +528,17 @@ void func_8001A448(void) {
     s32 n;
 
     if (D_8006B3F5 == 0) {
-        func_8003DB78("cd mde");
+        memNameNext("cd mde");
         if (D_8006B47A == 2) {
-            disc.fat = func_80048C00("C:\\work\\cdrom2.mde", 0);
+            disc.fat = pcFileRead("C:\\work\\cdrom2.mde", 0);
         } else {
-            disc.fat = func_80048C00("C:\\work\\cdrom.mde", 0);
+            disc.fat = pcFileRead("C:\\work\\cdrom.mde", 0);
         }
-        func_8003DB78("cd fid");
+        memNameNext("cd fid");
         if (D_8006B47A == 2) {
-            disc.fid = func_80048C00("C:\\work\\cdrom2.fid", 0);
+            disc.fid = pcFileRead("C:\\work\\cdrom2.fid", 0);
         } else {
-            disc.fid = func_80048C00("C:\\work\\cdrom.fid", 0);
+            disc.fid = pcFileRead("C:\\work\\cdrom.fid", 0);
         }
         disc.names = FILE_NAMES;
         if (D_8006B47A == 2) {
@@ -549,10 +549,10 @@ void func_8001A448(void) {
         PCread(fd, FILE_NAMES, func_8033C948(fd));
         func_80028614(fd);
     } else {
-        func_8003DB78("fat");
-        disc.fat = func_8003D8F4(0x60E0, 1, 1);
-        func_8003DB78("fid");
-        disc.fid = func_8003D8F4(0x22, 1, 1);
+        memNameNext("fat");
+        disc.fat = memAlloc(0x60E0, 1, 1);
+        memNameNext("fid");
+        disc.fid = memAlloc(0x22, 1, 1);
         disc.names = 0;
     }
     disc.layout.headerSector = D_80064160.headerSector;
@@ -562,10 +562,10 @@ void func_8001A448(void) {
     disc.layout.fatSize = D_80064160.fatSize;
     disc.layout.fidSize = D_80064160.fidSize;
     disc.layout.format = D_80064160.format;
-    func_80043F90(&disc);
+    discInit(&disc);
     if (D_8006B3F5 != 0) {
-        func_80045E78(23, header, 0x2C, 0);
-        func_80044EE0(0);
+        sectorsLoad(23, header, 0x2C, 0);
+        filesWait(0);
         if (*(s32 *)(header + 0x20) == 0x4F524843 && *(s32 *)(header + 0x24) == 0x52434F4E) {   /* "CHRONOCR" */
             n = header[0];
             if (n == 1) {
@@ -578,13 +578,13 @@ void func_8001A448(void) {
     }
 }
 
-/* Start to call func_8003F414 with every vertical blank. */
-void func_8001A654(void) {
+/* Start to call vblankCallback with every vertical blank. */
+void vblankInit(void) {
     RECT unused;   /* FAKE: for the size of the stack */
 
-    func_8003F7D4();
+    gameSetUp();
     dbgFontLoad(960, 503);
     dbgTextWindow(16, 16, 320, 240, 0, 512);
-    VSyncCallback(func_8003F414);
+    VSyncCallback(vblankCallback);
     D_8006B394 = 0;
 }

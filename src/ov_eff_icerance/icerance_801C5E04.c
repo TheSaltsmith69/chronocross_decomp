@@ -47,7 +47,7 @@ void func_801C5F28(void) {
     func_80029C68(D_801C5FD8);
     effectScriptStart();
     fp = (u32)func_801C5E9C;
-    r = particleFindCommand(((ParticleGen *)func_80041F6C(func_80041F0C(0xA, 0x31)))->script, 0x48);
+    r = particleFindCommand(((ParticleGen *)resourceData(resourceFind(0xA, 0x31)))->script, 0x48);
     if (r != 0) {
         r[2] = fp;
         r[3] = fp >> 16;

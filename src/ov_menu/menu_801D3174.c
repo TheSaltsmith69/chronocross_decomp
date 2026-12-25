@@ -69,56 +69,56 @@ void menuMain(s32 mode) {
     d->draw.r0 = 0x48;
     d->draw.g0 = 0x40;
     d->draw.b0 = 0x38;
-    func_8003CB78(0x9C40, 1);
+    packetBuffersMake(0x9C40, 1);
     s = 0;
-    while ((s = func_8004208C(s, 14, 0x6F636564))) { /* "deco" */
-        D_801F4080 = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 14, 0x6F636564))) { /* "deco" */
+        D_801F4080 = resourceData(s);
     }
-    while ((s = func_8004208C(s, 14, 0x31636564))) { /* "dec1" */
-        D_801F408C = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 14, 0x31636564))) { /* "dec1" */
+        D_801F408C = resourceData(s);
     }
-    while ((s = func_8004208C(s, 14, 0x69726168))) { /* "hari" */
-        D_801F4084 = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 14, 0x69726168))) { /* "hari" */
+        D_801F4084 = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x6E69616D))) { /* "main" */
-        D_801F4000[0] = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x6E69616D))) { /* "main" */
+        D_801F4000[0] = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x65657267))) { /* "gree" */
-        D_801F4000[1] = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x65657267))) { /* "gree" */
+        D_801F4000[1] = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x74696877))) { /* "whit" */
-        D_801F4000[2] = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x74696877))) { /* "whit" */
+        D_801F4000[2] = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x6F72756B))) { /* "kuro" */
-        D_801F4000[3] = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x6F72756B))) { /* "kuro" */
+        D_801F4000[3] = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x646572))) { /* "red" */
-        D_801F4000[4] = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x646572))) { /* "red" */
+        D_801F4000[4] = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x6C6C6579))) { /* "yell" */
-        D_801F4000[5] = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x6C6C6579))) { /* "yell" */
+        D_801F4000[5] = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x65756C62))) { /* "blue" */
-        D_801F4000[6] = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x65756C62))) { /* "blue" */
+        D_801F4000[6] = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x656A696E))) { /* "nije" */
-        D_801F4000[8] = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x656A696E))) { /* "nije" */
+        D_801F4000[8] = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x6C6C6F72))) { /* "roll" */
-        D_801F4000[7] = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x6C6C6F72))) { /* "roll" */
+        D_801F4000[7] = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x6E6F6369))) { /* "icon" */
-        D_801F4070 = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x6E6F6369))) { /* "icon" */
+        D_801F4070 = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x696A7573))) { /* "suji" */
-        D_801F409C = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x696A7573))) { /* "suji" */
+        D_801F409C = resourceData(s);
     }
-    while ((s = func_8004208C(s, 3, 0x6F667375))) { /* "usfo" */
-        D_800E6908 = func_80041F6C(s);
+    while ((s = resourceFindNext(s, 3, 0x6F667375))) { /* "usfo" */
+        D_800E6908 = resourceData(s);
     }
-    D_801F4060 = func_80041F6C(func_80041F0C(7, 0x6A696167));   /* "gaij" */
-    D_801F4050 = func_80041F6C(func_80041F0C(7, 0x6C627473));   /* "stbl" */
-    D_800E6968 = func_80041F6C(func_80041F0C(7, 0x7373656D));   /* "mess" */
+    D_801F4060 = resourceData(resourceFind(7, 0x6A696167));     /* "gaij" */
+    D_801F4050 = resourceData(resourceFind(7, 0x6C627473));     /* "stbl" */
+    D_800E6968 = resourceData(resourceFind(7, 0x7373656D));     /* "mess" */
     switch (mode) {
     case 4:
         menuSavePoint();
@@ -180,13 +180,13 @@ void menuPictureOn(void) {
     D_801F4078[0] = (s32)menuShowPicture;
     VSync(0);
     D_801F31B0 = GetODE() == 0;
-    func_8003F920(D_801F4078);
+    vblankCallAdd(D_801F4078);
 }
 
 /* Stop calling menuShowPicture. */
 void menuPictureOff(void) {
     VSync(0);
-    func_8003F8C4(D_801F4078);
+    vblankCallRemove(D_801F4078);
 }
 
 /* Measure how long a frame took. */
@@ -221,12 +221,12 @@ void menuLoop(void) {
         i = n & 1;
         D_801F405C = &D_8007EE88[i];
         ClearOTagR(D_801F405C->ot, 0x200);
-        func_8003CC2C(i);
+        packetBufferUse(i);
         D_8007EE0C = D_801F405C->ot;
         D_8007EDFC = D_801F405C->ot;
         dbgSetOt(D_801F405C->ot + 2);
         cameraUse(&m);
-        func_8003E444();
+        frameUpdate();
         if (D_801F3198 == 0) {
             PAD.held = 0;
             PAD.repeat = 0;
@@ -327,13 +327,13 @@ void menuLoop(void) {
         }
         n++;
     }
-    func_80044EE0(0);
+    filesWait(0);
     if (D_801F4090 != 0) {
-        func_8003D504(D_801F4090);
+        memFree(D_801F4090);
     }
     DrawSync(0);
     ResetGraph(1);
-    func_8003CCB0();
+    packetBuffersFree();
     D_800641B4 = D_801F4100.item;
 }
 
@@ -450,27 +450,27 @@ void startLoadTim(s32 *tim) {
 void startLoadPictures(void) {
     void *p;
 
-    func_8004582C(9);
-    p = func_8003D8F4(func_80044924(0xB9), 0, 6);
-    func_80045F14(0xB9, p, 0);
-    func_80044EE0(0);
+    fileSetDirectory(9);
+    p = memAlloc(fileSize(0xB9), 0, 6);
+    fileLoad(0xB9, p, 0);
+    filesWait(0);
     startLoadTim(p);
-    func_8003D504(p);
-    p = func_8003D8F4(func_80044924(0xBA), 0, 6);
-    func_80045F14(0xBA, p, 0);
-    func_80044EE0(0);
+    memFree(p);
+    p = memAlloc(fileSize(0xBA), 0, 6);
+    fileLoad(0xBA, p, 0);
+    filesWait(0);
     startLoadTim(p);
-    func_8003D504(p);
+    memFree(p);
     if (D_801F31A4 == 2) {
-        p = func_8003D8F4(func_80044924(0xC4), 0, 6);
-        func_80045F14(0xC4, p, 0);
+        p = memAlloc(fileSize(0xC4), 0, 6);
+        fileLoad(0xC4, p, 0);
     } else {
-        p = func_8003D8F4(func_80044924(0xBB), 0, 6);
-        func_80045F14(0xBB, p, 0);
+        p = memAlloc(fileSize(0xBB), 0, 6);
+        fileLoad(0xBB, p, 0);
     }
-    func_80044EE0(0);
+    filesWait(0);
     startLoadTim(p);
-    func_8003D504(p);
+    memFree(p);
     DrawSync(0);
 }
 
@@ -520,12 +520,12 @@ void startScreen(void) {
         i = n & 1;
         D_801F405C = &D_8007EE88[i];
         ClearOTagR(D_801F405C->ot, 0x100);
-        func_8003CC2C(i);
+        packetBufferUse(i);
         D_8007EE0C = D_801F405C->ot;
         D_8007EDFC = D_801F405C->ot;
         dbgSetOt(D_801F405C->ot + 2);
         cameraUse(&m);
-        func_8003E444();
+        frameUpdate();
         if (D_801F3198 == 0) {
             PAD.held = 0;
             PAD.repeat = 0;
@@ -538,13 +538,13 @@ void startScreen(void) {
             k = cardPage(i);
             if (k != 0) {
                 if (k == -1) {
-                    func_80041C0C(f);
-                    func_8003D504(f);
+                    fileClose(f);
+                    memFree(f);
                     break;
                 }
                 if (k == mode) {
-                    func_80041C0C(f);
-                    func_8003D504(f);
+                    fileClose(f);
+                    memFree(f);
                     mode = 2;
                     wt = 4;
                     {
@@ -667,19 +667,19 @@ void startScreen(void) {
         }
         if (go != 0) {
             if (del == 0) {
-                func_8004582C(9);
-                p = func_8003D8F4(func_80044924(0xC5), 0, 6);
-                func_80045F14(0xC5, p, 0);
-                func_80044EE0(0);
-                func_80041AEC(p);
-                func_80042004(p);
-                func_80041C0C(p);
-                func_8003D504(p);
-                f = func_8003D8F4(func_80044924(0xBC), 0, 6);
-                func_80045F14(0xBC, f, 0);
-                func_80044EE0(0);
-                func_80041AEC(f);
-                func_80042004(f);
+                fileSetDirectory(9);
+                p = memAlloc(fileSize(0xC5), 0, 6);
+                fileLoad(0xC5, p, 0);
+                filesWait(0);
+                fileOpen(p);
+                fileUseAll(p);
+                fileClose(p);
+                memFree(p);
+                f = memAlloc(fileSize(0xBC), 0, 6);
+                fileLoad(0xBC, f, 0);
+                filesWait(0);
+                fileOpen(f);
+                fileUseAll(f);
                 menuLoadPalette();
                 cardPageInit();
                 mode = 1;
@@ -699,10 +699,10 @@ void startScreen(void) {
     while (soundIsPlaying(0x40) != 0) {
     }
     cardStop();
-    func_80044EE0(0);
+    filesWait(0);
     DrawSync(0);
     ResetGraph(1);
-    func_8003CCB0();
+    packetBuffersFree();
     DrawSync(0);
 }
 
@@ -740,12 +740,12 @@ void menuSavePoint(void) {
         i = n & 1;
         D_801F405C = &D_8007EE88[i];
         ClearOTagR(D_801F405C->ot, 0x200);
-        func_8003CC2C(i);
+        packetBufferUse(i);
         D_8007EE0C = D_801F405C->ot;
         D_8007EDFC = D_801F405C->ot;
         dbgSetOt(D_801F405C->ot + 2);
         cameraUse(&m);
-        func_8003E444();
+        frameUpdate();
         if (D_801F3198 == 0) {
             PAD.held = 0;
             PAD.repeat = 0;
@@ -764,10 +764,10 @@ void menuSavePoint(void) {
         PutDrawEnv(&D_801F405C->draw);
         DrawOTag(&D_801F405C->ot[0x1FF]);
     }
-    func_80044EE0(0);
+    filesWait(0);
     DrawSync(0);
     ResetGraph(1);
-    func_8003CCB0();
+    packetBuffersFree();
     D_800641B4 = D_801F4100.item;
 }
 
@@ -994,8 +994,8 @@ void menuGreyPalette(void) {
     clut = ((FontLetter *)(D_800E6908->letters[0] + (u32)D_800E6908))->clut;
     rect.x = (clut & 0x3F) * 16;
     rect.y = clut >> 6;
-    src = func_8003D8F4(0x20, 1, 6);
-    dst = func_8003D8F4(0x20, 1, 6);
+    src = memAlloc(0x20, 1, 6);
+    dst = memAlloc(0x20, 1, 6);
     rect.w = 16;
     rect.h = 1;
     StoreImage(&rect, src);
@@ -1019,8 +1019,8 @@ void menuGreyPalette(void) {
     rect.y++;
     LoadImage(&rect, dst);
     DrawSync(0);
-    func_8003D504(src);
-    func_8003D504(dst);
+    memFree(src);
+    memFree(dst);
 }
 
 /* Draw a letter of the font, with the palette cy lines below its own. */
@@ -1411,7 +1411,7 @@ void menuDrawDigits(s32 x, s32 y, u8 *s, void *ot, s32 col) {
             if (*s != '0') {
                 d = *s - '0';
             }
-            func_8004257C(x, y, D_801F4000[0], d + 9, ot, 0, col);
+            shapeDraw(x, y, D_801F4000[0], d + 9, ot, 0, col);
         }
     }
 }
@@ -1444,7 +1444,7 @@ void menuDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot) {
                 } else {
                     glyph = *s - '0';
                 }
-                func_8004257C(x, y, D_801F4000[0], glyph + 0x15, ot, 0, col);
+                shapeDraw(x, y, D_801F4000[0], glyph + 0x15, ot, 0, col);
             }
             s++;
             c = *s;
@@ -1470,7 +1470,7 @@ void menuDrawFontDigits(s32 x, s32 y, u8 *s, s32 unused, s32 col) {
     while (*s != 0) {
         if (*s >= '0' && *s <= '9') {
             g = (FontLetter *)(D_800E6908->letters[*s - 0x29] + (s32)D_800E6908);
-            func_8004257C((s16)(x + n + 4), y, D_800E6908, *s - 0x28, D_8007EE0C + 5, 0, col);
+            shapeDraw((s16)(x + n + 4), y, D_800E6908, *s - 0x28, D_8007EE0C + 5, 0, col);
             t = n + 2;
             n = t + (g->x + g->w);
         }
@@ -1568,7 +1568,7 @@ void menuDrawPart(s32 x, s32 y, void *parts, s32 n, void *ot, s32 a5, s32 col) {
     c = (u8 *)&col;
     c[1] = c[1] * D_801F40D4 / 128;
     c[2] = c[2] * D_801F40D4 / 128;
-    func_8004257C(x, y, parts, n, ot, a5, col);
+    shapeDraw(x, y, parts, n, ot, a5, col);
 }
 
 /* An arrow pointing right; its red goes up and down while it is lit. */
@@ -2330,10 +2330,10 @@ s32 menuPortraitOf(s32 i) {
 
 /* Start loading the portraits of the party. */
 void menuPortraitsLoad(void) {
-    func_8004582C(9);
-    D_801F4090 = func_8003D8F4(0x7220, 0, 6);
+    fileSetDirectory(9);
+    D_801F4090 = memAlloc(0x7220, 0, 6);
     if (menuCharacterOf(D_8006EBC8.b2DE4[0]) != 0 || D_801F3180 != 0) {
-        func_80045F14(menuCharacterOf(D_8006EBC8.b2DE4[0]) + 0xD, D_801F4090, 0);
+        fileLoad(menuCharacterOf(D_8006EBC8.b2DE4[0]) + 0xD, D_801F4090, 0);
     }
     D_801F31A0 = 0;
 }
@@ -2341,17 +2341,17 @@ void menuPortraitsLoad(void) {
 /* Go on loading the portraits; returns 1 when all are there. */
 s32 menuPortraitsLoaded(void) {
     if (D_801F31A0 < D_801F3188) {
-        if (func_80044DD4() == 0) {
+        if (filesLoading() == 0) {
             if (menuCharacterOf(D_8006EBC8.b2DE4[D_801F31A0]) != 0 || D_801F3180 != 0) {
                 func_800DC7EC(D_801F4090, 0, D_801F31A0 + 0x1C0, D_801F31A0 * 64 + 0x240, 0);
             }
             D_801F31A0++;
             if (D_801F31A0 < D_801F3188) {
                 if (menuCharacterOf(D_8006EBC8.b2DE4[D_801F31A0]) != 0 || D_801F3180 != 0) {
-                    func_80045F14(menuCharacterOf(D_8006EBC8.b2DE4[D_801F31A0]) + 0xD, D_801F4090, 0);
+                    fileLoad(menuCharacterOf(D_8006EBC8.b2DE4[D_801F31A0]) + 0xD, D_801F4090, 0);
                 }
             } else {
-                func_8003D504(D_801F4090);
+                memFree(D_801F4090);
                 D_801F4090 = 0;
                 D_801F3180 = 1;
             }
@@ -2514,8 +2514,8 @@ void mainPageInit(void) {
     D_801F4100.frames = 3;
     D_801F40FE = 0;
     ResetGraph(1);
-    func_8003CCB0();
-    func_8003CB78(0x6D60, 1);
+    packetBuffersFree();
+    packetBuffersMake(0x6D60, 1);
     ClearOTagR(D_8007EE88[0].ot, 0x1008);
     ClearOTagR(D_8007EE88[1].ot, 0x1008);
 }
@@ -2526,12 +2526,12 @@ void menuLoadFirstPortrait(s32 a0) {
     u8 unused[0x18]; /* FAKE: unused stack slot */
 
     if (D_801F3258 != -1 && a0 != 0) {
-        func_8004582C(9);
-        h = func_8003D8F4(0x7220, 0, 6);
-        func_80045F14(menuCharacterOf(D_8006EBC8.b2DE4[0]) + 0xD, h, 0);
-        func_80044EE0(0);
+        fileSetDirectory(9);
+        h = memAlloc(0x7220, 0, 6);
+        fileLoad(menuCharacterOf(D_8006EBC8.b2DE4[0]) + 0xD, h, 0);
+        filesWait(0);
         func_800DC7EC(h, 0, 0x1C0, 0x240, 0);
-        func_8003D504(h);
+        memFree(h);
     }
 }
 
@@ -2548,12 +2548,12 @@ void menuFirstMemberBack(s32 load) {
         D_8006EBC8.b2DE4[0] = D_801F3258;
         D_801F3258 = -1;
         if (load != 0) {
-            func_8004582C(9);
-            h = func_8003D8F4(0x7220, 0, 6);
-            func_80045F14(menuCharacterOf(D_8006EBC8.b2DE4[0]) + 0xD, h, 0);
-            func_80044EE0(0);
+            fileSetDirectory(9);
+            h = memAlloc(0x7220, 0, 6);
+            fileLoad(menuCharacterOf(D_8006EBC8.b2DE4[0]) + 0xD, h, 0);
+            filesWait(0);
             func_800DC7EC(h, 0, 0x1C0, 0x240, 0);
-            func_8003D504(h);
+            memFree(h);
         }
     }
 }
@@ -3496,28 +3496,28 @@ void statusBeginLoad(void) {
     s32 a, b;
 
     menuLoadFirstPortrait(0);
-    func_8004582C(9);
+    fileSetDirectory(9);
     a = menuPortraitOf(D_8006EBC8.b2DE4[D_801F4100.w14]);
-    b = func_80044924(8);
-    func_8003DB78("WAA DATA");
-    D_801F4100.equipment = func_8003D8F4(b, 1, 6);
+    b = fileSize(8);
+    memNameNext("WAA DATA");
+    D_801F4100.equipment = memAlloc(b, 1, 6);
     D_801F42BC = 0x12C00;
-    func_8003DB78("MODEL PACK");
-    D_801F4290 = func_8003D8F4(D_801F42BC, 0, 6);
+    memNameNext("MODEL PACK");
+    D_801F4290 = memAlloc(D_801F42BC, 0, 6);
     D_801F4308[0].file = 8;
     D_801F4308[0].dst = D_801F4100.equipment;
     D_801F4308[1].file = a + 0x40;
     D_801F4308[1].dst = D_801F4290;
     D_801F4308[2].dst = 0;
-    func_80046698(D_801F4308, 0);
+    fileListLoad(D_801F4308, 0);
 }
 
 /* Remove the effects of the four states ("d01", "d02", "kaze", "yake"). */
 void statusRemoveEffects(void) {
-    genStop(func_80041F0C(0xA, 0x313064)); /* "d01" */
-    genStop(func_80041F0C(0xA, 0x323064)); /* "d02" */
-    genStop(func_80041F0C(0xA, 0x657A616B)); /* "kaze" */
-    genStop(func_80041F0C(0xA, 0x656B6179)); /* "yake" */
+    genStop(resourceFind(0xA, 0x313064)); /* "d01" */
+    genStop(resourceFind(0xA, 0x323064)); /* "d02" */
+    genStop(resourceFind(0xA, 0x657A616B)); /* "kaze" */
+    genStop(resourceFind(0xA, 0x656B6179)); /* "yake" */
 }
 
 /* Status page: set up the model with its weapons, the light, and the text about the character. */
@@ -3530,13 +3530,13 @@ void statusPageInit(void) {
     void *p;
     u8 *s;
 
-    func_80044EE0(0);
+    filesWait(0);
     ResetGraph(1);
-    func_8003CCB0();
+    packetBuffersFree();
     nn = menuCharacterOf(D_8006EBC8.b2DE4[D_801F4100.w14]);
-    func_8004582C(9);
+    fileSetDirectory(9);
     kind = D_801F4100.equipment[D_8006EBC8.chars[D_8006EBC8.b2DE4[D_801F4100.w14]].h20].kind & 0xF;
-    func_8003D504(D_801F4100.equipment);
+    memFree(D_801F4100.equipment);
     txt = D_801F4290[1];
     clut = (u8 *)D_801F4290[2];
     end = (u8 *)D_801F4290[3];
@@ -3559,23 +3559,23 @@ void statusPageInit(void) {
         setRECT(&r, 0x2F0, 0, 0x10, 0x20);
         MoveImage2(&r, clut[2] + 0x280, clut[3]);
     }
-    func_8003D370(D_801F4290, 0xA000);
+    memShrink(D_801F4290, 0xA000);
     taskMemoryMake(0x700, 0);
-    size = func_80044924(0xC1);
-    func_8003DB78("ELEM RESOURCE");
-    D_801F42C0 = func_8003D8F4(size, 0, 6);
-    func_80045F14(0xC1, D_801F42C0, 0);
-    func_80044EE0(0);
-    func_80041AEC(D_801F42C0);
-    func_80042004(D_801F42C0);
-    func_80041FD4(D_801F42C0);
-    func_8004582C(0xE);
+    size = fileSize(0xC1);
+    memNameNext("ELEM RESOURCE");
+    D_801F42C0 = memAlloc(size, 0, 6);
+    fileLoad(0xC1, D_801F42C0, 0);
+    filesWait(0);
+    fileOpen(D_801F42C0);
+    fileUseAll(D_801F42C0);
+    fileDropAfterDraw(D_801F42C0);
+    fileSetDirectory(0xE);
     m = nn * 3 + 4;
-    size = func_80044924(m);
-    func_8003DB78("WEP PACK");
-    D_801F42B8 = func_8003D8F4(size, 1, 6);
-    func_80045F14(m, D_801F42B8, 0);
-    func_80044EE0(0);
+    size = fileSize(m);
+    memNameNext("WEP PACK");
+    D_801F42B8 = memAlloc(size, 1, 6);
+    fileLoad(m, D_801F42B8, 0);
+    filesWait(0);
     sx = D_801F42B8[kind * 2 + 1];
     anim = (u8 *)D_801F42B8[kind * 2 + 2];
     sx += (s32)D_801F42B8;
@@ -3586,10 +3586,10 @@ void statusPageInit(void) {
     } else {
         n = D_801F42B8[kind * 2 + 3] - D_801F42B8[kind * 2 + 2];
     }
-    func_8003DB78("WEP KMD DATA");
-    p = func_8003D8F4(0x1400, 0, 6);
+    memNameNext("WEP KMD DATA");
+    p = memAlloc(0x1400, 0, 6);
     memcpy(p, anim, n);
-    func_8003D504(D_801F42B8);
+    memFree(D_801F42B8);
     D_801F42B8 = p;
     anim = p;
     actorFileToPointers((void *)mdl);
@@ -3655,24 +3655,24 @@ void statusPageInit(void) {
     actorPlainOn();
     func_80029D70(1);
     D_801F42F8 = D_8006B1FC;
-    func_8003F884(&D_801F42C8, 0x30);
+    memClear(&D_801F42C8, 0x30);
     D_801F42C8.actor = D_801F4298;
     D_801F42C8.w14 &= ~0x80;
     setCasterFinder((BattleCharFunc)statusCharacter);
     if (!(D_8006EBC8.chars[D_8006EBC8.b2DE4[D_801F4100.w14]].wB0 & 1)) {
-        genStop(func_80041F0C(0xA, 0x313064)); /* "d01" */
-        genStop(func_80041F0C(0xA, 0x323064)); /* "d02" */
+        genStop(resourceFind(0xA, 0x313064)); /* "d01" */
+        genStop(resourceFind(0xA, 0x323064)); /* "d02" */
     }
     if (!(D_8006EBC8.chars[D_8006EBC8.b2DE4[D_801F4100.w14]].wB0 & 0x20)) {
-        genStop(func_80041F0C(0xA, 0x657A616B)); /* "kaze" */
+        genStop(resourceFind(0xA, 0x657A616B)); /* "kaze" */
     }
     if (!(D_8006EBC8.chars[D_8006EBC8.b2DE4[D_801F4100.w14]].wB0 & 8)) {
-        genStop(func_80041F0C(0xA, 0x656B6179)); /* "yake" */
+        genStop(resourceFind(0xA, 0x656B6179)); /* "yake" */
     }
     actorCountFaces(D_801F4298, &sa);
     modelCountFaces(D_801F4298->held[0].model, &sb);
     modelCountFaces(D_801F4298->held[0].model, &sc);
-    func_8003CB78(0x9C40, 1);
+    packetBuffersMake(0x9C40, 1);
     ClearOTagR(D_8007EE88[0].ot, 0x1008);
     ClearOTagR(D_8007EE88[1].ot, 0x1008);
     D_801F3294 = 1;
@@ -3913,10 +3913,10 @@ s32 statusPage(s32 arg) {
         setCasterFinder(D_801F42F8);
         actorFreeWeapons(D_801F4298);
         actorFree(D_801F4298);
-        func_8003D504(D_801F4290);
-        func_8003D504(D_801F42B8);
-        func_80041C0C(D_801F42C0);
-        func_8003D504(D_801F42C0);
+        memFree(D_801F4290);
+        memFree(D_801F42B8);
+        fileClose(D_801F42C0);
+        memFree(D_801F42C0);
         taskMemoryFree();
         menuFirstMemberBack(0);
         menuPortraitsLoad();
@@ -3932,14 +3932,14 @@ s32 statusPage(s32 arg) {
         setCasterFinder(D_801F42F8);
         actorFreeWeapons(D_801F4298);
         actorFree(D_801F4298);
-        func_8003D504(D_801F4290);
-        func_8003D504(D_801F42B8);
-        func_80041C0C(D_801F42C0);
-        func_8003D504(D_801F42C0);
+        memFree(D_801F4290);
+        memFree(D_801F42B8);
+        fileClose(D_801F42C0);
+        memFree(D_801F42C0);
         taskMemoryFree();
         ResetGraph(1);
-        func_8003CCB0();
-        func_8003CB78(0x4650, 1);
+        packetBuffersFree();
+        packetBuffersMake(0x4650, 1);
         ClearOTagR(D_8007EE88[0].ot, 0x1008);
         ClearOTagR(D_8007EE88[1].ot, 0x1008);
         D_801F4100.w14--;
@@ -3956,14 +3956,14 @@ s32 statusPage(s32 arg) {
         setCasterFinder(D_801F42F8);
         actorFreeWeapons(D_801F4298);
         actorFree(D_801F4298);
-        func_8003D504(D_801F4290);
-        func_8003D504(D_801F42B8);
-        func_80041C0C(D_801F42C0);
-        func_8003D504(D_801F42C0);
+        memFree(D_801F4290);
+        memFree(D_801F42B8);
+        fileClose(D_801F42C0);
+        memFree(D_801F42C0);
         taskMemoryFree();
         ResetGraph(1);
-        func_8003CCB0();
-        func_8003CB78(0x4650, 1);
+        packetBuffersFree();
+        packetBuffersMake(0x4650, 1);
         ClearOTagR(D_8007EE88[0].ot, 0x1008);
         ClearOTagR(D_8007EE88[1].ot, 0x1008);
         D_801F4100.w14++;
@@ -3986,16 +3986,16 @@ s32 statusPage(s32 arg) {
 void itemBeginLoad(void) {
     s32 temp_v0;
 
-    func_8004582C(9);
-    D_801F4350 = func_8003D8F4(func_80044924(6), 0, 6);
-    temp_v0 = (s32)func_8003D8F4(func_80044924(7), 0, 6);
+    fileSetDirectory(9);
+    D_801F4350 = memAlloc(fileSize(6), 0, 6);
+    temp_v0 = (s32)memAlloc(fileSize(7), 0, 6);
     D_801F4354 = (ElementUse *)temp_v0;
     D_801F4360[0].file = 6;
     D_801F4360[1].file = 7;
     D_801F4360[1].dst = (void *)temp_v0;
     D_801F4360[2].dst = 0;
     D_801F4360[0].dst = D_801F4350;
-    ((void (*)(FileLoad *, s32, Element *))func_80046698)(D_801F4360, 0, D_801F4350);
+    ((void (*)(FileLoad *, s32, Element *))fileListLoad)(D_801F4360, 0, D_801F4350);
 }
 
 /* Put back the part of VRAM that itemPageInit saved. */
@@ -4004,7 +4004,7 @@ void itemRestoreVram(void) {
 
     LoadImage(&r, D_801F435C);
     DrawSync(0);
-    func_8003D504(D_801F435C);
+    memFree(D_801F435C);
 }
 
 /* Set up the item page. */
@@ -4012,11 +4012,11 @@ void itemPageInit(void) {
     s32 unused[8]; /* FAKE: unused stack slot */
     RECT r = D_801F23AC;
 
-    D_801F4358 = func_8003D8F4(0x180, 0, 6);
-    func_8004582C(9);
-    func_80044EE0(0);
+    D_801F4358 = memAlloc(0x180, 0, 6);
+    fileSetDirectory(9);
+    filesWait(0);
     menuClearOffsets();
-    D_801F435C = func_8003D8F4(0x3800, 0, 6);
+    D_801F435C = memAlloc(0x3800, 0, 6);
     setRECT(&r, 0x3C0, 0, 0x20, 0xE0);
     StoreImage(&r, D_801F435C);
     DrawSync(0);
@@ -4479,9 +4479,9 @@ s32 itemPage(void) {
     if ((PAD.pressed & PAD_CANCEL) && D_801F4100.delay == 0) {
         menuPlaySound(6);
         if (D_801F4100.page == 0) {
-            func_8003D504(D_801F4350);
-            func_8003D504(D_801F4354);
-            func_8003D504(D_801F4358);
+            memFree(D_801F4350);
+            memFree(D_801F4354);
+            memFree(D_801F4358);
             D_801F4100.item = 1;
             menuSetLine(1);
             D_801F3190 = 1;
@@ -4499,10 +4499,10 @@ s32 itemPage(void) {
 
 /* Element page: start to load the tables and the pictures. */
 void elemBeginLoad(void) {
-    func_8004582C(9);
-    D_801F4350 = func_8003D8F4(func_80044924(6), 0, 6);
-    D_801F4354 = func_8003D8F4(func_80044924(7), 0, 6);
-    D_801F438C = func_8003D8F4(func_80044924(2), 0, 6);
+    fileSetDirectory(9);
+    D_801F4350 = memAlloc(fileSize(6), 0, 6);
+    D_801F4354 = memAlloc(fileSize(7), 0, 6);
+    D_801F438C = memAlloc(fileSize(2), 0, 6);
     D_801F4360[0].file = 2;
     D_801F4360[0].dst = D_801F438C;
     D_801F4360[1].file = 6;
@@ -4510,7 +4510,7 @@ void elemBeginLoad(void) {
     D_801F4360[2].file = 7;
     D_801F4360[2].dst = D_801F4354;
     D_801F4360[3].dst = 0;
-    func_80046698(D_801F4360, 0);
+    fileListLoad(D_801F4360, 0);
 }
 
 /* Lowest level of character c's grid that has an open slot. */
@@ -4544,20 +4544,20 @@ void elemPageInit(void) {
     r = 0;
     menuPortraitKeep(D_801F4100.w14);
     b = D_801F23CC;
-    D_801F43D4 = func_8003D8F4(0x8000, 1, 6);
+    D_801F43D4 = memAlloc(0x8000, 1, 6);
     StoreImage2(&b, D_801F43D4);
-    while (func_80044DD4() != 0) {
+    while (filesLoading() != 0) {
     }
-    func_80041AEC(D_801F438C);
-    func_80042004(D_801F438C);
-    func_80041FD4(D_801F438C);
-    while ((r = func_8004208C(r, 3, 0x69626C65)) != 0) { /* "elbi" */
-        D_801F43C8 = func_80041F6C(r);
+    fileOpen(D_801F438C);
+    fileUseAll(D_801F438C);
+    fileDropAfterDraw(D_801F438C);
+    while ((r = resourceFindNext(r, 3, 0x69626C65)) != 0) { /* "elbi" */
+        D_801F43C8 = resourceData(r);
     }
-    while ((r = func_8004208C(r, 3, 0x6C706C65)) != 0) { /* "elpl" */
-        D_801F43CC = func_80041F6C(r);
+    while ((r = resourceFindNext(r, 3, 0x6C706C65)) != 0) { /* "elpl" */
+        D_801F43CC = resourceData(r);
     }
-    D_801F4358 = func_8003D8F4(0x182, 0, 6);
+    D_801F4358 = memAlloc(0x182, 0, 6);
     D_801F4100.last[0] = 10;
     D_801F40D4 = 0x80;
     D_801F4100.item = 0;
@@ -4601,12 +4601,12 @@ void elemLeave(void) {
 
     LoadImage(&r, D_801F43D4);
     DrawSync(0);
-    func_8003D504(D_801F43D4);
-    func_8003D504(D_801F4350);
-    func_8003D504(D_801F4354);
-    func_8003D504(D_801F4358);
-    func_80041C0C(D_801F438C);
-    func_8003D504(D_801F438C);
+    memFree(D_801F43D4);
+    memFree(D_801F4350);
+    memFree(D_801F4354);
+    memFree(D_801F4358);
+    fileClose(D_801F438C);
+    memFree(D_801F438C);
 }
 
 /* Element under the cursor in the stock, 0: none. */
@@ -5064,7 +5064,7 @@ void elemFillCharacter(s32 a) {
     s32 i, n;
 
     for (i = 0; i < 8; i++) {
-        D_801F43E0[i] = func_8003D8F4(0x100, 0, 6);
+        D_801F43E0[i] = memAlloc(0x100, 0, 6);
         D_801F4400[i] = 0;
     }
     n = D_8006EBC8.b2DE4[D_801F4100.w14];
@@ -5080,7 +5080,7 @@ void elemFillCharacter(s32 a) {
         elemFillLevel(n, i, 1);
     }
     for (i = 0; i < 8; i++) {
-        func_8003D504(D_801F43E0[i]);
+        memFree(D_801F43E0[i]);
     }
     menuPlaySound(0x17);
 }
@@ -5090,7 +5090,7 @@ void elemFillParty(s32 a) {
     s32 i, j, c;
 
     for (i = 0; i < 8; i++) {
-        D_801F43E0[i] = func_8003D8F4(0x100, 0, 6);
+        D_801F43E0[i] = memAlloc(0x100, 0, 6);
         D_801F4400[i] = 0;
     }
     for (i = 0; i < 3; i++) {
@@ -5119,7 +5119,7 @@ void elemFillParty(s32 a) {
         }
     }
     for (i = 0; i < 8; i++) {
-        func_8003D504(D_801F43E0[i]);
+        memFree(D_801F43E0[i]);
     }
     menuPlaySound(0x17);
 }
@@ -6441,10 +6441,10 @@ draw:
 
 /* Equip page: start to load the tables. */
 void equipBeginLoad(void) {
-    func_8004582C(9);
-    D_801F4100.equipment = func_8003D8F4(func_80044924(8), 0, 6);
-    D_801F4408 = func_8003D8F4(func_80044924(0xA), 0, 6);
-    D_801F4410 = func_8003D8F4(func_80044924(0xB), 0, 6);
+    fileSetDirectory(9);
+    D_801F4100.equipment = memAlloc(fileSize(8), 0, 6);
+    D_801F4408 = memAlloc(fileSize(0xA), 0, 6);
+    D_801F4410 = memAlloc(fileSize(0xB), 0, 6);
     D_801F4418[0].file = 8;
     D_801F4418[0].dst = D_801F4100.equipment;
     D_801F4418[1].file = 0xA;
@@ -6452,7 +6452,7 @@ void equipBeginLoad(void) {
     D_801F4418[2].file = 0xB;
     D_801F4418[2].dst = D_801F4410;
     D_801F4418[3].dst = 0;
-    func_80046698(D_801F4418, 0);
+    fileListLoad(D_801F4418, 0);
 }
 
 /* Set up the equip page. */
@@ -6462,8 +6462,8 @@ void equipPageInit(void) {
     s32 i;
 
     menuLoadFirstPortrait(1);
-    D_801F440C = func_8003D8F4(0x300, 0, 6);
-    func_80044EE0(0);
+    D_801F440C = memAlloc(0x300, 0, 6);
+    filesWait(0);
     menuClearOffsets();
     menuPortraitKeep(D_801F4100.w14);
     D_801F4100.w28 = 0;
@@ -7070,10 +7070,10 @@ s32 equipPage(void) {
         if (PAD.pressed & PAD_CANCEL) {
             menuPlaySound(6);
             if (D_801F4100.page == 0) {
-                func_8003D504(D_801F4408);
-                func_8003D504(D_801F4100.equipment);
-                func_8003D504(D_801F440C);
-                func_8003D504(D_801F4410);
+                memFree(D_801F4408);
+                memFree(D_801F4100.equipment);
+                memFree(D_801F440C);
+                memFree(D_801F4410);
                 D_801F4100.item = 2;
                 D_801F3190 = 1;
                 D_801F4100.firstPage = 1;
@@ -7086,10 +7086,10 @@ s32 equipPage(void) {
         if (menuFirstMember() == -1) {
             if (PAD.pressed & 4) {
                 menuPlaySound(1);
-                func_8003D504(D_801F4408);
-                func_8003D504(D_801F4100.equipment);
-                func_8003D504(D_801F440C);
-                func_8003D504(D_801F4410);
+                memFree(D_801F4408);
+                memFree(D_801F4100.equipment);
+                memFree(D_801F440C);
+                memFree(D_801F4410);
                 equipBeginLoad();
                 D_801F3190 = 1;
                 D_801F4100.w14--;
@@ -7100,10 +7100,10 @@ s32 equipPage(void) {
             }
             if (PAD.pressed & 8) {
                 menuPlaySound(1);
-                func_8003D504(D_801F4408);
-                func_8003D504(D_801F4100.equipment);
-                func_8003D504(D_801F440C);
-                func_8003D504(D_801F4410);
+                memFree(D_801F4408);
+                memFree(D_801F4100.equipment);
+                memFree(D_801F440C);
+                memFree(D_801F4410);
                 equipBeginLoad();
                 D_801F3190 = 1;
                 D_801F4100.w14++;
@@ -7157,12 +7157,12 @@ void keyItemPageInit(void) {
     RECT r = r0;
     s32 b;
 
-    D_801F4444 = func_8003D8F4(0x80, 0, 6);
-    func_8004582C(9);
-    b = (s32)func_8003D8F4(func_80044924(0xB5), 0, 6);
+    D_801F4444 = memAlloc(0x80, 0, 6);
+    fileSetDirectory(9);
+    b = (s32)memAlloc(fileSize(0xB5), 0, 6);
     D_801F4440 = (void *)b;
-    func_80045F14(0xB5, (void *)b, 0);
-    func_80044EE0(0);
+    fileLoad(0xB5, (void *)b, 0);
+    filesWait(0);
     menuClearOffsets();
     D_801F4100.frames = 0;
     D_801F4100.w28 = 0;
@@ -7278,25 +7278,25 @@ s32 keyItemPage(void) {
         if (id) {
             if (D_801F444C == 1) {
                 if (D_801F4460) {
-                    if (func_80044EE0(1) == 0) {
+                    if (filesWait(1) == 0) {
                         D_801F4460 = 0;
                         D_801F444C = 0;
                     }
                 } else {
-                    if (func_80044EE0(1)) {
-                        func_800458F4();
+                    if (filesWait(1)) {
+                        filesCancel();
                     }
                     D_801F4460 = 1;
                 }
             } else {
-                func_8004582C(9);
+                fileSetDirectory(9);
                 if (D_801F4450) {
-                    func_8003D504(D_801F4450);
+                    memFree(D_801F4450);
                     D_801F4450 = 0;
                 }
-                D_801F445C = func_80044924(id + 0x73);
-                D_801F4450 = func_8003D8F4(D_801F445C, 0, 6);
-                func_80045F14(id + 0x73, D_801F4450, 0);
+                D_801F445C = fileSize(id + 0x73);
+                D_801F4450 = memAlloc(D_801F445C, 0, 6);
+                fileLoad(id + 0x73, D_801F4450, 0);
                 D_801F444C = 1;
                 D_801F4448 = 0;
             }
@@ -7305,7 +7305,7 @@ s32 keyItemPage(void) {
     if (D_801F4448 == 0 && D_801F444C == 2 && keyItemOnLine(D_801F4100.w28 + D_801F4100.w30[0]) && D_801F4100.frames == 0 && D_801F4100.w20 >= 21) {
         keyItemDrawPicture(0xEA, 0x24, D_8007EE0C + 4, 0x808080);
     }
-    if (D_801F444C == 1 && D_801F4460 == 0 && func_80044EE0(1) == 0 && D_801F4100.w20 >= 21) {
+    if (D_801F444C == 1 && D_801F4460 == 0 && filesWait(1) == 0 && D_801F4100.w20 >= 21) {
         D_801F4100.frames = 2;
         D_801F444C = 2;
         if (D_801F445C >= 0x33) {
@@ -7333,14 +7333,14 @@ s32 keyItemPage(void) {
     if (PAD.pressed & PAD_CANCEL) {
         if (D_801F4100.delay == 0) {
             menuPlaySound(6);
-            if (func_80044EE0(1)) {
-                func_800458F4();
+            if (filesWait(1)) {
+                filesCancel();
             }
-            func_80044EE0(0);
-            func_8003D504(D_801F4444);
-            func_8003D504(D_801F4440);
+            filesWait(0);
+            memFree(D_801F4444);
+            memFree(D_801F4440);
             if (D_801F4450) {
-                func_8003D504(D_801F4450);
+                memFree(D_801F4450);
                 D_801F4450 = 0;
             }
             menuPortraitsLoad();
@@ -7955,21 +7955,21 @@ void buttonsDrawPage(s32 a) {
 void settingsFrameLoad(s32 a0) {
     s32 h;
 
-    func_8004582C(5);
-    h = (s32)func_8003D8F4(func_80044924(a0 + 0x725), 0, 6);
+    fileSetDirectory(5);
+    h = (s32)memAlloc(fileSize(a0 + 0x725), 0, 6);
     D_801F4468 = (void *)h;
-    func_80045F14(a0 + 0x725, (void *)h, 0);
+    fileLoad(a0 + 0x725, (void *)h, 0);
     D_801F36EC = 1;
     D_801F4100.w7C[0x24] = menuUploadText(D_801F3B28[a0], 0x24);
 }
 
 /* If it is loaded: put it in VRAM. */
 void settingsFrameLoaded(void) {
-    if (func_80044EE0(1) == 0 && D_801F36EC != 0) {
+    if (filesWait(1) == 0 && D_801F36EC != 0) {
         D_801F36EC = 0;
         func_800DC7EC(D_801F4468, 0x100, 0x1FD, 0x380, 0);
         D_801F36FC = 1;
-        func_8003D504(D_801F4468);
+        memFree(D_801F4468);
     }
 }
 
@@ -8252,8 +8252,8 @@ void cardPageInit(void) {
     DRAWENV *d;
 
     ResetGraph(1);
-    func_8003CCB0();
-    func_8003CB78(0x3E80, 1);
+    packetBuffersFree();
+    packetBuffersMake(0x3E80, 1);
     ClearOTagR(D_8007EE88[0].ot, 0x1008);
     ClearOTagR(D_8007EE88[1].ot, 0x1008);
     cardStart();
@@ -8270,7 +8270,7 @@ void cardPageInit(void) {
     D_801F40D4 = 0x80;
     if (D_801F31A4 == 0) {
         SetDispMask(0);
-        D_801F44B8 = func_8003D8F4(0xE000, 0, 6);
+        D_801F44B8 = memAlloc(0xE000, 0, 6);
         setRECT(&r, 0x200, 0xE0, 0x80, 0xE0);
         StoreImage2(&r, D_801F44B8);
         DrawSync(0);
@@ -8296,7 +8296,7 @@ void cardPageInit(void) {
         if (D_801F31A4 == 3) {
             D_801F4100.item = 0;
         } else {
-            D_801F44B4 = func_80041F6C(func_80041F0C(3, 0x6C746974)); /* "titl" */
+            D_801F44B4 = resourceData(resourceFind(3, 0x6C746974)); /* "titl" */
             D_801F4100.item = 1;
         }
         D_801F4100.page = 1;
@@ -8314,10 +8314,10 @@ void cardPageInit(void) {
     } else {
         D_801F31C4 = 0x1C0;
     }
-    D_801F44E4 = func_8003D8F4(0x1680, 0, 6);
-    D_801F4480[0] = func_8003D8F4(0x1220, 0, 6);
-    D_801F4480[1] = func_8003D8F4(0x1220, 0, 6);
-    D_801F4480[2] = func_8003D8F4(0x1220, 0, 6);
+    D_801F44E4 = memAlloc(0x1680, 0, 6);
+    D_801F4480[0] = memAlloc(0x1220, 0, 6);
+    D_801F4480[1] = memAlloc(0x1220, 0, 6);
+    D_801F4480[2] = memAlloc(0x1220, 0, 6);
     if (D_80071C78 & 1) {
         D_801F3C68 = D_800641B8;
         D_801F3CB0 = D_800641BC;
@@ -8345,7 +8345,7 @@ void cardPageRestoreVram(void) {
         setRECT(&r, 0x200, 0xE0, 0x80, 0xE0);
         LoadImage(&r, D_801F44B8);
         DrawSync(0);
-        func_8003D504(D_801F44B8);
+        memFree(D_801F44B8);
     }
 }
 

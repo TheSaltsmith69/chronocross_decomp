@@ -69,14 +69,14 @@ void func_801C5EB0(void) {
     func_80029C68(D_801C6284);
     trailsAlloc(1);
     trailsClear();
-    r = func_80041F0C(0x14, 0x30746361);
+    r = resourceFind(0x14, 0x30746361);
     if (r != 0) {
-        s = func_80041F6C(r);
+        s = resourceData(r);
         actorSetTexture(s, 1, 0, 0x280, 0x100);
         actorSetClut(s, 0x100, 0xEA);
         scriptStart(s, 0, 0);
     }
-    if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
+    if (resourceFind(0x1A, 0x6E69616D) != 0) {
         for (i = 0; (p = lookupCaster(i)) != 0; i++) {
             p->hC = 0x80;
             scriptStart(p->actor, 0x80, p->b1A);

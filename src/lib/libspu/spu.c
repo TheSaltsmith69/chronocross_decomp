@@ -36,7 +36,7 @@ extern void func_800293E4_hinit(void) asm("func_800293E4");
 extern void func_800293BC_hinit(void) asm("func_800293BC");
 extern void func_80028BB4_hinit(void *, s32) asm("func_80028BB4");
 extern s32 _spu_t_hinit(s32, ...) asm("_spu_t");
-extern s32 func_80043B28_hinit() asm("func_80043B28");
+extern s32 func_80043B28_hinit() asm("printfStub");
 extern s32 WaitEvent_hinit(s32) asm("WaitEvent");
 extern s32 _SpuIsInAllocateArea__hinit(s32) asm("_SpuIsInAllocateArea_");
 s32 _spu_init(s32 mode) {
@@ -148,7 +148,7 @@ extern void _spu_Fw1ts_h8BB4(void) asm("_spu_Fw1ts");
 extern void func_800293E4_h8BB4(void) asm("func_800293E4");
 extern void func_800293BC_h8BB4(void) asm("func_800293BC");
 extern s32 _spu_t_h8BB4(s32, ...) asm("_spu_t");
-extern s32 func_80043B28_h8BB4() asm("func_80043B28");
+extern s32 printfStub_h8BB4() asm("printfStub");
 extern s32 WaitEvent_h8BB4(s32) asm("WaitEvent");
 extern s32 _SpuIsInAllocateArea__h8BB4(s32) asm("_SpuIsInAllocateArea_");
 void func_80028BB4(u16 *p0, u32 n) {
@@ -173,7 +173,7 @@ void func_80028BB4(u16 *p0, u32 n) {
         i = 0;
         while (D_8006AE10_h8BB4->h1AE & 0x400) {
             if (++i > 0xF00) {
-                func_80043B28_h8BB4(D_8006283C_h8BB4, D_8006285C_h8BB4);
+                printfStub_h8BB4(D_8006283C_h8BB4, D_8006285C_h8BB4);
                 break;
             }
         }
@@ -187,7 +187,7 @@ void func_80028BB4(u16 *p0, u32 n) {
     i = 0;
     while ((D_8006AE10_h8BB4->h1AE & 0x7FF) != st) {
         if (++i > 0xF00) {
-            func_80043B28_h8BB4(D_8006283C_h8BB4, D_80062870_h8BB4);
+            printfStub_h8BB4(D_8006283C_h8BB4, D_80062870_h8BB4);
             break;
         }
     }
@@ -273,7 +273,7 @@ extern void _spu_Fw1ts_hpu_t(void) asm("_spu_Fw1ts");
 extern void func_800293E4_hpu_t(void) asm("func_800293E4");
 extern void func_800293BC_hpu_t(void) asm("func_800293BC");
 extern void func_80028BB4_hpu_t(void *, s32) asm("func_80028BB4");
-extern s32 func_80043B28_hpu_t() asm("func_80043B28");
+extern s32 func_80043B28_hpu_t() asm("printfStub");
 extern s32 WaitEvent_hpu_t(s32) asm("WaitEvent");
 extern s32 _SpuIsInAllocateArea__hpu_t(s32) asm("_SpuIsInAllocateArea_");
 s32 _spu_t(s32 mode, ...) {
@@ -411,7 +411,7 @@ extern void func_800293E4_hRXXa(void) asm("func_800293E4");
 extern void func_800293BC_hRXXa(void) asm("func_800293BC");
 extern void func_80028BB4_hRXXa(void *, s32) asm("func_80028BB4");
 extern s32 _spu_t_hRXXa(s32, ...) asm("_spu_t");
-extern s32 func_80043B28_hRXXa() asm("func_80043B28");
+extern s32 func_80043B28_hRXXa() asm("printfStub");
 extern s32 WaitEvent_hRXXa(s32) asm("WaitEvent");
 extern s32 _SpuIsInAllocateArea__hRXXa(s32) asm("_SpuIsInAllocateArea_");
 s32 _spu_FsetRXXa(s32 reg, u32 val) {

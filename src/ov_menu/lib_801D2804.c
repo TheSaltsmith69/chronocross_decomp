@@ -32,7 +32,7 @@ extern s32 func_803152B4_h28B0(s32) asm("func_803152B4");
 extern u8 *Krom2RawAdd_h28B0(s32) asm("Krom2RawAdd");
 extern s32 func_80314D88_h28B0(s32) asm("func_80314D88");
 extern void bcopy_h28B0(void *, void *, s32) asm("bcopy");
-extern void func_80043B28_h28B0(char *, ...) asm("func_80043B28");
+extern void printfStub_h28B0(char *, ...) asm("printfStub");
 /* Draw a line of 15x15 kanji ROM glyphs into a 4-bit TIM image. */
 s32 Krom2Tim_h28B0(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
     struct { u16 img[0x100][16]; u16 out[0x8000]; } w;
@@ -116,7 +116,7 @@ s32 Krom2Tim_h28B0(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 
         }
         return 0;
 err:
-        func_80043B28_h28B0("bad sjis code 0x%x\n", code);
+        printfStub_h28B0("bad sjis code 0x%x\n", code);
 bad:
         return -1;
     } else {

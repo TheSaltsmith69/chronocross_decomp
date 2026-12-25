@@ -45,8 +45,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         if (q != 0) {
             n = q;
             x = 0;
-            while ((x = func_8004208C(x, 0xA, n)) != 0) {
-                func_801C6108(func_80041F6C(x));
+            while ((x = resourceFindNext(x, 0xA, n)) != 0) {
+                func_801C6108(resourceData(x));
             }
         }
         break;
@@ -74,7 +74,7 @@ void func_801C5FB0(void) {
     func_80029C68(D_801C6234);
     trailsAlloc(1);
     trailsClear();
-    if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
+    if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
         while ((c = lookupCaster(i)) != 0) {
             c->hC = 0x80;

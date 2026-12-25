@@ -149,7 +149,7 @@ void enctDrawForEver(void) {
 
 /* Go on drawing until the files are loaded. */
 void enctDrawWhileLoading(void) {
-    while (func_80044DD4()) {
+    while (filesLoading()) {
         frameBegin();
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
@@ -208,7 +208,7 @@ void enctScreenInit(void) {
     D_8006EB60.pos.vy = 600;
     D_8006EB60.pos.vx = 0;
     D_8006EB60.pos.vz = 0x1400;
-    func_8004582C(6);
+    fileSetDirectory(6);
     initActors();
     D_800A1204 = 2;
     D_8006B3EE = 2;
@@ -228,27 +228,27 @@ void enctScreenInit(void) {
 void enctFindFont(u8 ofs) {
     Resource *h;
 
-    h = func_80041F0C(3, D_801F4D9C[ofs] + (D_801F4D9C[ofs + 1] << 8)
+    h = resourceFind(3, D_801F4D9C[ofs] + (D_801F4D9C[ofs + 1] << 8)
                                 + (D_801F4D9C[ofs + 2] << 16) + (D_801F4D9C[ofs + 3] << 24));
     D_800DA620 = h;
-    func_80041F6C(h);
+    resourceData(h);
 }
-#define findFont(ofs) ((s32(*)(s32))enctFindFont)(ofs)    /* it returns what func_80041F6C has left in $v0 */
+#define findFont(ofs) ((s32(*)(s32))enctFindFont)(ofs)    /* it returns what resourceData has left in $v0 */
 
 /* Load the fonts and find each of them. */
 void enctLoadFonts(void) {
     s32 i;
 
-    func_8004582C(6);
-    func_8003DB78(D_80355D08);
-    D_800DDF38 = func_8003D8F4(func_80044924(15), 0, 3);
-    func_80045F14(15, D_800DDF38, 0);
+    fileSetDirectory(6);
+    memNameNext(D_80355D08);
+    D_800DDF38 = memAlloc(fileSize(15), 0, 3);
+    fileLoad(15, D_800DDF38, 0);
     enctDrawWhileLoading();
     func_80029CEC(D_800DDF38, 6, 15);
-    func_80041AEC(D_800DDF38);
-    func_80042004(D_800DDF38);
-    func_80041FD4(D_800DDF38);
-    func_80042214(D_800DDF38);
+    fileOpen(D_800DDF38);
+    fileUseAll(D_800DDF38);
+    fileDropAfterDraw(D_800DDF38);
+    fileMakeAll(D_800DDF38);
     D_800DAE08[0] = 0;
     D_800DAE08[1] = findFont(6 * 4);
     D_800DAE08[2] = findFont(7 * 4);
@@ -268,7 +268,7 @@ void enctLoadFonts(void) {
     D_800DAE08[17] = findFont(3 * 4);
     D_800DAE08[18] = findFont(42 * 4);
     for (i = 0; i < 47; i++) {
-        D_800DA620 = D_800DAB08[i] = func_80041F0C(3, D_801F4D9C[i * 4] + (D_801F4D9C[i * 4 + 1] << 8) + (D_801F4D9C[i * 4 + 2] << 16) + (D_801F4D9C[i * 4 + 3] << 24));
+        D_800DA620 = D_800DAB08[i] = resourceFind(3, D_801F4D9C[i * 4] + (D_801F4D9C[i * 4 + 1] << 8) + (D_801F4D9C[i * 4 + 2] << 16) + (D_801F4D9C[i * 4 + 3] << 24));
     }
     D_800DA611 = 1;
 }
@@ -291,16 +291,16 @@ void enctLoadGround(void) {
     r.h = 1;
     StoreImage(&r, D_8006EAC8[1]);
     DrawSync(0);
-    func_8004582C(6);
-    func_8003DB78(D_80355D18);
-    D_800DDEE8 = func_8003D8F4(func_80044924(D_80072404 + 18), 0, 3);
-    func_80045F14(D_80072404 + 18, D_800DDEE8, 0);
+    fileSetDirectory(6);
+    memNameNext(D_80355D18);
+    D_800DDEE8 = memAlloc(fileSize(D_80072404 + 18), 0, 3);
+    fileLoad(D_80072404 + 18, D_800DDEE8, 0);
     enctDrawWhileLoading();
     func_80029CEC(D_800DDEE8, 6, D_80072404 + 18);
-    func_80041AEC(D_800DDEE8);
-    func_80042004(D_800DDEE8);
-    func_80041FD4(D_800DDEE8);
-    func_80042214(D_800DDEE8);
+    fileOpen(D_800DDEE8);
+    fileUseAll(D_800DDEE8);
+    fileDropAfterDraw(D_800DDEE8);
+    fileMakeAll(D_800DDEE8);
     boss = 0;
     D_8006B43E = 1;
     if (D_8006EBC0 != 0) {
@@ -309,7 +309,7 @@ void enctLoadGround(void) {
         boss = 1;
     }
     if (boss != 0) {
-        if (func_80041F0C(0x10, NAME_BOSS) != 0) {
+        if (resourceFind(0x10, NAME_BOSS) != 0) {
             func_8002A228(NAME_BOSS);
         } else {
             boss = 0;
@@ -318,7 +318,7 @@ void enctLoadGround(void) {
     if (boss == 0) {
         name = NAME_BTI0;
         for (i = 0, n = 0; i != 8; i++) {
-            if (func_80041F0C(0x10, name) != 0) {
+            if (resourceFind(0x10, name) != 0) {
                 names[n] = name;
                 n++;
             }
@@ -331,7 +331,7 @@ void enctLoadGround(void) {
     if (D_8006EBC0 != 0 && D_800DAEDC == 0) {
         func_8002A228(NAME_FADE);
     }
-    if (func_80041F0C(0x10, NAME_LOOP) != 0 && D_800DAEDC == 0) {
+    if (resourceFind(0x10, NAME_LOOP) != 0 && D_800DAEDC == 0) {
         func_8002A228(NAME_LOOP);
     }
 }
@@ -501,29 +501,29 @@ void enctLoadMember(u8 n, u8 who) {
     p = &D_800DB078[n];
     cnt = 0;
     form = &D_800DA6F8;
-    func_8004582C(14);
+    fileSetDirectory(14);
     if (D_8006EB5D & 1) {
         enctSetMonster(n, D_8007239C[n]);
     } else {
         enctSetCharacter(n, D_800DA612[n]);
     }
     id = p->c.portrait * 3;
-    image = func_8003D8F4(func_80044924(id + 2), 1, 3);
+    image = memAlloc(fileSize(id + 2), 1, 3);
     D_800DDCD0[0].file = id + 2;
     D_800DDCD0[0].dst = image;
-    size = func_80044924(id + 3);
+    size = fileSize(id + 3);
     D_800DDCD0[1].file = id + 3;
     D_800DDCD0[1].dst = s->model;
     i = 2;
     if (p->c.h20 != 0) {
-        weapon = func_8003D8F4(func_80044924(id + 4), 1, 3);
+        weapon = memAlloc(fileSize(id + 4), 1, 3);
         i = 3;
         D_800DDCD0[2].file = id + 4;
         D_800DDCD0[2].dst = weapon;
     }
     D_800DDCD0[i].file = 0;
     D_800DDCD0[i].dst = 0;
-    func_80046698(D_800DDCD0, 0x80);
+    fileListLoad(D_800DDCD0, 0x80);
     enctDrawWhileLoading();
     if (D_8006EB5D & 1) {
         imagesLoad(image, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
@@ -559,7 +559,7 @@ void enctLoadMember(u8 n, u8 who) {
         memmove(dst, (void *)o[1], len);
         size += len;
         enctFrame();
-        func_8003D504(weapon);
+        memFree(weapon);
     }
     enctFrameBegin();
     v = s->model;
@@ -598,7 +598,7 @@ void enctLoadMember(u8 n, u8 who) {
         modelApplyUvAdd(held);
         c = D_800DA612[n];
         /* its name: the number of the character, two digits (FAKE: w) */
-        func_800424AC(D_800DA6D8[n], 0xE, (c / 10 & 0xFF) + (w = (((c % 10 & 0xFF) + '0') << 8) + '0'), held);
+        resourceWrapIn(D_800DA6D8[n], 0xE, (c / 10 & 0xFF) + (w = (((c % 10 & 0xFF) + '0') << 8) + '0'), held);
         s->weaponDrawn = 1;
     }
     s->actor->rot.vx = 0;
@@ -635,7 +635,7 @@ void enctLoadMember(u8 n, u8 who) {
         p->c.h16 = p->c.hB8 = 999;
     }
     D_800DDBC4 = D_800DDF40 |= fighterBit(n);
-    func_8003D504(image);
+    memFree(image);
     if (p->c.portrait >= 0x2B && p->c.portrait < 0x31) {   /* Pip */
         pipSetTechColors(p->c.element);
     }
@@ -681,17 +681,17 @@ void enctMonsterMemory(void) {
 
     if (D_8006EBBE != ENCOUNTER_SERGE) {
         D_800DAE00 = 0;
-        func_8004582C(14);
+        fileSetDirectory(14);
         for (i = 0; i < 3; i++) {
             files[i] = 0;
             if (D_800DA78C[i] != 0xFF) {
                 e = D_801F4EA0;
                 e += D_800DA78C[i];
-                D_800DAE00 = (D_800DAE00 + func_80044924(e->portrait * 3 + 3) + 3) & ~3;
+                D_800DAE00 = (D_800DAE00 + fileSize(e->portrait * 3 + 3) + 3) & ~3;
                 if (e->weapon != 0) {
                     if (e->weaponFile) {
                         files[i] = e->weaponFile;
-                        D_800DAE00 += func_80044924(e->weaponFile + FILE_WEAPON);
+                        D_800DAE00 += fileSize(e->weaponFile + FILE_WEAPON);
                         any = 1;
                         for (j = 0; j < D_800DAAEE[i]; j++) {
                             D_800DAE00 += 0xB8;
@@ -703,7 +703,7 @@ void enctMonsterMemory(void) {
         if (any) {
             for (i = 0, j = 0; i < 3; i++) {
                 if (files[i]) {
-                    weapons[j] = func_8003D8F4(func_80044924(files[i] + FILE_WEAPON), 1, 3);
+                    weapons[j] = memAlloc(fileSize(files[i] + FILE_WEAPON), 1, 3);
                     D_800DDCD0[j].file = files[i] + FILE_WEAPON;
                     D_800DDCD0[j].dst = weapons[j];
                     j++;
@@ -711,7 +711,7 @@ void enctMonsterMemory(void) {
             }
             D_800DDCD0[j].file = 0;
             D_800DDCD0[j].dst = 0;
-            func_80046698(D_800DDCD0, 0x80);
+            fileListLoad(D_800DDCD0, 0x80);
             enctDrawWhileLoading();
             n = 0;
             for (i = 0; i < 3; i++) {
@@ -720,7 +720,7 @@ void enctMonsterMemory(void) {
                     for (k = 0; k < D_800DAAEE[i]; k++) {
                         D_800DAE00 += D_801F4EC0[i];
                     }
-                    func_8003D504(weapons[n]);
+                    memFree(weapons[n]);
                     n++;
                 }
             }
@@ -728,8 +728,8 @@ void enctMonsterMemory(void) {
     } else {
         D_800DAE00 = 0x2D000;
     }
-    func_8003DB78(D_80355D50);
-    D_8006EBAC = D_800DAC30[0] = D_800DAC30[1] = D_800DAC30[2] = func_8003D8F4(D_800DAE00, 0, 3);
+    memNameNext(D_80355D50);
+    D_8006EBAC = D_800DAC30[0] = D_800DAC30[1] = D_800DAC30[2] = memAlloc(D_800DAE00, 0, 3);
 }
 
 /* Size of a texture (TIM file): columns of 64, or lines, 128 or 256. */
@@ -850,24 +850,24 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
     }
     if (load) {
         D_801F4EB5 = 0;
-        func_8004582C(14);
+        fileSetDirectory(14);
         num = id * 3;
-        image = func_8003D8F4(func_80044924(num + 2), 1, 3);
+        image = memAlloc(fileSize(num + 2), 1, 3);
         D_800DDCD0[0].file = num + 2;
         D_800DDCD0[0].dst = image;
-        size = func_80044924(num + 3);
+        size = fileSize(num + 3);
         D_800DDCD0[1].file = num + 3;
         D_800DDCD0[1].dst = s->model;
         i = 2;
         if (p->c.h20 != 0 && p->c.b2F != 0) {
-            weapon = func_8003D8F4(func_80044924(num + 4), 1, 3);
+            weapon = memAlloc(fileSize(num + 4), 1, 3);
             i = 3;
             D_800DDCD0[2].file = num + 4;
             D_800DDCD0[2].dst = weapon;
         }
         D_800DDCD0[i].file = 0;
         D_800DDCD0[i].dst = 0;
-        func_80046698(D_800DDCD0, 0x80);
+        fileListLoad(D_800DDCD0, 0x80);
         enctDrawWhileLoading();
         if (D_800DAA52 != 0 && (u16)enctTextureSize(image, 1) == 256) { /* a high one needs a column of its own */
             D_800DAA52 = 0;
@@ -917,7 +917,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             D_800DA6E8 = dst;
             memmove(s->weapon, (void *)o[1], len);
             enctFrame();
-            func_8003D504(weapon);
+            memFree(weapon);
         }
         actorFileToPointers(s->model);
         v = s->model;
@@ -931,13 +931,13 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             enctFrame();
         }
         if (D_8006EBBE == ENCOUNTER_SERGE) {
-            func_8003D504(file);
+            memFree(file);
         } else {
-            func_8003D504(image);
+            memFree(image);
         }
         D_801F4E78 = 0;
     }
-    func_8003DB78(D_80355D24);
+    memNameNext(D_80355D24);
     s->actor = actorCreate(s->model, 0);
     switch (n) {
     case 3:
@@ -1006,7 +1006,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         s->h5C = D_800DA616 & fighterBit(n);
         s->h5E = D_800DA600 & fighterBit(n);
         if (!(p->c.h14 & 0xC000)) {   /* male or female by chance */
-            u32 r = (u16)func_80019690(1, 2);
+            u32 r = (u16)randomRange(1, 2);
 
             p->c.h14 = p->c.h14 | r << 14;
         }
@@ -1095,47 +1095,47 @@ void enctLoadMonsters(void) {
 void enctLoadTables(void) {
     void *p1, *p2, *p3, *p4, *p5, *p6, *p7, *p8;
 
-    func_8004582C(6);
+    fileSetDirectory(6);
     D_800DDF40 = 0;
     D_800DA6F0 = 0;
-    p1 = func_8003D8F4(func_80044924(FILE_EQUIPMENT), 1, 3);
+    p1 = memAlloc(fileSize(FILE_EQUIPMENT), 1, 3);
     D_801F4EA4 = p1;
     D_800DDCD0[0].file = FILE_EQUIPMENT;
     D_800DDCD0[0].dst = p1;
-    p2 = func_8003D8F4(func_80044924(FILE_MONSTERS), 1, 3);
+    p2 = memAlloc(fileSize(FILE_MONSTERS), 1, 3);
     D_801F4EA0 = p2;
     D_800DDCD0[1].file = FILE_MONSTERS;
     D_800DDCD0[1].dst = p2;
-    p3 = func_8003D8F4(func_80044924(FILE_FORMATIONS), 1, 3);
+    p3 = memAlloc(fileSize(FILE_FORMATIONS), 1, 3);
     D_801F4EAC = p3;
     D_800DDCD0[2].file = FILE_FORMATIONS;
     D_800DDCD0[2].dst = p3;
-    p4 = func_8003D8F4(func_80044924(FILE_GROUPS), 1, 3);
+    p4 = memAlloc(fileSize(FILE_GROUPS), 1, 3);
     D_801F4EA8 = p4;
     D_800DDCD0[3].file = FILE_GROUPS;
     D_800DDCD0[3].dst = p4;
-    p5 = func_8003D8F4(func_80044924(FILE_FIELDS), 1, 3);
+    p5 = memAlloc(fileSize(FILE_FIELDS), 1, 3);
     D_801F4EB0 = p5;
     D_800DDCD0[4].file = FILE_FIELDS;
     D_800DDCD0[4].dst = p5;
-    func_8003DB78(D_80355DA4);
-    p6 = func_8003D8F4(func_80044924(FILE_TEXTS), 0, 3);
+    memNameNext(D_80355DA4);
+    p6 = memAlloc(fileSize(FILE_TEXTS), 0, 3);
     D_800DA6D0 = p6;
     D_800DDCD0[5].file = FILE_TEXTS;
     D_800DDCD0[5].dst = p6;
-    func_8003DB78(D_80355DB4);
-    p7 = func_8003D8F4(func_80044924(0x8D), 0, 3);
+    memNameNext(D_80355DB4);
+    p7 = memAlloc(fileSize(0x8D), 0, 3);
     D_8006EBB8 = (s32)p7;
     D_800DDCD0[6].file = 0x8D;
     D_800DDCD0[6].dst = p7;
-    func_8003DB78(D_80355D3C);
-    p8 = func_8003D8F4(func_80044924(FILE_ELEMENTS), 0, 3);
+    memNameNext(D_80355D3C);
+    p8 = memAlloc(fileSize(FILE_ELEMENTS), 0, 3);
     D_800DDEF0 = p8;
     D_800DDCD0[7].file = FILE_ELEMENTS;
     D_800DDCD0[7].dst = p8;
     D_800DDCD0[8].file = 0;
     D_800DDCD0[8].dst = 0;
-    func_80046698(D_800DDCD0, 0x80);
+    fileListLoad(D_800DDCD0, 0x80);
     enctDrawWhileLoading();
     D_800DAE00 = 0;
 }
@@ -1156,18 +1156,18 @@ void enctLoadParty(void) {
             f = 0;
         }
         if (f) {
-            func_8003DB78(D_80355D94);
-            D_800DA6D8[i] = func_8003D8F4(0x10, 0, 3);
+            memNameNext(D_80355D94);
+            D_800DA6D8[i] = memAlloc(0x10, 0, 3);
         }
     }
     f = 1;
     for (i = 0; i < 3; i++) {
-        func_8003DB78(D_80355D44);
+        memNameNext(D_80355D44);
         if (D_8006EBBE == ENCOUNTER_SERGE && i != 0) {
             f = 0;
         }
         if (f) {
-            D_800DA980.models[i] = D_800DB078[i].s.model = func_8003D8F4(0x12000, 0, 3);
+            D_800DA980.models[i] = D_800DB078[i].s.model = memAlloc(0x12000, 0, 3);
             switch (i) {
             case 0:
                 D_8006EBA0 = D_800DA980.models[i];
@@ -1216,7 +1216,7 @@ void enctLoadParty(void) {
             cameraScriptStop();
             name = NAME_PLI0;
             for (m = 0, n = 0; m != 8; m++) {
-                if (func_80041F0C(0x10, name) != 0) {
+                if (resourceFind(0x10, name) != 0) {
                     names[n] = name;
                     n++;
                 }
@@ -1353,8 +1353,8 @@ void enctSetMonster(u8 n, u8 monster) {
             }
         }
     } else {
-        p->c.b2E += (u16)func_80019690(0, p->c.b2E >> 2);
-        D_800DB078[n].s.wait = (u16)func_80019690(D_8006EBBE >= 0x180, p->c.b2E);
+        p->c.b2E += (u16)randomRange(0, p->c.b2E >> 2);
+        D_800DB078[n].s.wait = (u16)randomRange(D_8006EBBE >= 0x180, p->c.b2E);
         p->c.wA8 |= 0x400;
     }
     enctFrameEnd();
@@ -1415,10 +1415,10 @@ void enctSetWindows(void) {
     D_800DAA58[1].b36 = 0;
     D_800DAA58[1].loading = 0;
     D_800DAA58[0].loading = 0;
-    D_800DAA58[0].buffers[0] = func_8003D8F4(0x100, 0, 3);
-    D_800DAA58[0].buffers[1] = func_8003D8F4(0x100, 0, 3);
-    D_800DAA58[1].buffers[0] = func_8003D8F4(0x100, 0, 3);
-    D_800DAA58[1].buffers[1] = func_8003D8F4(0x100, 0, 3);
+    D_800DAA58[0].buffers[0] = memAlloc(0x100, 0, 3);
+    D_800DAA58[0].buffers[1] = memAlloc(0x100, 0, 3);
+    D_800DAA58[1].buffers[0] = memAlloc(0x100, 0, 3);
+    D_800DAA58[1].buffers[1] = memAlloc(0x100, 0, 3);
     D_800DDF4D = 0;
     D_800DDF4C = 0;
     D_800DDD32 = 0;
@@ -1451,12 +1451,12 @@ void enctLoadScripts(void) {
     s32 i, j;
     BattleScript *e;
 
-    func_8004582C(6);
-    func_8003DB78(D_80355D64);
-    D_800DDF44 = func_8003D8F4(func_80044924(D_8006EBBE + FILE_ENCOUNTER), 0, 3);
-    func_80045F14(D_8006EBBE + FILE_ENCOUNTER, D_800DDF44, 0);
-    func_8003DB78(D_80355D70);
-    D_800DDB30 = func_8003D8F4(sizeof(BattleScripts), 0, 3);
+    fileSetDirectory(6);
+    memNameNext(D_80355D64);
+    D_800DDF44 = memAlloc(fileSize(D_8006EBBE + FILE_ENCOUNTER), 0, 3);
+    fileLoad(D_8006EBBE + FILE_ENCOUNTER, D_800DDF44, 0);
+    memNameNext(D_80355D70);
+    D_800DDB30 = memAlloc(sizeof(BattleScripts), 0, 3);
     bzero(D_800DDB30, sizeof(BattleScripts));
     enctDrawWhileLoading();
     archiveToPointers((u32 *)D_800DDF44);
@@ -1471,8 +1471,8 @@ void enctLoadScripts(void) {
     }
     for (i = 0; i < D_800DDB5C->n; i++) {
         enctFrameBegin();
-        func_8003DB78(D_80355D7C);
-        D_800DDB30->scripts[i] = func_8003D8F4(sizeof(BattleScript), 0, 3);
+        memNameNext(D_80355D7C);
+        D_800DDB30->scripts[i] = memAlloc(sizeof(BattleScript), 0, 3);
         bzero(D_800DDB30->scripts[i], sizeof(BattleScript));
         for (j = 0; j < 0x20; j++) {
             D_800DDB30->scripts[i]->pc[j] = 0xFFFF;
@@ -1528,8 +1528,8 @@ void enctLoadScripts(void) {
 
 /* Memory for the packets of the display that change. */
 void enctDisplayMemory(void) {
-    func_8003DB78(D_80355D8C);
-    D_800DA6F4 = (s32)func_8003D8F4(2 * 0x4B0, 0, 3);
+    memNameNext(D_80355D8C);
+    D_800DA6F4 = (s32)memAlloc(2 * 0x4B0, 0, 3);
     D_800DDF4A = 0;
 }
 
@@ -1544,7 +1544,7 @@ void enctChooseEncounter(void) {
 
     if (D_8006EBC0 != 0) {
         if (D_8006EBBE < 0x200) {
-            s32 r = func_80019690(0, 0x9F5);
+            s32 r = randomRange(0, 0x9F5);
 
             for (i = 0; i < 8; i++) {
                 if ((u16)r >= D_801F4E58[i * 2] && (u16)r < D_801F4E58[i * 2 + 1]) {
@@ -1598,9 +1598,9 @@ void enctChooseEncounter(void) {
             D_800DA970[i * 4 + j] = 1 << D_801F4EB0[D_80072404 * 3 + i];
         }
     }
-    func_8003D504(D_801F4EB0);
-    func_8003D504(all);
-    func_8003D504(D_801F4EA8);
+    memFree(D_801F4EB0);
+    memFree(all);
+    memFree(D_801F4EA8);
     if (D_8006EBBE == ENCOUNTER_SERGE) {   /* the first one fights alone */
         D_800DA612[2] = 0xFF;
         D_800DA612[1] = 0xFF;
@@ -1754,9 +1754,9 @@ void enctSetVariables(void) {
 /* Free the tables that only this program needs. */
 void enctFreeTables(void) {
     if (D_8006EB5D & 1) {
-        func_8003D504(D_801F4EA0);
+        memFree(D_801F4EA0);
     }
-    func_8003D504(D_801F4EA4);
+    memFree(D_801F4EA4);
 }
 
 /* First step: the screen, who is in the party, the camera. */
@@ -1826,7 +1826,7 @@ void enctLoadAll(void) {
     enctFrame();
     enctLoadMonsters();
     if (!(D_8006EB5D & 1)) {
-        func_8003D504(D_801F4EA0);
+        memFree(D_801F4EA0);
     }
     enctLoadScripts();
     enctFrame();
@@ -1848,9 +1848,9 @@ s32 enctOpening(void) {
         void *p = D_801F3074;
 
         *d = p;
-        func_80041AEC(p);
-        func_80042004(p);
-        func_80042214(p);
+        fileOpen(p);
+        fileUseAll(p);
+        fileMakeAll(p);
     } else {
         void *q;
         s32 fd, n;
@@ -1862,9 +1862,9 @@ s32 enctOpening(void) {
         PCread(fd, q, n);
         func_80028614(fd);
         D_800D8694 = q;
-        func_80041AEC(q);
-        func_80042004(q);
-        func_80042214(q);
+        fileOpen(q);
+        fileUseAll(q);
+        fileMakeAll(q);
     }
     D_8006B3E0 = 0;
     cameraSetLens(0x200);

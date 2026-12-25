@@ -58,9 +58,9 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 void func_801C5EB4(S5EB4 *a0) {
     Resource *r;
     a0->x8 += D_1F800010;
-    r = func_80041F0C(0x15, 0x7A6E6572);
+    r = resourceFind(0x15, 0x7A6E6572);
     if (r != 0) {
-        func_801C60C0(func_80041F6C(r), a0->x0, a0->x2, D_8007EE0C, a0->x10);
+        func_801C60C0(resourceData(r), a0->x0, a0->x2, D_8007EE0C, a0->x10);
     }
     a0->x0 += a0->x4 * (u16)D_1F800010;
     a0->x2 += a0->x6 * (u16)D_1F800010;
@@ -127,7 +127,7 @@ void func_801C60C0(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
         for (i = 0; i < n; i++) {
             SetRotMatrix(D_8007ED6C);
             SetTransMatrix(D_8007ED6C);
-            func_8004257C((s16)(x >> 12), (s16)(y >> 12), e, i + 1, ot + 1, 2, 0x808080);
+            shapeDraw((s16)(x >> 12), (s16)(y >> 12), e, i + 1, ot + 1, 2, 0x808080);
             x += sx;
             y += sy;
         }

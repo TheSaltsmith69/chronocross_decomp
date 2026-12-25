@@ -194,8 +194,8 @@ void func_801C61EC(void) {
             q->pos.vy = 0;
             D_801C6794 = 0x184;
             n = 0;
-            while ((n = func_8004208C(n, 0x1A, 0x64616564)) != 0) {
-                d = func_80041F6C(n);
+            while ((n = resourceFindNext(n, 0x1A, 0x64616564)) != 0) {
+                d = resourceData(n);
             }
             scriptSetMore(q, d);
             scriptStart(q, 0x80, 7);

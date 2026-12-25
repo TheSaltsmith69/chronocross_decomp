@@ -183,10 +183,10 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
     case 0x101:
         break;
     case 0x100:
-        n = func_80041F0C(0xA, 0x30616E61);
+        n = resourceFind(0xA, 0x30616E61);
         if (n != 0) {
-            s = genMakeParticle(func_80041F6C(n));
-            b = func_80041F6C(s->w1C);
+            s = genMakeParticle(resourceData(n));
+            b = resourceData(s->w1C);
             s->w0 += ((b->h30 - b->h38) / 2) << 16;
             s->w8 -= ((b->h44 - b->h4C) / 2) << 16;
             s->w0 &= 0xFC000000;
@@ -481,11 +481,11 @@ void func_801C70F8(s32 arg0, s32 arg1, s32 arg2) {
     Obj *temp_s0_2;
     Resource *temp_v0;
 
-    temp_s0 = func_80041F0C(0x13, 0);
-    temp_v0 = func_80041F0C(0xE, arg0);
+    temp_s0 = resourceFind(0x13, 0);
+    temp_v0 = resourceFind(0xE, arg0);
     if (temp_v0 != 0) {
-        temp_s0_2 = func_80041F6C(temp_v0);
-        func_801C610C(temp_s0_2, func_80041F6C(temp_s0), 2, arg1, arg2);
+        temp_s0_2 = resourceData(temp_v0);
+        func_801C610C(temp_s0_2, resourceData(temp_s0), 2, arg1, arg2);
     }
 }
 
@@ -550,14 +550,14 @@ void func_801C73AC(void) {
     effectScriptStart();
     func_801C70F8(0x69727573, 0, 0);
     func_801C70F8(0x32727573, 0, 0);
-    D_801C7DE4 = func_80041F6C(func_80041F0C(0xE, 0x69727573));
-    D_801C7DE8 = func_80041F6C(func_80041F0C(0xE, 0x32727573));
-    D_801C7DE0 = func_80041F6C(func_80041F0C(0x13, 0));
+    D_801C7DE4 = resourceData(resourceFind(0xE, 0x69727573));
+    D_801C7DE8 = resourceData(resourceFind(0xE, 0x32727573));
+    D_801C7DE0 = resourceData(resourceFind(0x13, 0));
     D_801C7DE0->h12 |= 1;
-    taskSetFunc(genMakeParticle(func_80041F6C(func_80041F0C(0xA, 0x616B7579))), func_801C734C);
-    D_801C7DFC = genNextParticle(0, func_80041F0C(0xA, 0x676E6972));
+    taskSetFunc(genMakeParticle(resourceData(resourceFind(0xA, 0x616B7579))), func_801C734C);
+    D_801C7DFC = genNextParticle(0, resourceFind(0xA, 0x676E6972));
     f = (u32)func_801C7180;
-    o = particleFindCommand((u8 *)((Tg *)func_80041F6C(func_80041F0C(0xA, 0x656C6F68)))->w14, 0x48);
+    o = particleFindCommand((u8 *)((Tg *)resourceData(resourceFind(0xA, 0x656C6F68)))->w14, 0x48);
     if (o != 0) {
         o->h4 = f;
         o->h6 = f >> 16;

@@ -1356,8 +1356,8 @@ void func_801CAEC8(EffectMsg *arg0) {
     rect.y = D_801CB75C;
     rect.h = 1;
     for (i = 0; i < 2; i++) {
-        D_801CB73C[i] = func_8003D8F4(0x200, 0, 6);
-        D_801CB744[i] = func_8003D8F4(0x200, 0, 6);
+        D_801CB73C[i] = memAlloc(0x200, 0, 6);
+        D_801CB744[i] = memAlloc(0x200, 0, 6);
         StoreImage(&rect, D_801CB73C[i]);
         DrawSync(0);
         rect.y++;
@@ -1377,10 +1377,10 @@ void func_801CB008() {
     rect.y++;
     LoadImage(&rect, D_801CB73C[1]);
     DrawSync(0);
-    func_8003D504(D_801CB73C[0]);
-    func_8003D504(D_801CB73C[1]);
-    func_8003D504(D_801CB744[0]);
-    func_8003D504(D_801CB744[1]);
+    memFree(D_801CB73C[0]);
+    memFree(D_801CB73C[1]);
+    memFree(D_801CB744[0]);
+    memFree(D_801CB744[1]);
 }
 
 void func_801CB0C0(EffectMsg *arg0)
@@ -1463,13 +1463,13 @@ void func_801CB134(void) {
         v.vx = (m->pos.vx >> 12) + 0x190;
         v.vz = m->pos.vz >> 12;
         v.vy = D_801CB750;
-        p = func_80041F0C(0xA, 0x616B6968);
+        p = resourceFind(0xA, 0x616B6968);
         if (p) genSetPos(p, &v);
-        p = func_80041F0C(0xA, 0x616E6F6B);
+        p = resourceFind(0xA, 0x616E6F6B);
         if (p) genSetPos(p, &v);
-        p = func_80041F0C(0xA, 0x756D656B);
+        p = resourceFind(0xA, 0x756D656B);
         if (p) genSetPos(p, &v);
-        p = func_80041F0C(0xA, 0x316D656B);
+        p = resourceFind(0xA, 0x316D656B);
         if (p) genSetPos(p, &v);
         break;
     }

@@ -40,48 +40,48 @@ void shopMain(s32 mode) {
     d1->r0 = 0x48;
     d1->g0 = 0x40;
     d1->b0 = 0x38;
-    func_8003CB78(0xBB80, 0);
+    packetBuffersMake(0xBB80, 0);
     p = 0;
-    while ((p = func_8004208C(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
-        D_801DFE88 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
+        D_801DFE88 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 0xE, 0x69726168)) != 0) { /* "hari" */
-        D_801DFE8C = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 0xE, 0x69726168)) != 0) { /* "hari" */
+        D_801DFE8C = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6E69616D)) != 0) { /* "main" */
-        D_801DFE30[0] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
+        D_801DFE30[0] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x65657267)) != 0) { /* "gree" */
-        D_801DFE30[1] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x65657267)) != 0) { /* "gree" */
+        D_801DFE30[1] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x74696877)) != 0) { /* "whit" */
-        D_801DFE30[2] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x74696877)) != 0) { /* "whit" */
+        D_801DFE30[2] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
-        D_801DFE30[3] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
+        D_801DFE30[3] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x646572)) != 0) { /* "red" */
-        D_801DFE30[4] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x646572)) != 0) { /* "red" */
+        D_801DFE30[4] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
-        D_801DFE30[5] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
+        D_801DFE30[5] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x65756C62)) != 0) { /* "blue" */
-        D_801DFE30[6] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x65756C62)) != 0) { /* "blue" */
+        D_801DFE30[6] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
-        D_801DFE30[7] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
+        D_801DFE30[7] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x696A7573)) != 0) { /* "suji" */
-        D_801DFE90 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
+        D_801DFE90 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 7, 0x6A696167)) != 0) { /* "gaij" */
-        D_801DFE80 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 7, 0x6A696167)) != 0) { /* "gaij" */
+        D_801DFE80 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6F667375)) != 0) { /* "usfo" */
-        D_800E6908 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
+        D_800E6908 = resourceData(p);
     }
-    D_800E6968 = func_80041F6C(func_80041F0C(7, 0x7373656D)); /* "mess" */
+    D_800E6968 = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     shopLoadTables(mode);
     shopLoop(mode);
     D_8006B43E = 1;
@@ -113,48 +113,48 @@ void traderMain(s32 mode) {
     d1->r0 = 0x48;
     d1->g0 = 0x40;
     d1->b0 = 0x38;
-    func_8003CB78(0xBB80, 0);
+    packetBuffersMake(0xBB80, 0);
     p = 0;
-    while ((p = func_8004208C(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
-        D_801DFE88 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
+        D_801DFE88 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 0xE, 0x69726168)) != 0) { /* "hari" */
-        D_801DFE8C = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 0xE, 0x69726168)) != 0) { /* "hari" */
+        D_801DFE8C = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6E69616D)) != 0) { /* "main" */
-        D_801DFE30[0] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
+        D_801DFE30[0] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x65657267)) != 0) { /* "gree" */
-        D_801DFE30[1] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x65657267)) != 0) { /* "gree" */
+        D_801DFE30[1] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x74696877)) != 0) { /* "whit" */
-        D_801DFE30[2] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x74696877)) != 0) { /* "whit" */
+        D_801DFE30[2] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
-        D_801DFE30[3] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
+        D_801DFE30[3] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x646572)) != 0) { /* "red" */
-        D_801DFE30[4] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x646572)) != 0) { /* "red" */
+        D_801DFE30[4] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
-        D_801DFE30[5] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
+        D_801DFE30[5] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x65756C62)) != 0) { /* "blue" */
-        D_801DFE30[6] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x65756C62)) != 0) { /* "blue" */
+        D_801DFE30[6] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
-        D_801DFE30[7] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
+        D_801DFE30[7] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x696A7573)) != 0) { /* "suji" */
-        D_801DFE90 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
+        D_801DFE90 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 7, 0x6A696167)) != 0) { /* "gaij" */
-        D_801DFE80 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 7, 0x6A696167)) != 0) { /* "gaij" */
+        D_801DFE80 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6F667375)) != 0) { /* "usfo" */
-        D_800E6908 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
+        D_800E6908 = resourceData(p);
     }
-    D_800E6968 = func_80041F6C(func_80041F0C(7, 0x7373656D)); /* "mess" */
+    D_800E6968 = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     traderLoadTables(mode);
     traderLoop(mode);
     D_8006B43E = 1;
@@ -186,48 +186,48 @@ void smithMain(s32 mode) {
     d1->r0 = 0x48;
     d1->g0 = 0x40;
     d1->b0 = 0x38;
-    func_8003CB78(0xBB80, 0);
+    packetBuffersMake(0xBB80, 0);
     p = 0;
-    while ((p = func_8004208C(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
-        D_801DFE88 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
+        D_801DFE88 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 0xE, 0x69726168)) != 0) { /* "hari" */
-        D_801DFE8C = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 0xE, 0x69726168)) != 0) { /* "hari" */
+        D_801DFE8C = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6E69616D)) != 0) { /* "main" */
-        D_801DFE30[0] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
+        D_801DFE30[0] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x65657267)) != 0) { /* "gree" */
-        D_801DFE30[1] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x65657267)) != 0) { /* "gree" */
+        D_801DFE30[1] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x74696877)) != 0) { /* "whit" */
-        D_801DFE30[2] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x74696877)) != 0) { /* "whit" */
+        D_801DFE30[2] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
-        D_801DFE30[3] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
+        D_801DFE30[3] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x646572)) != 0) { /* "red" */
-        D_801DFE30[4] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x646572)) != 0) { /* "red" */
+        D_801DFE30[4] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
-        D_801DFE30[5] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
+        D_801DFE30[5] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x65756C62)) != 0) { /* "blue" */
-        D_801DFE30[6] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x65756C62)) != 0) { /* "blue" */
+        D_801DFE30[6] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
-        D_801DFE30[7] = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
+        D_801DFE30[7] = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x696A7573)) != 0) { /* "suji" */
-        D_801DFE90 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
+        D_801DFE90 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 7, 0x6A696167)) != 0) { /* "gaij" */
-        D_801DFE80 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 7, 0x6A696167)) != 0) { /* "gaij" */
+        D_801DFE80 = resourceData(p);
     }
-    while ((p = func_8004208C(p, 3, 0x6F667375)) != 0) { /* "usfo" */
-        D_800E6908 = func_80041F6C(p);
+    while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
+        D_800E6908 = resourceData(p);
     }
-    D_800E6968 = func_80041F6C(func_80041F0C(7, 0x7373656D)); /* "mess" */
+    D_800E6968 = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     smithLoadTables(mode);
     smithLoop(mode);
     D_8006B43E = 1;
@@ -287,7 +287,7 @@ void shopLoop(s32 mode) {
     old = (s32)DrawSyncCallback(shopDrawDone);
     VSync(0);
     D_801DFD10 = GetODE() == 0;
-    func_8003F920((s32 *)&cb);
+    vblankCallAdd((s32 *)&cb);
     while (1) {
         if (n >= 3) {
             SetDispMask(1);
@@ -295,12 +295,12 @@ void shopLoop(s32 mode) {
         i = n & 1;
         D_801DFE98 = &D_8007EE88[i];
         ClearOTagR(D_801DFE98->ot, 0x100);
-        func_8003CC2C(i);
+        packetBufferUse(i);
         D_8007EE0C = D_801DFE98->ot;
         D_8007EDFC = D_801DFE98->ot;
         dbgSetOt(D_801DFE98->ot + 2);
         cameraUse(&m);
-        func_8003E444();
+        frameUpdate();
         shopDrawBackground(D_8007EE0C + 0xFF);
         if (k != 6) {
             shopDrawOrnament(0x48, 0x187, 0x1000, D_8007EE0C + 9);
@@ -318,24 +318,24 @@ void shopLoop(s32 mode) {
         n++;
     }
     DrawSync(0);
-    func_8003F8C4((s32 *)&cb);
+    vblankCallRemove((s32 *)&cb);
     DrawSyncCallback((void *)old);
     DrawSync(0);
     ResetGraph(1);
-    func_8003CCB0();
+    packetBuffersFree();
 }
 
 /* Load the tables of the element shop. */
 void shopLoadTables(s32 mode) {
-    D_801DFFB8 = func_8003D8F4(0x180, 0, 6);
-    func_8004582C(9);
-    D_801DFFBC = func_8003D8F4(func_80044924(6), 0, 6);
-    func_80045F14(6, D_801DFFBC, 0);
-    D_801DFFC0 = func_8003D8F4(func_80044924(7), 0, 6);
-    func_80045F14(7, D_801DFFC0, 0);
-    D_801DFE9C = func_8003D8F4(func_80044924(0xBE), 0, 6);
-    func_80045F14(0xBE, D_801DFE9C, 0);
-    func_80044EE0(0);
+    D_801DFFB8 = memAlloc(0x180, 0, 6);
+    fileSetDirectory(9);
+    D_801DFFBC = memAlloc(fileSize(6), 0, 6);
+    fileLoad(6, D_801DFFBC, 0);
+    D_801DFFC0 = memAlloc(fileSize(7), 0, 6);
+    fileLoad(7, D_801DFFC0, 0);
+    D_801DFE9C = memAlloc(fileSize(0xBE), 0, 6);
+    fileLoad(0xBE, D_801DFE9C, 0);
+    filesWait(0);
     D_801DFD1C = 0;
     D_801DFEA4 = 0;
     D_801DFEAC = 0;
@@ -1195,10 +1195,10 @@ s32 shopFrame(s32 a) {
             }
         }
         if (PAD.pressed & PAD_CANCEL) {
-            func_8003D504(D_801DFFB8);
-            func_8003D504(D_801DFFBC);
-            func_8003D504(D_801DFFC0);
-            func_8003D504(D_801DFE9C);
+            memFree(D_801DFFB8);
+            memFree(D_801DFFBC);
+            memFree(D_801DFFC0);
+            memFree(D_801DFE9C);
             return 1;
         }
         break;
@@ -1264,10 +1264,10 @@ void traderLoop(s32 mode) {
     s32 k = 0;
     s32 old, i;
 
-    func_8004582C(9);
-    D_801E009C = func_8003D8F4(func_80044924(0xB), 0, 6);
-    func_80045F14(0xB, D_801E009C, 0);
-    func_80044EE0(0);
+    fileSetDirectory(9);
+    D_801E009C = memAlloc(fileSize(0xB), 0, 6);
+    fileLoad(0xB, D_801E009C, 0);
+    filesWait(0);
     cb = traderShowPicture;
     D_801DFD44 = 0;
     shopLoadPalette();
@@ -1279,7 +1279,7 @@ void traderLoop(s32 mode) {
     old = (s32)DrawSyncCallback(traderDrawDone);
     VSync(0);
     D_801DFD4C = GetODE() == 0;
-    func_8003F920((s32 *)&cb);
+    vblankCallAdd((s32 *)&cb);
     while (1) {
         if (n >= 3) {
             SetDispMask(1);
@@ -1287,12 +1287,12 @@ void traderLoop(s32 mode) {
         i = n & 1;
         D_801E0098 = &D_8007EE88[i];
         ClearOTagR(D_801E0098->ot, 0x100);
-        func_8003CC2C(i);
+        packetBufferUse(i);
         D_8007EE0C = D_801E0098->ot;
         D_8007EDFC = D_801E0098->ot;
         dbgSetOt(D_801E0098->ot + 2);
         cameraUse(&m);
-        func_8003E444();
+        frameUpdate();
         shopDrawBackground(D_8007EE0C + 0xFF);
         if (k != 6) {
             shopDrawOrnament(0x48, 0x187, 0x1000, D_8007EE0C + 9);
@@ -1310,31 +1310,31 @@ void traderLoop(s32 mode) {
         n++;
     }
     DrawSync(0);
-    func_8003F8C4((s32 *)&cb);
+    vblankCallRemove((s32 *)&cb);
     DrawSyncCallback((void *)old);
     DrawSync(0);
     ResetGraph(1);
-    func_8003CCB0();
+    packetBuffersFree();
 }
 
 /* Load the tables of the trader. */
 void traderLoadTables(s32 mode) {
     void *elements, *uses, *trades;
 
-    D_801E01C4 = func_8003D8F4(0x180, 0, 6);
-    D_801E01C0 = func_8003D8F4(0x180, 0, 6);
-    D_801E01BC = func_8003D8F4(0xC0, 0, 6);
-    func_8004582C(9);
-    elements = func_8003D8F4(func_80044924(6), 0, 6);
+    D_801E01C4 = memAlloc(0x180, 0, 6);
+    D_801E01C0 = memAlloc(0x180, 0, 6);
+    D_801E01BC = memAlloc(0xC0, 0, 6);
+    fileSetDirectory(9);
+    elements = memAlloc(fileSize(6), 0, 6);
     D_801E01C8 = elements;
-    func_80045F14(6, elements, 0);
-    uses = func_8003D8F4(func_80044924(7), 0, 6);
+    fileLoad(6, elements, 0);
+    uses = memAlloc(fileSize(7), 0, 6);
     D_801E01CC = uses;
-    func_80045F14(7, uses, 0);
-    trades = func_8003D8F4(func_80044924(0xC2), 0, 6);
+    fileLoad(7, uses, 0);
+    trades = memAlloc(fileSize(0xC2), 0, 6);
     D_801E00A0 = trades;
-    func_80045F14(0xC2, trades, 0);
-    func_80044EE0(0);
+    fileLoad(0xC2, trades, 0);
+    filesWait(0);
     D_801DFD70 = 0;
     D_801E00A8 = 0;
     D_801E00B0 = 0;
@@ -1923,13 +1923,13 @@ s32 traderFrame(s32 a) {
         }
         if (PAD.pressed & PAD_CANCEL) {
             shopSound(6);
-            func_8003D504(D_801E009C);
-            func_8003D504(D_801E01BC);
-            func_8003D504(D_801E01C4);
-            func_8003D504(D_801E01C0);
-            func_8003D504(D_801E01C8);
-            func_8003D504(D_801E01CC);
-            func_8003D504(D_801E00A0);
+            memFree(D_801E009C);
+            memFree(D_801E01BC);
+            memFree(D_801E01C4);
+            memFree(D_801E01C0);
+            memFree(D_801E01C8);
+            memFree(D_801E01CC);
+            memFree(D_801E00A0);
             return 1;
         }
         break;
@@ -1981,21 +1981,21 @@ void smithLoop(s32 mode) {
     Resource *p;
     s32 old;
 
-    func_8004582C(9);
-    D_801E029C = func_8003D8F4(func_80044924(0xB), 0, 6);
-    func_80045F14(0xB, D_801E029C, 0);
-    func_80044EE0(0);
-    D_801E02A0 = func_8003D8F4(func_80044924(0xC3), 0, 6);
-    func_80045F14(0xC3, D_801E02A0, 0);
-    func_80044EE0(0);
-    func_80041AEC(D_801E02A0);
-    func_80042004(D_801E02A0);
-    func_80041FD4(D_801E02A0);
+    fileSetDirectory(9);
+    D_801E029C = memAlloc(fileSize(0xB), 0, 6);
+    fileLoad(0xB, D_801E029C, 0);
+    filesWait(0);
+    D_801E02A0 = memAlloc(fileSize(0xC3), 0, 6);
+    fileLoad(0xC3, D_801E02A0, 0);
+    filesWait(0);
+    fileOpen(D_801E02A0);
+    fileUseAll(D_801E02A0);
+    fileDropAfterDraw(D_801E02A0);
     n = 0;
     md = 0;
-    p = func_80041F0C(3, 0x65636166); /* "face" */
+    p = resourceFind(3, 0x65636166); /* "face" */
     if (p)
-        D_801E02A4 = func_80041F6C(p);
+        D_801E02A4 = resourceData(p);
     cb = smithShowPicture;
     D_801DFD9C = 0;
     shopLoadPalette();
@@ -2007,19 +2007,19 @@ void smithLoop(s32 mode) {
     old = (s32)DrawSyncCallback(smithDrawDone);
     VSync(0);
     D_801DFDA4 = GetODE() == 0;
-    func_8003F920((s32 *)&cb);
+    vblankCallAdd((s32 *)&cb);
     while (1) {
         if (n >= 3)
             SetDispMask(1);
         i = n & 1;
         D_801E0298 = &D_8007EE88[i];
         ClearOTagR(D_801E0298->ot, 0x100);
-        func_8003CC2C(i);
+        packetBufferUse(i);
         D_8007EE0C = D_801E0298->ot;
         D_8007EDFC = D_801E0298->ot;
         dbgSetOt(&D_801E0298->ot[2]);
         cameraUse(&m);
-        func_8003E444();
+        frameUpdate();
         shopDrawBackground(D_8007EE0C + 0xFF);
         if (md != 6) {
             shopDrawOrnament(0x48, 0x187, 0x1000, D_8007EE0C + 9);
@@ -2036,11 +2036,11 @@ void smithLoop(s32 mode) {
         n++;
     }
     DrawSync(0);
-    func_8003F8C4((s32 *)&cb);
+    vblankCallRemove((s32 *)&cb);
     DrawSyncCallback((void *)old);
     DrawSync(0);
     ResetGraph(1);
-    func_8003CCB0();
+    packetBuffersFree();
 }
 
 /* The smith's messages in Japanese, for func_800DC8E8, which throws them away in this version. */
@@ -2163,17 +2163,17 @@ void smithSayJapanese(s32 a) {
 
 /* Load the tables of the smith. */
 void smithLoadTables(s32 mode) {
-    D_801E045C = func_8003D8F4(0x300, 0, 6);
-    func_8004582C(9);
-    D_801E02AC = func_8003D8F4(func_80044924(0xBF), 0, 6);
-    func_80045F14(0xBF, D_801E02AC, 0);
-    D_801E02B4 = func_8003D8F4(func_80044924(0xC0), 0, 6);
-    func_80045F14(0xC0, D_801E02B4, 0);
-    D_801E02B8 = func_8003D8F4(func_80044924(0xA), 0, 6);
-    func_80045F14(0xA, D_801E02B8, 0);
-    D_801E02A8 = func_8003D8F4(func_80044924(8), 0, 6);
-    func_80045F14(8, D_801E02A8, 0);
-    func_80044EE0(0);
+    D_801E045C = memAlloc(0x300, 0, 6);
+    fileSetDirectory(9);
+    D_801E02AC = memAlloc(fileSize(0xBF), 0, 6);
+    fileLoad(0xBF, D_801E02AC, 0);
+    D_801E02B4 = memAlloc(fileSize(0xC0), 0, 6);
+    fileLoad(0xC0, D_801E02B4, 0);
+    D_801E02B8 = memAlloc(fileSize(0xA), 0, 6);
+    fileLoad(0xA, D_801E02B8, 0);
+    D_801E02A8 = memAlloc(fileSize(8), 0, 6);
+    fileLoad(8, D_801E02A8, 0);
+    filesWait(0);
     D_801DFDC8 = 0;
     D_801E0348 = 0;
     D_801E0350 = 0;
@@ -3260,14 +3260,14 @@ s32 smithFrame(s32 a) {
         }
         if (PAD.pressed & PAD_CANCEL) {
             shopSound(6);
-            func_8003D504(D_801E029C);
-            func_8003D504(D_801E045C);
-            func_8003D504(D_801E02B8);
-            func_8003D504(D_801E02B4);
-            func_8003D504(D_801E02AC);
-            func_8003D504(D_801E02A8);
-            func_80041C0C(D_801E02A0);
-            func_8003D504(D_801E02A0);
+            memFree(D_801E029C);
+            memFree(D_801E045C);
+            memFree(D_801E02B8);
+            memFree(D_801E02B4);
+            memFree(D_801E02AC);
+            memFree(D_801E02A8);
+            fileClose(D_801E02A0);
+            memFree(D_801E02A0);
             return 1;
         }
         break;
@@ -3412,8 +3412,8 @@ void shopGreyPalette(void) {
     clut = ((FontLetter *)(D_800E6908->letters[0] + (u32)D_800E6908))->clut;
     rect.x = (clut & 0x3F) * 16;
     rect.y = clut >> 6;
-    src = func_8003D8F4(0x20, 1, 6);
-    dst = func_8003D8F4(0x20, 1, 6);
+    src = memAlloc(0x20, 1, 6);
+    dst = memAlloc(0x20, 1, 6);
     rect.w = 16;
     rect.h = 1;
     StoreImage(&rect, src);
@@ -3437,8 +3437,8 @@ void shopGreyPalette(void) {
     rect.y++;
     LoadImage(&rect, dst);
     DrawSync(0);
-    func_8003D504(src);
-    func_8003D504(dst);
+    memFree(src);
+    memFree(dst);
 }
 
 /* Draw a letter. */
@@ -3954,7 +3954,7 @@ void shopDrawDigits(s32 x, s32 y, u8 *s, void *ot, s32 col) {
             if (*s != '0') {
                 d = *s - '0';
             }
-            func_8004257C(x, y, D_801DFE30[0], d + 9, ot, 0, col);
+            shapeDraw(x, y, D_801DFE30[0], d + 9, ot, 0, col);
         }
     }
 }
@@ -3986,7 +3986,7 @@ void shopDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot) {
                 } else {
                     glyph = *s - '0';
                 }
-                func_8004257C(x, y, D_801DFE30[0], glyph + 0x15, ot, 0, col);
+                shapeDraw(x, y, D_801DFE30[0], glyph + 0x15, ot, 0, col);
             }
             s++;
             c = *s;
@@ -4049,7 +4049,7 @@ void shopDrawPart(s32 x, s32 y, void *parts, s32 n, void *ot, s32 a5, s32 col) {
     c = (u8 *)&col;
     c[1] = (c[1] * D_801DFDFC) / 128;
     c[2] = (c[2] * D_801DFDFC) / 128;
-    func_8004257C(x, y, parts, n, ot, a5, col);
+    shapeDraw(x, y, parts, n, ot, a5, col);
 }
 
 /* Draw the cursor; lit: it glows. */
@@ -4446,15 +4446,15 @@ const s32 D_801DFpadF0F8 = 0;
 void shopLoadPicture(s32 n) {
     void *buf;
 
-    func_8004582C(9);
-    buf = func_8003D8F4(0x7220, 0, 6);
-    func_80045F14(n + 0xD, buf, 0);
-    func_80044EE0(0);
+    fileSetDirectory(9);
+    buf = memAlloc(0x7220, 0, 6);
+    fileLoad(n + 0xD, buf, 0);
+    filesWait(0);
     D_801DFD04 = 1;
     func_800DC7EC(buf, 0, 0x1C2, 0x2C0, 0);
     DrawSync(0);
     D_801DFD04 = 0;
-    func_8003D504(buf);
+    memFree(buf);
 }
 
 /* Play a sound. */

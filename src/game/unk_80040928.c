@@ -56,10 +56,10 @@ typedef struct {
 
 typedef struct { s32 magic, flags, size; } TimHeader;    /* size: of the palette or picture that follows */
 
-void func_800413F8(Resource *);
-void func_8004206C(Resource *);
-void func_80042004(Resource *);
-void func_80042A10(ShapeFile *);
+void resourceMake(Resource *);
+void resourceMarkUsed(Resource *);
+void fileUseAll(Resource *);
+void shapesRelocate(ShapeFile *);
 void func_8002AA00();
 void cameraFromFile();
 void genFromFile();
@@ -100,7 +100,7 @@ static inline void readHead(u16 *dst, u16 *src) {
     }
 
 /* Take a resource out of the list and stop everything that still uses it. */
-void func_80040928(Resource *r) {
+void resourceUnuse(Resource *r) {
     Resource *p, *prev, *other;
     BattleChar *c;
     CommandHead a, b;
@@ -111,7 +111,7 @@ void func_80040928(Resource *r) {
         if (p == r) {
             switch (typeOf(r)) {
             case RES_SOUNDS:
-                soundStop((s32)func_80041F6C(r), 0);
+                soundStop((s32)resourceData(r), 0);
                 break;
             case RES_MOTIONS:
                 forEverybody(actorClearMoreMotions(c->actor))
@@ -132,8 +132,8 @@ void func_80040928(Resource *r) {
                 break;
             case RES_GENERATOR:
                 genKill(r);
-                genSetOff(func_80041F6C(r), 1);
-                if ((u32)((ParticleGen *)func_80041F6C(r))->script > 0x80200000) {
+                genSetOff(resourceData(r), 1);
+                if ((u32)((ParticleGen *)resourceData(r))->script > 0x80200000) {
                     /* made with the tools: the commands are pieces of memory */
                     ParticleCommand *k = (ParticleCommand *)((GenResource *)r)->gen.script;
 
@@ -143,7 +143,7 @@ void func_80040928(Resource *r) {
                     }
                 } else if (D_8006B479 == 0) {
                     /* the field uses the file again: forget the addresses that particleMake has written */
-                    ParticleCommand *k = (ParticleCommand *)((ParticleGen *)func_80041F6C(r))->script;
+                    ParticleCommand *k = (ParticleCommand *)((ParticleGen *)resourceData(r))->script;
 
                     while (k) {
                         readHead((u16 *)&a, (u16 *)k);
@@ -171,13 +171,13 @@ void func_80040928(Resource *r) {
                     /* and the others forget this one */
                     particlesForgetGen(r);
                     other = 0;
-                    while ((other = func_8004208C(other, RES_GENERATOR, 0)) != 0) {
+                    while ((other = resourceFindNext(other, RES_GENERATOR, 0)) != 0) {
                         ParticleCommand *k;
 
                         if (ownerOf(other) == ownerOf(r)) {
                             continue;
                         }
-                        k = (ParticleCommand *)((ParticleGen *)func_80041F6C(other))->script;
+                        k = (ParticleCommand *)((ParticleGen *)resourceData(other))->script;
                         while (k) {
                             readHead((u16 *)&b, (u16 *)k);
                             if (b.code == 0) {
@@ -258,11 +258,11 @@ static inline void linkAs(Resource *r, u32 flags) {
 }
 
 /* It is loaded: give it to the part of the program that needs it. */
-void func_80040DD0(Resource *r) {
+void resourceUse(Resource *r) {
     if ((s32)r->flags < 0) {
         return;
     }
-    func_8004206C(r);
+    resourceMarkUsed(r);
     if (D_8006B3F4) {
         switch (typeOf(r)) {
         case RES_FILE:
@@ -297,7 +297,7 @@ void func_80040DD0(Resource *r) {
         ResourceFile *file;
         Resource *p;
 
-        file = func_80041F6C(r);
+        file = resourceData(r);
         offset = file->offsets;
         i = 0;
         ((Resource *)file)->flags = (((Resource *)file)->flags & ~0x3F) | ownerOf(r);
@@ -307,7 +307,7 @@ void func_80040DD0(Resource *r) {
             p->flags |= 0x40;
             link(p, file);
         }
-        func_80042004((Resource *)file);
+        fileUseAll((Resource *)file);
         break;
     }
     case RES_ACTOR_SCRIPTS: {
@@ -316,7 +316,7 @@ void func_80040DD0(Resource *r) {
         BattleChar *c;
 
         if (D_800A32F8 == 0) {
-            scripts = func_80041F6C(r);
+            scripts = resourceData(r);
             forEverybody(scriptSetMore(c->actor, scripts))
         }
         break;
@@ -327,7 +327,7 @@ void func_80040DD0(Resource *r) {
         Actor *a;
         BattleChar *c;
 
-        motions = func_80041F6C(r);
+        motions = resourceData(r);
         if ((r->name & 0xFFFFFF) != 0x636574) {    /* "tec" */
             forEverybody(actorSetMoreMotions(c->actor, motions))
         } else {
@@ -336,7 +336,7 @@ void func_80040DD0(Resource *r) {
                     for (i = 0; (c = lookupCaster(i)) != 0; i++) {
                         if (c->b1A == k) {
                             a = c->actor;
-                            own = func_80041F6C(r);
+                            own = resourceData(r);
                             a->motions = own;
                             actorSetMoreMotions(a, own);
                         }
@@ -348,57 +348,57 @@ void func_80040DD0(Resource *r) {
     }
     case RES_PATH:
         if (D_8006B3F4) {
-            func_8031E298(func_80041F6C(r));
+            func_8031E298(resourceData(r));
         } else {
-            pathFromFile(func_80041F6C(r));
+            pathFromFile(resourceData(r));
         }
         break;
     case RES_SCRIPT:
         if (D_8006B3F4) {
-            func_803207E8(func_80041F6C(r));
+            func_803207E8(resourceData(r));
         } else {
-            func_8002AA00(func_80041F6C(r));
+            func_8002AA00(resourceData(r));
         }
         break;
     case RES_BACK_COLOR: {
         u8 *color;
 
-        color = func_80041F6C(r);
+        color = resourceData(r);
         backColorSet(color[0], color[1], color[2]);
         break;
     }
     case RES_CAMERA:
         if (D_8006B3F4) {
-            func_80340544(func_80041F6C(r));
+            func_80340544(resourceData(r));
         } else {
-            cameraFromFile(func_80041F6C(r));
+            cameraFromFile(resourceData(r));
         }
         break;
     case RES_GENERATOR:
         if (D_8006B3F4) {
-            func_8033362C(func_80041F6C(r));
+            func_8033362C(resourceData(r));
         } else {
-            genFromFile(func_80041F6C(r));
+            genFromFile(resourceData(r));
         }
         break;
     case RES_SHAPE:
     case 0x15:
-        func_80042A10(func_80041F6C(r));
+        shapesRelocate(resourceData(r));
         break;
     case RES_TIM:
-        timLoad(func_80041F6C(r));
+        timLoad(resourceData(r));
         break;
     case RES_WAVE:
-        instrumentsLoad(func_80041F6C(r), 1);
+        instrumentsLoad(resourceData(r), 1);
         break;
     case RES_LTD:
-        imagesLoad(func_80041F6C(r), 0, 0, 0, 0, 0, 0);
+        imagesLoad(resourceData(r), 0, 0, 0, 0, 0, 0);
         break;
     case RES_MODEL_DATA:
-        modelFileToPointers(func_80041F6C(r));
+        modelFileToPointers(resourceData(r));
         break;
     case RES_ACTOR_DATA:
-        actorFileToPointers(func_80041F6C(r));
+        actorFileToPointers(resourceData(r));
         break;
     default:
         if (D_8006B494) {
@@ -411,7 +411,7 @@ void func_80040DD0(Resource *r) {
 /* Make what can be drawn: actors and models from their data. For a file: from everything in it.
  * The name of an actor says where its picture is: two hexadecimal digits for the line of the palettes, then one
  * for the page and one for x (in 64 pixels). */
-void func_800413F8(Resource *r) {
+void resourceMake(Resource *r) {
     s32 i, n;
     ResourceFile *file;
     Actor *a;
@@ -475,7 +475,7 @@ void func_800413F8(Resource *r) {
                 clutY = ((digit - ('a' - 10)) & 8) << 5;
             }
         }
-        a = actorCreate(func_80041F6C(r), D_8006B3E0);
+        a = actorCreate(resourceData(r), D_8006B3E0);
         actorSetPos(a, &pos);
         actorSetTexture(a, 1, 0, (s16)x, (s16)clutX);
         actorSetClut(a, (s16)clutY, (s16)y);
@@ -488,7 +488,7 @@ void func_800413F8(Resource *r) {
         actorUpdateMotion(a);
         actorBoneMatrices(a);
         actorWorldMatrices(a);
-        made = func_800420FC(RES_ACTOR, r->name, a);
+        made = resourceWrap(RES_ACTOR, r->name, a);
         made->flags = (made->flags & ~0x3F00) | (r->flags & 0x3F00);
         if (r->name == NAME_ACT0) {
             D_8006B480 = a;
@@ -499,7 +499,7 @@ void func_800413F8(Resource *r) {
     case RES_FILE: {
         Resource *p;
 
-        file = func_80041F6C(r);
+        file = resourceData(r);
         offset = file->offsets;
         i = 0;
         ((Resource *)file)->flags = (((Resource *)file)->flags & ~0x3F) | ownerOf(r);
@@ -512,7 +512,7 @@ void func_800413F8(Resource *r) {
                 case RES_MODEL_DATA:
                 case RES_ACTOR_DATA:
                 case RES_GROUND_DATA:
-                    func_800413F8(p);
+                    resourceMake(p);
                     break;
                 }
                 i++;
@@ -530,8 +530,8 @@ void func_800413F8(Resource *r) {
         BoxModel *model, *m;
         SVECTOR *verts;
 
-        m = (BoxModel *)modelCreate(func_80041F6C(r), 0, D_8006B3E0);
-        made = func_800420FC(RES_MODEL, r->name, m);
+        m = (BoxModel *)modelCreate(resourceData(r), 0, D_8006B3E0);
+        made = resourceWrap(RES_MODEL, r->name, m);
         model = m;
         made->flags = (made->flags & ~0x3F00) | (r->flags & 0x3F00);
         pos.vx = 0;
@@ -569,7 +569,7 @@ static inline s32 timSize(TimHeader *tim) {
 
 /* What is at the end of a file and has gone to the video or sound memory is not needed any more: give its memory
  * back. A ground is made from its data first. */
-void func_80041820(ResourceFile *file) {
+void fileDropUsedData(ResourceFile *file) {
     Resource *first = 0;
     Resource *ground = 0;
     Resource *p, *copy, *old;
@@ -585,14 +585,14 @@ void func_80041820(ResourceFile *file) {
     for (i = n; i != 0; i--) {
         p = (Resource *)(*offset-- + (s32)file);
         if (bits(p).type == RES_GROUND_DATA) {
-            ground = func_8003D8F4(bits(p).size * 4 + sizeof(Resource), 1, 1);
+            ground = memAlloc(bits(p).size * 4 + sizeof(Resource), 1, 1);
             memcpy(ground, p, bits(p).size * 4 + sizeof(Resource));
         }
         if (bits(p).type == RES_TIM || bits(p).type == RES_GROUND_DATA || bits(p).type == RES_WAVE) {
-            func_80040928(p);
+            resourceUnuse(p);
             first = p;
             if (D_8006B3F4 != 0 && (type = bits(first).type) == RES_TIM) {
-                tim = func_80041F6C(first);
+                tim = resourceData(first);
                 size = timSize(tim) + sizeof(Resource);
                 copy = func_80029B50(size);
                 memcpy(copy, p, size);
@@ -614,20 +614,20 @@ void func_80041820(ResourceFile *file) {
     }
     file->count = n;
     if (first != 0) {
-        func_8003D370(file, (s32)first - (s32)file);
+        memShrink(file, (s32)first - (s32)file);
     }
     if (ground != 0) {
-        modelFileToPointers(func_80041F6C(ground));
-        model = modelCreate(func_80041F6C(ground), 0, 1);
-        made = func_800420FC(RES_GROUND, ground->name, groundMake(model, 0));
+        modelFileToPointers(resourceData(ground));
+        model = modelCreate(resourceData(ground), 0, 1);
+        made = resourceWrap(RES_GROUND, ground->name, groundMake(model, 0));
         bits(made).owner = file->id;
         modelFree(model);
-        func_8003D504(ground);
+        memFree(ground);
     }
 }
 
 /* Put a file into the list, give it the first free number, and put what is in it into the list of resources. */
-void func_80041AEC(Resource *r) {
+void fileOpen(Resource *r) {
 #define file ((ResourceFile *)r)
     ResourceFile *f;
     Resource *p;
@@ -666,7 +666,7 @@ void func_80041AEC(Resource *r) {
 }
 
 /* Close a file and drop everything that was loaded or made from it. */
-void func_80041C0C(Resource *r) {
+void fileClose(Resource *r) {
 #define file ((ResourceFile *)r)
     ResourceFile *f, *prev;
     Resource *p;
@@ -694,7 +694,7 @@ void func_80041C0C(Resource *r) {
     n = file->count;
     offset = file->offsets;
     for (i = 0; i != n; i++) {
-        func_80040928((Resource *)(*offset++ + (s32)file));
+        resourceUnuse((Resource *)(*offset++ + (s32)file));
     }
 again:
     for (p = D_8006B490; p != 0; p = p->next) {
@@ -702,26 +702,26 @@ again:
             if (bits(p).pointer) {
                 switch (bits(p).type) {
                 case RES_MODEL:
-                    modelFree(func_80041F6C(p));
+                    modelFree(resourceData(p));
                     break;
                 case RES_GROUND:
-                    groundFree(func_80041F6C(p));
+                    groundFree(resourceData(p));
                     break;
                 case RES_ACTOR:
-                    actorFree(func_80041F6C(p));
+                    actorFree(resourceData(p));
                     if (p->name == NAME_ACT0) {
                         D_8006B480 = 0;
                     }
                     break;
                 }
-                func_800421E8(p);
+                resourceUnwrap(p);
             } else {
-                func_80040928(p);
+                resourceUnuse(p);
                 if (!bits(p).inFile) {
                     if ((u32)p > 0x80200000) {
                         func_80336EEC(p);
                     } else {
-                        func_8003D504(p);
+                        memFree(p);
                     }
                 }
             }
@@ -733,7 +733,7 @@ again:
 }
 
 /* As copyType. */
-s32 func_80041E2C(u8 type) {
+s32 resourceCopyType(u8 type) {
     switch (type) {
     case RES_SHAPE:
         return 0x23;
@@ -758,12 +758,12 @@ s32 func_80041E2C(u8 type) {
 }
 
 /* Give it another name. */
-void func_80041EAC(Resource *r, u32 name) {
+void resourceSetName(Resource *r, u32 name) {
     r->name = name;
 }
 
 /* Put it into the list, as one of the file. */
-void func_80041EB4(Resource *r, Resource *file) {
+void resourceAdd(Resource *r, Resource *file) {
     Resource *first = D_8006B490;
     u32 flags = r->flags;
 
@@ -779,7 +779,7 @@ void func_80041EB4(Resource *r, Resource *file) {
 }
 
 /* Find a resource by type and name; name 0: any. */
-Resource *func_80041F0C(u32 type, u32 name) {
+Resource *resourceFind(u32 type, u32 name) {
     Resource *r;
 
     for (r = D_8006B490; r != 0; r = r->next) {
@@ -791,7 +791,7 @@ Resource *func_80041F0C(u32 type, u32 name) {
 }
 
 /* Its data. */
-void *func_80041F6C(Resource *r) {
+void *resourceData(Resource *r) {
     if (!(*(u8 *)&r->flags >> 7)) {
         return r + 1;
     }
@@ -799,7 +799,7 @@ void *func_80041F6C(Resource *r) {
 }
 
 /* Start values for a new one. */
-void func_80041F94(Resource *r) {
+void resourceInit(Resource *r) {
     r->name = '0';
     bits(r).size = 3;
     bits(r).type = RES_BIN;
@@ -807,32 +807,35 @@ void func_80041F94(Resource *r) {
     bits(r).pointer = 0;
 }
 
-void func_80041FD4(Resource *file) {
+/* As soon as nothing is being sent to the video memory. */
+void fileDropAfterDraw(Resource *file) {
     DrawSync(0);
-    func_80041820((ResourceFile *)file);
+    fileDropUsedData((ResourceFile *)file);
 }
 
 /* Give everything from the file to the parts of the program that need it. */
-void func_80042004(Resource *file) {
+void fileUseAll(Resource *file) {
     Resource *r;
 
     for (r = D_8006B490; r != 0; r = r->next) {
         if (ownerOf(r) == idOf(file)) {
-            func_80040DD0(r);
+            resourceUse(r);
         }
     }
 }
 
-void func_8004206C(Resource *r) {
+/* The part of the program that needs it has it now: not a second time. */
+void resourceMarkUsed(Resource *r) {
     r->flags |= 0x80000000;
 }
 
-void func_80042080(void (*func)(Resource *)) {
+/* Who gets the resources with a type that is not known here. */
+void resourceSetOtherFunc(void (*func)(Resource *)) {
     D_8006B494 = func;
 }
 
 /* The next one after prev; 0: the first. */
-Resource *func_8004208C(Resource *prev, u32 type, u32 name) {
+Resource *resourceFindNext(Resource *prev, u32 type, u32 name) {
     if (prev != 0) {
         prev = prev->next;
     } else {
@@ -852,11 +855,11 @@ typedef struct {
 } PointerResource;
 
 /* Make a resource for something that is in the memory already. */
-Resource *func_800420FC(u32 type, u32 name, void *data) {
-    PointerResource *o = func_8003D8F4(sizeof(PointerResource), D_8006B3E0, 1);
+Resource *resourceWrap(u32 type, u32 name, void *data) {
+    PointerResource *o = memAlloc(sizeof(PointerResource), D_8006B3E0, 1);
     u32 flags;
 
-    func_8003F884(o, sizeof(PointerResource));
+    memClear(o, sizeof(PointerResource));
     o->r.name = '0';
     bits(&o->r).size = 3;
     bits(&o->r).type = RES_BIN;
@@ -875,25 +878,25 @@ Resource *func_800420FC(u32 type, u32 name, void *data) {
     return &o->r;
 }
 
-/* Free one that func_800420FC has made. */
-void func_800421E8(Resource *r) {
-    func_80040928(r);
-    func_8003D504(r);
+/* Free one that resourceWrap has made. */
+void resourceUnwrap(Resource *r) {
+    resourceUnuse(r);
+    memFree(r);
 }
 
-/* func_800413F8 for everything from the file. */
-void func_80042214(Resource *file) {
+/* resourceMake for everything from the file. */
+void fileMakeAll(Resource *file) {
     Resource *r;
 
     for (r = D_8006B490; r != 0; r = r->next) {
         if (ownerOf(r) == idOf(file)) {
-            func_800413F8(r);
+            resourceMake(r);
         }
     }
 }
 
 /* Find one of a file. */
-Resource *func_8004227C(u32 type, u32 name, u32 owner) {
+Resource *fileFindResource(u32 type, u32 name, u32 owner) {
     Resource *r;
 
     for (r = D_8006B490; r != 0; r = r->next) {
@@ -907,7 +910,8 @@ Resource *func_8004227C(u32 type, u32 name, u32 owner) {
     return 0;
 }
 
-Resource *func_800422E8(Resource *prev, u32 type, u32 name, u32 owner) {
+/* The next one of a file after prev; 0: the first. */
+Resource *fileFindNextResource(Resource *prev, u32 type, u32 name, u32 owner) {
     Resource *r;
 
     if (prev != 0) {
@@ -926,14 +930,14 @@ Resource *func_800422E8(Resource *prev, u32 type, u32 name, u32 owner) {
 }
 
 /* Start with empty lists and the resources that are only a name. */
-void func_80042364(void) {
+void resourcesInit(void) {
     s32 i;
     Resource *r = D_80086FD0;
 
     D_8006B490 = 0;
     D_8006B4B0 = 0;
     for (i = 0; i != 5; i++, r++) {
-        func_8003F884(r, sizeof(Resource));
+        memClear(r, sizeof(Resource));
         r->flags = (r->flags & ~0x3F) | RES_BUILTIN;
         switch (i) {
         case 0:
@@ -953,11 +957,12 @@ void func_80042364(void) {
             r->name = 0x6F726373; /* "scro" */
             break;
         }
-        func_80041EB4(r, 0);
+        resourceAdd(r, 0);
     }
 }
 
-void func_8004247C(Resource *r, s32 owner) {
+/* Put it into the list, as one of the file with this number. */
+void resourceAddOwned(Resource *r, s32 owner) {
     Resource *first = D_8006B490;
 
     D_8006B490 = r;
@@ -965,9 +970,9 @@ void func_8004247C(Resource *r, s32 owner) {
     bits(r).owner = owner;
 }
 
-/* As func_800420FC, in memory that is there already. */
-void func_800424AC(Resource *r, u32 type, u32 name, void *data) {
-    func_8003F884(r, sizeof(PointerResource));
+/* As resourceWrap, in memory that is there already. */
+void resourceWrapIn(Resource *r, u32 type, u32 name, void *data) {
+    memClear(r, sizeof(PointerResource));
     ((PointerResource *)r)->data = data;
     bits(r).size = 3;
     bits(r).type = RES_BIN;
@@ -985,7 +990,7 @@ void func_800424AC(Resource *r, u32 type, u32 name, void *data) {
 }
 
 /* Draw picture n, from 1 on, of a shape file. blend: 0: none, else 1 + the way to do it. */
-void func_8004257C(s16 x, s16 y, void *file, s32 n, void *ot, s32 blend, s32 color) {
+void shapeDraw(s16 x, s16 y, void *file, s32 n, void *ot, s32 blend, s32 color) {
 #define shapes ((ShapeFile *)file)
     s32 i, count, abr;
     u32 size, uv;
@@ -1079,13 +1084,14 @@ void func_8004257C(s16 x, s16 y, void *file, s32 n, void *ot, s32 blend, s32 col
 #undef shapes
 }
 
-void func_80042928(s16 x, s16 y, Resource *font, s32 n, void *ot, s32 blend, s32 color) {
-    func_8004257C(x, y, func_80041F6C(font), n, ot, blend, color);
+/* The same for a resource. */
+void shapeDrawResource(s16 x, s16 y, Resource *font, s32 n, void *ot, s32 blend, s32 color) {
+    shapeDraw(x, y, resourceData(font), n, ot, blend, color);
 }
 
 /* Address of picture n. */
-s32 func_800429B4(Resource *font, s32 n) {
-    ShapeFile *shapes = func_80041F6C(font);
+s32 shapeGet(Resource *font, s32 n) {
+    ShapeFile *shapes = resourceData(font);
 
     if (n <= shapes->count) {
         n--;
@@ -1105,7 +1111,7 @@ typedef struct {
 } MovedPart;
 
 /* Move the parts of all pictures to where the texture is, once. */
-void func_80042A10(ShapeFile *shapes) {
+void shapesRelocate(ShapeFile *shapes) {
     s32 i;
     s32 j;
     s32 x;
@@ -1134,16 +1140,18 @@ INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", func_80042AE0);
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", func_80042AE8);
 
-void func_80042B10(void *sp) {
+/* Use another stack. */
+void stackSet(void *sp) {
     __asm__ volatile("addu $sp, %0, $zero\n\taddu $fp, $sp, $zero" : : "r"(sp));
 }
 
-/* Empties the instruction cache: it is as large as that, see func_8003FA64. timLoadAt uses it as memory. */
-void func_80042B20(void) {
+/* Empties the instruction cache: it is as large as that, see instructionCacheClear. timLoadAt uses it as memory. */
+void instructionCacheFill(void) {
     __asm__ volatile ("nop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop");
 }
 
-void func_80043B28(void) {
+/* The library's printf: the game has emptied it, so that its messages go nowhere. */
+void printfStub(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", func_80043B30);

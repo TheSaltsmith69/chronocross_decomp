@@ -87,9 +87,9 @@ possible: neither stays in RAM):
   `func_800A8DF4(3)`, calls its main function `func_801EE0B0` (file offset 0xB0) and frees it;
   it reads and writes field globals (0x800E39E1, 0x800E4184) and its own data at 0x801EE4F8.
 
-File ids in the code are relative to a directory: `func_8004582C(dir)` sets the base
+File ids in the code are relative to a directory: `fileSetDirectory(dir)` sets the base
 (`D_8008787C = D_80087954[dir]`, a u16 table read from disc at boot, at 0x801F8EEC in RAM),
-and `func_80044924(id)` etc. use `base + id`. The game numbers files one higher than
+and `fileSize(id)` etc. use `base + id`. The game numbers files one higher than
 `tools/extract_files.py` (like `cdrom.fnd`). Directory 5's base is 0xED, so
 `func_800A8DF4(n)` loads disc file 2053 + n: 0 memmenu (`ov_party`), 1 monmenu, 3 playinit,
 4 memmenu2 (`ov_party2`). The RDE's `cdrom.fid` is this same directory table.
@@ -122,7 +122,7 @@ data. It calls field functions (0x800DCxxx), so it runs on top of the field engi
 | Range | What | Changes at runtime? |
 |---|---|---|
 | 0x80010000-0x8006CE28 | main EXE code + rodata + data (what we're decompiling) | code is identical in all 4 dumps, apart from the buffer below |
-| 0x80042B20-0x80043B30 | **not a function.** A 4 KB zero-filled buffer inside .text (splat calls it `func_80042B20`) | yes, filled at runtime |
+| 0x80042B20-0x80043B30 | **not a function.** A 4 KB zero-filled buffer inside .text (splat calls it `instructionCacheFill`) | yes, filled at runtime |
 | 0x8006CE28-0x8008E488 | main BSS | yes |
 | 0x8008E488-0x800A3800 | `blob_8008E488`, the second module baked into the EXE: rodata to 0x8008EBEC, 284 functions to 0x800A0E50 (`src/blob_8008EBEC.c`), then data | code stays the same; its tail gets overwritten (below) |
 | **0x800A3308-~0x800E7000** | **overlay slot A**: loaded from disc, starts 0x4F8 bytes *before* the EXE image ends | swapped between field and battle |
@@ -160,7 +160,7 @@ File size is roughly `(next_lba - lba) * 2048`.
 
 ## What this means for the decomp
 
-1. `func_80042B20` in `unk_80040928` should become a data/bss buffer, not code.
+1. `instructionCacheFill` in `unk_80040928` should become a data/bss buffer, not code.
 2. Two (likely more) overlays can be added as splat segments with their own
    vram: field engine (file 3) and battle (file 5) share 0x800A3308, and the
    menu (file 39) sits at 0x801D2800. That's ~1,900 more functions than the

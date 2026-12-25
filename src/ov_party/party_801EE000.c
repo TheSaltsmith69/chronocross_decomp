@@ -335,28 +335,28 @@ void func_801EED54(void) {
         }
     }
     D_801F5138 = n;
-    func_8004582C(5);
-    func_8003D504(func_8003D8F4(func_80044924(0x736) * 44, 1, 2));
+    fileSetDirectory(5);
+    memFree(memAlloc(fileSize(0x736) * 44, 1, 2));
     for (i = 0; i < D_801F5138; i++) {
         D_801F232C[i].file = D_800E157C[ids[i]][0] + 0x736;
-        D_801F232C[i].dst = D_801F249C[i] = func_8003D8F4(func_80044924(D_800E157C[ids[i]][0] + 0x736), 1, 2);
+        D_801F232C[i].dst = D_801F249C[i] = memAlloc(fileSize(D_800E157C[ids[i]][0] + 0x736), 1, 2);
     }
     D_801F232C[i].file = 0;
     D_801F232C[i].dst = 0;
-    func_80046698(D_801F232C, 0);
-    while (func_80044DD4()) {
+    fileListLoad(D_801F232C, 0);
+    while (filesLoading()) {
         func_800A4F44();
     }
-    func_80044EE0(0);
+    filesWait(0);
     for (i = 0; i < D_801F5138; i++) {
         func_801EE078(D_801F249C[i], (i >> 2) * 32 + 0x280, (i & 3) * 64 + 0x100, 0x280, i + 0x80);
         DrawSync(0);
-        func_8003D504(D_801F249C[i]);
+        memFree(D_801F249C[i]);
     }
-    D_801F254C[0] = func_8003D8F4(0x6E0, 0, 2);
-    D_801F254C[1] = func_8003D8F4(0x6E0, 0, 2);
-    D_801F2554[0] = func_8003D8F4(0x78, 0, 2);
-    D_801F2554[1] = func_8003D8F4(0x78, 0, 2);
+    D_801F254C[0] = memAlloc(0x6E0, 0, 2);
+    D_801F254C[1] = memAlloc(0x6E0, 0, 2);
+    D_801F2554[0] = memAlloc(0x78, 0, 2);
+    D_801F2554[1] = memAlloc(0x78, 0, 2);
     for (i = 0; i < D_801F5138; i++) {
         POLY_FT4 *p = &D_801F254C[0][i];
         POLY_FT4 *q = &D_801F254C[1][i];
@@ -386,23 +386,23 @@ void func_801EED54(void) {
         *q = *p;
     }
     D_801F232C[0].file = 0x716;
-    D_801F232C[0].dst = a = func_8003D8F4(func_80044924(0x716), 1, 2);
+    D_801F232C[0].dst = a = memAlloc(fileSize(0x716), 1, 2);
     D_801F232C[1].file = 0x717;
-    D_801F232C[1].dst = b = func_8003D8F4(func_80044924(0x717), 1, 2);
+    D_801F232C[1].dst = b = memAlloc(fileSize(0x717), 1, 2);
     D_801F232C[2].file = 0x718;
-    D_801F232C[2].dst = c = func_8003D8F4(func_80044924(0x718), 1, 2);
+    D_801F232C[2].dst = c = memAlloc(fileSize(0x718), 1, 2);
     D_801F232C[3].file = 0;
     D_801F232C[3].dst = 0;
-    func_80046698(D_801F232C, 0);
-    while (func_80044DD4()) {
+    fileListLoad(D_801F232C, 0);
+    while (filesLoading()) {
         func_800A4F44();
     }
     func_800A54D4(a, 0x3C0, 0, 0x3C0, 0xF2);
     func_800A54D4(b, 0x280, 0, 0x280, 0xFF);
     func_800A54D4(c, 0x380, 0, 0x280, 0x7F);
-    func_8003D504(a);
-    func_8003D504(b);
-    func_8003D504(c);
+    memFree(a);
+    memFree(b);
+    memFree(c);
     while (func_800A4F44() == -1) {
     }
     func_800A4F44();
@@ -822,14 +822,14 @@ void func_801F0CD8(void) {
     }
     sv = D_800E3C6C;
     DrawSync(0);
-    func_8003CCB0();
+    packetBuffersFree();
     for (i = 0; i < 3; i++) {
         if (D_8007E6C0[i] != 0xFF) {
             func_800C0658(i);
             func_800C08F4(i);
         }
     }
-    hp = func_8003D8F4(0x10000, 0, 2);
+    hp = memAlloc(0x10000, 0, 2);
     func_800D6C58(0x380, 0, 0x80, 0x100, hp);
     func_801EED54();
     D_800E4120 = 1;
@@ -956,14 +956,14 @@ void func_801F0CD8(void) {
         DrawOTag(&D_80086FB4->ot2[7]);
     }
     func_800D6900();
-    func_8003D504(D_801F254C[0]);
-    func_8003D504(D_801F254C[1]);
-    func_8003D504(D_801F2554[0]);
-    func_8003D504(D_801F2554[1]);
+    memFree(D_801F254C[0]);
+    memFree(D_801F254C[1]);
+    memFree(D_801F2554[0]);
+    memFree(D_801F2554[1]);
 
     func_800D6C94(0x380, 0, 0x80, 0x100, hp);
-    func_8003D504(hp);
-    func_8004582C(5);
+    memFree(hp);
+    fileSetDirectory(5);
     for (i = 0, j = 0; i < 3; i++) {
         tmp[i] = 0xFF;
         if (D_8007E6C0[i] != 0xFF) {
@@ -978,11 +978,11 @@ void func_801F0CD8(void) {
             break;
         }
         func_800BF798(D_8007E6C0[i], i);
-        func_80044EE0(0);
+        filesWait(0);
         *(ModelData *)D_800E5598[D_800E647C].model = *(ModelData *)D_8007E6D8[D_800E647C];
-        func_8003D504(D_8007E6D8[D_800E647C]);
+        memFree(D_8007E6D8[D_800E647C]);
         func_800A54D4(D_8007E778[D_800E647C], D_800E5598[D_800E647C].x, D_800E5598[D_800E647C].y, D_800E5598[D_800E647C].clutX, D_800E5598[D_800E647C].clutY);
-        func_8003D504(D_8007E778[D_800E647C]);
+        memFree(D_8007E778[D_800E647C]);
         func_800C08AC(D_800E647C);
         D_800E5464 = 0;
         func_800BFC20(D_800E6490);
@@ -1013,7 +1013,7 @@ void func_801F0CD8(void) {
     SetSpad(0x1F8003FC);
     func_800AB060();
     ResetSpad();
-    func_8003CB78(0x1C000, 0);
+    packetBuffersMake(0x1C000, 0);
     func_80026784(0xA0, 0x78);
     func_800267A4(0x80);
     func_800A74F0();

@@ -70,10 +70,10 @@ void func_803198FC(u32 *ot, u32 *ot2, s32 buffer);
 
 void func_800A44A4(void) {
     if (D_8006B3F5 != 0) {
-        ((void (*)(s32))func_800458F4)(0);
-        func_80044EE0(0);
-        func_80044B0C(0);
-        func_80044EE0(0);
+        ((void (*)(s32))filesCancel)(0);
+        filesWait(0);
+        discSetMode(0);
+        filesWait(0);
         VSync(3);
         do {
             VSync(3);
@@ -96,7 +96,7 @@ s32 func_800A4574(s32 n) {
     u8 loc[8];
     s32 r;
 
-    func_80044EE0(0);
+    filesWait(0);
     if (D_8006B3F5 == 0) {
         r = 0;
         if (n == 1) {
@@ -135,21 +135,21 @@ s32 func_800A4574(s32 n) {
         if (((D_800E2200[0] & 1) && (D_800E2200[1] & 0x40)) || r == 0) {
             return 2;
         }
-        func_80044B0C(0xA0);
-        func_80044EE0(0);
+        discSetMode(0xA0);
+        filesWait(0);
         VSync(3);
         VSync(3);
-        func_80045E78(0x17, buf, 0x2C, 0);
-        func_80044EE0(0);
+        sectorsLoad(0x17, buf, 0x2C, 0);
+        filesWait(0);
         r = 2;
         if (buf[8] == 0x4F524843 && buf[9] == 0x52434F4E) {
             r = 3;
             if (*(u8 *)buf == n) {
-                func_80045E78(0x18, D_80087950[0], 0x60E0, 0);
+                sectorsLoad(0x18, D_80087950[0], 0x60E0, 0);
                 r = 0;
-                func_80044EE0(0);
-                func_80045E78(0x25, D_80087950[1], 0x22, 0);
-                func_80044EE0(0);
+                filesWait(0);
+                sectorsLoad(0x25, D_80087950[1], 0x22, 0);
+                filesWait(0);
             }
         }
     }
@@ -269,14 +269,14 @@ void func_800A4DB0(void) {
 
 /* Free the copy of the picture made for the fade below. */
 void func_800A4DE4(void) {
-    func_8003D504(D_800E2238);
+    memFree(D_800E2238);
 }
 
 /* Start a fade to black: keep a copy of the picture on the screen and prepare the darkening tiles. */
 void func_800A4E0C(void) {
     void *p; /* FAKE: not used again */
 
-    D_800E2238 = p = func_8003D8F4(0x28000, 1, 2);
+    D_800E2238 = p = memAlloc(0x28000, 1, 2);
     func_800D6C58(D_800E3A44 * 320, 0, 320, 0xE0, D_800E2238);
     func_80011694(&D_800E2248[0]);
     D_800E2248[0].r0 = 0;
@@ -416,16 +416,16 @@ void func_800A550C(s32 a) {
     s32 n;
     u8 *p;
 
-    func_8004582C(5);
+    fileSetDirectory(5);
     n = a * 3 + 0x85;
-    p = func_8003D8F4(func_80044924(n), 1, 2);
+    p = memAlloc(fileSize(n), 1, 2);
     D_800724E8 = p;
-    func_80045F14(n, p, 0);
+    fileLoad(n, p, 0);
 }
 
 /* Is that file loaded? 0 if yes, -1 if not. */
 s32 func_800A5578(void) {
-    if (func_80044DD4() != 0) {
+    if (filesLoading() != 0) {
         return -1;
     }
     D_8007E6A8 = -1;
@@ -437,29 +437,29 @@ void func_800A55B4(s32 n) {
     s32 unused[2]; /* FAKE: unused stack slot */
     s32 f;
 
-    func_8004582C(5);
+    fileSetDirectory(5);
     f = n * 3;
     D_8007E6F0[0].file = f + 0x83;
-    D_8007E6F0[0].dst = D_8007E698 = func_8003D8F4(func_80044924(f + 0x83), 1, 2);
+    D_8007E6F0[0].dst = D_8007E698 = memAlloc(fileSize(f + 0x83), 1, 2);
     D_8007E6F0[1].file = f + 0x84;
-    D_8007E6F0[1].dst = D_8007E6B0 = func_8003D8F4(func_80044924(f + 0x84), 1, 2);
+    D_8007E6F0[1].dst = D_8007E6B0 = memAlloc(fileSize(f + 0x84), 1, 2);
     D_8007E6F0[2].file = 0;
     D_8007E6F0[2].dst = 0;
-    func_80046698(D_8007E6F0, 0);
+    fileListLoad(D_8007E6F0, 0);
 }
 
 /* Load the files of area n ahead; 0 when they are there, -1 while loading. Files of another area are thrown away. */
 s32 func_800A565C(s32 n) {
-    func_8004582C(5);
-    if (func_80044DD4() != 0) {
+    fileSetDirectory(5);
+    if (filesLoading() != 0) {
         return -1;
     }
     if (n == D_8007E6A8) {
         return 0;
     }
     if (D_8007E6A0 == 0) {
-        func_8003D504(D_8007E698);
-        func_8003D504(D_8007E6B0);
+        memFree(D_8007E698);
+        memFree(D_8007E6B0);
         return D_8007E6A0 = -1;
     }
     func_800A55B4(n);
@@ -471,11 +471,11 @@ s32 func_800A565C(s32 n) {
 void func_800A570C(void) {
     s32 i;
 
-    func_8004582C(5);
+    fileSetDirectory(5);
     for (i = 0; i < 3; i++) {
         CharSlot *e = &D_800E5598[i];
 
-        e->model = func_8003D8F4(0x8800, 0, 2);
+        e->model = memAlloc(0x8800, 0, 2);
         e->x = D_800E14F8[i * 2];
         e->y = D_800E14F8[i * 2 + 1];
         e->clutX = 0;
@@ -486,14 +486,14 @@ void func_800A570C(void) {
             break;
         }
         *(CharModel *)D_800E5598[i].model = *(CharModel *)D_8007E6D8[i];
-        func_8003D504(D_8007E6D8[i]);
+        memFree(D_8007E6D8[i]);
     }
     for (i = 0; i < 3; i++) {
         if (D_8007E6C0[i] == 0xFF) {
             break;
         }
         func_800A54D4(D_8007E778[i], D_800E5598[i].x, D_800E5598[i].y, D_800E5598[i].clutX, D_800E5598[i].clutY);
-        func_8003D504(D_8007E778[i]);
+        memFree(D_8007E778[i]);
         func_800C08AC(i);
     }
 }
@@ -505,7 +505,7 @@ void func_800A58B4(void) {
         if (D_8007E6C0[i] != 0xFF) {
             actorFileToOffsets(D_800E5598[i].model);
         }
-        func_8003D504(D_800E5598[i].model);
+        memFree(D_800E5598[i].model);
     }
 }
 
@@ -594,21 +594,21 @@ void func_800A5C00(void) {
     D_800A1204 = 2;
     D_8006B3EE = 2;
     D_1F800000 = 3;
-    func_8004582C(5);
-    D_800E560C = c = func_8003D8F4(func_80044924(D_8007E6E8 * 3 + 0x84), 0, 1);
+    fileSetDirectory(5);
+    D_800E560C = c = memAlloc(fileSize(D_8007E6E8 * 3 + 0x84), 0, 1);
     src = D_8007E6B0;
-    memcpy(c, src, func_80044924(D_8007E6E8 * 3 + 0x84));
-    func_8003D504(D_8007E6B0);
+    memcpy(c, src, fileSize(D_8007E6E8 * 3 + 0x84));
+    memFree(D_8007E6B0);
     func_80029CEC(D_800E560C, 5, D_8007E6E8 * 3 + 0x84);
-    func_80041AEC(D_800E560C);
-    func_80042004(D_800E560C);
-    func_80041FD4(D_800E560C);
-    func_80042214(D_800E560C);
+    fileOpen(D_800E560C);
+    fileUseAll(D_800E560C);
+    fileDropAfterDraw(D_800E560C);
+    fileMakeAll(D_800E560C);
     file = D_8007E698;
     base = 9;
     cnt = file[0];
-    func_8003D8A8(2);
-    func_8004582C(5);
+    memSetKind(2);
+    fileSetDirectory(5);
     part = file + 1;
     D_800E2508.camera.m[0][0] = ((s16 *)(START))[0];
     D_800E2508.camera.m[0][1] = ((s16 *)(START))[1];
@@ -630,7 +630,7 @@ void func_800A5C00(void) {
     D_800E2508.nobjects = PART(AreaHeader)->nobjects;
     D_800E2508.nlayers = PART(AreaHeader)->nlayers;
     i = 0;
-    D_800E2508.w98 = func_8003D8F4(D_800E2508.nlayers * 12, 0, 2);
+    D_800E2508.w98 = memAlloc(D_800E2508.nlayers * 12, 0, 2);
     D_800E39E4 = (s16 *)D_800E2508.w98;
     D_800E55C8 = (DVECTOR *)D_800E2508.w98;
     D_800E3A50.flags[0] = 0;
@@ -670,7 +670,7 @@ void func_800A5C00(void) {
 
         D_800E2508.ntriangles = *(s32 *)(START);
         n = D_800E2508.ntriangles * 14;
-        D_800E2508.triangles = func_8003D8F4(n, 0, 2);
+        D_800E2508.triangles = memAlloc(n, 0, 2);
         memcpy(D_800E2508.triangles, (void *)(*part + (s32)file + 4), n);
         part++;
     }
@@ -679,11 +679,11 @@ void func_800A5C00(void) {
 
         n = *(u32 *)(START) / 8;
         n *= 8;
-        D_800E2508.vertices = func_8003D8F4(n, 0, 2);
+        D_800E2508.vertices = memAlloc(n, 0, 2);
         memcpy(D_800E2508.vertices, (void *)(*part + (s32)file + 4), n);
         part++;
     }
-    D_800E2508.grounds = func_8003D8F4(0x400, 0, 2);
+    D_800E2508.grounds = memAlloc(0x400, 0, 2);
     __builtin_memcpy(D_800E2508.grounds, START, 0x400);
     part++;
     len = unpackedSize(START);
@@ -697,7 +697,7 @@ void func_800A5C00(void) {
 
         n = ((s32 *)(START))[1];
         D_800E2280 = 1;
-        D_800E3A4C = func_8003D8F4(n, 0, 2);
+        D_800E3A4C = memAlloc(n, 0, 2);
         memcpy(D_800E3A4C, (void *)(*part + (s32)file + 8), n);
         part++;
         n = *(s32 *)(*part + (s32)file + 4);
@@ -720,7 +720,7 @@ void func_800A5C00(void) {
 
         part++;
         n = *(s32 *)(START);
-        D_800E5050[i].model = func_8003D8F4(n, 0, 2);
+        D_800E5050[i].model = memAlloc(n, 0, 2);
         D_800E5050[i].x = *(u16 *)(*part + (s32)file + 4);
         D_800E5050[i].y = *(u16 *)(*part + (s32)file + 6);
         D_800E5050[i].clutX = *(u16 *)(*part + (s32)file + 8);
@@ -752,12 +752,12 @@ void func_800A5C00(void) {
     }
     func_800B02B0();
     func_800CF188();
-    func_8003D504(D_8007E698);
-    b = func_8003D8F4(len, 1, 2);
+    memFree(D_8007E698);
+    b = memAlloc(len, 1, 2);
     memcpy(b, a, len);
-    func_8003D504(a);
+    memFree(a);
     func_800AC794(b);
-    func_8003D504(b);
+    memFree(b);
     cameraSetLens(D_800E2508.distance);
     func_800267A4(D_800E2508.distance);
     func_800B5B98(6, D_8007E6E8);
@@ -1044,19 +1044,19 @@ void func_800A6F74(void) {
     s32 i;
     u32 m;
 
-    func_8003D504(D_800E2508.triangles);
-    func_8003D504(D_800E2508.vertices);
+    memFree(D_800E2508.triangles);
+    memFree(D_800E2508.vertices);
     func_800B0728();
     for (i = 0; i < D_800E5590; i++) {
         actorFileToOffsets(D_800E5050[i].model);
-        func_8003D504(D_800E5050[i].model);
+        memFree(D_800E5050[i].model);
     }
     func_800ACA6C();
-    func_80041C0C(D_800E560C);
+    fileClose(D_800E560C);
     effectsReset();
     taskMemoryFree();
     func_800D6900();
-    func_8003CCB0();
+    packetBuffersFree();
     D_8007E7AC = (D_800E40F4 ^ 0xFF00) | (m = (u32)D_800E490C | 0xFF00FF);
     if (D_800E575A == 1) {
         soundStop(0, 0xFFFFFE);
@@ -1068,14 +1068,14 @@ void func_800A6F74(void) {
         soundStop(0, 0xFFFFFF);
     }
     if (D_800E2280 != 0) {
-        func_8003D504(D_800E3A4C);
+        memFree(D_800E3A4C);
     }
-    func_8003D504(D_800E2508.w98);
-    func_8003D504(D_800E14BC);
-    func_8003D504(D_800E3A48);
-    func_8003D504(D_800E41B8);
-    func_8003D504(D_800E560C);
-    func_8003D504(D_800E2508.grounds);
+    memFree(D_800E2508.w98);
+    memFree(D_800E14BC);
+    memFree(D_800E3A48);
+    memFree(D_800E41B8);
+    memFree(D_800E560C);
+    memFree(D_800E2508.grounds);
     func_800CF450();
 }
 
@@ -1212,7 +1212,7 @@ void func_800A74F0(void) {
     D_8007EDFC = D_80086FB4->ot2;
     dbgSetOt(&D_80086FB4->ot2[2]);
     dbgSetOt(D_80086FB4->ot2);
-    func_8003CC2C(D_800E3A44);
+    packetBufferUse(D_800E3A44);
     cameraUse(&D_800E253C);
     ResetSpadStack();
     __asm__("nop"); /* one more instruction in the original here */
@@ -1288,7 +1288,7 @@ s32 func_800A77C4(void) {
     u8 *p;
     u32 t, hh, mm, ss, fl;
 
-    func_8004582C(10);
+    fileSetDirectory(10);
     D_8007E69C = func_800B5B34(0x36);
     x = D_800E257C[D_800E3C6C].x.h.hi;
     D_800E41C0[0] = x;
@@ -1387,7 +1387,7 @@ s32 func_800A77C4(void) {
     if (!((D_800E411C >> 1) & 1) && D_800724FC == -1 && func_800BD8D0() == 0) {
         func_800A4874(&D_80086FB4->ot2[7], D_800E3A44);
     }
-    func_8003E444();
+    frameUpdate();
     if (D_8006B3F4 != 0) {
         func_80317888("YMIDLE  ");
     }
@@ -1610,7 +1610,7 @@ s32 func_800A77C4(void) {
 __asm__(".section .rodata\n\t.word 0\n\t.text"); /* zero word between the strings and the next jump table */
 
 s32 func_800A89EC(void) {
-    if (func_80044DD4() != 0) {
+    if (filesLoading() != 0) {
         return -1;
     }
     if (func_8002A040(0x74636E65) == 0) {
@@ -1622,26 +1622,26 @@ s32 func_800A89EC(void) {
 /* Start loading menu program a and the two files all menus share. */
 void func_800A8A30(s32 a) {
     cameraFreePaths();
-    func_8004582C(9);
-    D_800E1504 = func_8003D070(func_80044924(a), D_800E21E4);
+    fileSetDirectory(9);
+    D_800E1504 = memAllocAt(fileSize(a), D_800E21E4);
     D_800E48E8[0].file = a;
     D_800E48E8[0].dst = D_800E1504;
     D_800E48E8[1].file = 4;
-    D_800E1508 = func_8003D8F4(func_80044924(4), 1, 2);
+    D_800E1508 = memAlloc(fileSize(4), 1, 2);
     D_800E48E8[1].dst = D_800E1508;
     D_800E48E8[2].file = 5;
-    D_800E150C = func_8003D8F4(func_80044924(5), 1, 2);
+    D_800E150C = memAlloc(fileSize(5), 1, 2);
     D_800E48E8[2].dst = D_800E150C;
     D_800E48E8[3].file = 0;
     D_800E48E8[3].dst = 0;
-    func_80046698((FileLoad *)&D_800E48E8[0].file, 0);
+    fileListLoad((FileLoad *)&D_800E48E8[0].file, 0);
 }
 
 void func_800A8B00(void) {
     Resource *p = 0;
 
-    while ((p = func_8004208C(p, 10, 0)) != 0) {
-        genSetOff(func_80041F6C(p), 1);
+    while ((p = resourceFindNext(p, 10, 0)) != 0) {
+        genSetOff(resourceData(p), 1);
         genKill(p);
     }
     cameraScriptEndByName(0);
@@ -1677,12 +1677,12 @@ void func_800A8C3C(void) {
         }
         if (D_800E24D8[i] != D_8006EBC8.chars[c].portrait) {
             func_800BF798(i, i);
-            func_80044EE0(0);
+            filesWait(0);
             func_800C0658(i);
             *(CharModel *)D_800E5598[i].model = *(CharModel *)D_8007E6D8[i];
-            func_8003D504(D_8007E6D8[i]);
+            memFree(D_8007E6D8[i]);
             func_800A54D4(D_8007E778[i], D_800E5598[i].x, D_800E5598[i].y, D_800E5598[i].clutX, D_800E5598[i].clutY);
-            func_8003D504(D_8007E778[i]);
+            memFree(D_8007E778[i]);
             func_800C08AC(i);
             func_800C008C(&D_800E2508.objects[D_800724F0[i]], i);
         }
@@ -1694,20 +1694,20 @@ void func_800A8DF4(s32 n) {
     void *p;
 
     loadingSet(3);
-    func_8004582C(5);
+    fileSetDirectory(5);
     n += 0x719;
-    p = func_8003D070(func_80044924(n), (void *)0x801EE000);
+    p = memAllocAt(fileSize(n), (void *)0x801EE000);
     D_800E3A14 = p;
-    func_80045F14(n, p, 0);
-    func_80044EE0(0);
-    func_8003FA64();
+    fileLoad(n, p, 0);
+    filesWait(0);
+    instructionCacheClear();
 }
 
 /* Free that small program. */
 void func_800A8E68(void) {
     func_800D6900();
-    func_8003D504(D_800E3A14);
-    func_8003FA64();
+    memFree(D_800E3A14);
+    instructionCacheClear();
 }
 
 void func_800A8EA0(void) {
@@ -1733,7 +1733,7 @@ s32 func_800A8ED0(void) {
     }
     if (D_800724FC == -1) {
         mode = 0;
-        if (func_800BDC54() == 0 && func_800A773C() == 0 && (D_800E5620 & 0x10) && !((D_800E411C >> 12) & 1) && func_8003D9E0() > 0x50FFF) {
+        if (func_800BDC54() == 0 && func_800A773C() == 0 && (D_800E5620 & 0x10) && !((D_800E411C >> 12) & 1) && memLargest() > 0x50FFF) {
             func_800A8A30(3);
             D_800E41D8 = 1;
         }
@@ -1772,7 +1772,7 @@ s32 func_800A8ED0(void) {
             loadingSet(3);
             func_800D6900();
             ResetGraph(1);
-            func_8003CCB0();
+            packetBuffersFree();
             soundSetSpeed(0);
             func_800A4E0C();
             while (func_800A4F44() == -1) {
@@ -1783,14 +1783,14 @@ s32 func_800A8ED0(void) {
             DrawSyncCallback(0);
             func_800D6900();
             SetDispMask(0);
-            func_80044EE0(0);
+            filesWait(0);
             func_800A4DE4();
             func_800D78BC();
             for (i = 0; i < 3; i++) {
                 D_8006EBC8.b2DE4[i] = D_8007E6C0[i];
             }
-            a = func_8003D8F4(0x38000, 0, 2);
-            b = func_8003D8F4(0x1000, 0, 2);
+            a = memAlloc(0x38000, 0, 2);
+            b = memAlloc(0x1000, 0, 2);
             if (D_800E41A4 != 0 || D_800E41D2 != 0) {
                 func_800D6900();
                 func_800D6C58(0x280, 0, 0x180, 0x100, a);
@@ -1802,11 +1802,11 @@ s32 func_800A8ED0(void) {
             func_800D6C18(0, 0xE0, 0x200, 0x20, 0, 0x1E0);
             D_8007252C = 0;
             old = D_8007E7A4;
-            func_8004582C(9);
-            D_800E1510 = dst = func_8003D8F4(func_80044924(5), 0, 2);
+            fileSetDirectory(9);
+            D_800E1510 = dst = memAlloc(fileSize(5), 0, 2);
             src = D_800E150C;
-            memcpy(dst, src, func_80044924(5));
-            func_8003D504(D_800E150C);
+            memcpy(dst, src, fileSize(5));
+            memFree(D_800E150C);
             if (D_800E41A4 != 0 || D_800E41D2 != 0) {
                 func_800D6BD4(0x200, 0, 0x80, 0x1E0);
                 if (D_800E41D2 != 0) {
@@ -1844,7 +1844,7 @@ s32 func_800A8ED0(void) {
             SetDispMask(0);
             DrawSyncCallback(func_800A7468);
             func_800D79C0();
-            func_8003D504(D_800E1504);
+            memFree(D_800E1504);
             func_800A5188();
             func_800D6BD4(0, 0, 0x200, 0x1E0);
             func_800D6BD4(0x200, 0, 0x40, 0xE0);
@@ -1860,12 +1860,12 @@ s32 func_800A8ED0(void) {
             } else {
                 func_800D6C94(0, 0x100, 0x1C0, 0x100, a);
             }
-            func_8003D504(a);
-            func_8003D504(b);
+            memFree(a);
+            memFree(b);
             if (old != D_8007E7A4) {
                 func_800CF088();
             }
-            func_8003CB78(0x1C000, 0);
+            packetBuffersMake(0x1C000, 0);
             func_800C7960();
             D_800E3D4C = 1;
             func_800A71F0();
@@ -1893,7 +1893,7 @@ s32 func_800A8ED0(void) {
             case 0x30:
                 if (D_800E39E1 != 0) {
                     func_800CCB38();
-                    func_8001A06C();
+                    saveDataInitNewGame();
                     D_8006EBC8.recruited[0] = 0;
                     func_800A8EA0();
                     D_8006EBC8.recruited[0] = 1;
@@ -1981,7 +1981,7 @@ void func_800A9AFC(void) {
     func_800D6900();
     func_800A5188();
     SetDispMask(1);
-    D_800E5454 = func_8003D8F4(0x28000, 0, 2);
+    D_800E5454 = memAlloc(0x28000, 0, 2);
     func_800D6C58(D_800E3A44 * 0x140, 0, 0x140, 0xE0, D_800E5454);
     func_800A6E0C(k);
     for (i = 0; i < 0x20; i++) {
@@ -1993,7 +1993,7 @@ void func_800A9AFC(void) {
                 func_800A9930((0x1F - i) * 4, 1);
             }
             func_800D6900();
-            func_8003D504(D_800E5454);
+            memFree(D_800E5454);
             if (old != D_800E3A44) {
                 func_800A748C();
             }
@@ -2050,10 +2050,10 @@ s32 func_800A9CB0(void) {
             func_800B5B98(2, D_800E3A19);
             break;
         }
-        if (D_800E5458 == 1 && func_80044EE0(1) == 0) {
+        if (D_800E5458 == 1 && filesWait(1) == 0) {
             soundSetSpeed(0);
             loadingSet(5);
-            func_80044EE0(0);
+            filesWait(0);
             func_800D6F08();
             D_1F800010 = -1;
             D_800E5458 = 0;
@@ -2067,7 +2067,7 @@ s32 func_800A9CB0(void) {
             continue;
         }
         loadingSet(5);
-        if (func_80044DD4() != 0) {
+        if (filesLoading() != 0) {
             continue;
         }
         if (D_800E5618 == 1) {
@@ -2082,12 +2082,12 @@ s32 func_800A9CB0(void) {
             D_8007E774 = 2;
             D_80076684 = (s32)songPlay(&D_80072680);
             songVolume(0, 0x7F);
-            func_8003D504(D_8007240C);
-            func_8003D504((void *)D_80072398);
+            memFree(D_8007240C);
+            memFree((void *)D_80072398);
             D_800E5618 = 0;
             D_8006401C = 0xFF;
             if (D_8006B456 == 0) {
-                func_800191D4();
+                battleLoad();
             }
             continue;
         }
@@ -2169,7 +2169,7 @@ void func_800AA3C8(void) {
 
 /* Wait for the third file of the area and unpack it. */
 void func_800AA45C(void) {
-    func_80044EE0(0);
+    filesWait(0);
     func_800A5578();
     DrawSync(0);
     func_800AB060();
@@ -2318,7 +2318,7 @@ void func_800AA830(void) {
     }
     func_800A5240();
     areaLoadCommon();
-    func_80044EE0(0);
+    filesWait(0);
     func_800AB15C();
     func_800A570C();
     D_8007E7A8 = 0;
@@ -2331,11 +2331,11 @@ void func_800AA830(void) {
     areaLoad();
     while (func_800A565C(D_8007E6E8) == -1) {
     }
-    func_80044EE0(0);
+    filesWait(0);
     D_8007E7B8 = 0;
     if (D_8006417C) {
-        D_800724E8 = func_8003D704(D_800724E8, 1);
-        D_8007E698 = func_8003D704(D_8007E698, 1);
+        D_800724E8 = memMoveUp(D_800724E8, 1);
+        D_8007E698 = memMoveUp(D_8007E698, 1);
     }
     func_800A71AC();
 }
@@ -2346,7 +2346,7 @@ void func_800AAA20(void) {
     void *a, *b;
 
     soundStop(0, 0xFFFFFF);
-    func_8004582C(5);
+    fileSetDirectory(5);
     D_8006B479 = 0;
     func_800D6900();
     if (D_8007E7B0) {
@@ -2363,7 +2363,7 @@ void func_800AAA20(void) {
             }
         }
     }
-    func_80044EE0(0);
+    filesWait(0);
     D_8007E6D0 = (Glyph *)D_800567D0;
     D_8007E6B4 = D_8005783C;
     DrawSyncCallback(func_800A7468);
@@ -2383,8 +2383,8 @@ void func_800AAA20(void) {
                 D_8006EBC8.w2710[1] |= 0x100000;
             }
             func_800D6900();
-            func_80041C0C(D_800E41A8);
-            func_8003D504(D_800E41A8);
+            fileClose(D_800E41A8);
+            memFree(D_800E41A8);
             func_800A58B4();
             areaBitsClear();
             D_800E3D50 = 0;
@@ -2407,33 +2407,33 @@ void func_800AAA20(void) {
             D_8007252C = 0;
             func_800AA830();
         } else if (D_800E575A != 1) {
-            func_8004582C(5);
-            n = func_80044924(D_8007E6E8 * 3 + 0x83);
-            a = func_8003D8F4(n, 0, 2);
+            fileSetDirectory(5);
+            n = fileSize(D_8007E6E8 * 3 + 0x83);
+            a = memAlloc(n, 0, 2);
             memcpy(a, D_8007E698, n);
-            func_8003D504(D_8007E698);
-            n = func_80044924(D_8007E6E8 * 3 + 0x84);
-            b = func_8003D8F4(n, 0, 2);
+            memFree(D_8007E698);
+            n = fileSize(D_8007E6E8 * 3 + 0x84);
+            b = memAlloc(n, 0, 2);
             memcpy(b, D_8007E6B0, n);
-            func_8003D504(D_8007E6B0);
-            func_8004582C(5);
+            memFree(D_8007E6B0);
+            fileSetDirectory(5);
             func_800A550C(D_8007E6E8);
-            n = func_80044924(D_8007E6E8 * 3 + 0x83);
-            D_8007E698 = func_8003D8F4(n, 1, 2);
+            n = fileSize(D_8007E6E8 * 3 + 0x83);
+            D_8007E698 = memAlloc(n, 1, 2);
             memcpy(D_8007E698, a, n);
-            func_8003D504(a);
-            n = func_80044924(D_8007E6E8 * 3 + 0x84);
-            D_8007E6B0 = func_8003D8F4(n, 1, 2);
+            memFree(a);
+            n = fileSize(D_8007E6E8 * 3 + 0x84);
+            D_8007E6B0 = memAlloc(n, 1, 2);
             memcpy(D_8007E6B0, b, n);
-            func_8003D504(b);
+            memFree(b);
             func_800A71AC();
         } else {
             break;
         }
     }
     func_800D6900();
-    func_80041C0C(D_800E41A8);
-    func_8003D504(D_800E41A8);
+    fileClose(D_800E41A8);
+    memFree(D_800E41A8);
     func_800A58B4();
     DrawSyncCallback(0);
     func_800D6900();
@@ -2466,11 +2466,11 @@ void func_800AAFE0(void) {
         taskMemoryMake(0x4000, 0);
         a = 0x1C000;
     }
-    func_8003CB78(a, 0);
-    if (func_80041F0C(0x10, 0x706F6F6C) != 0) {
+    packetBuffersMake(a, 0);
+    if (resourceFind(0x10, 0x706F6F6C) != 0) {
         func_8002A228(0x706F6F6C);
     }
-    func_8003D8A8(2);
+    memSetKind(2);
 }
 
 /* Copy the textures of the area to the VRAM; some are packed. */
@@ -2494,12 +2494,12 @@ void func_800AB060(void) {
 
                 timLoad(r);
                 DrawSync(0);
-                func_8003D504(r);
+                memFree(r);
             }
         }
     }
     DrawSync(0);
-    func_8003D504(D_800724E8);
+    memFree(D_800724E8);
     func_800C978C();
 }
 
@@ -2512,22 +2512,22 @@ void func_800AB15C(void) {
     func_800A54D4((void *)((s32)p + p[1]), 0x200, 0xE0, 0, 0xFB);
     func_800A54D4((void *)((s32)p + p[2]), 0x390, 0xA0, 0x10, 0xFB);
     func_800A54D4((void *)((s32)p + p[3]), 0x3A0, 0x80, 0x100, 0xF4);
-    func_8004582C(5);
+    fileSetDirectory(5);
     file = (s32 *)&D_800E41A8; /* FAKE: read both ways */
-    q = (((W1 *)&D_800E41A8)->w = (s32)func_8003D8F4(func_80044924(0x714), 0, 2)); /* FAKE: stored as part of a struct */
+    q = (((W1 *)&D_800E41A8)->w = (s32)memAlloc(fileSize(0x714), 0, 2)); /* FAKE: stored as part of a struct */
     r = (s32)p + p[4];
-    memcpy((void *)q, (void *)r, func_80044924(0x714));
-    func_80041AEC((Resource *)*file);
-    func_80042004(D_800E41A8);
-    func_80041FD4((Resource *)*file);
-    func_80042214(D_800E41A8);
+    memcpy((void *)q, (void *)r, fileSize(0x714));
+    fileOpen((Resource *)*file);
+    fileUseAll(D_800E41A8);
+    fileDropAfterDraw((Resource *)*file);
+    fileMakeAll(D_800E41A8);
     func_800A54D4((void *)((s32)p + p[5]), 0x380, 0x80, 0x380, 0xC0);
     func_800A54D4((void *)((s32)p + p[6]), 0x380, 0xC8, 0x20, 0xFB);
     func_800A54D4((void *)((s32)p + p[7]), 0x3A8, 0x80, 0x40, 0xFB);
     func_800A54D4((void *)((s32)p + p[8]), 0x380, 0x70, 0x30, 0xFB);
-    func_8003D504(D_80072578);
+    memFree(D_80072578);
     func_800A54D4(D_80072518, 0x380, 0, 0x100, 0xFD);
-    func_8003D504(D_80072518);
+    memFree(D_80072518);
 }
 
 /* Change the volume of the sound that comes from an object, over some frames. */
@@ -2982,22 +2982,22 @@ void func_800AC794(s32 *p) {
     s32 i = 0;
 
     D_800E2508.nruns = *p;
-    D_800E2508.runStart = func_8003D8F4((D_800E2508.nruns + 1) * 2, 0, 2);
-    D_800E2508.runLayer = func_8003D8F4((D_800E2508.nruns + 1) * 2, 0, 2);
-    D_800E2508.runDepth = func_8003D8F4((D_800E2508.nruns + 1) * 2, 0, 2);
+    D_800E2508.runStart = memAlloc((D_800E2508.nruns + 1) * 2, 0, 2);
+    D_800E2508.runLayer = memAlloc((D_800E2508.nruns + 1) * 2, 0, 2);
+    D_800E2508.runDepth = memAlloc((D_800E2508.nruns + 1) * 2, 0, 2);
     p++;
     for (; i < D_800E2508.nruns; i++) {
         D_800E2508.runStart[i] = *p++;
     }
-    D_800E2508.offset2[1] = D_800E2508.offset2[0] = D_800E2508.offset[1] = D_800E2508.offset[0] = func_8003D8F4((D_800E2508.nruns + 1) * 48, 0, 2);
+    D_800E2508.offset2[1] = D_800E2508.offset2[0] = D_800E2508.offset[1] = D_800E2508.offset[0] = memAlloc((D_800E2508.nruns + 1) * 48, 0, 2);
     D_800E2508.offset[1] = &D_800E2508.offset[0][D_800E2508.nruns + 1];
     D_800E2508.offset2[0] = &D_800E2508.offset[0][(D_800E2508.nruns + 1) * 2];
     D_800E2508.offset2[1] = &D_800E2508.offset[0][(D_800E2508.nruns + 1) * 3];
     D_800E2508.ntiles = (u16)*p++;
     D_800E2508.runStart[D_800E2508.nruns] = D_800E2508.ntiles;
-    D_800E2508.tiles = func_8003D8F4(D_800E2508.ntiles * 56, 0, 2);
-    D_800E6200 = func_8003D8F4(D_800E2508.ntiles * 2, 0, 2);
-    D_800E6204 = func_8003D8F4(D_800E2508.ntiles * 2, 0, 2);
+    D_800E2508.tiles = memAlloc(D_800E2508.ntiles * 56, 0, 2);
+    D_800E6200 = memAlloc(D_800E2508.ntiles * 2, 0, 2);
+    D_800E6204 = memAlloc(D_800E2508.ntiles * 2, 0, 2);
     for (i = 0; i < D_800E2508.ntiles; i++) {
         func_800AC58C(&D_800E2508.tiles[i], (u32 *)p, i);
         p += 3;
@@ -3006,18 +3006,18 @@ void func_800AC794(s32 *p) {
         D_800E2508.runLayer[i] = D_800E6200[D_800E2508.runStart[i]];
         D_800E2508.runDepth[i] = D_800E6204[D_800E2508.runStart[i]];
     }
-    func_8003D504(D_800E6200);
-    func_8003D504(D_800E6204);
+    memFree(D_800E6200);
+    memFree(D_800E6204);
     func_800AC48C();
 }
 
 /* Free the background. */
 void func_800ACA6C(void) {
-    func_8003D504(D_800E2508.runStart);
-    func_8003D504(D_800E2508.runLayer);
-    func_8003D504(D_800E2508.runDepth);
-    func_8003D504(D_800E2508.offset[0]);
-    func_8003D504(D_800E2508.tiles);
+    memFree(D_800E2508.runStart);
+    memFree(D_800E2508.runLayer);
+    memFree(D_800E2508.runDepth);
+    memFree(D_800E2508.offset[0]);
+    memFree(D_800E2508.tiles);
 }
 
 /* Draw the background. Its layers scroll at different speeds, and each of them can be hidden. */
@@ -3205,10 +3205,10 @@ void func_800AD664(s32 a) {
 
     D_800E3A50.waves = 1;
     if (D_800E3A18 == 0) {
-        D_800E3A50.waveCopy[0] = func_8003D8F4(0x180, 0, 2);
-        D_800E3A50.waveCopy[1] = func_8003D8F4(0x180, 0, 2);
-        D_800E3A50.wavePolys[0] = func_8003D8F4(0x3840, 0, 2);
-        D_800E3A50.wavePolys[1] = func_8003D8F4(0x3840, 0, 2);
+        D_800E3A50.waveCopy[0] = memAlloc(0x180, 0, 2);
+        D_800E3A50.waveCopy[1] = memAlloc(0x180, 0, 2);
+        D_800E3A50.wavePolys[0] = memAlloc(0x3840, 0, 2);
+        D_800E3A50.wavePolys[1] = memAlloc(0x3840, 0, 2);
         D_800E3A50.waveDepth = 7;
         D_800E3A18 = 1;
         for (j = 0, yb = -0x450, ya = -0x460; j < 17; j++) {
@@ -3299,7 +3299,7 @@ void func_800AD664(s32 a) {
 void func_800ADB44(void) {
     RECT r;
     s32 i;
-    u8 *buf = func_8003D8F4(0x1800, 0, 2);
+    u8 *buf = memAlloc(0x1800, 0, 2);
 
     r.x = 0;
     r.y = 0xF0;
@@ -3315,14 +3315,14 @@ void func_800ADB44(void) {
         func_80011474(&D_800E2508.tiles[i].p[0].sprite, 1);
         func_80011474(&D_800E2508.tiles[i].p[1].sprite, 1);
     }
-    func_8003D504(buf);
+    memFree(buf);
 }
 
 /* ... and solid again. */
 void func_800ADC54(void) {
     RECT r;
     s32 i;
-    u8 *buf = func_8003D8F4(0x1800, 0, 2);
+    u8 *buf = memAlloc(0x1800, 0, 2);
 
     r.x = 0;
     r.y = 0xF0;
@@ -3338,7 +3338,7 @@ void func_800ADC54(void) {
         func_80011474(&D_800E2508.tiles[i].p[0].sprite, 0);
         func_80011474(&D_800E2508.tiles[i].p[1].sprite, 0);
     }
-    func_8003D504(buf);
+    memFree(buf);
 }
 
 /* Change the waves over n frames: height across and down, how close, how fast. */
@@ -3479,10 +3479,10 @@ void func_800ADE24(u32 *ot) {
 void func_800AE748(void) {
     D_800E3A50.waves = 0;
     if (D_800E3A18 != 0) {
-        func_8003D504(D_800E3A50.waveCopy[0]);
-        func_8003D504(D_800E3A50.waveCopy[1]);
-        func_8003D504(D_800E3A50.wavePolys[0]);
-        func_8003D504(D_800E3A50.wavePolys[1]);
+        memFree(D_800E3A50.waveCopy[0]);
+        memFree(D_800E3A50.waveCopy[1]);
+        memFree(D_800E3A50.wavePolys[0]);
+        memFree(D_800E3A50.wavePolys[1]);
         D_800E3A18 = 0;
     }
 }
@@ -3890,7 +3890,7 @@ s32 func_800AF694(FieldObject *p, s32 angle, s32 object) {
 /* Start a particle on the ground: a ripple or dust. */
 void func_800AFAF8(s32 x, s32 y, s32 z, s32 angle, Resource *kind) {
     if (D_800E5048 == 0) {
-        Particle *p = particleMakeAll(func_80041F6C(kind));
+        Particle *p = particleMakeAll(resourceData(kind));
 
         if (p != 0) {
             p->x = x << 16;
@@ -3997,8 +3997,8 @@ void func_800AFBD0(s32 i, s32 keep) {
 void func_800B02B0(void) {
     s32 i;
 
-    D_800E2508.objects = func_8003D8F4(D_800E2508.nobjects * sizeof(FieldObject), 0, 2);
-    D_800E2508.floors = func_8003D8F4(D_800E2508.nobjects * sizeof(ObjectFloor), 0, 2);
+    D_800E2508.objects = memAlloc(D_800E2508.nobjects * sizeof(FieldObject), 0, 2);
+    D_800E2508.floors = memAlloc(D_800E2508.nobjects * sizeof(ObjectFloor), 0, 2);
     for (i = 0; i < D_800E2508.nobjects; i++) {
         func_800AFBD0(i, 0);
         func_800B06E0(i, 0);
@@ -4113,12 +4113,12 @@ void func_800B0728(void) {
                 actorFree(D_800E2508.objects[i].actor2);
             }
             if ((D_800E2508.objects[i].w270.w >> 12) & 1) {
-                func_8003D504(D_800E2508.objects[i].motionFile);
+                memFree(D_800E2508.objects[i].motionFile);
             }
         }
     }
-    func_8003D504(D_800E2508.objects);
-    func_8003D504(D_800E2508.floors);
+    memFree(D_800E2508.objects);
+    memFree(D_800E2508.floors);
 }
 
 /* Speed to turn from one angle to another in some frames. -1: it is less than 28 degrees. */
@@ -5458,9 +5458,9 @@ void func_800B49A0(s32 n) {
 void func_800B5084(void) {
     s32 i, j;
 
-    D_800E63D0 = func_80041F0C(0xA, 0x31307A6D);
-    D_800E63D4 = func_80041F0C(0xA, 0x32307A6D);
-    D_800E63D8 = func_80041F0C(0xA, 0x31697361);
+    D_800E63D0 = resourceFind(0xA, 0x31307A6D);
+    D_800E63D4 = resourceFind(0xA, 0x32307A6D);
+    D_800E63D8 = resourceFind(0xA, 0x31697361);
     D_800A1274 = &D_800E2508.camera;
     for (i = 0; i < 2; i++) {
         D_1F800010 = (rand() & 0xF) + 1;
@@ -6155,7 +6155,7 @@ void func_800B74FC(void) {
         n = func_800C6BA4(2);
         if (n != 0xFF && (k = func_800B9E74(n)) != -1) {
             if (D_800E2508.objects[n].w270.bit.hasMotionFile) {
-                func_80044EE0(0);
+                filesWait(0);
                 D_800E2508.objects[n].motion = D_800E2508.objects[n].standMotion;
                 D_800E2508.objects[n].w274.w |= 0x100;
                 actorStartMotion(D_800E2508.objects[n].actor, func_800B74B0(&D_800E2508.objects[n], D_800E2508.objects[n].standMotion), 0);
@@ -6164,15 +6164,15 @@ void func_800B74FC(void) {
                     actorStartMotion(D_800E2508.objects[n].actor2, func_800B74B0(&D_800E2508.objects[n], D_800E2508.objects[n].standMotion), 0);
                     actorUpdateMotion(D_800E2508.objects[n].actor2);
                 }
-                func_8003D504(D_800E2508.objects[n].motionFile);
+                memFree(D_800E2508.objects[n].motionFile);
             }
             id = D_8006EBC8.chars[D_8007E6C0[k]].portrait + 0x795;
             D_800E25A8 = 1;
-            func_80044EE0(0);
-            func_8004582C(5);
-            D_800E2508.objects[n].motionFile = func_8003D8F4(0x8000, 0, 2);
+            filesWait(0);
+            fileSetDirectory(5);
+            D_800E2508.objects[n].motionFile = memAlloc(0x8000, 0, 2);
             D_800E2508.objects[n].w270.bit.hasMotionFile = 1;
-            func_80045F14(id, D_800E2508.objects[n].motionFile, 0);
+            fileLoad(id, D_800E2508.objects[n].motionFile, 0);
             D_1F800004->pc += 3;
         } else {
             D_800E6480 = 1;
@@ -6180,13 +6180,13 @@ void func_800B74FC(void) {
         }
     } else {
         if (D_800E546C != 0) {
-            func_80044EE0(0);
+            filesWait(0);
         }
-        if (func_80044EE0(1) != 0) {
+        if (filesWait(1) != 0) {
             D_800E6480 = 1;
             return;
         }
-        func_80044EE0(0);
+        filesWait(0);
         n = func_800C6BA4(-1);
         f = D_800E2508.objects[n].motionFile;
         actorSetMoreMotions(D_800E2508.objects[n].actor, (void *)((s32)f + f->motions));
@@ -6222,7 +6222,7 @@ void func_800B78E0(void) {
             if (g->objects[n].w270.bit.split) {
                 actorClearMoreMotions(g->objects[n].actor2);
             }
-            func_8003D504(g->objects[n].motionFile);
+            memFree(g->objects[n].motionFile);
             g->objects[n].w270.bit.hasMotionFile = 0;
         }
     }
@@ -6239,21 +6239,21 @@ void func_800B7A24(void) {
             return;
         }
         id = func_800B5C1C(2) + 0x8B;
-        func_80044EE0(0);
-        func_8004582C(10);
-        func_80045F14(id, D_800E5FA0 = func_8003D8F4(func_80044924(id), 0, 2), 0);
-        func_8004582C(5);
+        filesWait(0);
+        fileSetDirectory(10);
+        fileLoad(id, D_800E5FA0 = memAlloc(fileSize(id), 0, 2), 0);
+        fileSetDirectory(5);
         D_800E5798 = 1;
         D_1F800004->pc += 4;
         return;
     }
-    if (func_80044EE0(1) != 0) {
+    if (filesWait(1) != 0) {
         D_800E6480 = 1;
         return;
     }
-    func_80044EE0(0);
+    filesWait(0);
     instrumentsLoad(D_800E5FA0, 1);
-    func_8003D504(D_800E5FA0);
+    memFree(D_800E5FA0);
     D_800E5798 = 0;
     D_1F800004->pc += 2;
 }
@@ -6287,25 +6287,25 @@ void func_800B7B58(void) {
                     actorStartMotion(D_800E2508.objects[id].actor2, func_800B74B0(&D_800E2508.objects[id], D_800E2508.objects[id].standMotion), 0);
                     actorUpdateMotion(D_800E2508.objects[id].actor2);
                 }
-                func_8003D504(D_800E2508.objects[id].motionFile);
+                memFree(D_800E2508.objects[id].motionFile);
             }
             D_800E25A8 = 1;
-            func_80044EE0(0);
-            func_8004582C(5);
-            D_800E2508.objects[id].motionFile = func_8003D8F4(sz, 0, 2);
+            filesWait(0);
+            fileSetDirectory(5);
+            D_800E2508.objects[id].motionFile = memAlloc(sz, 0, 2);
             D_800E2508.objects[id].w270.bit.hasMotionFile = 1;
-            func_80045F14(k, D_800E2508.objects[id].motionFile, 0);
+            fileLoad(k, D_800E2508.objects[id].motionFile, 0);
             D_1F800004->pc += 5;
         } else {
             D_800E6480 = 1;
             D_1F800004->pc += 7;
         }
     } else {
-        if (func_80044EE0(1) != 0) {
+        if (filesWait(1) != 0) {
             D_800E6480 = 1;
             return;
         }
-        func_80044EE0(0);
+        filesWait(0);
         id = func_800C6BA4(-3);
         h = D_800E2508.objects[id].motionFile;
         actorSetMoreMotions(D_800E2508.objects[id].actor, (void *)((s32)h + h->motions));
@@ -6893,7 +6893,7 @@ void func_800B9940(void) {
         cameraScriptEndByName(0);
         func_80029F58(0);
     } else {
-        res = func_80041F0C(0x10, key);
+        res = resourceFind(0x10, key);
         if (res != 0) {
             func_80029F58(res);
         }
@@ -6910,7 +6910,7 @@ void func_800B99EC(void) {
     key |= D_800E14B8[pc + 2] << 8;
     key |= D_800E14B8[pc + 3] << 16;
     key |= D_800E14B8[pc + 4] << 24;
-    if (func_80041F0C(0x10, key) != 0) {
+    if (resourceFind(0x10, key) != 0) {
         func_8002A228(key);
     }
     D_1F800004->pc += 5;
@@ -6926,7 +6926,7 @@ void func_800B9A84(void) {
     key |= D_800E14B8[pc + 2] << 8;
     key |= D_800E14B8[pc + 3] << 16;
     key |= D_800E14B8[pc + 4] << 24;
-    res = func_80041F0C(10, key);
+    res = resourceFind(10, key);
     if (res != 0) {
         genStart(res);
     }
@@ -6948,7 +6948,7 @@ void func_800B9B10(void) {
         key |= D_800E14B8[pc + 2] << 8;
         key |= D_800E14B8[pc + 3] << 16;
         key |= D_800E14B8[pc + 4] << 24;
-        res = func_80041F0C(10, key);
+        res = resourceFind(10, key);
         if (res != 0) {
             actorGetPoint(D_800E257C[n].actor, func_800B5C1C(6), (s32 *)&place, &m);
             m->t[0] += place->vx;
@@ -6974,7 +6974,7 @@ void func_800B9C44(void) {
         key |= D_800E14B8[pc + 2] << 8;
         key |= D_800E14B8[pc + 3] << 16;
         key |= D_800E14B8[pc + 4] << 24;
-        res = func_80041F0C(10, key);
+        res = resourceFind(10, key);
         if (res != 0) {
             genSetMatrix(res, (MATRIX *)((s32)D_800E257C[i].actor->bones + 0x24));
             genStart(res);
@@ -6995,12 +6995,12 @@ void func_800B9D28(s32 atOnce) {
     key |= D_800E14B8[pc + 4] << 24;
     res = 0;
     if (key == 0x30303030) {
-        while ((res = func_8004208C(res, 10, 0)) != 0) {
+        while ((res = resourceFindNext(res, 10, 0)) != 0) {
             genKill(res);
-            genSetOff(func_80041F6C(res), 1);
+            genSetOff(resourceData(res), 1);
         }
     } else {
-        res = func_80041F0C(10, key);
+        res = resourceFind(10, key);
         if (res != 0) {
             if (atOnce == 0) {
                 genStop(res);
@@ -8004,14 +8004,14 @@ void func_800BC514(void) {
             D_8006401C = 0xFF;
             D_800E5618 = 0;
             if (D_8006B456 == 0) {
-                func_800191D4();
+                battleLoad();
             }
         }
     } else {
         songVolume(0, 0x7F);
         D_8006401C = 0xFF;
         if (D_8006B456 == 0) {
-            func_800191D4();
+            battleLoad();
         }
     }
     D_800E4914[0] = *(u8 *)&D_800E6474;
@@ -8020,7 +8020,7 @@ void func_800BC514(void) {
     } else {
         D_800E491C[0] = *(u8 *)&D_800E3A50.fighter;
     }
-    if (func_80041F0C(0x10, 0x74636E65 /* "enct" */) != 0) {
+    if (resourceFind(0x10, 0x74636E65 /* "enct" */) != 0) {
         func_8002A228(0x74636E65);
     }
     D_800E575A = 1;
@@ -8077,7 +8077,7 @@ void func_800BC7B8(void) {
             D_8006401C = 0xFF;
             D_800E5618 = 0;
             if (D_8006B456 == 0) {
-                func_800191D4();
+                battleLoad();
             }
         }
     } else {
@@ -8085,7 +8085,7 @@ void func_800BC7B8(void) {
         D_800E5618 = 0;
         songVolume(0, 0x7F);
         if (D_8006B456 == 0) {
-            func_800191D4();
+            battleLoad();
         }
     }
     D_800E4914[0] = *(u8 *)&D_800E6474;
@@ -8094,7 +8094,7 @@ void func_800BC7B8(void) {
     } else {
         D_800E491C[0] = *(u8 *)&D_800E3A50.fighter;
     }
-    if (func_80041F0C(0x10, 0x74636E65 /* "enct" */) != 0) {
+    if (resourceFind(0x10, 0x74636E65 /* "enct" */) != 0) {
         func_8002A228(0x74636E65);
     }
     D_800E575A = 1;
@@ -8525,7 +8525,7 @@ void func_800BD9F0(void) {
 /* All of them but two. */
 s32 func_800BDAA0(void) {
     if (D_800E546C != 0) {
-        func_80044EE0(0);
+        filesWait(0);
     }
     if (func_800BD8D0() == -1) {
         return -1;
@@ -9125,16 +9125,16 @@ s32 func_800BF748(s32 character, s32 *slot) {
 void func_800BF798(s32 character, s32 slot) {
     s32 size;
 
-    func_8004582C(5);
-    func_80044EE0(0);
+    fileSetDirectory(5);
+    filesWait(0);
     D_800E55D0[0].file = D_8006EBC8.chars[D_8007E6C0[slot]].portrait * 2 + 2;
-    D_800E55D0[0].dst = D_8007E6D8[slot] = func_8003D8F4(0x8800, 1, 2);
-    size = func_80044924(D_8006EBC8.chars[D_8007E6C0[slot]].portrait * 2 + 3);
+    D_800E55D0[0].dst = D_8007E6D8[slot] = memAlloc(0x8800, 1, 2);
+    size = fileSize(D_8006EBC8.chars[D_8007E6C0[slot]].portrait * 2 + 3);
     D_800E55D0[1].file = D_8006EBC8.chars[D_8007E6C0[slot]].portrait * 2 + 3;
-    D_800E55D0[1].dst = D_8007E778[slot] = func_8003D8F4(size, 1, 2);
+    D_800E55D0[1].dst = D_8007E778[slot] = memAlloc(size, 1, 2);
     D_800E55D0[2].dst = 0;
     D_800E55D0[2].file = 0;
-    func_80046698(D_800E55D0, 0);
+    fileListLoad(D_800E55D0, 0);
     D_800E6490 = character;
     D_800E647C = slot;
 }
@@ -9194,7 +9194,7 @@ void func_800BFAD4(void) {
     s32 a, slot;
 
     if (func_800BDC54() != -1 && D_800E5464 == 0) {
-        func_80044EE0(0);
+        filesWait(0);
         a = func_800B5C1C(1);
         if (a < 0x2C) {
             func_800B950C(a);
@@ -9282,7 +9282,7 @@ void func_800BFC20(s32 character) {
 
 /* Make an actor from a model. */
 Actor *func_800C0048(void *model, s32 mode) {
-    Actor *actor = func_8003D8F4(0x1000, mode, 2);
+    Actor *actor = memAlloc(0x1000, mode, 2);
 
     actorCreateAt(model, actor, (u8 *)actor + 0x1000);
     return actor;
@@ -9336,13 +9336,13 @@ void func_800C008C(FieldObject *object, s32 slot) {
 void func_800C02EC(void) {
     s32 n, m;
 
-    if (func_80044EE0(1) == 0) {
-        func_80044EE0(0);
+    if (filesWait(1) == 0) {
+        filesWait(0);
         func_800C0658(D_800E647C);
         *(CharModel *)D_800E5598[D_800E647C].model = *(CharModel *)D_8007E6D8[D_800E647C];
-        func_8003D504(D_8007E6D8[D_800E647C]);
+        memFree(D_8007E6D8[D_800E647C]);
         func_800A54D4(D_8007E778[D_800E647C], D_800E5598[D_800E647C].x, D_800E5598[D_800E647C].y, D_800E5598[D_800E647C].clutX, D_800E5598[D_800E647C].clutY);
-        func_8003D504(D_8007E778[D_800E647C]);
+        memFree(D_8007E778[D_800E647C]);
         func_800C08AC(D_800E647C);
         D_1F800004->pc -= 5;
         n = func_800BAA90(func_800B5C1C(1));
@@ -9362,14 +9362,14 @@ void func_800C02EC(void) {
 /* Command 7C: The second part of 7B: wait until the model is there, then bring the character into the area. */
 void func_800C04D4(void) {
     if (D_800E546C != 0) {
-        func_80044EE0(0);
+        filesWait(0);
     }
-    if (func_80044EE0(1) == 0) {
-        func_80044EE0(0);
+    if (filesWait(1) == 0) {
+        filesWait(0);
         *(CharModel *)D_800E5598[D_800E647C].model = *(CharModel *)D_8007E6D8[D_800E647C];
-        func_8003D504(D_8007E6D8[D_800E647C]);
+        memFree(D_8007E6D8[D_800E647C]);
         func_800A54D4(D_8007E778[D_800E647C], D_800E5598[D_800E647C].x, D_800E5598[D_800E647C].y, D_800E5598[D_800E647C].clutX, D_800E5598[D_800E647C].clutY);
-        func_8003D504(D_8007E778[D_800E647C]);
+        memFree(D_8007E778[D_800E647C]);
         func_800C08AC(D_800E647C);
         func_800BFC20(D_800E6490);
         func_800B6C28();
@@ -9407,7 +9407,7 @@ void func_800C0658(s32 slot) {
         actorFree(D_800E2508.objects[object].actor2);
     }
     if (D_800E2508.objects[object].w270.bit.hasMotionFile) {
-        func_8003D504(D_800E2508.objects[object].motionFile);
+        memFree(D_800E2508.objects[object].motionFile);
     }
     D_800E2508.objects[object].w270.w &= ~0x1000;
     D_800E2508.objects[object].w38 |= 0x4000;
@@ -9443,19 +9443,19 @@ void func_800C093C(s32 a, s32 b) {
 void func_800C0A78(s32 a, s32 b) {
     void *buf;
 
-    buf = func_8003D8F4(0x4000, 0, 2);
+    buf = memAlloc(0x4000, 0, 2);
     func_800D6C58(D_800E5598[b].x, D_800E5598[b].y, 0x40, 0x80, buf);
     func_800D6C18(D_800E5598[a].x, D_800E5598[a].y, 0x40, 0x80, D_800E5598[b].x, D_800E5598[b].y);
     func_800D6C94(D_800E5598[a].x, D_800E5598[a].y, 0x40, 0x80, buf);
     func_800D6C58(D_800E5598[b].clutX, D_800E5598[b].clutY, 0x100, 1, buf);
     func_800D6C18(D_800E5598[a].clutX, D_800E5598[a].clutY, 0x100, 1, D_800E5598[b].clutX, D_800E5598[b].clutY);
     func_800D6C94(D_800E5598[a].clutX, D_800E5598[a].clutY, 0x100, 1, buf);
-    func_8003D504(buf);
-    buf = func_8003D8F4(0x8800, 0, 2);
+    memFree(buf);
+    buf = memAlloc(0x8800, 0, 2);
     *(CharModel *)buf = *(CharModel *)D_800E5598[b].model;
     *(CharModel *)D_800E5598[b].model = *(CharModel *)D_800E5598[a].model;
     *(CharModel *)D_800E5598[a].model = *(CharModel *)buf;
-    func_8003D504(buf);
+    memFree(buf);
 }
 
 /* Exchange two characters of the party. */
@@ -11554,10 +11554,10 @@ s32 func_800C7A74(s32 *place, s32 object, s32 side) {
         if (D_800E6414 != face) {
             return -1;
         }
-        if (func_80044EE0(1) != 0) {
+        if (filesWait(1) != 0) {
             return -1;
         }
-        func_80044EE0(0);
+        filesWait(0);
         func_800A54D4(D_800E646C, ((D_800E545C & 1) << 5) | 0x300, (D_800E545C >> 1) << 6, 0, D_800E545C + 0xF3);
         func_800D6C58(0, D_800E545C + 0xF3, 0x100, 1, D_800E646C);
         func_800A544C((u32 *)D_800E646C, 0x100);
@@ -11569,7 +11569,7 @@ s32 func_800C7A74(s32 *place, s32 object, s32 side) {
             }
         }
         func_800D6C94(0, D_800E545C + 0xF7, 0x100, 1, D_800E646C);
-        func_8003D504(D_800E646C);
+        memFree(D_800E646C);
         D_800E5628[D_800E545C] = D_800E6414;
         D_800E41C8 = 0;
         D_800E6414 = -1;
@@ -11583,9 +11583,9 @@ s32 func_800C7A74(s32 *place, s32 object, s32 side) {
     }
     if (D_800E6414 == -1) {
         D_800E6414 = face;
-        func_8004582C(5);
-        D_800E646C = (u16 *)func_8003D8F4(func_80044924(D_800E6414 + 0x736), 0, 2);
-        func_80045F14(D_800E6414 + 0x736, D_800E646C, 0);
+        fileSetDirectory(5);
+        D_800E646C = (u16 *)memAlloc(fileSize(D_800E6414 + 0x736), 0, 2);
+        fileLoad(D_800E6414 + 0x736, D_800E646C, 0);
         D_800E41C8 = 1;
     }
     return -1;
@@ -12406,23 +12406,23 @@ void func_800CA534(void) {
         c->pc = pc - 1;
         return;
     }
-    func_80044EE0(0);
+    filesWait(0);
     D_800E5799 = 1;
     func_800B5B98(0x44, D_8007E7A4 = func_800B5C1C(1));
-    func_8004582C(5);
-    func_80045F14(D_8007E7A4 + 0x725, D_80072518 = func_8003D8F4(func_80044924(D_8007E7A4 + 0x725), 1, 2), 0);
+    fileSetDirectory(5);
+    fileLoad(D_8007E7A4 + 0x725, D_80072518 = memAlloc(fileSize(D_8007E7A4 + 0x725), 1, 2), 0);
     D_1F800004->pc += 3;
 }
 
 /* Command FE 1C: ... wait for it and use it. */
 void func_800CA60C(void) {
-    if (func_80044EE0(1) != 0) {
+    if (filesWait(1) != 0) {
         D_800E6480 = 1;
         D_1F800004->pc--;
     } else {
-        func_80044EE0(0);
+        filesWait(0);
         func_800A54D4(D_80072518, 0x380, 0, 0x100, 0xFD);
-        func_8003D504(D_80072518);
+        memFree(D_80072518);
         func_800CF088();
         D_800E5799 = 0;
         D_1F800004->pc++;
@@ -13132,7 +13132,7 @@ void func_800CCB38(void) {
     u16 kept = D_800E57A0[0x1A];
     s32 i, v;
 
-    func_80019FE4();
+    saveDataInitAtStart();
     settingsReset();
     D_8007E6E8 = 8;
     func_800B5B98(6, 8);
@@ -13154,7 +13154,7 @@ void func_800CCB38(void) {
 /* Command FE 3F: A new game begins. After the end of an old one the things of that one stay. */
 void func_800CCC18(void) {
     if (D_8006EBC8.h2310[0x3F] == 0) {
-        func_8001A06C();
+        saveDataInitNewGame();
         newGameParty();
         D_8006EBC8.h37C4 = 0x203;
     } else {
@@ -13584,7 +13584,7 @@ void func_800CE030(void) {
         s32 t;
 
         D_800E39E1 = 1;
-        p = func_8003CD38(0x37D0, 0);
+        p = memTake(0x37D0, 0);
         D_800E4184 = p;
         *p = D_8006EBC8;
         func_800A8A30(3);
@@ -13963,7 +13963,7 @@ void func_800CEFC4(s32 x, s32 y, u32 *ot, s32 buffer, s32 frame, s32 arrow) {
 
 /* A copy of the colors of the windows where every color is white, for the light parts. */
 void func_800CF088(void) {
-    u16 *buf = (u16 *)func_8003D8F4(0x200, 0, 2);
+    u16 *buf = (u16 *)memAlloc(0x200, 0, 2);
     s32 i;
 
     func_800D6C58(0x100, 0xFD, 0x100, 1, buf);
@@ -13973,7 +13973,7 @@ void func_800CF088(void) {
         }
     }
     func_800D6C94(0x100, 0xFE, 0x100, 1, buf);
-    func_8003D504(buf);
+    memFree(buf);
 }
 
 /* Other colors for the hand and the arrow. */
@@ -14052,10 +14052,10 @@ s32 func_800CF354(void) {
 
 /* Close a window. */
 void func_800CF390(s32 i) {
-    func_8003D504(D_800E4190[i]->lineEnds);
-    func_8003D504(D_800E4190[i]->letters);
-    func_8003D504(D_800E4190[i]->w2C);
-    func_8003D504(D_800E4190[i]);
+    memFree(D_800E4190[i]->lineEnds);
+    memFree(D_800E4190[i]->letters);
+    memFree(D_800E4190[i]->w2C);
+    memFree(D_800E4190[i]);
     D_800E3A04[i] = 0;
     D_800E4188[i] = 0;
     D_800E39B0[i] = 0;
@@ -14366,7 +14366,7 @@ void func_800CFFE0(u32 *ot, s32 buffer) {
         D_800E65B6 = 0;
         D_800E65B4 = 0;
         D_800E64F2 = 0;
-        D_800E65B0 = func_8003D8F4(0x28000, 0, 2);
+        D_800E65B0 = memAlloc(0x28000, 0, 2);
         func_800D6C58(((buffer + 1) & 1) * 320, 0, 320, 224, D_800E65B0);
         func_800D6C94((buffer & 1) * 320, 0, 320, 224, D_800E65B0);
         D_800E4910 = 1;
@@ -14400,7 +14400,7 @@ void func_800CFFE0(u32 *ot, s32 buffer) {
             done:
                 D_800E4910 = 0;
                 DrawSync(0);
-                func_8003D504(D_800E65B0);
+                memFree(D_800E65B0);
                 func_800CF390(4);
                 func_800A7164();
                 D_800E61F2 = 8;
@@ -15528,17 +15528,17 @@ void func_800D4A10(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, s1
         }
     }
     D_800E3A04[window] = 1;
-    D_800E4190[window] = func_8003D8F4(0x54C, 0, 2);
+    D_800E4190[window] = memAlloc(0x54C, 0, 2);
     if (window != 4) {
-        D_800E4190[window]->letters = func_8003D8F4(columns * ((rows * 5) << 2) * 4, 0, 2);
-        D_800E4190[window]->w2C = func_8003D8F4(columns * (rows << 1) * 4, 0, 2);
+        D_800E4190[window]->letters = memAlloc(columns * ((rows * 5) << 2) * 4, 0, 2);
+        D_800E4190[window]->w2C = memAlloc(columns * (rows << 1) * 4, 0, 2);
         n = columns * rows * 2;
     } else {
-        D_800E4190[4]->letters = func_8003D8F4(0x5280, 0, 2);
-        D_800E4190[4]->w2C = func_8003D8F4(0x840, 0, 2);
+        D_800E4190[4]->letters = memAlloc(0x5280, 0, 2);
+        D_800E4190[4]->w2C = memAlloc(0x840, 0, 2);
         n = 0x420;
     }
-    D_800E4190[window]->lineEnds = func_8003D8F4((rows + 2) * 2, 0, 2);
+    D_800E4190[window]->lineEnds = memAlloc((rows + 2) * 2, 0, 2);
     for (j = 0; j < rows + 1; j++) {
         D_800E4190[window]->lineEnds[j] = 0;
     }
@@ -16154,11 +16154,11 @@ void func_800D67DC(void) {
     if (D_8006B47A == 1) {
         name = 0x61316F6D;
     }
-    res = func_80041F0C(0x10, name + (D_800E5760.number << 24));
+    res = resourceFind(0x10, name + (D_800E5760.number << 24));
     D_800E1E50 = res;
     if (res != 0) {
         D_1F800010 = 4;
-        func_8002A200(func_80041F6C(res), res->name);
+        func_8002A200(resourceData(res), res->name);
     }
 }
 
@@ -16169,7 +16169,7 @@ void func_800D686C(void) {
     if (D_800E1E50 != 0) {
         D_1F800010 = 4;
         while ((task = taskFindNext(task, func_8002A300)) != 0) {
-            if (((void **)task)[1] == func_80041F6C(D_800E1E50)) {
+            if (((void **)task)[1] == resourceData(D_800E1E50)) {
                 func_8002A300(task);
             }
         }
@@ -16293,9 +16293,9 @@ void func_800D6C94(s32 x, s32 y, s32 w, s32 h, void *p) {
 /* Tell the CD code which kind of movie comes. */
 void func_800D6CD0(void) {
     if (D_800E5760.kind == 0) {
-        func_8004582C(2);
+        fileSetDirectory(2);
     } else {
-        func_8004582C(3);
+        fileSetDirectory(3);
     }
 }
 
@@ -16327,8 +16327,8 @@ void func_800D6D68(void) {
     SetDrawStp(&stp, 0);
     DrawPrim(&stp);
     DrawSync(0);
-    film = (u32 *)func_8003D8F4(0xA800, 0, 2);
-    dots = (u32 *)func_8003D8F4(0x7000, 0, 2);
+    film = (u32 *)memAlloc(0xA800, 0, 2);
+    dots = (u32 *)memAlloc(0x7000, 0, 2);
     for (i = 0; i < 5; i++) {
         r.x = i * 0x60 + 0x1E0;
         r.y = 0;
@@ -16357,8 +16357,8 @@ void func_800D6D68(void) {
         LoadImage((void *)&r, dots);
         DrawSync(0);
     }
-    func_8003D504(film);
-    func_8003D504(dots);
+    memFree(film);
+    memFree(dots);
 }
 
 /* Play the movie D_800E5760. Mode 1: the field goes on behind it (camera and objects), 0: only the movie.
@@ -16466,7 +16466,7 @@ void func_800D6F08(void) {
         break;
     case 0:
         func_800D6C58(0x380, 0, 0x40, 0x100, D_80076698);
-        func_8003CCB0();
+        packetBuffersFree();
         D_800E5760.x0 = 0x140;
         D_800E5760.y0 = 0;
         D_800E5760.x1 = 0;
@@ -16506,7 +16506,7 @@ void func_800D6F08(void) {
                 func_800D6900();
                 soundStop(0, 0xFFFFFF);
                 func_800DBEE0();
-                func_8003CB78(0x1C000, 0);
+                packetBuffersMake(0x1C000, 0);
                 func_800A7164();
                 func_800D6900();
                 func_800D67B0();
@@ -16516,9 +16516,9 @@ void func_800D6F08(void) {
         func_800D6900();
         func_800DBEE0();
         if (D_8007E6E8 == 8) {
-            func_8003CB78(0x20000, 0);
+            packetBuffersMake(0x20000, 0);
         } else {
-            func_8003CB78(0x1C000, 0);
+            packetBuffersMake(0x1C000, 0);
         }
         func_800D6900();
         if (!(D_800E5760.flags & 8)) {
@@ -16588,7 +16588,7 @@ void func_800D6F08(void) {
     func_800D6900();
     func_800D67B0();
     func_800A7164();
-    func_8004582C(5);
+    fileSetDirectory(5);
     D_800E2508.camera = save;
     D_800E2508.distance = old;
     func_800267A4(old);
@@ -16651,7 +16651,7 @@ void func_800D7A34(void) {
                 actorUpdateMotion(D_800E2508.objects[i].actor2);
                 actorClearMoreMotions(D_800E2508.objects[i].actor2);
             }
-            func_8003D504(D_800E2508.objects[i].motionFile);
+            memFree(D_800E2508.objects[i].motionFile);
         }
     }
 }
@@ -16809,7 +16809,7 @@ void func_800D8378(void) {
 
 /* Set the bit for semitransparency of each dot in a part of the VRAM, 64 dots wide. */
 void func_800D8D3C(s32 x, s32 y, s32 h) {
-    u32 *dots = (u32 *)func_8003D8F4(h << 7, 1, 2);
+    u32 *dots = (u32 *)memAlloc(h << 7, 1, 2);
     u32 *p;
     s32 i;
 
@@ -16827,7 +16827,7 @@ void func_800D8D3C(s32 x, s32 y, s32 h) {
         p += 8;
     }
     func_800D6C94(x, y, 0x40, h, dots);
-    func_8003D504(dots);
+    memFree(dots);
 }
 
 /* Color of a copy of the screen. */
@@ -17296,10 +17296,10 @@ void func_800DA720(void) {
 
 /* Free the memory of the stream. */
 void func_800DA874(void) {
-    func_8003D504(D_800E6754);
+    memFree(D_800E6754);
     D_800E6754 = 0;
     if (D_800E6794 != 0) {
-        func_8003D504(D_800E6794);
+        memFree(D_800E6794);
     }
 }
 
@@ -17318,10 +17318,10 @@ void func_800DA8BC(void) {
     D_800E66C0 = 0;
     D_800E66F8 = 0;
     D_800E6680 = 0;
-    D_800E6794 = func_8003D8F4(0x8000, 0, 2);
+    D_800E6794 = memAlloc(0x8000, 0, 2);
     streamStart(D_800E6794, 0x8000);
     D_8008E3A8.frame = 0;
-    p = func_8003CD38(0x20000, 0);
+    p = memTake(0x20000, 0);
     D_800E6754 = p;
     for (i = 0; i < 8; i++) {
         D_800E6768[i] = 0;
@@ -17340,23 +17340,23 @@ void func_800DA9BC(void) {
     RECT r;
     s32 i, *dots;
 
-    if (func_80044D9C() != 0) {
+    if (filesFromDisc() != 0) {
         D_800E66BC = 0;
     } else {
         D_800E66BC = 1;
     }
     func_800A3D34(0);
     func_800A3AA4(0);
-    D_800E6640 = func_8003D8F4(0x11000, 0, 2);
+    D_800E6640 = memAlloc(0x11000, 0, 2);
     func_800A39B4(D_800E6640);
-    D_800E65F8.codes[0] = func_8003CD38(0x14000, 0);
-    D_800E65F8.codes[1] = func_8003CD38(0x14000, 0);
+    D_800E65F8.codes[0] = memTake(0x14000, 0);
+    D_800E65F8.codes[1] = memTake(0x14000, 0);
     D_800E65F8.codesNow = 0;
-    D_800E65F8.strip[0] = func_8003CD38(0x3000, 0);
-    D_800E65F8.strip[1] = func_8003CD38(0x3000, 0);
+    D_800E65F8.strip[0] = memTake(0x3000, 0);
+    D_800E65F8.strip[1] = memTake(0x3000, 0);
     D_800E65F8.stripNow = 0;
     if (D_800E6760 == 2) {
-        dots = (s32 *)(D_800E6704 = func_8003CD38(0x1CB00, 0));
+        dots = (s32 *)(D_800E6704 = memTake(0x1CB00, 0));
         for (i = 0x72BF; i >= 0; i--) {
             *dots++ = 0;
         }
@@ -17553,7 +17553,7 @@ void func_800DB300(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32
     u8 param[8];
     s16 v;
 
-    D_800E6650 = func_800458BC();
+    D_800E6650 = fileGetDirectory();
     D_800E65F8.codesNow = 0;
     D_800E6648 = 0;
     D_800E664C = 0;
@@ -17570,13 +17570,13 @@ void func_800DB300(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32
     D_800E6748 = first;
     func_800DAB50(mode, x0, y0, x1, y1);
     D_800E1E5C = 0;
-    func_8004582C(D_800E6650);
+    fileSetDirectory(D_800E6650);
     D_800E6770.mode = 0xA0;
     D_800E6770.dest = (u8 *)D_800E6798[D_800E67FC].data;
     D_800E6770.reading = 0;
-    D_800E6770.sector = func_800448C8(file) + first * 10;
+    D_800E6770.sector = fileSector(file) + first * 10;
     D_800E6770.frame = first;
-    D_800E6770.first = func_800448C8(file);
+    D_800E6770.first = fileSector(file);
     D_800E6770.last = D_800E6770.sector + last * 10;
     D_800E6764 = D_800E6770.frame;
     D_8008E3A8.frame = D_800E6764;
@@ -17599,14 +17599,14 @@ void func_800DB300(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32
             streamFade(0x28, v);
         }
         VSync(0);
-        func_8003F920(D_800E1E60);
+        vblankCallAdd(D_800E1E60);
         func_800A3D34(func_800DA720);
         func_800A4124(0);
         while (func_800DA6C4() == 0) {
         }
         D_800E6730 = 0;
     } else {
-        D_8006B4CC = PCopen(func_80044A88(file), 0, 0);
+        D_8006B4CC = PCopen(fileNameOnPc(file), 0, 0);
         PClseek(D_8006B4CC, first * 10 * 2048, 0);
         D_800E6770.reading = 1;
         func_800A3D34(func_800DA720);
@@ -17625,7 +17625,7 @@ void func_800DB300(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32
             streamVolume(0);
             streamFade(0x28, (s16)volume);
         }
-        func_8003F920(D_800E1E60);
+        vblankCallAdd(D_800E1E60);
     }
 again:
     while ((D_800E667C = (s32)func_800DBB94(D_800E6744, &D_800E6740)) == 0) {
@@ -17798,7 +17798,7 @@ void *func_800DBB94(s32 last, MovieHeader **header) {
 /* Stop the movie. */
 void func_800DBE64(void) {
     VSync(0);
-    func_8003F8C4(D_800E1E60);
+    vblankCallRemove(D_800E1E60);
     VSync(0);
     func_800A3D34(0);
     func_800A3AA4(0);
@@ -17816,14 +17816,14 @@ void func_800DBEE0(void) {
     DrawSync(0);
     VSync(0);
     streamStop();
-    func_8003D504(D_800E65F8.codes[0]);
-    func_8003D504(D_800E65F8.codes[1]);
-    func_8003D504(D_800E65F8.strip[0]);
-    func_8003D504(D_800E65F8.strip[1]);
-    func_8003D504(D_800E6640);
+    memFree(D_800E65F8.codes[0]);
+    memFree(D_800E65F8.codes[1]);
+    memFree(D_800E65F8.strip[0]);
+    memFree(D_800E65F8.strip[1]);
+    memFree(D_800E6640);
     func_800DA874();
     if (D_800E6760 == 2) {
-        func_8003D504(D_800E6704);
+        memFree(D_800E6704);
     }
     D_800E65F8.codes[1] = 0;
     D_800E65F8.codes[0] = 0;
@@ -17871,10 +17871,10 @@ s32 func_800DBF90(u32 mode, void *file4, void *file5) {
     case 0x22:
         break;
     }
-    func_80041AEC(file4);
-    func_80042004(file4);
-    func_80041C0C(file4);
-    func_8003D504(file4);
+    fileOpen(file4);
+    fileUseAll(file4);
+    fileClose(file4);
+    memFree(file4);
     if (D_8006EBC8.b2DE4[0] == 0) {
         r.x = 0x2C0;
         r.y = 0;
@@ -17898,12 +17898,12 @@ s32 func_800DBF90(u32 mode, void *file4, void *file5) {
         r.h = 1;
         MoveImage2(&r, 0, 0x1C1);
     }
-    func_80041AEC(file5);
-    func_80042004(file5);
+    fileOpen(file5);
+    fileUseAll(file5);
     __asm__(".section .rodata\n.word 0\n.section .text"); /* FAKE: pads the first jump table to 8 bytes */
-    func_80042214(file5);
+    fileMakeAll(file5);
     heap = tasksPutAway(0);
-    func_8003FA64();
+    instructionCacheClear();
     VSync(0);
     switch (mode) {
     case 0:
@@ -17930,8 +17930,8 @@ s32 func_800DBF90(u32 mode, void *file4, void *file5) {
     }
     ResetGraph(1);
     tasksBringBack(heap);
-    func_80041C0C(file5);
-    func_8003D504(file5);
+    fileClose(file5);
+    memFree(file5);
     D_8006B3E8 = old;
     D_8006B479 = 0;
     return D_800E21F0;
@@ -17978,12 +17978,12 @@ void func_800DC324(s32 load) {
         D_8007E7A4 = 0;
     }
     if (load) {
-        func_8004582C(5);
-        image = func_8003D8F4(func_80044924(D_8007E7A4 + 0x725), 0, 6);
-        func_80045F14(D_8007E7A4 + 0x725, image, 0);
-        func_80044EE0(0);
+        fileSetDirectory(5);
+        image = memAlloc(fileSize(D_8007E7A4 + 0x725), 0, 6);
+        fileLoad(D_8007E7A4 + 0x725, image, 0);
+        filesWait(0);
         func_800DC7EC(image, 0x100, 0x1FD, 0x380, 0);
-        func_8003D504(image);
+        memFree(image);
     }
     D_8006EBC8.h2310[0x22] = D_8007E7A4;
 }
@@ -18357,14 +18357,14 @@ s32 func_800DCF40(s32 mode, s32 character, Element *elements) {
         opposite = 0x20;
         break;
     }
-    ids = func_8003D8F4(0x180, 0, 6);
-    counts = func_8003D8F4(0xC0, 0, 6);
+    ids = memAlloc(0x180, 0, 6);
+    counts = memAlloc(0xC0, 0, 6);
     for (i = 0; i < 0xC0; i++) {
         ids[i] = 0;
         counts[i] = 0;
     }
-    ids2 = func_8003D8F4(0x180, 0, 6);
-    counts2 = func_8003D8F4(0xC0, 0, 6);
+    ids2 = memAlloc(0x180, 0, 6);
+    counts2 = memAlloc(0xC0, 0, 6);
     for (i = 0; i < 0xC0; i++) {
         ids2[i] = 0;
         counts2[i] = 0;
@@ -18438,10 +18438,10 @@ s32 func_800DCF40(s32 mode, s32 character, Element *elements) {
         D_8006EBC8.h2B98[i] = ids[i];
         D_8006EBC8.b2D18[i] = counts[i];
     }
-    func_8003D504(ids);
-    func_8003D504(counts);
-    func_8003D504(ids2);
-    func_8003D504(counts2);
+    memFree(ids);
+    memFree(counts);
+    memFree(ids2);
+    memFree(counts2);
     return n;
 }
 
@@ -18592,7 +18592,7 @@ s32 func_800DD878(s32 member, s32 level, s32 at) {
 /* Put the lines with items below 0x20 at the end of the list. */
 void func_800DD934(s16 *list) {
     s32 n = 0;
-    u16 *sorted = func_8003D8F4(0x300, n, 6);
+    u16 *sorted = memAlloc(0x300, n, 6);
     s32 i;
     u16 none = 0x4000;
 
@@ -18613,7 +18613,7 @@ void func_800DD934(s16 *list) {
     for (i = 0; i < 0x180; i++) {
         list[i] = sorted[i];
     }
-    func_8003D504(sorted);
+    memFree(sorted);
 }
 
 /* List the equipment in the inventory. kind: of equipment, side: which half of EquipmentUse.kind it is in, slot: of the character, for accessories.
@@ -18729,10 +18729,10 @@ void func_800DDE50(s32 x, s32 y, s32 n, s32 down, void *parts) {
 
     switch (down) {
     case 0:
-        func_8004257C((s16)x, (s16)(y - way), parts, 5, D_8007EE0C + 4, 0, 0x808080);
+        shapeDraw((s16)x, (s16)(y - way), parts, 5, D_8007EE0C + 4, 0, 0x808080);
         break;
     case 1:
-        func_8004257C((s16)x, (s16)(y + way), parts, 7, D_8007EE0C + 4, 0, 0x808080);
+        shapeDraw((s16)x, (s16)(y + way), parts, 7, D_8007EE0C + 4, 0, 0x808080);
         break;
     }
     if (D_800E6810[n].w > 0x40000) {
@@ -18757,22 +18757,22 @@ void func_800DDF50(s32 x, s32 y, void *parts) {
             }
         }
         left = x + 0x10;
-        func_8004257C((s16)left, (s16)(y + 0x20), parts, 0xA9, D_8007EE0C, 0, colors[0]);
-        func_8004257C((s16)left, (s16)(y + 0x20), parts, 0xAA, D_8007EE0C, 0, colors[1]);
-        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA3, D_8007EE0C, 0, colors[2]);
-        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA4, D_8007EE0C, 0, colors[3]);
-        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA5, D_8007EE0C, 0, colors[4]);
-        func_8004257C((s16)left, (s16)(y + 0x40), parts, 0xA6, D_8007EE0C, 0, colors[5]);
+        shapeDraw((s16)left, (s16)(y + 0x20), parts, 0xA9, D_8007EE0C, 0, colors[0]);
+        shapeDraw((s16)left, (s16)(y + 0x20), parts, 0xAA, D_8007EE0C, 0, colors[1]);
+        shapeDraw((s16)left, (s16)(y + 0x40), parts, 0xA3, D_8007EE0C, 0, colors[2]);
+        shapeDraw((s16)left, (s16)(y + 0x40), parts, 0xA4, D_8007EE0C, 0, colors[3]);
+        shapeDraw((s16)left, (s16)(y + 0x40), parts, 0xA5, D_8007EE0C, 0, colors[4]);
+        shapeDraw((s16)left, (s16)(y + 0x40), parts, 0xA6, D_8007EE0C, 0, colors[5]);
         left = x + 0x2E;
-        func_8004257C((s16)left, (s16)(y + 0x50), parts, 0xA7, D_8007EE0C, 0, colors[6]);
-        func_8004257C((s16)(x + 0x42), (s16)(y + 0x50), parts, 0xA8, D_8007EE0C, 0, colors[7]);
+        shapeDraw((s16)left, (s16)(y + 0x50), parts, 0xA7, D_8007EE0C, 0, colors[6]);
+        shapeDraw((s16)(x + 0x42), (s16)(y + 0x50), parts, 0xA8, D_8007EE0C, 0, colors[7]);
         left = x + 0x4C;
-        func_8004257C((s16)(x + 0x74), (s16)(y + 0x34), parts, 0x7C, D_8007EE0C, 0, colors[8]);
-        func_8004257C((s16)(x + 0x60), (s16)(y + 0x48), parts, 0x7D, D_8007EE0C, 0, colors[9]);
-        func_8004257C((s16)left, (s16)(y + 0x34), parts, 0x7E, D_8007EE0C, 0, colors[0xA]);
-        func_8004257C((s16)(x + 0x60), (s16)(y + 0x20), parts, 0x7F, D_8007EE0C, 0, colors[0xB]);
-        func_8004257C((s16)(x + 0x6A), (s16)(y + 0x20), parts, 0xAB, D_8007EE0C, 0, colors[0xC]);
-        func_8004257C((s16)(x + 0x6A), (s16)(y + 0x20), parts, 0xAC, D_8007EE0C, 0, colors[0xD]);
+        shapeDraw((s16)(x + 0x74), (s16)(y + 0x34), parts, 0x7C, D_8007EE0C, 0, colors[8]);
+        shapeDraw((s16)(x + 0x60), (s16)(y + 0x48), parts, 0x7D, D_8007EE0C, 0, colors[9]);
+        shapeDraw((s16)left, (s16)(y + 0x34), parts, 0x7E, D_8007EE0C, 0, colors[0xA]);
+        shapeDraw((s16)(x + 0x60), (s16)(y + 0x20), parts, 0x7F, D_8007EE0C, 0, colors[0xB]);
+        shapeDraw((s16)(x + 0x6A), (s16)(y + 0x20), parts, 0xAB, D_8007EE0C, 0, colors[0xC]);
+        shapeDraw((s16)(x + 0x6A), (s16)(y + 0x20), parts, 0xAC, D_8007EE0C, 0, colors[0xD]);
     }
 }
 

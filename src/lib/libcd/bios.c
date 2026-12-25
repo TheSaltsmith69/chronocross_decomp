@@ -39,7 +39,7 @@ s32 CheckCallback();
 s32 ResetCallback();
 s32 InterruptCallback(s32, void *);
 s32 puts(char *);
-s32 func_80043B28(); /* printf */
+s32 printfStub(); /* printf */
 void CD_flush();
 void func_80024DD4(void);
 
@@ -60,7 +60,7 @@ static __inline__ void set_alarm(char *name) {
 static __inline__ s32 get_alarm(void) {
     if (alarm_time < VSync(-1) || alarm_count++ > 0x3C0000) {
         puts("CD timeout: ");
-        func_80043B28("%s:(%s) Sync=%s, Ready=%s\n", alarm_name[0], CD_comstr[CD_com], CD_intstr[Intr.sync],
+        printfStub("%s:(%s) Sync=%s, Ready=%s\n", alarm_name[0], CD_comstr[CD_com], CD_intstr[Intr.sync],
                       CD_intstr[Intr.ready]);
         CD_flush();
         return -1;
@@ -104,9 +104,9 @@ s32 func_80023744(void) {
     }
     if (r == 5) {
         if (CD_debug > 2) {
-            func_80043B28("DiskError: ");
+            printfStub("DiskError: ");
             if (CD_debug > 2) {
-                func_80043B28("com=%s,code=(%02x:%02x)\n", CD_comstr[CD_com], CD_status, CD_status1);
+                printfStub("com=%s,code=(%02x:%02x)\n", CD_comstr[CD_com], CD_status, CD_status1);
             }
         }
     }
@@ -150,7 +150,7 @@ s32 func_80023744(void) {
         return 6;
     default:
         puts("CDROM: unknown intr");
-        func_80043B28("(%d)\n\0\0\0" /* FAKE: zero word before the jump table */, r);
+        printfStub("(%d)\n\0\0\0" /* FAKE: zero word before the jump table */, r);
         return 0;
     }
 }
@@ -223,11 +223,11 @@ s32 CD_cw(u8 com, u8 *p, u8 *res, s32 async) {
     s32 i;
 
     if (CD_debug > 1) {
-        func_80043B28("%s...\n", CD_comstr[com]);
+        printfStub("%s...\n", CD_comstr[com]);
     }
     if (D_800644C4[com] && p == 0) {
         if (CD_debug > 0) {
-            func_80043B28("%s: no param\n", CD_comstr[com]);
+            printfStub("%s: no param\n", CD_comstr[com]);
         }
         return -2;
     }
@@ -341,7 +341,7 @@ __inline__ void CD_initintr(void) {
 
 s32 CD_init(void) {
     puts("CD_init:");
-    func_80043B28("addr=%08x\n", D_80064560);
+    printfStub("addr=%08x\n", D_80064560);
     CD_com = 0;
     CD_mode = 0;
     CD_initintr();

@@ -86,7 +86,7 @@ extern Nd *D_801C80FC;
 extern Model *D_801C829C;
 extern Resource *D_801C82A0;
 extern s32 D_801C82BC;
-void func_800413F8(Nd *);
+void resourceMake(Nd *);
 void modelFileToPointers(void *);
 void modelFileToOffsets(void *);
 void modelSetFlags(s32, s32);
@@ -483,12 +483,12 @@ void func_801C7188(Ob *p) {
             SVECTOR q = D_801C801C;
             Model *m;
             s32 k = ((i + '0') << 24) + 0x3062;
-            D_801C82A0 = func_80041F0C(0xE, ((p->w3C + '0') << 16) + k);
+            D_801C82A0 = resourceFind(0xE, ((p->w3C + '0') << 16) + k);
             q.vx = 0x18 - rand() % 48;
             q.vy = 0xF - rand() % 30;
             q.vz = 0x1E - rand() % 60;
             if (D_801C82A0 != 0) {
-                m = func_80041F6C(D_801C82A0);
+                m = resourceData(D_801C82A0);
                 func_801C5EAC(m, D_801C80FC, 2, p->v18.vx >> 4, 0);
                 func_801C78DC(1, m, &q, &p->v18, 0, 0x78, rand() % 16, p->w3C);
             }
@@ -585,9 +585,9 @@ void func_801C79E8(EffectMsg *e) {
         } else {
             k = ((i + '0') << 24) + 0x736162;
         }
-        t = func_80041F0C(0xE, k);
+        t = resourceFind(0xE, k);
          if (t != 0) {
-            Model *m = func_80041F6C(t);
+            Model *m = resourceData(t);
             D_801C829C = m;
             m->h26 = 0x50;
             func_801C5EAC(m, D_801C80FC, 2, v.vx >> 4, 0);
@@ -608,20 +608,20 @@ void func_801C7B6C(void) {
 
     D_801C80AC = 0;
     p = 0;
-    while ((p = (Nd *)func_8004208C((Resource *)p, 0x13, 0)) != 0) {
-        D_801C80FC = func_80041F6C((Resource *)p);
+    while ((p = (Nd *)resourceFindNext((Resource *)p, 0x13, 0)) != 0) {
+        D_801C80FC = resourceData((Resource *)p);
         D_801C80FC->h12 = 1;
         D_801C80FC->h1C = 0x64;
     }
     memset(&z, 0, 0x10);
-    p = (Nd *)func_80041F0C(2, 0x65736162);
+    p = (Nd *)resourceFind(2, 0x65736162);
     {
         u32 n = ((p->w8 >> 14) & 0x1FFFF) * 4;
-        modelFileToOffsets(func_80041F6C((Resource *)p));
+        modelFileToOffsets(resourceData((Resource *)p));
         sz = n + 0xC;
     }
     for (i = 0; i < 7; i++) {
-        q = func_8003D8F4(sz, 1, 6);
+        q = memAlloc(sz, 1, 6);
         memcpy(q, p, sz);
         t = q->w8 & 0x7FFFFFFF;
         q->w4 = ((i + 0x31) << 24) + 0x736162;
@@ -629,30 +629,30 @@ void func_801C7B6C(void) {
         t &= ~0x80;
         q->w8 = t;
         modelFileToPointers(&q->wC);
-        func_80041EB4((Resource *)q, 0);
-        func_800413F8(q);
+        resourceAdd((Resource *)q, 0);
+        resourceMake(q);
     }
-    modelFileToPointers(func_80041F6C((Resource *)p));
+    modelFileToPointers(resourceData((Resource *)p));
     for (j = 0; j < 5; j++) {
-        p = (Nd *)func_80041F0C(2, ((j + 0x30) << 24) + 0x303062);
+        p = (Nd *)resourceFind(2, ((j + 0x30) << 24) + 0x303062);
         {
             u32 n = ((p->w8 >> 14) & 0x1FFFF) * 4;
-            modelFileToOffsets(func_80041F6C((Resource *)p));
+            modelFileToOffsets(resourceData((Resource *)p));
             sz = n + 0xC;
         }
         u = ((j + 0x30) << 24) + 0x3062;
         for (i = 0; i < 7; i++) {
-            q = func_8003D8F4(sz, 1, 6);
+            q = memAlloc(sz, 1, 6);
             memcpy(q, p, sz);
 q->w0 = 0;
 q->w4 = ((i + 0x31) << 16) + u;
 q->w8 = q->w8 & 0x7FFFFFFF;
 q->w8 = q->w8 & ~0x80;
             modelFileToPointers(&q->wC);
-            func_80041EB4((Resource *)q, 0);
-            func_800413F8(q);
+            resourceAdd((Resource *)q, 0);
+            resourceMake(q);
         }
-        modelFileToPointers(func_80041F6C((Resource *)p));
+        modelFileToPointers(resourceData((Resource *)p));
     }
     D_801C80F8 = lookupCaster(0);
     D_801C80CC = D_801C80F8->actor;

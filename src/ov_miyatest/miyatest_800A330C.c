@@ -93,9 +93,9 @@ void func_800A355C(void) {
     ClearOTagR(D_8007EE0C, 0x1000);
     ClearOTagR(D_8007EDFC, 8);
     D_8006B43C = 1 - D_8006B43C;
-    func_8003CC2C(D_8006B43C);
+    packetBufferUse(D_8006B43C);
     cameraUse(D_8007ED6C);
-    func_8003E444();
+    frameUpdate();
     pushStack(FAST_STACK);
     func_800A3534();
     popStack();
@@ -118,7 +118,7 @@ void func_800A355C(void) {
 }
 
 /* Draw the picture on the screen over the new one, half transparent. Nothing calls it. The game has something like it in
- * func_8003DD74. */
+ * blurMaskPicture. */
 void func_800A36E0(void) {
     DISPENV env;
     RECT r;
@@ -225,7 +225,7 @@ void func_800A3AA8(void) {
     func_800A3B08();
     dbgSetNarrow(0);
     D_1F800000 = 6;
-    func_8003CB78(240000, 0);
+    packetBuffersMake(240000, 0);
     taskMemoryMake(0x10000, 0);
     SetDispMask(1);
     while (1) {

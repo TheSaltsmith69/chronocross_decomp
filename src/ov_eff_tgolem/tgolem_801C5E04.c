@@ -54,11 +54,11 @@ void func_801C5EE4(s32 arg0, EffectMsg *arg1)
 {
   Resource *temp_s1;
   Wk *temp_v0;
-  temp_s1 = func_8004227C(0x14, 0, (D_8006AF4C->flags) & 0x3F);
+  temp_s1 = fileFindResource(0x14, 0, (D_8006AF4C->flags) & 0x3F);
   temp_v0 = taskAllocMust(0x14, func_801C5F7C);
   temp_v0->t = 0;
   temp_v0->dur = (u16) (arg1->u[2]);
-  temp_v0->obj = func_80041F6C(temp_s1);
+  temp_v0->obj = resourceData(temp_s1);
   temp_v0->amp = (u16) (arg1->u[4]);
   temp_v0->k = (u16) (arg1->u[5]);
   func_8002A228(0x70617274);

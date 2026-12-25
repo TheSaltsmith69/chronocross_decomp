@@ -374,18 +374,18 @@ void flashMask1(s32, s32, s32, s32, s32);
 void flashMask0(s32, s32, s32, s32, s32);
 u8 cameraScriptRunning(s32);
 void cameraSetLens(s32);
-void func_80042928(s16 x, s16 y, Resource *font, s32 n, void *ot, s32 blend, s32 color);   /* draw a sprite of a font */
+void shapeDrawResource(s16 x, s16 y, Resource *font, s32 n, void *ot, s32 blend, s32 color); /* draw a sprite of a font */
 void soundPlay(u16 sound, s32 volume, s32, s32);
 extern Actor *D_800723B4;
 extern Actor *D_800723BC;
 extern Actor *D_800723C4;
-s32 func_80019690(s32 a, s32 b);             /* a random number from a to b */
+s32 randomRange(s32 a, s32 b);               /* a random number from a to b */
 void actionStart(void);
 void timLoadAt(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);
-void *func_8003D704(void *, s32);
-void func_80040928(Resource *);        /* take it out of the list */
-void func_800424AC(Resource *, u32 type, u32 name, void *data);   /* make one here */
-s32 func_800429B4(Resource *font, s32 n);
+void *memMoveUp(void *, s32);
+void resourceUnuse(Resource *);        /* take it out of the list */
+void resourceWrapIn(Resource *, u32 type, u32 name, void *data);  /* make one here */
+s32 shapeGet(Resource *font, s32 n);
 void modelSetClut(Model *, s32 x, s32 y);
 void modelApplyUvAdd(Model *);
 void *actorCreateAt(void *file, Actor *, void *);   /* make a character in this memory; returns what is behind it */
@@ -457,7 +457,7 @@ void cameraMoveTo(SVECTOR *from, SVECTOR *at, s32, s32 speed);    /* move the ca
 Particle *particleMakeAll(ParticleGen *);    /* make a particle */
 void taskDraw(void *task);                   /* run it now */
 void charsSetFog(s32);
-void func_8003F940(s32 name, s32, s32, s32);
+void soundPlayByName(s32 name, s32, s32, s32);
 void songFade(s32 song, s32 frames, s32 volume);
 void actorFreeShadowCopy(Actor *);
 
@@ -469,8 +469,8 @@ extern u8 D_803507C0;            /* outside a console's 2 MB: only a development
 void actorDrawFT3(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT3 */
 void actorDrawFT4(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT4 */
 void func_80029CEC(Resource *, s32, s32 file);
-char *func_80044A88(s32 file);               /* its name on the PC */
-void func_80041EAC(Resource *, u32 name);    /* give it another name */
+char *fileNameOnPc(s32 file);                /* its name on the PC */
+void resourceSetName(Resource *, u32 name);  /* give it another name */
 s16 *boneListParents(Actor *, s16 bone, s16 *n); /* the bones from the root to this one */
 void boneListPose(Actor *, s16 n, s16 *bones, s16 time);    /* pose at this time */
 void boneListMatrices(Actor *, s16 n, s16 *bones); /* their matrices */
@@ -694,7 +694,7 @@ extern u8 D_800DDFA4[];                      /* places in the grids of the partn
 extern u8 D_800DDFA7;
 extern u8 D_800DDC94;
 extern u8 D_800DDAA9;                        /* how many casters */
-void func_800458F4(void);
+void filesCancel(void);
 extern u8 D_8006EAC0;                        /* of the battle: 0x80: brings a star */
 extern u8 D_8006EB5D;
 extern u8 D_8006EB78[];

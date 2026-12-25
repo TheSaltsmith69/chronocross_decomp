@@ -83,7 +83,7 @@ void func_801C6004(Particle *arg0) {
 
     busy = particleSetGte(arg0);
     obj = arg0;
-    spr = func_80041F6C(obj->res);
+    spr = resourceData(obj->res);
     if (busy == 0) {
         *(u16 *)((u8 *)spr + 0x26) = obj->depth;
         if (obj->flags & 7) {
@@ -116,7 +116,7 @@ void func_801C6110(EffectMsg *a0) {
     D_801C635C = a0->h[6];
     D_801C6360 = a0->h[7];
     i = 0;
-    while ((i = func_8004208C(i, 0xA, 0x7261656E)) != 0) {
+    while ((i = resourceFindNext(i, 0xA, 0x7261656E)) != 0) {
         p = 0;
         while ((p = genNextParticle(p, i)) != 0) {
             if ((p->res->flags & 0x3F) == 0xE) {
@@ -130,7 +130,7 @@ void func_801C61F0() {
     Resource *i = 0;
     Particle *p;
     D_801C6394 = 0;
-    while ((i = func_8004208C(i, 0xA, 0x7261656E)) != 0) {
+    while ((i = resourceFindNext(i, 0xA, 0x7261656E)) != 0) {
         p = genNextParticle(0, i);
         if (p != 0 && (p->res->flags & 0x3F) == 0xE) {
             taskSetDraw(p, particleDrawModel);

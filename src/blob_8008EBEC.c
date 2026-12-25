@@ -114,7 +114,7 @@ void modelFileToOffsets(void *file) {
 
 /* Make a model from number i of a file; top: at which end of the memory. */
 Model *modelCreate(void *file, s32 i, s32 top) {
-    ModelObject *o = func_8003D8F4(sizeof(ModelObject), top, 4);
+    ModelObject *o = memAlloc(sizeof(ModelObject), top, 4);
     ModelFile *f = file;
     s32 j;
 
@@ -137,12 +137,12 @@ ModelObject *modelCreateAt(ModelFile *f, s32 i, ModelObject *o, ModelObject *end
 void modelFree(Model *m) {
     if (m != NULL) {
         if (m->normals != NULL) {
-            func_8003D504(m->normals);
+            memFree(m->normals);
         }
         if (m->faceNormals != NULL) {
-            func_8003D504(m->faceNormals);
+            memFree(m->faceNormals);
         }
-        func_8003D504(m);
+        memFree(m);
     }
 }
 
@@ -579,7 +579,7 @@ void addNormalsGT4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
 /* Compute the normals of the corners in new memory (its message has the name of Kz_modelGetNormalPolygon as well), ... */
 void modelMakeVertNormals(Model *m, s32 top) {
     if (m->normals == NULL) {
-        m->normals = func_8003D8F4(m->nverts * sizeof(SVECTOR), top, 4);
+        m->normals = memAlloc(m->nverts * sizeof(SVECTOR), top, 4);
         if (m->normals == NULL) {
             func_80029DD8("Kz_modelGetNormalPolygon()\n  \x92\xB8\x93_\x96@\x90\xFC\x83""f\x81[\x83^\x82\xCC\x83\x81\x83\x82\x83\x8A\x82\xF0\x8Am\x95\xDB\x82\xC5\x82\xAB\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");    /* "can't get memory for the data of the corners' normals" */
         } else {
@@ -709,7 +709,7 @@ SVECTOR *calcNormalsGT4(Model *m, PrimList *p, SVECTOR *out) {
 /* Compute the normals of the faces in new memory, ... */
 void Kz_modelGetNormalPolygon(Model *m, s32 top) {
     if (m->faceNormals == NULL) {
-        m->faceNormals = func_8003D8F4(m->nfaces * sizeof(SVECTOR), top, 4);
+        m->faceNormals = memAlloc(m->nfaces * sizeof(SVECTOR), top, 4);
         if (m->faceNormals == NULL) {
             func_80029DD8("Kz_modelGetNormalPolygon()\n  \x83|\x83\x8A\x83S\x83\x93\x96@\x90\xFC\x83""f\x81[\x83^\x82\xCC\x83\x81\x83\x82\x83\x8A\x82\xF0\x8Am\x95\xDB\x82\xC5\x82\xAB\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");    /* "can't get memory for the data of the polygons' normals" */
         } else {
@@ -943,7 +943,7 @@ void motionBetweenPose(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length,
 void boneRestMatrix(Actor *a, s32 bone, MATRIX *m);
 void boneRestWorldMatrix(Actor *a, s32 bone, MATRIX *m);
 void headLookMove(Actor *a, Bone *b, s32 bone);
-void func_8003FB60(Actor *);
+void actorSetEffectSize(Actor *);
 void particleTasksEnd(Actor *);
 void actorDrawNormal(Actor *a, u32 *ot);
 MATRIX *MulMatrix(MATRIX *m0, MATRIX *m1);
@@ -1083,7 +1083,7 @@ void actorWorldMatrices(Actor *a) {
 
 /* List a bone and all its parents; for the next three, which do only these. */
 s16 *boneListParents(Actor *a, s16 bone, s16 *count) {
-    s16 *list = func_8003D8F4(a->nbones * sizeof(s16), 1, 4);
+    s16 *list = memAlloc(a->nbones * sizeof(s16), 1, 4);
     Bone *p;
     s32 n;
 
@@ -1476,14 +1476,14 @@ void actorSetup(ActorFile *file, Actor *a) {
     a->headDir.vx = 0;
     a->headDir.vy = 0x1000;
     a->headDir.vz = 0;
-    func_8003FB60(a);
+    actorSetEffectSize(a);
     actorResetDraw(a);
     a->other = NULL;
 }
 
 /* Make a character from its file, in new memory, ... */
 Actor *actorCreate(void *file, s32 top) {
-    Actor *a = func_8003D8F4(actorFileCountBones(file) * sizeof(Bone) + sizeof(Actor), top, 4);
+    Actor *a = memAlloc(actorFileCountBones(file) * sizeof(Bone) + sizeof(Actor), top, 4);
 
     actorSetup(file, a);
     actorAddResources(a);
@@ -1501,7 +1501,7 @@ void *actorCreateAt(void *file, Actor *a, void *unused) {
 void actorFree(Actor *a) {
     particleTasksEnd(a);
     actorFreeResources(a);
-    func_8003D504(a);
+    memFree(a);
 }
 
 /* The resources of its file, if it has some: make them known, ... */
@@ -1512,8 +1512,8 @@ void actorAddResources(Actor *a) {
         Resource *r = file->file;
 
         if (r != NULL && !(r->flags & 0x3F)) {
-            func_80041AEC(r);
-            func_80042004(file->file);
+            fileOpen(r);
+            fileUseAll(file->file);
         }
     }
 }
@@ -1527,7 +1527,7 @@ void actorFreeResources(Actor *a) {
 
         if (r != NULL) {
             if (r->flags & 0x3F) {
-                func_80041C0C(r);
+                fileClose(r);
             }
         }
     }
@@ -1540,8 +1540,8 @@ void actorAddShadowCopy(Actor *a, s32 top) {
     s32 i;
 
     if (a->other == NULL) {
-        func_8003DB78("OBJHEAD SHADOW");
-        s = func_8003D8F4(n * sizeof(Bone) + sizeof(Actor), top, 4);
+        memNameNext("OBJHEAD SHADOW");
+        s = memAlloc(n * sizeof(Bone) + sizeof(Actor), top, 4);
         *s = *a;
         s->bones = (Bone *)(s + 1);
         for (i = 0; i < s->nbones; i++) {
@@ -1554,7 +1554,7 @@ void actorAddShadowCopy(Actor *a, s32 top) {
 /* ... free that. */
 void actorFreeShadowCopy(Actor *a) {
     if (a->other != NULL) {
-        func_8003D504(a->other);
+        memFree(a->other);
         a->other = NULL;
     }
 }
@@ -1714,7 +1714,7 @@ void whiteClutTask(ClutTask *t) {
         LoadImage(&t->r, t->colors);
         return;
     }
-    func_8003D504(t->colors);
+    memFree(t->colors);
     actorTaskEnd(t);
 }
 
@@ -1728,7 +1728,7 @@ void actorMakeWhiteClut(Actor *a, s32 later, s32 x, s32 y) {
     actorGetClutPos(a, &r.x, &r.y);
     r.w = 0x100;
     r.h = n;
-    colors = func_8003D8F4(n << 9, 1, 4);
+    colors = memAlloc(n << 9, 1, 4);
     StoreImage(&r, colors);
     if (later == 0) {
         DrawSync(0);
@@ -1737,7 +1737,7 @@ void actorMakeWhiteClut(Actor *a, s32 later, s32 x, s32 y) {
         r.y = y;
         LoadImage(&r, colors);
         DrawSync(0);
-        func_8003D504(colors);
+        memFree(colors);
     } else {
         ClutTask *t = actorTaskStart(a, whiteClutTask);
 
@@ -1763,7 +1763,7 @@ void loadWhiteCluts(s32 x, s32 y) {
     r.y = y;
     r.w = 0x100;
     r.h = 1;
-    colors = func_8003D8F4(0x200, 1, 4);
+    colors = memAlloc(0x200, 1, 4);
     colors[0] = 0;
     for (i = 1; i < 0x100; i++) {
         colors[i] = 0xFFFF;
@@ -1777,7 +1777,7 @@ void loadWhiteCluts(s32 x, s32 y) {
     }
     LoadImage(&r, colors);
     DrawSync(0);
-    func_8003D504(colors);
+    memFree(colors);
 }
 
 #define FOR_TEXTURED(file, triangles, quads)                    \
@@ -2627,8 +2627,8 @@ void func_8009868C(void) {
 
 /* Memory for the corners of the character that is drawn: their places on the screen, then their depths. n: of the biggest one. */
 void allocVertexBuffer(s32 n, s32 top) {
-    func_8003DB78("VERTEX BUF");
-    D_800A1270 = D_800A123C = func_8003D8F4(n * sizeof(SVECTOR) + n * 4, top, 4);
+    memNameNext("VERTEX BUF");
+    D_800A1270 = D_800A123C = memAlloc(n * sizeof(SVECTOR) + n * 4, top, 4);
     D_800A126C = D_800A123C;
     D_800A1224 = D_800A122C = D_800A1240 = (SVECTOR *)((u8 *)D_800A123C + n * 8);
 }
@@ -2636,7 +2636,7 @@ void allocVertexBuffer(s32 n, s32 top) {
 /* Free it. */
 void freeVertexBuffer(void) {
     if (D_800A123C != NULL) {
-        func_8003D504(D_800A123C);
+        memFree(D_800A123C);
         D_800A1270 = NULL;
         D_800A123C = NULL;
         D_800A126C = NULL;
@@ -2884,7 +2884,7 @@ void actorMakeWeaponsAt(Actor *a, void *mem, void *end) {
         if (a->flags & ACTOR_COLOR_LIGHTS) {
             Kz_modelGetNormalPolygon(a->held[0].model, 1);
             modelMakeVertNormalsAt(a->held[0].model, mem, end);
-            func_8003D504(a->held[0].model->faceNormals);
+            memFree(a->held[0].model->faceNormals);
             a->held[0].model->faceNormals = NULL;
             a->held[1].model->normals = mem;
         } else {
@@ -2907,14 +2907,14 @@ void actorMakeWeapons(Actor *a, s32 top) {
         file = a->held[i].file;
         if (file != NULL) {
             modelFileToPointers(file);
-            func_8003DB78("WEPON");
+            memNameNext("WEPON");
             a->held[i].model = modelCreate(file, 0, top);
             if (a->flags & ACTOR_COLOR_LIGHTS) {
-                func_8003DB78("WEPON PNORM");
+                memNameNext("WEPON PNORM");
                 Kz_modelGetNormalPolygon(a->held[i].model, (top + 1) & 1);
-                func_8003DB78("WEPON VNORM");
+                memNameNext("WEPON VNORM");
                 modelMakeVertNormals(a->held[i].model, top);
-                func_8003D504(a->held[i].model->faceNormals);
+                memFree(a->held[i].model->faceNormals);
                 a->held[i].model->faceNormals = NULL;
                 modelSetDraw(a->held[i].model, modelDrawLit);
             } else {
@@ -4048,7 +4048,7 @@ s32 scriptStartParticles(Actor *a) {
         v = (s32)&points[arg->point.h];
     }
     r = NULL;
-    while ((r = func_8004208C(r, RES_GENERATOR, name)) != NULL) {
+    while ((r = resourceFindNext(r, RES_GENERATOR, name)) != NULL) {
         t = actorTaskStart(a, particleTaskRun);
         t->actor = a;
         t->how = arg->how;
@@ -4065,7 +4065,7 @@ s32 scriptStartParticles(Actor *a) {
         genStart(r);
     }
     if (bones != NULL) {
-        func_8003D504(bones);
+        memFree(bones);
     }
     return 11;
 }

@@ -1367,13 +1367,13 @@ void func_801CAEE0(s32 n)
   s32 v[4];
   s32 k;
   Bf *b;
-  func_8004582C(0xE);
+  fileSetDirectory(0xE);
   k = n << 1;
   k += n;
   k += 2;
-  b = func_8003D8F4(func_80044924(k), 1, 6);
-  func_80045F14(k, b, 0);
-  func_80044EE0(0);
+  b = memAlloc(fileSize(k), 1, 6);
+  fileLoad(k, b, 0);
+  filesWait(0);
   if (n >= 0x40)
   {
     imagesLoad(b, 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
@@ -1382,13 +1382,13 @@ void func_801CAEE0(s32 n)
   {
     imagesLoad((Bf *) (b->w4 + ((s32) b)), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
   }
-  func_8003D504(b);
+  memFree(b);
   k = n << 1;
   k += n;
   k += 3;
-  D_801CBB9C = func_8003D8F4(func_80044924(k), 1, 6);
-  func_80045F14(k, D_801CBB9C, 0);
-  func_80044EE0(0);
+  D_801CBB9C = memAlloc(fileSize(k), 1, 6);
+  fileLoad(k, D_801CBB9C, 0);
+  filesWait(0);
   actorFileToPointers(D_801CBB9C);
   new_var = &D_801CBB98.q;
   actorSetTexture(D_801CBB98.q = actorCreate(D_801CBB9C, 1), 1, 0, 0x1C0, 0x100);
@@ -1408,7 +1408,7 @@ void func_801CAEE0(s32 n)
 void func_801CB128(void) {
     if (D_801CBA24 != 0) {
         actorFree(D_801CBB98.q);
-        func_8003D504(D_801CBB9C);
+        memFree(D_801CBB9C);
     }
     D_801CBA24 = 0;
 }
@@ -1449,7 +1449,7 @@ void func_801CB21C(Hn *p) {
     s32 n;
     Actor **nv;
 
-    if (func_80044DD4() == 0) {
+    if (filesLoading() == 0) {
         if (p->w4 == 0) {
             if (p->w0 >= 0x40) {
                 imagesLoad(p->w8, 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
@@ -1457,13 +1457,13 @@ void func_801CB21C(Hn *p) {
                 imagesLoad((Bf *)(p->w8->w4 + (s32)p->w8), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
             }
             DrawSync(0);
-            func_8003D504(p->w8);
+            memFree(p->w8);
             p->w4++;
-            func_8004582C(0xE);
-            n = func_80044924(p->w0 * 3 + 3);
-            func_8003DB78(D_801CB920);
-            p->w8 = func_8003D8F4(n, 1, 6);
-            func_80045F14(p->w0 * 3 + 3, p->w8, 0);
+            fileSetDirectory(0xE);
+            n = fileSize(p->w0 * 3 + 3);
+            memNameNext(D_801CB920);
+            p->w8 = memAlloc(n, 1, 6);
+            fileLoad(p->w0 * 3 + 3, p->w8, 0);
         } else {
             actorFileToPointers(p->w8);
             actorSetTexture(D_801CBB98.q = actorCreate(p->w8, 1), 1, 0, 0x1C0, 0x100);
@@ -1496,8 +1496,8 @@ void func_801CB49C(void) {
 
     D_801CBA00 = 0;
     e = 0;
-    while ((e = func_8004208C(e, 0x13, 0)) != 0) {
-        D_801CBB8C = func_80041F6C(e);
+    while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
+        D_801CBB8C = resourceData(e);
         D_801CBB8C->h12 = 0;
     }
     for (i = 0; i < 1; i++) {
@@ -1513,12 +1513,12 @@ void func_801CB49C(void) {
     t = taskAllocMust(0xC, func_801CB21C);
     t->w4 = 0;
     t->w0 = ((u16 *)((BattleChar *(*)())lookupAction)())[1] & 0x7FFF;
-    func_8004582C(0xE);
+    fileSetDirectory(0xE);
     semaphoreUp();
-    n = func_80044924(t->w0 * 3 + 2);
-    func_8003DB78(D_801CB92C);
-    t->w8 = func_8003D8F4(n, 1, 6);
-    func_80045F14(t->w0 * 3 + 2, t->w8, 0);
+    n = fileSize(t->w0 * 3 + 2);
+    memNameNext(D_801CB92C);
+    t->w8 = memAlloc(n, 1, 6);
+    fileLoad(t->w0 * 3 + 2, t->w8, 0);
     D_801CBA0C = 0;
     func_80029C68(D_801CB988);
 }

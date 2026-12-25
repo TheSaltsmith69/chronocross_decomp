@@ -59,7 +59,7 @@ void controllerRumble(Controller *, s32 small, s32 big); /* rumble */
 DVECTOR dbgGetPos(void);                /* where dbgPrintf writes, ... */
 void dbgSetPos(DVECTOR pos);            /* ... set it */
 Resource *genCopy(Resource *gen, s32 owner);           /* copy a generator */
-void func_8003F9AC(void);
+void shakeStop(void);
 SchedulerTask *func_8002A13C(Script *script, s32 name);
 void func_8002A200(Script *script, s32 name);
 void func_8002A270(SchedulerTask *t);
@@ -312,7 +312,7 @@ void func_80029F58(Resource *script) {
     SchedulerTask *t;
 
     if (script == NULL) {
-        func_8003F9AC();
+        shakeStop();
         D_8006B454 = 0;
         D_8006B47B = 0;
         D_8006B47C = 0;
@@ -324,7 +324,7 @@ restart:
             if (script->name == NAME_LOOP) { /* bug: t->name is meant; this reads from address 4, so "loop" ends as well */
                 continue;
             }
-        } else if (func_80041F6C(script) != t->data && script->name != t->name) {
+        } else if (resourceData(script) != t->data && script->name != t->name) {
             continue;
         }
         func_8002A284(t);
@@ -413,10 +413,10 @@ void func_8002A200(Script *script, s32 name) {
 
 /* ... find it by its name. */
 void func_8002A228(s32 name) {
-    Resource *r = func_80041F0C(RES_SCRIPT, name);
+    Resource *r = resourceFind(RES_SCRIPT, name);
 
     if (r != NULL) {
-        func_8002A200(func_80041F6C(r), name);
+        func_8002A200(resourceData(r), name);
     }
 }
 
@@ -554,7 +554,7 @@ end:
                     c = nextCommand(c);
                     TRY_AGAIN(t);
                 case EFC_CDWAIT:
-                    if (func_80044DD4() != 0) {
+                    if (filesLoading() != 0) {
                         TRY_AGAIN(t);
                     }
                     break;
@@ -682,13 +682,13 @@ s32 func_8002AA1C(Script *script) {
 
 /* Copy a script, all in one piece. */
 Resource *func_8002AAAC(Resource *from, s32 arg1) {
-    Script *old = func_80041F6C(from);
+    Script *old = resourceData(from);
     Script *new;
     ScriptHead *c, *d;
     ScriptResource *r;
 
-    r = func_8003D8F4(func_8002AA1C(old) + 0x18, arg1, 1);
-    func_80041F94((Resource *)r);
+    r = memAlloc(func_8002AA1C(old) + 0x18, arg1, 1);
+    resourceInit((Resource *)r);
     new = &r->script;
     r->data = new;
     r->flags.owner = ((ResourceFlags *)&from->flags)->owner;
@@ -696,7 +696,7 @@ Resource *func_8002AAAC(Resource *from, s32 arg1) {
     r->flags.pointer = 1;
     r->name = NAME_SADO;
     r->flags.ready = 0;
-    func_80041EB4((Resource *)r, NULL);
+    resourceAdd((Resource *)r, NULL);
     r->script.flags = old->flags;
     new->h4 = old->h4;
     new->h6 = old->h6;
@@ -716,7 +716,7 @@ Resource *func_8002AAAC(Resource *from, s32 arg1) {
             d = (ScriptHead *)((s32)d + d->size);
         } while (c != NULL);
     }
-    func_80040DD0((Resource *)r);
+    resourceUse((Resource *)r);
     return (Resource *)r;
 }
 
@@ -726,7 +726,7 @@ Resource *func_8002AC64(Resource *gen, s32 caster, s32 target) {
     u8 *p;
 
     r = genCopy(gen, 0);
-    p = particleFindCommand(((ParticleGen *)func_80041F6C(r))->script, PTC_HARITUKE);
+    p = particleFindCommand(((ParticleGen *)resourceData(r))->script, PTC_HARITUKE);
     if (p != NULL) {
         if (p[2] == 1) {
             p[2] = caster + 9;
@@ -771,7 +771,7 @@ void func_8002AD1C(void *script, s32 caster, s32 target) {
             break;
         case EFC_SCH_END:               /* starts a generator, a copy from now on */
             if (msg->w[2] == 0) {
-                msg->w[2] = (s32)func_80041F0C(RES_GENERATOR, msg->w[3]);
+                msg->w[2] = (s32)resourceFind(RES_GENERATOR, msg->w[3]);
                 if (msg->w[2] == 0) {
                     break;
                 }

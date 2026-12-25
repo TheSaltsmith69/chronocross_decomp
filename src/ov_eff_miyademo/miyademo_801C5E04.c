@@ -58,11 +58,11 @@ s32 func_8002A040(s32);
 void flashMask0(s32, s32, s32, s32, s32);
 void cameraScriptStartRes(Ob *);
 void timLoad(void *);
-void func_8003CC2C(s32);
-void func_8003D370(Nh *, s32);
-s32 func_8003D9E0();
-void func_80040928(Nh *);
-Hd *func_800420FC(s32, u32, s32);
+void packetBufferUse(s32);
+void memShrink(Nh *, s32);
+s32 memLargest();
+void resourceUnuse(Nh *);
+Hd *resourceWrap(s32, u32, s32);
 void soundPlayData(s32, s32, s32, s32);
 void modelFileToPointers(s32);
 Hd2 *modelCreate(Hd2 *, s32, s32);
@@ -87,8 +87,8 @@ s32 func_801C5E04(s32 a, EffectMsg *b) {
 
     switch (a) {
     case 0x100:
-        func_8004582C(6);
-        func_80045F14(D_801C69B4[D_801C6A70++ % 9] + 0x12, D_801C6A48, 0);
+        fileSetDirectory(6);
+        fileLoad(D_801C69B4[D_801C6A70++ % 9] + 0x12, D_801C6A48, 0);
         *(u8 *)&D_801C69AC = 1;
         break;
     case 0x101:
@@ -96,43 +96,43 @@ s32 func_801C5E04(s32 a, EffectMsg *b) {
             break;
         }
         *(u8 *)&D_801C69AC = 0;
-        func_80044EE0(0);
-        func_80041C0C(D_800DDEE8);
-        func_8003D504(D_800DDEE8);
+        filesWait(0);
+        fileClose(D_800DDEE8);
+        memFree(D_800DDEE8);
         D_801C6A10 = (Nd *)((u8 *)D_800DDEE8 - 8);
         D_801C6A10 = D_801C6A10->next;
-        n = func_8003DC64(D_801C6A48);
-        func_8003D504(D_801C6A48);
-        func_8003D070(n, D_801C6A48);
-        func_80041AEC((Resource *)D_801C6A48);
+        n = memSize(D_801C6A48);
+        memFree(D_801C6A48);
+        memAllocAt(n, D_801C6A48);
+        fileOpen((Resource *)D_801C6A48);
         func_801C6554(D_801C6A48);
         func_801C62A8((Nh *)D_801C6A48);
-        func_80041C0C((Resource *)D_801C6A48);
-        m = func_8003DC64(D_801C6A48);
-        func_8003D070(m, D_800DDEE8);
+        fileClose((Resource *)D_801C6A48);
+        m = memSize(D_801C6A48);
+        memAllocAt(m, D_800DDEE8);
         memcpy(D_800DDEE8, D_801C6A48, m);
-        func_8003D504(D_801C6A48);
-        func_8003D070(n, D_801C6A48);
-        func_80041AEC(D_800DDEE8);
-        func_80042004(D_800DDEE8);
-        func_80041FD4(D_800DDEE8);
+        memFree(D_801C6A48);
+        memAllocAt(n, D_801C6A48);
+        fileOpen(D_800DDEE8);
+        fileUseAll(D_800DDEE8);
+        fileDropAfterDraw(D_800DDEE8);
         if (D_801C69A4 != 0) {
-            modelFileToPointers((s32)func_80041F6C((Resource *)D_801C69A4));
-            o = modelCreate(func_80041F6C((Resource *)D_801C69A4), 0, 1);
-            h1 = func_800420FC(0x13, D_801C69A4->w4, groundMake(o, 0));
+            modelFileToPointers((s32)resourceData((Resource *)D_801C69A4));
+            o = modelCreate(resourceData((Resource *)D_801C69A4), 0, 1);
+            h1 = resourceWrap(0x13, D_801C69A4->w4, groundMake(o, 0));
             h1->f8 = ((Hd *)D_800DDEE8)->f0;
             modelFree(o);
-            func_8003D504(D_801C69A4);
+            memFree(D_801C69A4);
         }
-        func_80042214(D_800DDEE8);
+        fileMakeAll(D_800DDEE8);
         if (D_801C69B0 < 5) {
-            q = (Ob *)func_8004227C(0x16, 0, ((Hd *)D_800DDEE8)->f0);
+            q = (Ob *)fileFindResource(0x16, 0, ((Hd *)D_800DDEE8)->f0);
             if (q != 0) {
-                soundPlayData((s32)func_80041F6C((Resource *)q), 0x100, 0x80, 0x7F);
+                soundPlayData((s32)resourceData((Resource *)q), 0x100, 0x80, 0x7F);
             }
             q = 0;
             cnt = 0;
-            while ((q = (Ob *)func_800422E8((Resource *)q, 0xC, 0, ((Hd *)D_800DDEE8)->f0)) != 0) {
+            while ((q = (Ob *)fileFindNextResource((Resource *)q, 0xC, 0, ((Hd *)D_800DDEE8)->f0)) != 0) {
                 if (q->b4 == 0x69) {
                     D_801C6A20[cnt] = q;
                     cnt++;
@@ -146,15 +146,15 @@ s32 func_801C5E04(s32 a, EffectMsg *b) {
             func_8002A228(0x6179696D);
         }
         h = (Hd *)((((D_801C6A10->w4 & 0x1FFFFF) << 2) | 0x80000000) + 8);
-        n2 = func_8003DC64(h);
+        n2 = memSize(h);
         if ((u32)n2 >= 0x11) {
-            h = (Hd *)func_8003D070(n2, h);
-            func_8003F884(h, 0xC);
-            func_80041F94((Resource *)h);
+            h = (Hd *)memAllocAt(n2, h);
+            memClear(h, 0xC);
+            resourceInit((Resource *)h);
             h->w4 = 0x6C6C6966;
             h->f0 = 7;
             h->f7 = 1;
-            func_80041EB4((Resource *)h, 0);
+            resourceAdd((Resource *)h, 0);
             h->f8 = ((Hd *)D_800DDEE8)->f0;
         }
         break;
@@ -194,18 +194,18 @@ void func_801C62A8(Nh *a) {
     for (i = n; i != 0; i--) {
         p = (Nh *)(*op-- + (s32)a);
         if (p->u.a.k == 0x12) {
-            r = (Nh *)(D_801C69A4 = func_8003D8F4(p->u.a.sz * 4 + 0xC, 1, 1));
+            r = (Nh *)(D_801C69A4 = memAlloc(p->u.a.sz * 4 + 0xC, 1, 1));
             memcpy(r, p, p->u.a.sz * 4 + 0xC);
         }
         if (p->u.a.k == 4 || p->u.a.k == 0x12 || p->u.a.k == 5) {
-            func_80040928(p);
+            resourceUnuse(p);
             l = p;
             if (D_8006B3F4 != 0 && (k2 = l->u.a.k) == 4) {
-                o = func_80041F6C((Resource *)l);
+                o = resourceData((Resource *)l);
                 len = hsz_h62A8(o) + 0xC;
                 q = func_80029B50(len);
                 memcpy(q, p, len);
-                func_80041EB4((Resource *)q, (Resource *)a);
+                resourceAdd((Resource *)q, (Resource *)a);
             }
         } else {
             n = i;
@@ -214,20 +214,20 @@ void func_801C62A8(Nh *a) {
     }
     a->u.a.n = n;
     if (l != 0) {
-        func_8003D370(a, (s32)l - (s32)a);
+        memShrink(a, (s32)l - (s32)a);
     }
 }
 
 void func_801C64AC(Resource *a) {
     switch (a->flags & 0x3F) {
     case 4:
-        timLoad(func_80041F6C(a));
+        timLoad(resourceData(a));
         break;
     case 5:
-        instrumentsLoad(func_80041F6C(a), 1);
+        instrumentsLoad(resourceData(a), 1);
         break;
     case 8:
-        imagesLoad(func_80041F6C(a), 0, 0, 0, 0, 0, 0);
+        imagesLoad(resourceData(a), 0, 0, 0, 0, 0, 0);
         break;
     case 0:
     case 1:
@@ -279,8 +279,8 @@ void func_801C65BC(void) {
     D_8006B43E = 0;
     D_801C6A70 = rand();
     D_8006B394 = 1;
-    n = func_8003D9E0() & ~7;
-    D_801C6A40 = func_8003D8F4(n, 1, 1);
+    n = memLargest() & ~7;
+    D_801C6A40 = memAlloc(n, 1, 1);
     DrawSync(0);
     VSync(0);
     n >>= 1;
@@ -304,7 +304,7 @@ void func_801C65BC(void) {
     D_1F800014 = D_801C6A40;
     D_8007EE38 = D_801C6A40;
     D_1F80000C = D_801C6A40 + n - D_8006B3FC - 0x800;
-    func_8003CC2C(q);
+    packetBufferUse(q);
 }
 
 void func_801C6728(void) {
@@ -321,7 +321,7 @@ void func_801C6784(void) {
     func_80029C94(D_801C69C8);
     DrawSync(0);
     VSync(2);
-    func_8003D504(D_801C6A40);
+    memFree(D_801C6A40);
     D_1F800014 = (u8 *)D_801C6A50;
     D_1F80000C = (u8 *)D_801C6A54;
     D_8007EE20[0] = ((u8 * *)&D_801C6A48)[0];
@@ -331,7 +331,7 @@ void func_801C6784(void) {
     D_8007EE38 = (u8 *)D_801C6A58;
     D_8007EE1C = D_801C6A5C;
     D_8006B440 = D_801C6A68;
-    func_8003CC2C(D_8007EE28);
+    packetBufferUse(D_8007EE28);
     DrawSync(0);
     VSync(2);
     D_8006B394 = 0;

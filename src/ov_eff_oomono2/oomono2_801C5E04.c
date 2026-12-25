@@ -65,8 +65,8 @@ extern s32 D_801CCDE4[];
 extern SVECTOR D_801CCE34;
 extern VECTOR D_801CCE44;
 s32 RotTransPers(Pt *, s32 *, s32 *, s32 *);
-void func_80040DD0(Ch *);
-void func_800413F8(Ch *);
+void resourceUse(Ch *);
+void resourceMake(Ch *);
 
 void func_801C5ECC(EffectMsg *eff);
 void func_801C6000(EffectMsg *e);
@@ -202,54 +202,54 @@ void func_801C6254(Hn *p) {
     BattleChar *o;
     s32 n, i, fl;
 
-    if (func_80044DD4() == 0) {
+    if (filesLoading() == 0) {
         if (p->w4 == 0) {
             if (D_801C7E50->h10 != 2) {
                 imagesLoad(p->w8, 1, 0x1C0, 0x100, 1, 0x100, 0xEE);
                 DrawSync(0);
             }
-            func_8003D504(p->w8);
+            memFree(p->w8);
             p->w4++;
-            func_8004582C(0xE);
-            n = func_80044924(p->w0 + 3);
-            func_8003DB78(D_801C7D8C);
-            p->w8 = func_8003D8F4(n + 0x10, 1, 6);
-            func_80045F14(p->w0 + 3, p->w8 + 1, 0);
+            fileSetDirectory(0xE);
+            n = fileSize(p->w0 + 3);
+            memNameNext(D_801C7D8C);
+            p->w8 = memAlloc(n + 0x10, 1, 6);
+            fileLoad(p->w0 + 3, p->w8 + 1, 0);
         } else {
             q = p->w8;
-            func_8003F884(q, 0x10);
-            func_80041F94((Resource *)q);
+            memClear(q, 0x10);
+            resourceInit((Resource *)q);
             ((Bf *)&q->w8)->a = 0xB;
             q->w4 = 0x30746361;
             ((Bf *)&q->w8)->c = 1;
-            func_80041EB4((Resource *)q, D_8006AF4C);
+            resourceAdd((Resource *)q, D_8006AF4C);
             q->wC = (s32)(q + 1);
-            func_80040DD0(q);
-            func_800413F8(q);
-            q = (Ch *)func_80041F0C(0x14, 0x30746361);
+            resourceUse(q);
+            resourceMake(q);
+            q = (Ch *)resourceFind(0x14, 0x30746361);
             if (q != 0) {
-                m = func_80041F6C((Resource *)q);
+                m = resourceData((Resource *)q);
                 m->flags |= 1;
-                q = (Ch *)func_80041F0C(0x1A, 0x30746361);
+                q = (Ch *)resourceFind(0x1A, 0x30746361);
                 if (q != 0) {
-                    scriptSetMore(m, func_80041F6C((Resource *)q));
+                    scriptSetMore(m, resourceData((Resource *)q));
                     scriptStart(m, 0x80, 0);
                 }
             }
             effectScriptStart();
-            q = (Ch *)func_80041F0C(0x1A, 0x6E69616D);
+            q = (Ch *)resourceFind(0x1A, 0x6E69616D);
             if (q != 0) {
                 i = 0;
                 while ((o = lookupCaster(i)) != 0) {
                     o->hC = 0x80;
-                    scriptSetMore(o->actor, func_80041F6C((Resource *)q));
+                    scriptSetMore(o->actor, resourceData((Resource *)q));
                     scriptStart(o->actor, o->hC, o->b1A);
                     i++;
                 }
                 i = 0;
                 while ((o = lookupTarget(i)) != 0) {
                     o->hC = 0x80;
-                    scriptSetMore(o->actor, func_80041F6C((Resource *)q));
+                    scriptSetMore(o->actor, resourceData((Resource *)q));
                     i++;
                 }
             }
@@ -272,12 +272,12 @@ void func_801C6534(void) {
     t = taskAllocMust(0xC, func_801C6254);
     t->w4 = 0;
     t->w0 = *(s16 *)((u8 *)((BattleChar *(*)())lookupAction)() + 0x2) * 3;
-    func_8004582C(0xE);
+    fileSetDirectory(0xE);
     semaphoreUp();
-    n = func_80044924(t->w0 + 2);
-    func_8003DB78(D_801C7D98);
-    t->w8 = func_8003D8F4(n, 1, 6);
-    func_80045F14(t->w0 + 2, t->w8, 0);
+    n = fileSize(t->w0 + 2);
+    memNameNext(D_801C7D98);
+    t->w8 = memAlloc(n, 1, 6);
+    fileLoad(t->w0 + 2, t->w8, 0);
     func_80029C68(D_801C7DA4);
     i = 0;
     D_801C7DEC = 0;

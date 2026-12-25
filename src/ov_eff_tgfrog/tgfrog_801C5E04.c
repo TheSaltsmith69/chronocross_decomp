@@ -53,14 +53,14 @@ void func_801C5EB0(void) {
     Resource *temp_v0_2;
 
     func_80029C68(D_801C66B8);
-    temp_v0 = func_80041F0C(0x25, 0x706D6F63);
+    temp_v0 = resourceFind(0x25, 0x706D6F63);
     if (temp_v0 != 0) {
-        temp_v0_2 = unpackNew(func_80041F6C(temp_v0), 0);
+        temp_v0_2 = unpackNew(resourceData(temp_v0), 0);
         D_801C66B4 = temp_v0_2;
-        func_80041AEC(temp_v0_2);
-        func_80042004(D_801C66B4);
-        func_80041FD4(D_801C66B4);
-        func_80042214(D_801C66B4);
+        fileOpen(temp_v0_2);
+        fileUseAll(D_801C66B4);
+        fileDropAfterDraw(D_801C66B4);
+        fileMakeAll(D_801C66B4);
     }
     effectScriptStart();
 }
@@ -70,27 +70,27 @@ void func_801C5F40(void) {
 
 void func_801C5F48(s32 mode, EffectMsg *a) {
     s32 n = D_8006AF4C->flags & 0x3F;
-    Resource *e = func_8004227C(0x14, 0, n);
+    Resource *e = fileFindResource(0x14, 0, n);
     Tk *t = taskAllocMust(0x14, func_801C60B0);
 
     t->h0 = 0;
     t->h2 = a->u[2];
-    t->wC = (s32)func_80041F6C(e);
+    t->wC = (s32)resourceData(e);
     t->h10 = a->u[4];
     t->h12 = a->u[5];
     e = 0;
-    while ((e = func_800422E8(e, 0xA, 0, n)) != 0) {
+    while ((e = fileFindNextResource(e, 0xA, 0, n)) != 0) {
         genKill(e);
-        genSetOff(func_80041F6C(e), 1);
+        genSetOff(resourceData(e), 1);
     }
     e = 0;
-    while ((e = func_800422E8(e, 0x10, 0, n)) != 0) {
+    while ((e = fileFindNextResource(e, 0x10, 0, n)) != 0) {
         if (e->name != 0x6E69616D) {
             func_80029F58(e);
         }
     }
     e = 0;
-    while ((e = func_800422E8(e, 0xC, 0, n)) != 0) {
+    while ((e = fileFindNextResource(e, 0xC, 0, n)) != 0) {
         cameraScriptEnd(e);
     }
     func_8002A228(0x70617274);
@@ -200,8 +200,8 @@ void func_801C60B0(Wk *wk) {
 
 void func_801C6644(void) {
     if (D_801C66B4 != 0) {
-        func_80041C0C(D_801C66B4);
-        func_8003D504(D_801C66B4);
+        fileClose(D_801C66B4);
+        memFree(D_801C66B4);
         D_801C66B4 = 0;
     }
     func_80029C94(D_801C66B8);

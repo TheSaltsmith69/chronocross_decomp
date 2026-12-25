@@ -34,22 +34,22 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 
     switch (mode) {
     case 0x100:
-        D_801C68D8 = (s32)func_80048B44(0x20, 0);
-        func_8004582C(0xB);
-        func_80048E6C(0x53, (SectorBuffer *)D_801C68D8, 0, 0, 0, 0, 0, 0, 0);
+        D_801C68D8 = (s32)sectorBufferAlloc(0x20, 0);
+        fileSetDirectory(0xB);
+        imagesLoadFile(0x53, (SectorBuffer *)D_801C68D8, 0, 0, 0, 0, 0, 0, 0);
         break;
     case 0x101:
-        func_80041C0C(D_800DDEE8);
-        func_8003D504(D_800DDEE8);
-        func_8004582C(0xB);
-        func_8003D070(func_80044924(0x54), D_800DDEE8);
-        func_80045F14(0x54, D_800DDEE8, 0);
+        fileClose(D_800DDEE8);
+        memFree(D_800DDEE8);
+        fileSetDirectory(0xB);
+        memAllocAt(fileSize(0x54), D_800DDEE8);
+        fileLoad(0x54, D_800DDEE8, 0);
         break;
     case 0x102:
-        func_80041AEC(D_800DDEE8);
-        func_80042004(D_800DDEE8);
-        func_80041FD4(D_800DDEE8);
-        func_80042214(D_800DDEE8);
+        fileOpen(D_800DDEE8);
+        fileUseAll(D_800DDEE8);
+        fileDropAfterDraw(D_800DDEE8);
+        fileMakeAll(D_800DDEE8);
         break;
     case 0x103:
         func_801C5FD0(0x5B);
@@ -78,11 +78,11 @@ void func_801C5FD0(s32 arg0) {
     s32 temp_s0;
     s32 temp_v0;
 
-    func_8004582C(0xE);
+    fileSetDirectory(0xE);
     temp_s0 = (arg0 * 3) + 0xC3;
-    temp_v0 = (s32)func_8003D8F4(func_80044924(temp_s0), 1, 6);
+    temp_v0 = (s32)memAlloc(fileSize(temp_s0), 1, 6);
     D_801C6994 = temp_v0;
-    func_80045F14(temp_s0, (void *)temp_v0, 0);
+    fileLoad(temp_s0, (void *)temp_v0, 0);
     D_801C6974 = 1;
 }
 
@@ -108,7 +108,7 @@ void func_801C6048() {
 void func_801C6124(void) {
     if (D_801C6974 != 0) {
         actorFree(D_801C6990);
-        func_8003D504((void *)D_801C6994);
+        memFree((void *)D_801C6994);
     }
     D_801C6974 = 0;
 }
@@ -135,10 +135,10 @@ void func_801C6174(void) {
     k = ac->actor;
     D_801C698C = ac;
     D_801C696C = 0;
-    D_801C697C = func_80041F6C(func_80041F0C(0xE, 0x30646F62));
-    D_801C6980 = func_80041F6C(func_80041F0C(0xE, 0x31646F62));
-    D_801C6984 = func_80041F6C(func_80041F0C(0xE, 0x32646F62));
-    t = func_80041F6C(func_80041F0C(0x19, 0x30307865));
+    D_801C697C = resourceData(resourceFind(0xE, 0x30646F62));
+    D_801C6980 = resourceData(resourceFind(0xE, 0x31646F62));
+    D_801C6984 = resourceData(resourceFind(0xE, 0x32646F62));
+    t = resourceData(resourceFind(0x19, 0x30307865));
     actorClearMoreMotions(k);
     actorStartMotion(k, 1, 1);
     actorUpdateMotion(k);
@@ -224,7 +224,7 @@ void func_801C6328(void) {
             D_801C6970 = 3;
             D_801C698C = lookupChar(1);
             D_801C6990 = D_801C698C->actor;
-            t = func_80041F6C(func_80041F0C(0x19, 0x31307865));
+            t = resourceData(resourceFind(0x19, 0x31307865));
             actorClearMoreMotions(D_801C6990);
             actorSetMoreMotions(D_801C6990, t);
             actorStartMotion(D_801C6990, 0x80, 1);
@@ -277,7 +277,7 @@ void func_801C67E0(void) {
     BattleChar *temp_v0;
 
     if (D_801C68D8 != 0) {
-        func_8003D504((void *)D_801C68D8);
+        memFree((void *)D_801C68D8);
     }
     temp_v0 = lookupCaster(0);
     temp_s1 = temp_v0->actor;

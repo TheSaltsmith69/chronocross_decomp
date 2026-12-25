@@ -50,10 +50,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         func_801C6048(mode, a);
         break;
     case 0x100:
-        e = func_80041F0C(0xA, 0x306E6573);
+        e = resourceFind(0xA, 0x306E6573);
         if (e != 0) {
-            genMakeParticle(func_80041F6C(e));
-            genMakeParticle(func_80041F6C(e));
+            genMakeParticle(resourceData(e));
+            genMakeParticle(resourceData(e));
         }
         break;
     case 0:
@@ -97,7 +97,7 @@ void func_801C5FB0(void) {
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
-    if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
+    if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
         while ((c = lookupCaster(i)) != 0) {
             c->hC = 0x80;

@@ -234,7 +234,7 @@ void cameraScriptEndByName();
 void cameraMovePoint(SVECTOR *, SVECTOR *, s32);
 VECTOR *particleMakeAll(s32);
 void screenCover(u32 *, s32, u32 *);
-void func_8003CCF8(u32 *, u8 *);
+void packetAddCopy(u32 *, u8 *);
 void actorSetDraw(s32, s32 *);
 void actorResetDraw(s32);
 void actorDrawWeapons(Actor *, s32);
@@ -269,10 +269,10 @@ s32 func_801C5E04(s32 mode, Arg *a) {
 
     switch (mode) {
     case 0x10E:
-        actorSetDraw((s32)func_80041F6C(func_8004227C(0x14, 0, D_8006AF4C->flags & 0x3F)), (s32 *)fighterDraw);
+        actorSetDraw((s32)resourceData(fileFindResource(0x14, 0, D_8006AF4C->flags & 0x3F)), (s32 *)fighterDraw);
         break;
     case 0x10F:
-        actorResetDraw((s32)func_80041F6C(func_8004227C(0x14, 0, D_8006AF4C->flags & 0x3F)));
+        actorResetDraw((s32)resourceData(fileFindResource(0x14, 0, D_8006AF4C->flags & 0x3F)));
         break;
     case 0x10D:
         func_801C6580(a->u.b8[1], a->u.b8[2], a->u.b8[3], a->u.b8[0], a->h4);
@@ -324,9 +324,9 @@ s32 func_801C5E04(s32 mode, Arg *a) {
             break;
         }
     case 0x104: {
-            Resource *n = func_80041F0C(0xC, a->u.w8);
+            Resource *n = resourceFind(0xC, a->u.w8);
             if (n != 0) {
-                s32 m = cameraScriptStart((s32)func_80041F6C(n), n->name);
+                s32 m = cameraScriptStart((s32)resourceData(n), n->name);
                 if (m != 0) {
                     RECT r;
                     S6898 *t;
@@ -348,7 +348,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
         }
     case 0x101:
         if (D_801CA8E4 != 0) {
-            func_8003D504(D_801CA8E4);
+            memFree(D_801CA8E4);
             D_801CA8E4 = 0;
         }
         songChangeInPieces(0x3B);
@@ -356,7 +356,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
         break;
     case 0x103:
         if (D_801CA8E4 != 0) {
-            func_8003D504(D_801CA8E4);
+            memFree(D_801CA8E4);
             D_801CA8E4 = 0;
         }
         songChangeInPieces(a->u.h8);
@@ -364,7 +364,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
     case 0x102:
         effectLasdes2End();
         if (D_801CA8E4 == 0) {
-            D_801CA8E4 = func_8003D8F4(0x8120, 1, 1);
+            D_801CA8E4 = memAlloc(0x8120, 1, 1);
         }
         break;
     case 0x100: {
@@ -582,13 +582,13 @@ void func_801C6B0C(void) {
     }
     func_80029C68(D_801CA6B4);
     effectScriptStart();
-    e = func_80041F0C(0xA, 0x3065696B);
+    e = resourceFind(0xA, 0x3065696B);
     if (e != 0) {
-        D_801CA6AC = func_80041F6C(e);
+        D_801CA6AC = resourceData(e);
     }
-    e = func_80041F0C(0xA, 0x3165696B);
+    e = resourceFind(0xA, 0x3165696B);
     if (e != 0) {
-        D_801CA6B0 = func_80041F6C(e);
+        D_801CA6B0 = resourceData(e);
     }
     lookupTarget(0)->actor->h146 = 8;
     r.x = 0;
@@ -596,7 +596,7 @@ void func_801C6B0C(void) {
     r.w = 0x100;
     r.h = 1;
     StoreImage(&r, D_801CA8EC);
-    D_801CA8E4 = func_8003D8F4(0x8120, 1, 1);
+    D_801CA8E4 = memAlloc(0x8120, 1, 1);
     D_801CA8E8 = D_8006B440;
     D_8006B43E = 0;
     D_8006B440 = 0;
@@ -863,21 +863,21 @@ void func_801C7408(Sc *s) {
         }
     }
     if (D_8006B3EF != 0 && D_8006B3F4 != 0) {
-        func_8003F884(tmp, 8);
+        memClear(tmp, 8);
         tmp[0] = s->w18;
         dbgPrintf(D_801CA4E4, tmp);
     }
     if (D_8006B238 == 0) {
         if (s->w8 != 0) {
-            func_8003D504((void *)s->w8);
+            memFree((void *)s->w8);
             s->w8 = 0;
         }
         if (s->wC != 0) {
-            func_8003D504((void *)s->wC);
+            memFree((void *)s->wC);
             s->wC = 0;
         }
         if (s->w10 != 0) {
-            func_8003D504((void *)s->w10);
+            memFree((void *)s->w10);
             s->w10 = 0;
         }
     }
@@ -1004,7 +1004,7 @@ p->code |= 2;
     t->w = 0x140; \
     t->h = 0xE0; \
     AddPrim(D_8007EE0C + 2, t); \
-    func_8003CCF8(D_8007EE0C + 2, D_8006B410); \
+    packetAddCopy(D_8007EE0C + 2, D_8006B410); \
     func_801C79EC(); \
     ot = D_8007EE0C; \
     if (*(u32 *)&D_801CA8DC & 0xFFFFFF) { \
@@ -1085,7 +1085,7 @@ loop_1:
     }
     func_80029C94(D_801CA6B4);
     if (D_801CA8E4 != 0) {
-        func_8003D504(D_801CA8E4);
+        memFree(D_801CA8E4);
         D_801CA8E4 = 0;
     }
     D_8006B43E = 1;
@@ -1236,7 +1236,7 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
     T3 *q3;
     T4 *q4;
 
-    pts = func_8003D8F4(D_800A125C * 8, 1, 1);
+    pts = memAlloc(D_800A125C * 8, 1, 1);
     o->flags |= 1;
     actorTransformVerts(o, &D_800A123C);
     d.vx = o->pos.vx >> 12;
@@ -1782,5 +1782,5 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
             }
         }
     }
-    func_8003D504(pts);
+    memFree(pts);
 }

@@ -687,7 +687,7 @@ void func_80029D70(s32);
 void taskMemoryMake(s32, s32);
 void taskMemoryFree(void);
 void genStop(Resource *);
-void func_8003D370(void *, s32 size);
+void memShrink(void *, s32 size);
 void soundSetMono(s32 mono);
 void modelCountFaces(Model *, s32 *);
 void modelMoveTexture(Model *, s32 x, s32 y);
@@ -704,7 +704,7 @@ void startModeSet(s32);          /* what comes next: 0: New Game, 1: Continue, 2
 void settingsReset(void);        /* back to a new game's settings */
 void controllerSetVibration(s32 on); /* set D_8006B43D */
 s32 soundIsPlaying(u32 voices);   /* 1: such a sound plays */
-void func_800458F4(void);
+void filesCancel(void);
 s32 func_80018D44(s32 port);     /* _card_info */
 s32 func_80018D54(s32 port);     /* _card_load */
 s32 func_800225A4(s32 sjis);     /* find a letter in the BIOS font, or -1 */
@@ -766,8 +766,8 @@ extern u16 D_8007EDF8, D_8007EDFA;
 extern u16 D_8007EE04;
 extern s32 D_8007EE10;
 extern void *D_80087950[];       /* tables of the files on the disc */
-void func_800191D4(void);
-void func_8001A06C(void);
+void battleLoad(void);
+void saveDataInitNewGame(void);
 void areaLoad(void);
 void areaLoadCommon(void);
 void loadingSet(s32);
@@ -791,13 +791,13 @@ void timLoad(s32 *tim);
 void timLoadAt(void *image, s32 clutX, s32 clutY, s32 x, s32 y);
 u32 unpackedSize(void *);        /* size of the data in a file */
 void effectsReset(void);
-void func_8003D8A8(s32);
-void *func_8003D704(void *, s32);
-s32 func_8003D9E0(void);         /* free memory */
+void memSetKind(s32);
+void *memMoveUp(void *, s32);
+s32 memLargest(void);            /* free memory */
 void func_8003F63C(void);
-void func_8003FA64(void);
-void func_80044B0C(s32 mode);    /* CdlSetmode */
-s32 func_80045E78(s32 sector, void *dst, s32 size, s32 how);
+void instructionCacheClear(void);
+void discSetMode(s32 mode);      /* CdlSetmode */
+s32 sectorsLoad(s32 sector, void *dst, s32 size, s32 how);
 u32 songPlay(void *);
 void songStop(s32 song);         /* stop it */
 s32 songForget(void);            /* forget it */
@@ -1738,8 +1738,8 @@ void func_800CEB60(void);
 void func_800CEBA8(void);
 void func_800CEC5C(void);
 void func_800CECE4(void);
-void *func_8003CD38(s32 size, s32);
-void func_80019FE4(void);
+void *memTake(s32 size, s32);
+void saveDataInitAtStart(void);
 u8 *func_800CEE8C(s32 n, s32);
 void func_800CF4AC(FieldWindow *);
 u8 *func_800CF834(s32 keyItem);   /* its name as text */
@@ -1773,10 +1773,10 @@ void func_800DAB50(s32 mode, s32 x0, s32 y0, s32 x1, s32 y1);
 void func_800DB300(s32 file, s32 first, u16, u16 last, s32, u16 kind, s32 mode, u16, u16 x0, u16 y0, u16 x1, u16 y1, s32 volume);
 void func_800DB70C(void);
 void func_800DBEE0(void);
-s32 func_800448C8(s32 file);      /* its first sector */
-char *func_80044A88(s32 file);    /* its name on the PC */
-s32 func_80044D9C(void);          /* 1: files come from the disc */
-s32 func_800458BC(void);          /* the directory */
+s32 fileSector(s32 file);         /* its first sector */
+char *fileNameOnPc(s32 file);     /* its name on the PC */
+s32 filesFromDisc(void);          /* 1: files come from the disc */
+s32 fileGetDirectory(void);       /* the directory */
 void soundPause(u32 what);        /* pause: 1: song, 2: sounds, 3: stream */
 void soundResume(u32 what);       /* go on */
 void streamStop(void);            /* the sound of a movie: stop, */

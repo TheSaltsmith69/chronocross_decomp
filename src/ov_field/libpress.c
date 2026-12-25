@@ -162,7 +162,7 @@ void func_800A3D34(s32 func) {
 
 extern u32 D_800E1334[], D_800E13B8[];
 void func_800A3E48(u32 *, u32);
-s32 func_80043B28(const char *, ...);
+s32 printfStub(const char *, ...);
 /* PsyQ libpress MDEC_reset */
 void func_800A3D58(s32 mode) {
     switch (mode) {
@@ -182,7 +182,7 @@ void func_800A3D58(s32 mode) {
         *D_800E1478 = 0x60000000;
         break;
     default:
-        func_80043B28("MDEC_rest:bad option(%d)\n", mode);
+        printfStub("MDEC_rest:bad option(%d)\n", mode);
         break;
     }
 }
@@ -241,7 +241,7 @@ u32 func_800A408C(void) {
 
 /* PsyQ libpress: report a timeout and reset the MDEC */
 s32 func_800A40A4(const char *name) {
-    func_80043B28("%s timeout:\n", name);
+    printfStub("%s timeout:\n", name);
     /* FAKE: the same reset in both branches; the compiler merges them */
     if (D_800E1478) {
         *D_800E1478 = 0x80000000;

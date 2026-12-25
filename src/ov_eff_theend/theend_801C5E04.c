@@ -205,8 +205,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 }
 
 void func_801C5EF8(H *arg0) {
-    func_8003D504(arg0->t);
-    func_8003D504(arg0);
+    memFree(arg0->t);
+    memFree(arg0);
 }
 
 /* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
@@ -375,7 +375,7 @@ Tr *func_801C6980(void) {
     return r;
 }
 
-H *func_801C69A4(H *arg0, s32 arg1) { H *p = func_8003D8F4(0x10, arg1, 6); p->t = func_8003D8F4(0xBB80, arg1, 6); D_801C7E68 = 0; D_801C7E6C = p; D_801C7E70 = p->t; func_801C6A24((u8 *)arg0); p->n = D_801C7E68; return p; }
+H *func_801C69A4(H *arg0, s32 arg1) { H *p = memAlloc(0x10, arg1, 6); p->t = memAlloc(0xBB80, arg1, 6); D_801C7E68 = 0; D_801C7E6C = p; D_801C7E70 = p->t; func_801C6A24((u8 *)arg0); p->n = D_801C7E68; return p; }
 
 void func_801C6A24(u8 *p) { u8 buf[8]; u8 c[4]; u16 f; memset(buf, 0, 8); f = *(u16 *)(p + 0x12); if (!(f & 1)) { D_801C7E86 = f & 2; D_801C7E88 = 0; c[0] = p[0x14]; c[1] = p[0x15]; c[2] = p[0x16]; D_801C7E84 = 100; { SVECTOR *x = (SVECTOR *)*(s32 *)p; s32 y = *(u16 *)(p + 0x10); En *z = (En *)*(s32 *)(p + 4); *(s32 *)&D_801C7E8C = *(s32 *)c; func_801C6ADC(x, y, z); } func_801C6E54((SVECTOR *)*(s32 *)p, *(u16 *)(p + 0x1E), (En2 *)*(s32 *)(p + 0x20)); func_801C71F8((En3 *)*(s32 *)(p + 8), buf); } }
 
@@ -625,7 +625,7 @@ void func_801C7910(void) {
     D_801C7E58 = 0;
     D_801C7FD0 = 0;
     D_801C7FCC = 0;
-    D_801C7FD8 = func_80041F6C(func_80041F0C(0x13, 0));
+    D_801C7FD8 = resourceData(resourceFind(0x13, 0));
     func_80029C68(D_801C7DF4);
     effectScriptStart();
 }

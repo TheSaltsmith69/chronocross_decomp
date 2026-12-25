@@ -36,7 +36,7 @@ extern void func_800293E4_htIRQ(void) asm("func_800293E4");
 extern void func_800293BC_htIRQ(void) asm("func_800293BC");
 extern void func_80028BB4_htIRQ(void *, s32) asm("func_80028BB4");
 extern s32 _spu_t_htIRQ(s32, ...) asm("_spu_t");
-extern s32 func_80043B28_htIRQ() asm("func_80043B28");
+extern s32 func_80043B28_htIRQ() asm("printfStub");
 extern s32 WaitEvent_htIRQ(s32) asm("WaitEvent");
 extern s32 _SpuIsInAllocateArea__htIRQ(s32) asm("_SpuIsInAllocateArea_");
 s32 SpuSetIRQ(s32 on) {

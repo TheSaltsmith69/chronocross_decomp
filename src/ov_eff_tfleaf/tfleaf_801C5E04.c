@@ -30,8 +30,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     switch (mode) {
     case 0x6A:
         if (D_801C6644 != 0) {
-            func_80041C0C(D_801C6644);
-            func_8003D504(D_801C6644);
+            fileClose(D_801C6644);
+            memFree(D_801C6644);
             D_801C6644 = 0;
         }
         ret = effectCommand(0x6A, a);
@@ -62,22 +62,22 @@ void func_801C5EF4(void) {
 
     func_80029C68(D_801C6648);
     effectScriptStart();
-    temp_v0 = func_80041F0C(0x25, 0x65726874);
+    temp_v0 = resourceFind(0x25, 0x65726874);
     if (temp_v0 != 0) {
-        temp_v0_2 = unpackNew(func_80041F6C(temp_v0), 0);
+        temp_v0_2 = unpackNew(resourceData(temp_v0), 0);
         D_801C6644 = temp_v0_2;
-        func_80041AEC(temp_v0_2);
-        func_80042004(D_801C6644);
-        func_80041FD4(D_801C6644);
-        func_80042214(D_801C6644);
+        fileOpen(temp_v0_2);
+        fileUseAll(D_801C6644);
+        fileDropAfterDraw(D_801C6644);
+        fileMakeAll(D_801C6644);
     }
 }
 
 void func_801C5F84(void) {
     func_80029C94(D_801C6648);
     if (D_801C6644 != 0) {
-        func_80041C0C(D_801C6644);
-        func_8003D504(D_801C6644);
+        fileClose(D_801C6644);
+        memFree(D_801C6644);
         D_801C6644 = 0;
     }
 }
@@ -86,14 +86,14 @@ void func_801C5FD8(void) {
 }
 
 void func_801C5FE0(s32 a0, EffectMsg *a1) {
-    Resource *r = func_8004227C(0x14, 0, D_8006AF4C->flags & 0x3F);
+    Resource *r = fileFindResource(0x14, 0, D_8006AF4C->flags & 0x3F);
     S5FE0 *p = taskAllocMust(0x14, func_801C6090);
     p->x0 = 0;
     p->x2 = a1->h[2];
-    p->xC = (s32)func_80041F6C(r);
+    p->xC = (s32)resourceData(r);
     p->x10 = a1->h[4];
     p->x12 = a1->h[5];
-    r = func_80041F0C(0xA, 0x32666C77);
+    r = resourceFind(0xA, 0x32666C77);
     genKill(r);
     func_8002A228(0x70617274);
 }

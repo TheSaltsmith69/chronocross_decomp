@@ -24,8 +24,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             s32 k = a->w[2];
 
             e = 0;
-            while ((e = func_8004208C(e, 0xA, k)) != 0) {
-                func_801C60A4(func_80041F6C(e));
+            while ((e = resourceFindNext(e, 0xA, k)) != 0) {
+                func_801C60A4(resourceData(e));
             }
         }
         break;
@@ -50,19 +50,19 @@ void func_801C5F0C(void) {
     void *buf;
 
     partyTakeAway(1);
-    func_8004582C(0xB);
-    buf = func_8003D8F4(func_80044924(8), 1, 1);
+    fileSetDirectory(0xB);
+    buf = memAlloc(fileSize(8), 1, 1);
     D_801C61C4 = buf;
-    func_80045F14(8, buf, 0);
+    fileLoad(8, buf, 0);
     func_80029C68(D_801C61C8);
     func_8002A228(0x74696E69);
 }
 
 void func_801C5F7C(void) {
-    if ((D_801C61C4 != 0) && (func_80044DD4() == 0)) {
+    if ((D_801C61C4 != 0) && (filesLoading() == 0)) {
         instrumentsLoad(D_801C61C4, 1);
         effectScriptStart();
-        func_8003D504(D_801C61C4);
+        memFree(D_801C61C4);
         D_801C61C4 = 0;
     }
 }

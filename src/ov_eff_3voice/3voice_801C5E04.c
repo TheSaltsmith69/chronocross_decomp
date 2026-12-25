@@ -14,9 +14,9 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     switch (mode) {
     case 0x100:
         if (a->w[2] != 0) {
-            e = func_8002AAAC(func_80041F0C(0x10, a->w[2]), 1);
-            func_8002AD1C(func_80041F6C(e), a->h[6], 0);
-            func_8002A1DC(func_80041F6C(e), e->name);
+            e = func_8002AAAC(resourceFind(0x10, a->w[2]), 1);
+            func_8002AD1C(resourceData(e), a->h[6], 0);
+            func_8002A1DC(resourceData(e), e->name);
         }
         break;
     case 0:
@@ -44,7 +44,7 @@ void func_801C5F00(void) {
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
-    if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
+    if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
         while ((c = lookupCaster(i)) != 0) {
             c->hC = 0x80;

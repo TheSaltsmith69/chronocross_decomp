@@ -332,13 +332,13 @@ void func_801C6414(void) {
 
     func_80029C68(D_801C8DFC);
     effectScriptStart();
-    res = func_80041F0C(10, 0x3065696B);
+    res = resourceFind(10, 0x3065696B);
     if (res != 0) {
-        D_801C8DF4 = (s32)func_80041F6C(res);
+        D_801C8DF4 = (s32)resourceData(res);
     }
-    res = func_80041F0C(10, 0x3165696B);
+    res = resourceFind(10, 0x3165696B);
     if (res != 0) {
-        D_801C8DF8 = (s32)func_80041F6C(res);
+        D_801C8DF8 = (s32)resourceData(res);
     }
     lookupTarget(0)->actor->h146 = 8;
     rect.x = 0;
@@ -561,7 +561,7 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
     T4 *q4;
     T5 *q5;
 
-    pts = func_8003D8F4(D_800A125C * 16, 1, 1);
+    pts = memAlloc(D_800A125C * 16, 1, 1);
     o->flags |= 1;
     actorTransformVerts(o, &D_800A123C);
     d.vx = o->pos.vx >> 12;
@@ -1205,5 +1205,5 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
             }
         }
     }
-    func_8003D504(pts);
+    memFree(pts);
 }

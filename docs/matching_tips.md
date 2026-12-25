@@ -248,7 +248,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   temporaries (windowDraw@ov_battle).
 - An inline helper with a `u16` local and a `u8` result keeps an extra `andi 0xff` on one branch (gridPrepare@ov_battle).
 - Bodies written once per branch and merged later by gcc make a loop longer, so fewer constants leave it
-  (func_80040928, gridPrepare).
+  (resourceUnuse, gridPrepare).
 - Three neighbours as separate scalars (`asm("D_801F4054+2")` for the middle one) give a `lui` per access instead of a
   shared base (menuMain@ov_menu).
 - Real `double` operators: alias them with `.set __floatsidf, func_...`, and convert each int into its own `double`
@@ -364,7 +364,7 @@ difference with registers masked, then change only things that influence registe
 - Priority is about log2(uses) x uses / life. `do { } while (0)` once, twice or three times round one statement or a short run raises it
   (func_800C34E0@ov_field, func_801C6000@ov_eff_monfish, partyOrderStart@ov_battle).
 - Give one use of a variable its own local, or let two separate uses share one local (actorCountCluts, func_801C6204@ov_eff_daimou_d).
-- The type of a short-lived local: `u16 c = *p` instead of `s32 c` moved another constant to v0 (func_80040780).
+- The type of a short-lived local: `u16 c = *p` instead of `s32 c` moved another constant to v0 (pauseMakeGrey).
 - `v -= p->x; v /= t;` keeps the result in the register of `v`; `v = (v - p->x) / t;` makes a temporary (cmdSongPanFade).
 - Two read-modify-write statements (`q->w8 = q->w8 & A; q->w8 = q->w8 & B;`) instead of a shared temporary (func_801C7B6C@ov_eff_wipeoff).
 
@@ -428,7 +428,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - Three zero words at the end of a library object: `__asm__(".word 0, 0, 0");` (SetFogNearFar).
 - Offsets into the middle of a table (`D_80063598[a]`) are the real table with a constant taken off the index: `D_80064598[a - 0x800]`.
 - A variable that shares its register with an earlier, finished one is often the same variable: `x = f->next; ... x = h; ... x = h->next;`
-  (func_8003D704).
+  (memMoveUp).
 - A counter set with `move s3,zero` while another register already holds 0: the other variables have a different type, for example
   `s16 ox, oy` next to `s32 i` (targetDrawMarker@ov_battle). It also fixes the operand order of `ox + p->x`.
 - A `lui`/`addiu` pair set just before a loop and used inside it: a local pointer to the table (`vt = D_800D8C88;`, targetDrawMarker).
@@ -448,12 +448,12 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
   in more than one block: `j = D.n - 1; ... i = j; while (i > 0) { ...; j = i - 1; i = j; }` (func_800DC5B0@ov_field).
 - `do { } while (0)` also stops the scheduler moving loads across it. Wrap only the one statement before the load.
 - A load can move up past a store only if the store goes to a struct member through a pointer and the loaded global is a plain extern.
-  `*(u32 *)((u8 *)h + 4) = x` blocks it, `((T *)h)->w = x` does not (func_8003CD38, near miss).
+  `*(u32 *)((u8 *)h + 4) = x` blocks it, `((T *)h)->w = x` does not (memTake, near miss).
 - Chained assignment `n = D->b = 128;` gives `li s3; ...; move v0,s3; sb v0`.
 - A parameter declared `s32 a` and passed on as `(u8)a` changes the order of the first instructions.
 - Neighbouring bytes with a separate `lui` each: separate externs (`asm("D_800DDFC8 + 1")`).
 - One shared variable for the minimum in several loops, not one per loop.
-- Heap links: `(T *)(((h->prev & 0x7FFFFF) << 2) | 0x80000000)` keeps the mask in a register for the later links (func_8003D504).
+- Heap links: `(T *)(((h->prev & 0x7FFFFF) << 2) | 0x80000000)` keeps the mask in a register for the later links (memFree).
 - Loop code that computes `x + i * 4` each time instead of stepping `y`.
 - PsyQ draw mode word: `0xE1000000 | 0x200 | (((tp & 3) << 5) & 0x9FF)`. The `& 0x9FF` stops part of it moving out of the loop
   (modelDrawLines).
@@ -537,14 +537,14 @@ Locals and registers:
 
 Expressions:
 - An inline helper `static __inline__ s32 wd(s32 w) { return w + 0x10; }` stops gcc from folding `px + (f() + 0x10)` into `(px + 0x10) + f()`
-  (func_801E1DC8). A constant argument of an inline function gives `li` + `mult` (func_8003E444).
+  (func_801E1DC8). A constant argument of an inline function gives `li` + `mult` (frameUpdate).
 - Calls or a whole tail written in both if/else arms with different constants are merged afterwards (func_801EB7C0, func_801E1DC8).
 - `if (c == CONST)` whose arms are the same leaves a dead `lui` (func_801E150C, func_801E1DC8).
 - Write the common expression in place; `y &= ~m;` as its own statement (soundUpdateSpu).
 - `*(u8 *)(D[j] + (s32)D)` sets the operand order of the `addu`.
 - A type mismatch between a call's return and the global it is stored in takes the address early, so the `lui` can leave the loop
   (func_800A9CB0@ov_field).
-- Return width: `PadInfoAct` declared `s32` removes an `andi 0xff` (func_8003FD00).
+- Return width: `PadInfoAct` declared `s32` removes an `andi 0xff` (pauseRun).
 
 Loops:
 - Counters that start at 15, 0, 22 and step 24 on the stack are strength-reduced `i * 24 + k`. gcc sets them up in **reverse** order of their
@@ -554,14 +554,14 @@ Loops:
 - Coordinates as `x + i * 64` give a `move` in the preheader; advancing the packet pointer right after storing it gives `move v0,v1`
   (func_801EBF68).
 - Repeated blocks: inline helper with pointer and value parameters, and a separate counter per loop (updateParticles).
-- Wait loop: inline helper with a `goto` loop and a separate negated variable (func_8003E444).
+- Wait loop: inline helper with a `goto` loop and a separate negated variable (frameUpdate).
 
 Scheduling:
 - An empty `do {} while (0);` is a scheduling and cse barrier that does not change use weights. A call result kept in a temp and copied after it
   stays in v0; before a second use of a pointer it gives a `move s0,a1` copy (func_801E150C).
 
 Other:
-- Scratchpad stack switch and `break 1` (`asm volatile(".word 0x1000D");`): see func_8003E444 and `L8003F63C` in `unk_8003DD74.c`.
+- Scratchpad stack switch and `break 1` (`asm volatile(".word 0x1000D");`): see frameUpdate and `L8003F63C` in `unk_8003DD74.c`.
 - A `switch` with case 0 may turn into a jump table; test `!= 0` first and switch over the rest (func_801E1DC8).
 - The last string of an object needs padding written out: `"disp key %B\n\0\0\0"`.
 
