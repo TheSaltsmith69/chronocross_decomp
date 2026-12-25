@@ -249,7 +249,7 @@ typedef struct {
     s16 panTime, reverbDepthTime;
     u16 tempoTime;
     u16 number;                  /* 0x6E, 0: none */
-    u16 value;                   /* for the jumps that depend on it, see func_8004A484 */
+    u16 value;                   /* for the jumps that depend on it, see songSetValue */
     u16 noiseClock;              /* 0x72 */
     u16 beats, beat;             /* 0x74, beats of a bar, the current one */
     u16 ticks, tick;             /* 0x78, of a beat; 0: do not count */
@@ -258,7 +258,7 @@ typedef struct {
 extern Song *D_8008BE50;                     /* the one that is being worked on, */
 extern Song D_8008ACC0;                      /* the new one, */
 extern Song *D_8008ABF8;                     /* the old one while both are playing, ... */
-extern Song D_8008AD48;                      /* ... or one that func_8004A0B0 has kept */
+extern Song D_8008AD48;                      /* ... or one that songKeep has kept */
 extern SoundTrack D_80087980[32];            /* tracks of the new one, */
 extern SoundTrack *D_8008ABF4;               /* of the old one */
 typedef struct { s32 volume, step, time, saved; } SongFade;
@@ -269,7 +269,7 @@ extern s16 D_8008ADC8, D_8008ADCA;           /* ... frames until they stop chang
 extern s32 D_8008E394;                       /* change of the tempo << 16 */
 extern u32 D_8008BF04;                       /* tracks without sound */
 extern s32 D_8008E404;                       /* 1: songs pause, 2: sounds do, 4: every frame counts, 0x100: see SND_DOUBLE_BAR */
-extern s32 D_8008BE18;                       /* so far the song is skipped (func_8004A15C) */
+extern s32 D_8008BE18;                       /* so far the song is skipped (songPlayFrom) */
 extern Fixed D_8008BF00;                     /* volume of everything */
 extern s32 D_8008BE68;
 extern s16 D_8008BE6C;
@@ -288,7 +288,7 @@ typedef struct {
     u32 tempo, time;
     u32 noise, reverb, pitchMod; /* 0x1C */
     u16 noiseClock;              /* 0x28 */
-    u32 speed;                   /* 0x2C, see func_8004A3A8 */
+    u32 speed;                   /* 0x2C, see soundSetSpeed */
 } SoundState;
 extern SoundState D_8008BEB0;
 
@@ -303,22 +303,22 @@ extern VoiceState D_8008AC00[24];            /* the voices of the SPU: how loud 
 extern Song *D_8008E408[24];                 /* the song that uses them */
 extern s16 D_8006B708[256];                  /* volume of one side for each pan */
 
-void func_8004BD54(u32 voices);              /* key on */
-void func_8004BD70(u32 voices);              /* key off */
-void func_8004BD8C(u32 voices);              /* these have reverb */
-void func_8004BDA8(u32 voices);              /* noise */
-void func_8004BDC4(u32 voices);              /* pitch modulation */
+void spuKeyOn(u32 voices);                   /* key on */
+void spuKeyOff(u32 voices);                  /* key off */
+void spuSetReverbVoices(u32 voices);         /* these have reverb */
+void spuSetNoiseVoices(u32 voices);          /* noise */
+void spuSetPitchModVoices(u32 voices);       /* pitch modulation */
 void func_8004DDE0(s16 left, s16 right);     /* depth of the reverb */
 /* Values of one voice, see unk_8004BD54.c */
-void func_8004BDE0(s32 voice, u32 l, u32 r, u32 scale);
-void func_8004BE28(s32 voice, u32 pitch);
-void func_8004BE40(s32 voice, u32 start);
-void func_8004BE5C(s32 voice, u32 loop);
-void func_8004BEA8(s32 voice, s32 rate, u32 mode);
-void func_8004BED8(s32 voice, s32 rate);
-void func_8004BF00(s32 voice, s32 level);
-void func_8004BF28(s32 voice, s32 rate, u32 mode);
-void func_8004BF5C(s32 voice, s32 rate, u32 mode);
+void voiceSetVolume(s32 voice, u32 l, u32 r, u32 scale);
+void voiceSetPitch(s32 voice, u32 pitch);
+void voiceSetStart(s32 voice, u32 start);
+void voiceSetLoop(s32 voice, u32 loop);
+void voiceSetAttack(s32 voice, s32 rate, u32 mode);
+void voiceSetDecay(s32 voice, s32 rate);
+void voiceSetSustainLevel(s32 voice, s32 level);
+void voiceSetSustainRate(s32 voice, s32 rate, u32 mode);
+void voiceSetRelease(s32 voice, s32 rate, u32 mode);
 
 void func_80053E84(SoundTrack *track, s32 instrument);
 void func_80053EBC(SoundTrack *sound, u32 bit);      /* it is over */

@@ -696,7 +696,7 @@ void startScreen(void) {
         PutDrawEnv(&D_801F405C->draw);
         DrawOTag(&D_801F405C->ot[0x1FF]);
     }
-    while (func_8004A33C(0x40) != 0) {
+    while (soundIsPlaying(0x40) != 0) {
     }
     cardStop();
     func_80044EE0(0);
@@ -2415,12 +2415,12 @@ void menuDrawLineFrame(s32 x, s32 y, void *ot) {
 
 /* Play a sound. */
 void menuPlaySound(s32 arg0) {
-    func_8004A18C(arg0, 0x40, 0x80, 0x7F);
+    soundPlay(arg0, 0x40, 0x80, 0x7F);
 }
 
 /* Play a sound with this volume. */
 void menuPlaySoundVolume(s32 arg0, s32 arg1) {
-    func_8004A18C(arg0, arg1, 0x80, 0x7F);
+    soundPlay(arg0, arg1, 0x80, 0x7F);
 }
 
 /* Draw the icon of file n, 32 x 32. */
@@ -8035,9 +8035,9 @@ s32 settingsPage(void) {
             D_800641C4 = 1;
         }
         if (settingsGet(0)) {
-            func_8004A428(1);
+            soundSetMono(1);
         } else {
-            func_8004A428(0);
+            soundSetMono(0);
         }
         settingsDrawList(x, y);
         {

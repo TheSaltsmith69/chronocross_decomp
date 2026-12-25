@@ -638,7 +638,7 @@ s32 func_80045F14(s32 file, void *dst, s32 how);   /* load a file */
 s32 func_80046698(FileLoad *list, s32 how);        /* load some */
 SectorBuffer *func_80048B44(s32 sectors, s32);     /* memory for one */
 s32 func_80048E6C(s32 file, SectorBuffer *, s32, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);   /* pictures: from the disc to the VRAM */
-s32 func_8004AC00(void *, s32);
+s32 instrumentsLoad(void *, s32);
 void modelDraw(Model *model, u32 *ot);
 void modelDrawNormal(Model *, u32 *ot);
 void actorDraw(Actor *, u32 *ot);

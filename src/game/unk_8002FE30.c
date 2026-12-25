@@ -2518,7 +2518,7 @@ Particle *particleMake(ParticleGen *a) {
                 }
                 o->h7A = D_8006B2C0;
                 particleSoundPlace(o, &pan, &volume);
-                func_8004A1DC(func_80041F6C(o->res), D_8006B2C0, pan, volume);
+                soundPlayData(func_80041F6C(o->res), D_8006B2C0, pan, volume);
                 break;
             case 0xE:
                 taskSetDraw(o, particleDrawModelTwice);
@@ -5047,11 +5047,11 @@ void particleSoundTask(Particle *arg) {
     Particle *o = arg;
 
     if (particleIsLastFrame(arg) & 0xFF) {
-        ((s32 (*)(s32))func_8004A26C)(arg->h7A); /* FAKE: the second argument is missing */
+        ((s32 (*)(s32))soundStop)(arg->h7A); /* FAKE: the second argument is missing */
     }
     particleSoundPlace(o, &pan, &volume);
-    func_8004A5E4(0, o->h7A, volume);
-    func_8004A6D0(0, o->h7A, pan);
+    soundVolume(0, o->h7A, volume);
+    soundPan(0, o->h7A, pan);
 }
 
 /* The ground (0x13) as a particle. */

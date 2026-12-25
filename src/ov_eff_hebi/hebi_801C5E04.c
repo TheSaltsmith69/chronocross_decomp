@@ -60,7 +60,7 @@ void func_801C5F0C(void) {
 
 void func_801C5F7C(void) {
     if ((D_801C61C4 != 0) && (func_80044DD4() == 0)) {
-        func_8004AC00(D_801C61C4, 1);
+        instrumentsLoad(D_801C61C4, 1);
         effectScriptStart();
         func_8003D504(D_801C61C4);
         D_801C61C4 = 0;

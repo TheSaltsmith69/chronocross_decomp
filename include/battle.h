@@ -375,7 +375,7 @@ void flashMask0(s32, s32, s32, s32, s32);
 u8 cameraScriptRunning(s32);
 void cameraSetLens(s32);
 void func_80042928(s16 x, s16 y, Resource *font, s32 n, void *ot, s32 blend, s32 color);   /* draw a sprite of a font */
-void func_8004A18C(u16 sound, s32 volume, s32, s32);
+void soundPlay(u16 sound, s32 volume, s32, s32);
 extern Actor *D_800723B4;
 extern Actor *D_800723BC;
 extern Actor *D_800723C4;
@@ -414,7 +414,7 @@ void func_8002A200(void *data, s32 name);    /* start a generator */
 void controllerRumble(Controller *, s32 small, s32 big); /* rumble */
 void cameraScriptStartByName(s32 name);      /* start a camera script, by name */
 void cameraScriptStartRes(Resource *);       /* the same */
-void func_8004A1DC(void *, s32, s32 pan, s32 volume);
+void soundPlayData(void *, s32, s32 pan, s32 volume);
 void actorGetTexturePos(Actor *, s16 *x, s16 *y); /* place of its texture */
 void actorSetDraw(Actor *, void *draw);
 void actorResetDraw(Actor *);                /* draw it as usual */
@@ -458,7 +458,7 @@ Particle *particleMakeAll(ParticleGen *);    /* make a particle */
 void taskDraw(void *task);                   /* run it now */
 void charsSetFog(s32);
 void func_8003F940(s32 name, s32, s32, s32);
-void func_8004A87C(s32 song, s32 frames, s32 volume);
+void songFade(s32 song, s32 frames, s32 volume);
 void actorFreeShadowCopy(Actor *);
 
 extern u8 D_8006B238;            /* the files of an attack are in memory */

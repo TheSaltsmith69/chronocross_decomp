@@ -256,7 +256,7 @@ void func_8004E464(Song *arg0, SoundTrack *arg1, u32 arg2) {
         for (i = 0; i < 24; i++, s++) {
             if (*s == arg0) {
                 *s = NULL;
-                func_8004BF5C(i, 5, 3);
+                voiceSetRelease(i, 5, 3);
             }
         }
     }
@@ -355,7 +355,7 @@ void func_8004E898(SoundTrack *o, SoundArgs *args, u32 m, u8 *commands) {
     o->pitchChangeTime = 0;
     func_8004DFDC(o, commands);
     D_8008E408[o->voice.hw] = 0;
-    func_8004BF5C(o->voice.hw, 5, 3);
+    voiceSetRelease(o->voice.hw, 5, 3);
     D_8008BEB0.playing |= m;
     D_8008BEB0.noteOff |= m;
     m = ~m;
@@ -1392,10 +1392,10 @@ void func_80050D08(void) {
             s32 i = 0;
             do {
                 if (m & bit) {
-                    func_8004BDE0(i, 0, 0, 0);
-                    func_8004BE28(i, 0);
-                    func_8004BEA8(i, 0x7F, 1);
-                    func_8004BF28(i, 0x7F, 3);
+                    voiceSetVolume(i, 0, 0, 0);
+                    voiceSetPitch(i, 0);
+                    voiceSetAttack(i, 0x7F, 1);
+                    voiceSetSustainRate(i, 0x7F, 3);
                     m &= ~bit;
                 }
                 bit <<= 1;
@@ -1462,10 +1462,10 @@ void func_80050E94(void) {
         D_8008BEB0.playing &= ~m;
         while (m != 0) {
             if (m & bit) {
-                func_8004BDE0(ch, 0, 0, 0);
-                func_8004BE28(ch, 0);
-                func_8004BEA8(ch, 0x7F, 1);
-                func_8004BF28(ch, 0x7F, 3);
+                voiceSetVolume(ch, 0, 0, 0);
+                voiceSetPitch(ch, 0);
+                voiceSetAttack(ch, 0x7F, 1);
+                voiceSetSustainRate(ch, 0x7F, 3);
                 m &= ~bit;
             }
             bit <<= 1;
@@ -1504,10 +1504,10 @@ void func_80050FB0(void *arg0) {
 void func_80051044(void) {
     SoundStream *s = &D_8008E3A8;
     if (s->hwVoices != 0) {
-        func_8004BE28(s->hwVoice, 0);
-        func_8004BE28(s->hwVoice + 1, 0);
-        func_8004BDE0(s->hwVoice, 0, 0, 0);
-        func_8004BDE0(s->hwVoice + 1, 0, 0, 0);
+        voiceSetPitch(s->hwVoice, 0);
+        voiceSetPitch(s->hwVoice + 1, 0);
+        voiceSetVolume(s->hwVoice, 0, 0, 0);
+        voiceSetVolume(s->hwVoice + 1, 0, 0, 0);
     }
 }
 
@@ -1516,11 +1516,11 @@ void func_800510C0(void) {
     SoundStream *s = &D_8008E3A8;
     if (s->hwVoices != 0) {
         s32 v;
-        func_8004BE28(s->hwVoice, s->pitch);
-        func_8004BE28(s->hwVoice + 1, s->pitch);
+        voiceSetPitch(s->hwVoice, s->pitch);
+        voiceSetPitch(s->hwVoice + 1, s->pitch);
         v = (s->volume << 15) >> 16;
-        func_8004BDE0(s->hwVoice, v, 0, 0);
-        func_8004BDE0(s->hwVoice + 1, 0, v, 0);
+        voiceSetVolume(s->hwVoice, v, 0, 0);
+        voiceSetVolume(s->hwVoice + 1, 0, v, 0);
     }
 }
 
@@ -1581,7 +1581,7 @@ void func_800512FC(s32 arg0) {
     }
 }
 
-/* Do a command; the interrupt of the driver has to wait. Returns the number of the song that starts, else see func_8004A030. */
+/* Do a command; the interrupt of the driver has to wait. Returns the number of the song that starts, else see songPlay. */
 s32 func_8005134C(u32 command) {
     s32 ret = 0;
     SoundArgs *a;

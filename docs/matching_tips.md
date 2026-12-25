@@ -533,14 +533,14 @@ Locals and registers:
 - A hidden return value (`return t;`) when v0 is avoided or a value sits in v0 at the end (func_80052850).
 - Load a global into a local before the small calculation (`s32 yb = D; s32 o = d - 8; f(x, yb - o)`) to keep `addiu`/`subu` apart and put
   its `lui` early (func_801E1DC8).
-- `do { block } while (0)` raises the priority of everything inside (func_8004D494).
+- `do { block } while (0)` raises the priority of everything inside (soundUpdateSpu).
 
 Expressions:
 - An inline helper `static __inline__ s32 wd(s32 w) { return w + 0x10; }` stops gcc from folding `px + (f() + 0x10)` into `(px + 0x10) + f()`
   (func_801E1DC8). A constant argument of an inline function gives `li` + `mult` (func_8003E444).
 - Calls or a whole tail written in both if/else arms with different constants are merged afterwards (func_801EB7C0, func_801E1DC8).
 - `if (c == CONST)` whose arms are the same leaves a dead `lui` (func_801E150C, func_801E1DC8).
-- Write the common expression in place; `y &= ~m;` as its own statement (func_8004D494).
+- Write the common expression in place; `y &= ~m;` as its own statement (soundUpdateSpu).
 - `*(u8 *)(D[j] + (s32)D)` sets the operand order of the `addu`.
 - A type mismatch between a call's return and the global it is stored in takes the address early, so the `lui` can leave the loop
   (func_800A9CB0@ov_field).

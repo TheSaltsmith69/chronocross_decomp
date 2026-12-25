@@ -63,7 +63,7 @@ void func_8003D370(Nh *, s32);
 s32 func_8003D9E0();
 void func_80040928(Nh *);
 Hd *func_800420FC(s32, u32, s32);
-void func_8004A1DC(s32, s32, s32, s32);
+void soundPlayData(s32, s32, s32, s32);
 void modelFileToPointers(s32);
 Hd2 *modelCreate(Hd2 *, s32, s32);
 void modelFree(Hd2 *);
@@ -128,7 +128,7 @@ s32 func_801C5E04(s32 a, EffectMsg *b) {
         if (D_801C69B0 < 5) {
             q = (Ob *)func_8004227C(0x16, 0, ((Hd *)D_800DDEE8)->f0);
             if (q != 0) {
-                func_8004A1DC((s32)func_80041F6C((Resource *)q), 0x100, 0x80, 0x7F);
+                soundPlayData((s32)func_80041F6C((Resource *)q), 0x100, 0x80, 0x7F);
             }
             q = 0;
             cnt = 0;
@@ -224,7 +224,7 @@ void func_801C64AC(Resource *a) {
         timLoad(func_80041F6C(a));
         break;
     case 5:
-        func_8004AC00(func_80041F6C(a), 1);
+        instrumentsLoad(func_80041F6C(a), 1);
         break;
     case 8:
         imagesLoad(func_80041F6C(a), 0, 0, 0, 0, 0, 0);

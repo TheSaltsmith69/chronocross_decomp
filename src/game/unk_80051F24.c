@@ -133,12 +133,12 @@ void func_8005203C(void) {
         if ((nv & 0xFF00) != (v & 0xFF00)) {
             if (D_8008E398.mode & 2) {
                 l = (v * D_8006B808) >> 16;
-                func_8004BDE0(D_8008E3A8.hwVoice, l, l, 0);
-                func_8004BDE0(D_8008E3A8.hwVoice + 1, l, l, 0);
+                voiceSetVolume(D_8008E3A8.hwVoice, l, l, 0);
+                voiceSetVolume(D_8008E3A8.hwVoice + 1, l, l, 0);
             } else {
                 l = nv >> 1;
-                func_8004BDE0(D_8008E3A8.hwVoice, l, 0, 0);
-                func_8004BDE0(D_8008E3A8.hwVoice + 1, 0, l, 0);
+                voiceSetVolume(D_8008E3A8.hwVoice, l, 0, 0);
+                voiceSetVolume(D_8008E3A8.hwVoice + 1, 0, l, 0);
             }
         }
         D_8008E3A8.volume = (u16)nv;
@@ -269,7 +269,7 @@ s32 func_80052518(SoundTrack *tracks, s32 old) {
                     } else if (p->gate == 0) {
                         D_8008BE50->noteOff |= bit;
                     }
-                    func_8004C154(p, bit, 0);
+                    trackUpdateFades(p, bit, 0);
                     k &= ~bit;
                 }
                 p++;
@@ -362,7 +362,7 @@ s32 func_80052850(void) {
         D_80089E38++;
         D_8006B4E8++;
         if ((D_8008BE50->noteOff | D_8008BEB0.noteOff) || (D_8008ABF8 && D_8008ABF8->noteOff)) {
-            func_8004DA38();
+            voicesEndNotes();
         }
         if (D_8008ABF8) {
             if (D_8008ABF8->tracks == 0) {
@@ -377,7 +377,7 @@ s32 func_80052850(void) {
             }
         }
         if ((D_8008E398.changed | D_8008BE50->notes | D_8008BEB0.notes) || (D_8008ABF8 && D_8008ABF8->notes)) {
-            func_8004D494();
+            soundUpdateSpu();
         }
         if (D_8008BE50->tracks) {
             func_80052518(D_80087980, 0);
@@ -426,7 +426,7 @@ s32 func_80052850(void) {
                                 D_8008BEB0.noteOff |= bit;
                                 D_8008BEB0.notes &= ~bit;
                             }
-                            func_8004C154(v, bit, 1);
+                            trackUpdateFades(v, bit, 1);
                         }
                         left ^= bit;
                     }
@@ -452,7 +452,7 @@ s32 func_80052850(void) {
                                     D_8008BEB0.noteOff |= bit;
                                     D_8008BEB0.notes &= ~bit;
                                 }
-                                func_8004C154(v, bit, 1);
+                                trackUpdateFades(v, bit, 1);
                             }
                             left ^= bit;
                         }
@@ -1901,9 +1901,9 @@ void func_80055AD0(void) {
     if (D_8008E3A8.hwVoices != 0) {
         SpuSetIRQ(0);
         SpuSetIRQCallback(0);
-        func_8004BD70(D_8008E3A8.hwVoices);
-        func_8004BE5C(D_8008E3A8.hwVoice, SILENCE_LOOP);
-        func_8004BE5C(D_8008E3A8.hwVoice + 1, SILENCE_LOOP);
+        spuKeyOff(D_8008E3A8.hwVoices);
+        voiceSetLoop(D_8008E3A8.hwVoice, SILENCE_LOOP);
+        voiceSetLoop(D_8008E3A8.hwVoice + 1, SILENCE_LOOP);
         m = D_8008E3A8.hwVoices;
         D_8008E3A8.hwVoices = 0;
         D_8008BEB0.reverb &= ~m;
@@ -1954,15 +1954,15 @@ void func_80055C00(s32 voice, s32 mode, s32 a2, s32 a3) {
         p ^= 0xFF;
         r = (D_8008E3A8.volume * D_8006B708[p]) >> 16;
     }
-    func_8004BDE0(voice, l, r, 0);
-    func_8004BE28(voice, D_8008E3A8.pitch);
-    func_8004BE40(voice, a2);
-    func_8004BE5C(voice, a3);
-    func_8004BEA8(voice, 0, 1);
-    func_8004BED8(voice, 0xF);
-    func_8004BF00(voice, 0xF);
-    func_8004BF28(voice, 0x7F, 3);
-    func_8004BF5C(voice, 6, 3);
+    voiceSetVolume(voice, l, r, 0);
+    voiceSetPitch(voice, D_8008E3A8.pitch);
+    voiceSetStart(voice, a2);
+    voiceSetLoop(voice, a3);
+    voiceSetAttack(voice, 0, 1);
+    voiceSetDecay(voice, 0xF);
+    voiceSetSustainLevel(voice, 0xF);
+    voiceSetSustainRate(voice, 0x7F, 3);
+    voiceSetRelease(voice, 6, 3);
 }
 
 /* SND_STREAM_STOP */
@@ -1976,8 +1976,8 @@ void func_80055DDC(s32 *arg0) {
     D_8008E3A8.volumeTime = 0;
     D_8008E3A8.volume = v;
     if (D_8008E3A8.hwVoices != 0) {
-        func_8004BDE0(D_8008E3A8.hwVoice, (s16)(v >> 1), 0, 0);
-        func_8004BDE0(D_8008E3A8.hwVoice + 1, 0, (s16)(D_8008E3A8.volume >> 1), 0);
+        voiceSetVolume(D_8008E3A8.hwVoice, (s16)(v >> 1), 0, 0);
+        voiceSetVolume(D_8008E3A8.hwVoice + 1, 0, (s16)(D_8008E3A8.volume >> 1), 0);
     }
 }
 
@@ -2018,7 +2018,7 @@ void func_80055F20(void) {
         if (h->fadeIn != 0 && D_8008E3A8.volumeTime == 0) {
             vol = D_8008E3A8.volume;
             D_8008E3A8.volume = 0;
-            func_8004AFC4(h->fadeIn, vol >> 8);
+            streamFade(h->fadeIn, vol >> 8);
         }
         D_8008E3A8.read = D_8008E3A8.buffer;
         D_8008E3A8.total = h->total;
@@ -2026,9 +2026,9 @@ void func_80055F20(void) {
         D_8008E3A8.hwVoice = v;
         D_8008E3A8.hwVoices = (1 << v) | (1 << (v + 1));
         D_8008E3A8.readPart = 0;
-        func_8004BE5C(v, SILENCE_LOOP);
-        func_8004BE5C(v + 1, SILENCE_LOOP);
-        func_8004BD70(D_8008E3A8.hwVoices);
+        voiceSetLoop(v, SILENCE_LOOP);
+        voiceSetLoop(v + 1, SILENCE_LOOP);
+        spuKeyOff(D_8008E3A8.hwVoices);
         D_8008E3A8.flags = h->flags;
         D_8008E3A8.pitch = h->pitch;
         SpuSetTransferMode(0);
@@ -2058,7 +2058,7 @@ void func_800560D0(s32 arg0, s32 addr, void (*cb)()) {
             addr = SILENCE_LOOP;
         }
         SpuSetIRQAddr(addr + 8);
-        func_8004BD54(D_8008E3A8.hwVoices);
+        spuKeyOn(D_8008E3A8.hwVoices);
         SpuSetIRQ(1);
     }
 }
@@ -2094,8 +2094,8 @@ s32 func_80056208(s32 addr, s32 addr2, s32 size, void (*cb)()) {
                 addr2 = SILENCE_LOOP;
                 addr = addr2;
             }
-            func_8004BE5C(D_8008E3A8.hwVoice, addr);
-            func_8004BE5C(D_8008E3A8.hwVoice + 1, addr2);
+            voiceSetLoop(D_8008E3A8.hwVoice, addr);
+            voiceSetLoop(D_8008E3A8.hwVoice + 1, addr2);
             SpuSetIRQAddr(addr + 8);
             SpuSetIRQ(1);
         }

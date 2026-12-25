@@ -4459,10 +4459,10 @@ void shopLoadPicture(s32 n) {
 
 /* Play a sound. */
 void shopSound(s32 sound) {
-    func_8004A18C(sound, 0x40, 0x80, 0x7F);
+    soundPlay(sound, 0x40, 0x80, 0x7F);
 }
 
 /* Play a sound with this volume; not used. */
 void shopSoundVolume(s32 sound, s32 volume) {
-    func_8004A18C(sound, volume, 0x80, 0x7F);
+    soundPlay(sound, volume, 0x80, 0x7F);
 }

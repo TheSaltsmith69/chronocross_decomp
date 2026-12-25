@@ -189,7 +189,7 @@ static inline void slowMotion(s32 n) {
 #undef MUSIC
 }
 static inline void slowGame(s32 n) {
-#define MUSIC func_8004A3A8(-1);
+#define MUSIC soundSetSpeed(-1);
     waitFrames(n)
 #undef MUSIC
 }
@@ -256,14 +256,14 @@ void func_8003E444(void) {
         if (D_8006B440 != 0) {
             if (D_8007E9E8[0].held & 2) {
                 D_1F800010 *= 2;
-                func_8004A3A8(1);
+                soundSetSpeed(1);
             } else if (D_8007E9E8[0].held & 1) {
                 slowGame(2);
             } else {
-                func_8004A3A8(0);
+                soundSetSpeed(0);
             }
         } else {
-            func_8004A3A8(0);
+            soundSetSpeed(0);
         }
     }
     D_8007EE10 = VSync(-1);
@@ -606,7 +606,7 @@ void func_8003F528(void) {
 void controllerClear(Controller *c);  /* stop its motors */
 void func_80022964(void);             /* EnterCriticalSection */
 void func_80022974(void);             /* ExitCriticalSection */
-void func_80049FB0(void);
+void soundExit(void);
 void func_800458F4(void);
 void func_80044304(void);
 void func_8003FC70(void);
@@ -647,8 +647,8 @@ void L8003F63C(void) {
     VSyncCallback(0);
     DrawSyncCallback(0);
     func_80022974();
-    func_8004A26C(0, 0xFFFFFF);
-    func_80049FB0();
+    soundStop(0, 0xFFFFFF);
+    soundExit();
     func_800458F4();
     func_80044EE0(0);
     func_80044304();
@@ -723,7 +723,7 @@ void func_8003F940(s32 name, s32 voices, s32 pan, s32 volume) {
     Resource *r = func_80041F0C(0x16, name);
 
     if (r != 0) {
-        func_8004A1DC(func_80041F6C(r), voices, pan, volume);
+        soundPlayData(func_80041F6C(r), voices, pan, volume);
     }
 }
 

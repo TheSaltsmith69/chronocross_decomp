@@ -1635,7 +1635,7 @@ void actionPrepare(void) {
         func_80029F58(0);
         cameraScriptEndByName(0);
         if (D_800D8698 == 0) {
-            func_8004A87C(0, 0x6D, 0xE6);
+            songFade(0, 0x6D, 0xE6);
         }
         if (p->b2F != 0x3F && p->b2F != 0) {
             t = func_80041F0C(0x25, (D_800D9B18 << 24) + 0x30306863); /* "ch00", "ch01" ... */
@@ -1740,7 +1740,7 @@ void actionRestore(void) {
         D_800D8688 = 100;
         D_800A125C = D_800D9B1C;
         if (D_800D8698 == 0) {
-            func_8004A87C(0, 0x60, 0x7F);
+            songFade(0, 0x60, 0x7F);
         }
         if (c != 0) {
             scriptStart(c->actor, 0xB, 0);

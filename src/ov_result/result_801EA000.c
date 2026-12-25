@@ -250,7 +250,7 @@ void resultSound(u16 a0) {
             r = 0;
         }
         if (r) {
-            func_8004A18C(a0, 1, 0x80, 0x7F);
+            soundPlay(a0, 1, 0x80, 0x7F);
         }
     }
 }

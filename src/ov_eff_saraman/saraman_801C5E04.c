@@ -163,8 +163,8 @@ extern VECTOR D_801C8E98[];
 extern u8 *D_801C8FD8[];
 extern u8 *D_801C8FE8;
 void DpqColor(CVECTOR *, s32, CVECTOR *);
-void func_8004A4AC(s32);
-void func_8004A518(s32);
+void soundPause(s32);
+void soundResume(s32);
 void actorSetMoreMotions(Actor *, u8 *);
 void actorClearMoreMotions(Actor *);
 s32 waitScriptMotion(Actor *, s32);
@@ -697,7 +697,7 @@ void func_801C798C() {
     D_801C8B78 += D_1F800010;
     if (D_801C8BB0 == 0 && func_80044EE0(1) == 0 && D_801C8B78 > 0x50) {
         D_801C8BB0 = 1;
-        func_8004AC00(D_801C8FE8, 1);
+        instrumentsLoad(D_801C8FE8, 1);
         func_8003D504(D_801C8FE8);
         func_801C77EC(0);
     }
@@ -716,12 +716,12 @@ void func_801C798C() {
     if (waitScriptMotion(D_801C8BE8, 0) != 0 && D_801C8BAC != 0) {
         if (D_801C8B8C < 3) {
             if (D_801C8B94[D_801C8B8C] == 0) {
-                func_8004A4AC(2);
+                soundPause(2);
                 D_1F800010 = 0;
                 D_801C8BA8 = 1;
             } else {
                 if (D_801C8BA8 != 0) {
-                    func_8004A518(2);
+                    soundResume(2);
                     D_801C8BA8 = 0;
                 }
                 actorClearMoreMotions(D_801C8BE8);

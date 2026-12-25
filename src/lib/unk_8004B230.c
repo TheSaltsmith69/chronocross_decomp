@@ -263,6 +263,6 @@ void func_8004B840(void) {
     }
     while (CloseEvent(D_8006B4E0) == 0) {
     }
-    func_8004BD70(0xFFFFFF);
+    spuKeyOff(0xFFFFFF);
     func_8003FC70();
 }

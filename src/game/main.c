@@ -62,9 +62,9 @@ void func_80018D34(void);
 void func_800190E4(void);
 void func_80019510(void);
 void func_80019550(void);
-void func_8004A4AC(u32);
-void func_8004A518(u32);
-void func_8004A87C(s32, s32 frames, s32 volume);
+void soundPause(u32);
+void soundResume(u32);
+void songFade(s32, s32 frames, s32 volume);
 void modelMakeVertNormals(Model *, s32); /* compute the normals of the corners */
 void Kz_modelGetNormalPolygon(Model *, s32); /* of the faces */
 
@@ -116,7 +116,7 @@ void func_8001AA14(s32 song) {
 
 /* The effect lasdes2 calls this at its end: go on with area 0x216. */
 void func_8001AA64(void) {
-    func_8004A518(1);
+    soundResume(1);
     D_8006B43E = 1;
     D_800724D9 = 0;
     D_8007E6E8 = 0x216;
@@ -432,7 +432,7 @@ s32 func_8001B848(void) {
         if (p == NULL) {
             break;
         }
-        func_8004ACA0(p, 0x800, 1);
+        instrumentsPartsNext(p, 0x800, 1);
         func_80047E18(p);
     }
     if (busy != 0) {
@@ -460,7 +460,7 @@ s32 func_8001B8B0(s32 a) {
                 if (a != 0) {
                     D_80076690 = 8;
                 }
-                func_8004A87C(0, D_80076690, 0);
+                songFade(0, D_80076690, 0);
                 D_8007E784++;
             } else {
                 D_8007E784 = 2;
@@ -469,7 +469,7 @@ s32 func_8001B8B0(s32 a) {
         case 1:
             D_80076690 -= D_1F800010;
             if (D_80076690 < 0) {
-                func_8004A058(D_80076684);
+                songStop(D_80076684);
                 D_8007E784++;
             }
             return -1;
@@ -477,7 +477,7 @@ s32 func_8001B8B0(s32 a) {
             if (func_80044EE0(1) != 0) {
                 return -1;
             }
-            func_8004AC80();
+            instrumentsPartsBegin();
             D_8007668C = func_80048B44(0x10, 1);
             func_80045F14(FILE_SONG(D_8007E6B8) + 1, D_8007668C, 0x100);
             D_8007E784++;
@@ -492,16 +492,16 @@ s32 func_8001B8B0(s32 a) {
             if (func_80044EE0(1) != 0) {
                 return -1;
             }
-            if (func_8004AC70() != 0) {
+            if (instrumentsBusy() != 0) {
                 return -1;
             }
             func_8003D504(D_8007668C);
             D_80072680 = *D_8007E6A4;
             func_8003D504(D_8007E6A4);
-            D_80076684 = func_8004A030(&D_80072680);
-            func_8004A8B4(0, D_8007E7B9 << 5, 0, D_80076688);
+            D_80076684 = songPlay(&D_80072680);
+            songFadeFrom(0, D_8007E7B9 << 5, 0, D_80076688);
             if (D_800724D9 != 0) {
-                func_8004A4AC(1);
+                soundPause(1);
             }
             D_8007E784 = 5;
             D_800724E0 = D_8007E7B9 << 5;
@@ -543,30 +543,30 @@ s32 func_8001B8B0(s32 a) {
                 return -1;
             }
             if (D_8007E6BC != 0) {
-                func_8004A87C(0, 0x20, 0);
+                songFade(0, 0x20, 0);
                 D_8007E784++;
             } else {
-                func_8004AC00(D_8007668C, 0);
+                instrumentsLoad(D_8007668C, 0);
                 D_8007E784 = 4;
             }
             return -1;
         case 3:
             D_80076690 -= D_1F800010;
             if (D_80076690 < 0) {
-                func_8004A058(D_80076684);
-                func_8004AC00(D_8007668C, 0);
+                songStop(D_80076684);
+                instrumentsLoad(D_8007668C, 0);
                 D_8007E784++;
             }
             return -1;
         case 4:
-            if (func_8004AC70() != 0) {
+            if (instrumentsBusy() != 0) {
                 return -1;
             }
             func_8003D504(D_8007668C);
             D_80072680 = *D_8007E6A4;
             func_8003D504(D_8007E6A4);
-            D_80076684 = func_8004A030(&D_80072680);
-            func_8004A8B4(0, D_8007E7B9 << 5, 0, D_80076688);
+            D_80076684 = songPlay(&D_80072680);
+            songFadeFrom(0, D_8007E7B9 << 5, 0, D_80076688);
             D_8007E784 = 5;
             D_800724E0 = D_8007E7B9 << 5;
             return -1;
@@ -604,7 +604,7 @@ s32 func_8001BF94(s32 song, s32 arg1, s32 arg2) {
 
     if (song == 0xFF) {
         if (D_8007E774 != -1) {
-            func_8004A058(D_80076684);
+            songStop(D_80076684);
         }
         D_8007E6B8 = -1;
         D_8007E784 = -1;
@@ -617,7 +617,7 @@ s32 func_8001BF94(s32 song, s32 arg1, s32 arg2) {
         return -1;
     }
     if (D_80076680 == song) {
-        func_8004A848(0, D_80076688);
+        songVolume(0, D_80076688);
         return 0;
     }
     D_80076680 = song;

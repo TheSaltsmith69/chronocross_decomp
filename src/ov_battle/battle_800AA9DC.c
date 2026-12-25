@@ -3067,7 +3067,7 @@ s32 scriptSoundAt(Actor *a) {
     r = 0;
     while ((r = func_8004208C(r, 0x16, 0)) != 0) {
         if (r->name == name) {
-            func_8004A1DC(func_80041F6C(r), 0, x, y);
+            soundPlayData(func_80041F6C(r), 0, x, y);
         }
     }
     return 4;
@@ -3086,7 +3086,7 @@ s32 scriptSound(Actor *a) {
 
     while ((r = func_8004208C(r, 0x16, 0)) != 0) {
         if (r->name == name) {
-            func_8004A1DC(func_80041F6C(r), 0, 0x80, (u16)arg[3] & 0x7F);
+            soundPlayData(func_80041F6C(r), 0, 0x80, (u16)arg[3] & 0x7F);
         }
     }
     return 4;

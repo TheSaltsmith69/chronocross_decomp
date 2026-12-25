@@ -8,41 +8,41 @@
 extern u32 D_8008E3B4;                       /* D_8008E3A8.hwVoices */
 extern s32 SpuGetVoiceEnvelope(s32 voice, s16 *out);
 extern void SpuSetNoiseClock(s32 clock);
-void func_8004D2D4(SoundTrack *ch, u32 voice);
-void func_8004DBE4(u32 *out, u32 m1, u32 m0, u32 extra);
+void voiceTakeAway(SoundTrack *ch, u32 voice);
+void voicesOfSongs(u32 *out, u32 m1, u32 m0, u32 extra);
 
 /* Start these voices, ... */
-void func_8004BD54(u32 voices) {
+void spuKeyOn(u32 voices) {
     *(u16 *)0x1F801D88 = voices;
     *(u16 *)0x1F801D8A = voices >> 16;
 }
 
 /* ... let them end; ... */
-void func_8004BD70(u32 voices) {
+void spuKeyOff(u32 voices) {
     *(u16 *)0x1F801D8C = voices;
     *(u16 *)0x1F801D8E = voices >> 16;
 }
 
 /* ... they have reverb, ... */
-void func_8004BD8C(u32 voices) {
+void spuSetReverbVoices(u32 voices) {
     *(u16 *)0x1F801D98 = voices;
     *(u16 *)0x1F801D9A = voices >> 16;
 }
 
 /* ... noise in place of the sample, ... */
-void func_8004BDA8(u32 voices) {
+void spuSetNoiseVoices(u32 voices) {
     *(u16 *)0x1F801D94 = voices;
     *(u16 *)0x1F801D96 = voices >> 16;
 }
 
 /* ... the voice before each changes its pitch. */
-void func_8004BDC4(u32 voices) {
+void spuSetPitchModVoices(u32 voices) {
     *(u16 *)0x1F801D90 = voices;
     *(u16 *)0x1F801D92 = voices >> 16;
 }
 
 /* Values of one voice: volume; scale >> 7, 0: none, ... */
-void func_8004BDE0(s32 voice, u32 l, u32 r, u32 scale) {
+void voiceSetVolume(s32 voice, u32 l, u32 r, u32 scale) {
     u16 *p;
     if (scale != 0) {
         l *= scale;
@@ -56,62 +56,63 @@ void func_8004BDE0(s32 voice, u32 l, u32 r, u32 scale) {
 }
 
 /* ... pitch, ... */
-void func_8004BE28(s32 voice, u32 pitch) {
+void voiceSetPitch(s32 voice, u32 pitch) {
     ((u16 *)0x1F801C04)[voice * 8] = pitch;
 }
 
 /* ... where the sample starts, ... */
-void func_8004BE40(s32 voice, u32 addr) {
+void voiceSetStart(s32 voice, u32 addr) {
     ((u16 *)0x1F801C06)[voice * 8] = addr >> 3;
 }
 
 /* ... and repeats, ... */
-void func_8004BE5C(s32 voice, u32 addr) {
+void voiceSetLoop(s32 voice, u32 addr) {
     ((u16 *)0x1F801C0E)[voice * 8] = addr >> 3;
 }
 
 /* ... the envelope: all of it, ... */
-void func_8004BE78(s32 voice, u16 adsr1) {
+void voiceSetAdsr1(s32 voice, u16 adsr1) {
     u16 *p = (u16 *)0x1F801C08;
     p[voice * 8] = adsr1;
 }
 
-void func_8004BE90(s32 voice, u16 adsr2) {
+/* ... the second half of it (sustain rate and release), ... */
+void voiceSetAdsr2(s32 voice, u16 adsr2) {
     ((u16 *)0x1F801C0A)[voice * 8] = adsr2;
 }
 
 /* ... attack (mode 5: exponential, 1: linear), ... */
-void func_8004BEA8(s32 voice, s32 rate, u32 mode) {
+void voiceSetAttack(s32 voice, s32 rate, u32 mode) {
     u16 *reg = &((u16 *)0x1F801C08)[voice * 8];
     *reg = (*reg & 0xFF) | (((mode >> 2) << 15) | (rate << 8));
 }
 
 /* ... decay, ... */
-void func_8004BED8(s32 voice, s32 rate) {
+void voiceSetDecay(s32 voice, s32 rate) {
     u16 *reg = &((u16 *)0x1F801C08)[voice * 8];
     *reg = (*reg & 0xFF0F) | (rate << 4);
 }
 
 /* ... sustain level, ... */
-void func_8004BF00(s32 voice, s32 level) {
+void voiceSetSustainLevel(s32 voice, s32 level) {
     u16 *reg = &((u16 *)0x1F801C08)[voice * 8];
     *reg = (*reg & 0xFFF0) | level;
 }
 
 /* ... sustain rate (mode as above, 3 and 7: it gets quieter), ... */
-void func_8004BF28(s32 voice, s32 rate, u32 mode) {
+void voiceSetSustainRate(s32 voice, s32 rate, u32 mode) {
     u16 *reg = &((u16 *)0x1F801C0A)[voice * 8];
     *reg = (*reg & 0x3F) | (((mode >> 1) << 14) | (rate << 6));
 }
 
 /* ... and release (mode 3: linear, 7: exponential). */
-void func_8004BF5C(s32 voice, s32 rate, u32 mode) {
+void voiceSetRelease(s32 voice, s32 rate, u32 mode) {
     u16 *reg = &((u16 *)0x1F801C0A)[voice * 8];
     *reg = (*reg & 0xFFC0) | (((mode >> 2) << 5) | rate);
 }
 
 /* Write all of it, ... */
-void func_8004BF8C(s32 voice, Voice *v, s32 scale) {
+void voiceWriteAll(s32 voice, Voice *v, s32 scale) {
     u16 *p;
     s32 l;
     s32 r;
@@ -142,7 +143,7 @@ void func_8004BF8C(s32 voice, Voice *v, s32 scale) {
 }
 
 /* ... only what has changed. */
-void func_8004C038(s32 voice, Voice *a, u32 flags) {
+void voiceWriteChanged(s32 voice, Voice *a, u32 flags) {
     u32 m = a->changed;
     if (m == 0) {
         return;
@@ -150,46 +151,46 @@ void func_8004C038(s32 voice, Voice *a, u32 flags) {
     a->changed = 0;
     if (m & 0x10) {
         m &= ~0x10;
-        func_8004BE28(voice, a->pitch);
+        voiceSetPitch(voice, a->pitch);
         if (m == 0) {
             return;
         }
     }
     if (m & 3) {
         m &= ~3;
-        func_8004BDE0(voice, a->left, a->right, a->scale);
+        voiceSetVolume(voice, a->left, a->right, a->scale);
         if (m == 0) {
             return;
         }
     }
     if (m & 0x80) {
         m &= ~0x80;
-        func_8004BE40(voice, a->start);
+        voiceSetStart(voice, a->start);
         if (m == 0) {
             return;
         }
     }
     if (m & 0x10000) {
         m &= ~0x10000;
-        func_8004BE5C(voice, a->loop);
+        voiceSetLoop(voice, a->loop);
         if (m == 0) {
             return;
         }
     }
     if (m & 0x6600) {
         m &= ~0x6600;
-        func_8004BE90(voice, a->adsr2);
+        voiceSetAdsr2(voice, a->adsr2);
         if (m == 0) {
             return;
         }
     }
     if (m & 0x9900) {
-        func_8004BE78(voice, a->adsr1);
+        voiceSetAdsr1(voice, a->adsr1);
     }
 }
 
 /* One frame: all values that change little by little. isSound: 0: a track of a song. */
-void func_8004C154(SoundTrack *ch, u32 bit, s32 isSound) {
+void trackUpdateFades(SoundTrack *ch, u32 bit, s32 isSound) {
     s32 v;
     s16 *p;
     u16 t;
@@ -323,11 +324,11 @@ void func_8004C154(SoundTrack *ch, u32 bit, s32 isSound) {
     }
 }
 
-extern u32 D_8008E390;                       /* halftones for all songs << 16, see func_8004AA88 */
+extern u32 D_8008E390;                       /* halftones for all songs << 16, see songTranspose */
 extern s16 D_8006B808;                       /* D_8006B708[0x80], for mono: 0.71 */
 
 /* The next values of the waves, then volume and pitch of the voice: for a track of a song, ... */
-void func_8004C664(SoundTrack *ch, u32 bit) {
+void trackUpdateVoice(SoundTrack *ch, u32 bit) {
     u32 f;
     s32 vol;
     s32 v;
@@ -433,7 +434,7 @@ void func_8004C664(SoundTrack *ch, u32 bit) {
 }
 
 /* ... for a sound. */
-void func_8004CADC(SoundTrack *ch, u32 bit) {
+void soundUpdateVoice(SoundTrack *ch, u32 bit) {
     s32 f, vol, v, d;
     s16 *p;
 
@@ -538,7 +539,7 @@ void func_8004CADC(SoundTrack *ch, u32 bit) {
 
 /* All voices are in use: take the one that is the most quiet; 24: every one has just started.
  * important: from all of them, else only from firstVoice on. */
-s32 func_8004CF6C(s32 important) {
+s32 voiceSteal(s32 important) {
     s32 i;
     s16 best;
     s32 idx;
@@ -562,12 +563,12 @@ s32 func_8004CF6C(s32 important) {
     if (best == 0x7FFF) {
         return NVOICES;
     }
-    func_8004D2D4(D_80087980, idx);
+    voiceTakeAway(D_80087980, idx);
     return idx;
 }
 
 /* A free voice, 24: there is none. */
-s32 func_8004D01C(s32 important) {
+s32 voiceFindFree(s32 important) {
     s32 i;
     VoiceState *e;
     if (important != 0) {
@@ -588,7 +589,7 @@ s32 func_8004D01C(s32 important) {
 
 /* Give voices to the notes that start and write what has changed. mask: these tracks, fixed: those that get the voice
  * with their own number; out: the voices that start. */
-void func_8004D084(SoundTrack *ch, u32 mask, u32 fixed, u32 *out_) {
+void voicesStartNotes(SoundTrack *ch, u32 mask, u32 fixed, u32 *out_) {
     u32 *out = out_;
     u32 bit = 1;
     s32 i = 0;
@@ -597,7 +598,7 @@ void func_8004D084(SoundTrack *ch, u32 mask, u32 fixed, u32 *out_) {
     s32 v;
     do {
         if (mask & bit) {
-            func_8004C664(ch, bit);
+            trackUpdateVoice(ch, bit);
             if (ch->voice.changed != 0) {
                 if (D_8008BF04 & bit) {
                     ch->voice.right = 0;
@@ -609,10 +610,10 @@ void func_8004D084(SoundTrack *ch, u32 mask, u32 fixed, u32 *out_) {
                         ch->voice.hw = i;
                     } else {
                         important = (D_8008BE50->important & bit) != 0;
-                        v = func_8004D01C(important);
+                        v = voiceFindFree(important);
                         if (v == NVOICES) {
                             D_8008BE50->flags |= 2;
-                            v = func_8004CF6C(important);
+                            v = voiceSteal(important);
                             if (v == NVOICES) {
                                 ch->voice.hw = v;
                                 D_8008BE50->flags |= 1;
@@ -625,13 +626,13 @@ void func_8004D084(SoundTrack *ch, u32 mask, u32 fixed, u32 *out_) {
                     }
                 start:
                     if (ch->voice.hw < NVOICES) {
-                        func_8004BF8C(ch->voice.hw, &ch->voice, ch->voice.scale);
+                        voiceWriteAll(ch->voice.hw, &ch->voice, ch->voice.scale);
                         D_8008E408[ch->voice.hw] = D_8008BE50;
                         D_8008E398.changed |= 0x100;
                     }
                 } else {
                     if (ch->voice.hw < NVOICES) {
-                        func_8004C038(ch->voice.hw, &ch->voice, ch->flags);
+                        voiceWriteChanged(ch->voice.hw, &ch->voice, ch->flags);
                     }
                 }
             }
@@ -644,7 +645,7 @@ void func_8004D084(SoundTrack *ch, u32 mask, u32 fixed, u32 *out_) {
 }
 
 /* No track has this voice any more. */
-void func_8004D2D4(SoundTrack *ch, u32 voice) {
+void voiceTakeAway(SoundTrack *ch, u32 voice) {
     u32 i;
     for (i = 0; i < 32; i++, ch++) {
         if (voice == ch->voice.hw) {
@@ -662,7 +663,7 @@ void func_8004D2D4(SoundTrack *ch, u32 voice) {
 }
 
 /* Look how loud each voice is; those that are silent are free. used: not these. */
-void func_8004D354(u32 used) {
+void voicesReadLevels(u32 used) {
     Song *s = D_8008BE50;
     Song *t;
     u32 mask = (s->tracks & s->fixed) | used;
@@ -679,14 +680,14 @@ void func_8004D354(u32 used) {
         } else {
             SpuGetVoiceEnvelope(i, &e->envelope);
             if (e->envelope == 0) {
-                func_8004D2D4(D_80087980, i);
+                voiceTakeAway(D_80087980, i);
             }
         }
     }
 }
 
-/* The volume of the old song during a crossfade, only for the time of func_8004D494; ... */
-void func_8004D434(Song *song, SoundTrack *tracks) {
+/* The volume of the old song during a crossfade, only for the time of soundUpdateSpu; ... */
+void songOldVolumeSet(Song *song, SoundTrack *tracks) {
     s32 v;
     D_8008BE58.saved = v = song->volume.w;
     v >>= 16;
@@ -697,7 +698,7 @@ void func_8004D434(Song *song, SoundTrack *tracks) {
 }
 
 /* ... then its own again. */
-void func_8004D484(Song *song, SoundTrack *tracks) {
+void songOldVolumeRestore(Song *song, SoundTrack *tracks) {
     song->volume.w = D_8008BE58.saved;
 }
 
@@ -706,14 +707,14 @@ void func_8004D484(Song *song, SoundTrack *tracks) {
 #define START_IMPORTANT(ch, which, fixed, tracks)       \
     do {                                                \
         if (which != 0) {                               \
-            func_8004D084(ch, which, fixed, &r);        \
+            voicesStartNotes(ch, which, fixed, &r);        \
             tracks &= ~IMPORTANT(D_8008BE50);           \
             D_8008BE50->noteOn &= ~IMPORTANT(D_8008BE50); \
         }                                               \
     } while (0)
 
 /* Once per tick, after the commands of all tracks: everything goes to the SPU. */
-void func_8004D494(void) {
+void soundUpdateSpu(void) {
     u32 r;
     u32 x, y, on, m, bit, t1, t2, t3;
     SoundTrack *p;
@@ -721,11 +722,11 @@ void func_8004D494(void) {
     m = D_8008BEB0.playing | D_8008BEB0.paused | D_8008E3B4;
     r = 0;
     if ((D_8008BE50->tracks & D_8008BE50->noteOn) || (D_8008ABF8 != 0 && (D_8008ABF8->tracks & D_8008ABF8->noteOn))) {
-        func_8004D354(m);
+        voicesReadLevels(m);
     }
     if (D_8008ABF8 != 0) {
         if (D_8008E398.mode & 0x100) {
-            func_8004D434(D_8008ABF8, D_8008ABF4);
+            songOldVolumeSet(D_8008ABF8, D_8008ABF4);
         }
         /* The important tracks of the old song, then of the new one, then the others of both. */
         D_8008BE50 = D_8008ABF8;
@@ -742,17 +743,17 @@ void func_8004D494(void) {
             if (x != 0) {
                 D_8008BE50 = D_8008ABF8;
                 y &= ~m;
-                func_8004D084(D_8008ABF4, x, y, &r);
+                voicesStartNotes(D_8008ABF4, x, y, &r);
                 D_8008BE50->noteOn = 0;
                 D_8008BE50 = &D_8008ACC0;
             }
         } while (0);
         if (on != 0) {
-            func_8004D084(D_80087980, on, m, &r);
+            voicesStartNotes(D_80087980, on, m, &r);
             D_8008BE50->noteOn = 0;
         }
         if (D_8008E398.mode & 0x100) {
-            func_8004D484(D_8008ABF8, D_8008ABF4);
+            songOldVolumeRestore(D_8008ABF8, D_8008ABF4);
         }
     } else {
         on = D_8008BE50->tracks & D_8008BE50->notes & ~(D_8008BE50->fixed & m);
@@ -760,7 +761,7 @@ void func_8004D494(void) {
         t3 = on & IMPORTANT(D_8008BE50);
         START_IMPORTANT(D_80087980, t3, m, on);
         if (on != 0) {
-            func_8004D084(D_80087980, on, m, &r);
+            voicesStartNotes(D_80087980, on, m, &r);
             D_8008BE50->noteOn = 0;
         }
     }
@@ -771,10 +772,10 @@ void func_8004D494(void) {
         p = D_80089E40;
         do {
             if (on & bit) {
-                func_8004CADC(p, bit);
+                soundUpdateVoice(p, bit);
                 do { /* FAKE: only steers register allocation */
                     if (p->voice.changed != 0) {
-                        func_8004C038(p->voice.hw, &p->voice, p->flags);
+                        voiceWriteChanged(p->voice.hw, &p->voice, p->flags);
                     }
                 } while (0);
                 on &= ~bit;
@@ -793,22 +794,22 @@ void func_8004D494(void) {
         SpuSetNoiseClock(D_8008BEB0.playing != 0 ? D_8008BEB0.noiseClock : D_8008BE50->noiseClock);
         D_8008E398.changed &= ~0x10;
     }
-    if (on & 0x100) { /* D_8008ABF8 can be 0 here: it reads the start of the memory, but func_8004DBE4 does not use that. */
-        func_8004DBE4(&D_8008E478.noise, D_8008ABF8->noise, D_8008BE50->noise, D_8008BEB0.noise);
-        func_8004DBE4(&D_8008E478.reverb, D_8008ABF8->reverb, D_8008BE50->reverb, D_8008BEB0.reverb);
-        func_8004DBE4(&D_8008E478.pitchMod, D_8008ABF8->pitchMod, D_8008BE50->pitchMod, D_8008BEB0.pitchMod);
-        func_8004BD8C(D_8008E478.reverb);
-        func_8004BDA8(D_8008E478.noise);
-        func_8004BDC4(D_8008E478.pitchMod);
+    if (on & 0x100) { /* D_8008ABF8 can be 0 here: it reads the start of the memory, but voicesOfSongs does not use that. */
+        voicesOfSongs(&D_8008E478.noise, D_8008ABF8->noise, D_8008BE50->noise, D_8008BEB0.noise);
+        voicesOfSongs(&D_8008E478.reverb, D_8008ABF8->reverb, D_8008BE50->reverb, D_8008BEB0.reverb);
+        voicesOfSongs(&D_8008E478.pitchMod, D_8008ABF8->pitchMod, D_8008BE50->pitchMod, D_8008BEB0.pitchMod);
+        spuSetReverbVoices(D_8008E478.reverb);
+        spuSetNoiseVoices(D_8008E478.noise);
+        spuSetPitchModVoices(D_8008E478.pitchMod);
         D_8008E398.changed &= ~0x100;
     }
     if (r != 0) {
-        func_8004BD54(r);
+        spuKeyOn(r);
     }
 }
 
 /* The voices of these tracks. */
-void func_8004D9D8(SoundTrack *ch, u32 *out, u32 mask, u32 keep) {
+void voicesOfTracks(SoundTrack *ch, u32 *out, u32 mask, u32 keep) {
     u32 bit = 1;
     do {
         if (mask & bit) {
@@ -824,7 +825,7 @@ void func_8004D9D8(SoundTrack *ch, u32 *out, u32 mask, u32 keep) {
 }
 
 /* Let the notes end whose time is over; sounds and the stream keep their voices. */
-void func_8004DA38(void) {
+void voicesEndNotes(void) {
     u32 acc;
     u32 keep;
     u32 s1;
@@ -836,34 +837,34 @@ void func_8004DA38(void) {
     if (D_8008ABF8 != 0) {
         s1 = D_8008ABF8->noteOff;
         if (s1 & D_8008ABF8->important) {
-            func_8004D9D8(D_8008ABF4, &acc, s1 & D_8008ABF8->important, keep);
+            voicesOfTracks(D_8008ABF4, &acc, s1 & D_8008ABF8->important, keep);
             D_8008ABF8->noteOff &= ~D_8008ABF8->important;
             s1 &= ~D_8008ABF8->important;
         }
     }
     s0 = D_8008BE50->noteOff;
     if (s0 & D_8008BE50->important) {
-        func_8004D9D8(D_80087980, &acc, s0 & D_8008BE50->important, keep);
+        voicesOfTracks(D_80087980, &acc, s0 & D_8008BE50->important, keep);
         D_8008BE50->noteOff &= ~D_8008BE50->important;
         s0 &= ~D_8008BE50->important;
     }
     if (D_8008ABF8 != 0 && s1 != 0) {
-        func_8004D9D8(D_8008ABF4, &acc, s1, keep);
+        voicesOfTracks(D_8008ABF4, &acc, s1, keep);
         D_8008ABF8->noteOff = 0;
     }
     if (s0 != 0) {
-        func_8004D9D8(D_80087980, &acc, s0, keep);
+        voicesOfTracks(D_80087980, &acc, s0, keep);
         D_8008BE50->noteOff = 0;
     }
     acc |= D_8008BEB0.noteOff;
     D_8008BEB0.noteOff = 0;
     if (acc != 0) {
-        func_8004BD70(acc);
+        spuKeyOff(acc);
     }
 }
 
 /* From masks of tracks (m1: of the old song, m0: of the new one) to one of voices; with `extra` of the sounds. */
-void func_8004DBE4(u32 *out, u32 m1, u32 m0, u32 extra) {
+void voicesOfSongs(u32 *out, u32 m1, u32 m0, u32 extra) {
     u32 acc;
     u32 keep;
     u32 s1;
@@ -875,20 +876,20 @@ void func_8004DBE4(u32 *out, u32 m1, u32 m0, u32 extra) {
     if (D_8008ABF8 != 0) {
         s1 = D_8008ABF8->tracks & m1;
         if (s1 & D_8008ABF8->important) {
-            func_8004D9D8(D_8008ABF4, &acc, s1 & D_8008ABF8->important, keep);
+            voicesOfTracks(D_8008ABF4, &acc, s1 & D_8008ABF8->important, keep);
             s1 &= ~D_8008ABF8->important;
         }
     }
     s0 = D_8008BE50->tracks & m0;
     if (s0 & D_8008BE50->important) {
-        func_8004D9D8(D_80087980, &acc, s0 & D_8008BE50->important, keep);
+        voicesOfTracks(D_80087980, &acc, s0 & D_8008BE50->important, keep);
         s0 &= ~D_8008BE50->important;
     }
     if (D_8008ABF8 != 0 && s1 != 0) {
-        func_8004D9D8(D_8008ABF4, &acc, s1, keep);
+        voicesOfTracks(D_8008ABF4, &acc, s1, keep);
     }
     if (s0 != 0) {
-        func_8004D9D8(D_80087980, &acc, s0, keep);
+        voicesOfTracks(D_80087980, &acc, s0, keep);
     }
     acc |= extra;
     *out = acc;

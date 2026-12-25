@@ -111,7 +111,7 @@ void func_80040928(Resource *r) {
         if (p == r) {
             switch (typeOf(r)) {
             case RES_SOUNDS:
-                func_8004A26C((s32)func_80041F6C(r), 0);
+                soundStop((s32)func_80041F6C(r), 0);
                 break;
             case RES_MOTIONS:
                 forEverybody(actorClearMoreMotions(c->actor))
@@ -389,7 +389,7 @@ void func_80040DD0(Resource *r) {
         timLoad(func_80041F6C(r));
         break;
     case RES_WAVE:
-        func_8004AC00(func_80041F6C(r), 1);
+        instrumentsLoad(func_80041F6C(r), 1);
         break;
     case RES_LTD:
         imagesLoad(func_80041F6C(r), 0, 0, 0, 0, 0, 0);

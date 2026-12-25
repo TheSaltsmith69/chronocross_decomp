@@ -5,22 +5,22 @@
 
 #define arguments D_8008BEE0
 
-s32 func_8004A2A8(s32 sound);
+s32 soundPlaySystem(s32 sound);
 
 /* Start the driver. */
-s32 func_80049F90(void) {
+s32 soundInit(void) {
     func_8004B750();
     return 0;
 }
 
 /* End it. */
-s32 func_80049FB0(void) {
+s32 soundExit(void) {
     func_8004B840();
     return 0;
 }
 
 /* Use this file with sounds; 0 if it is one. */
-s32 func_80049FD0(u8 *file) {
+s32 soundSetFile(u8 *file) {
     s32 r = func_8004B280(file);
     if (r == 0) {
         u8 *p;
@@ -37,31 +37,32 @@ s32 func_80049FD0(u8 *file) {
 }
 
 /* Songs. Those that start one return its number, 0: it is playing already, -1: that is not a song. */
-s32 func_8004A030(s32 data) {
+s32 songPlay(s32 data) {
     arguments[0] = data;
     return func_8005134C(SND_SONG);
 }
 
-s32 func_8004A058(s32 song) {
+/* Stop it; 0: the current one. */
+s32 songStop(s32 song) {
     arguments[0] = song;
     return func_8005134C(SND_SONG_STOP);
 }
 
 /* Only some tracks are heard; 0: all. */
-s32 func_8004A080(s32 data, s32 tracks) {
+s32 songPlayTracks(s32 data, s32 tracks) {
     arguments[0] = data;
     arguments[1] = tracks;
     return func_8005134C(SND_SONG_TRACKS);
 }
 
 /* Remember where the song is; it goes on there when it is started again. */
-s32 func_8004A0B0(void) {
+s32 songKeep(void) {
     return func_8005134C(SND_SONG_KEEP);
 }
 
 extern u16 D_8008ADB6;      /* D_8008AD48.number */
 /* Forget it. */
-s32 func_8004A0D0(void) {
+s32 songForget(void) {
     if (D_8008ABF8 == 0) {
         D_8008ADB6 = 0;
     }
@@ -69,28 +70,29 @@ s32 func_8004A0D0(void) {
 }
 
 /* Start one and keep the old one. */
-s32 func_8004A0F0(s32 data, s32 volume) {
+s32 songPlayKeepOld(s32 data, s32 volume) {
     arguments[0] = data;
     arguments[1] = volume & 0x7F;
     return func_8005134C(SND_SONG_VOLUME);
 }
 
 /* The old one gets quieter while the new one gets louder. */
-s32 func_8004A124(s32 data, s32 frames, s32 volume) {
+s32 songCrossfade(s32 data, s32 frames, s32 volume) {
     arguments[0] = data;
     arguments[1] = frames;
     arguments[2] = volume & 0x7F;
     return func_8005134C(SND_SONG_CROSSFADE);
 }
 
-s32 func_8004A15C(s32 data, s32 from) {
+/* It starts at this place: everything before is skipped. */
+s32 songPlayFrom(s32 data, s32 from) {
     arguments[0] = data;
     arguments[1] = from;
     return func_8005134C(SND_SONG_FROM);
 }
 
 /* Sounds. voices: one bit for each of 24 voices; a sound stops the others with one of its bits. */
-s32 func_8004A18C(s32 sound, s32 voices, s32 pan, s32 volume) {
+s32 soundPlay(s32 sound, s32 voices, s32 pan, s32 volume) {
     arguments[0] = sound & 0x3FF;
     arguments[1] = voices & 0xFFFFFF;
     arguments[2] = pan & 0xFF;
@@ -99,9 +101,9 @@ s32 func_8004A18C(s32 sound, s32 voices, s32 pan, s32 volume) {
 }
 
 /* One that is not in the file; if that is no sound: sound 0x18 instead. */
-s32 func_8004A1DC(s32 data, s32 voices, s32 pan, s32 volume) {
+s32 soundPlayData(s32 data, s32 voices, s32 pan, s32 volume) {
     if (func_8004B280((void *)data)) {
-        return func_8004A2A8(0x18);
+        return soundPlaySystem(0x18);
     }
     arguments[0] = data;
     arguments[1] = voices & 0xFFFFFF;
@@ -112,20 +114,20 @@ s32 func_8004A1DC(s32 data, s32 voices, s32 pan, s32 volume) {
 }
 
 /* Stop those with one of these voices; none given: those that were started with this tag (number or data). */
-s32 func_8004A26C(s32 tag, s32 voices) {
+s32 soundStop(s32 tag, s32 voices) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
     return func_8005134C(SND_STOP);
 }
 
-/* A sound of the menus: it plays during a pause too and func_8004A18C does not stop it. */
-s32 func_8004A2A8(s32 sound) {
+/* A sound of the menus: it plays during a pause too and soundPlay does not stop it. */
+s32 soundPlaySystem(s32 sound) {
     arguments[0] = sound & 0x3FF;
     return func_8005134C(SND_PLAY_SYSTEM);
 }
 
 /* The voices that play. */
-u32 func_8004A2D4(void) {
+u32 soundGetVoices(void) {
     u32 m;
     u32 r;
     u32 bit;
@@ -149,7 +151,7 @@ u32 func_8004A2D4(void) {
 }
 
 /* 1: a sound with exactly these voices plays. */
-s32 func_8004A33C(u32 voices) {
+s32 soundIsPlaying(u32 voices) {
     u32 m;
     u32 bit;
     SoundTrack *p;
@@ -169,7 +171,7 @@ s32 func_8004A33C(u32 voices) {
 }
 
 /* Speed of the sounds: -2: a quarter, -1: half, 1: twice, 2: four times. */
-s32 func_8004A3A8(s32 speed) {
+s32 soundSetSpeed(s32 speed) {
     u32 v = D_8008BEB0.speed & ~0xF;
     D_8008BEB0.speed = v;
     switch (speed) {
@@ -192,7 +194,8 @@ s32 func_8004A3A8(s32 speed) {
     return speed;
 }
 
-void func_8004A428(s32 mono) {
+/* 1: mono, others: stereo. */
+void soundSetMono(s32 mono) {
     if (mono == 1) {
         func_8005134C(SND_MONO);
     } else {
@@ -200,18 +203,20 @@ void func_8004A428(s32 mono) {
     }
 }
 
-s32 func_8004A45C(s32 tracks) {
+/* These tracks are not heard. */
+s32 songMuteTracks(s32 tracks) {
     arguments[0] = tracks;
     return func_8005134C(SND_MUTE_TRACKS);
 }
 
-s32 func_8004A484(s32 value) {
+/* A value that the song can ask for: it may go on somewhere else. */
+s32 songSetValue(s32 value) {
     arguments[0] = value;
     return func_8005134C(SND_SONG_VALUE);
 }
 
 /* Pause. 1: the song, 2: the sounds, 3: the stream, others: all. */
-s32 func_8004A4AC(u32 what) {
+s32 soundPause(u32 what) {
     s32 command;
     switch (what) {
     case 1:
@@ -231,7 +236,7 @@ s32 func_8004A4AC(u32 what) {
 }
 
 /* Go on. */
-s32 func_8004A518(u32 what) {
+s32 soundResume(u32 what) {
     s32 command;
     switch (what) {
     case 1:
@@ -250,27 +255,29 @@ s32 func_8004A518(u32 what) {
     return func_8005134C(command);
 }
 
-/* Change sounds that play: all but those of func_8004A2A8, or those with these voices; none given: with this tag.
+/* Change sounds that play: all but those of soundPlaySystem, or those with these voices; none given: with this tag.
  * First the volume, ... */
-s32 func_8004A584(s32 volume) {
+s32 soundAllVolume(s32 volume) {
     arguments[0] = volume & 0x7F;
     return func_8005134C(SND_ALL_VOLUME);
 }
 
-s32 func_8004A5B0(s32 frames, s32 volume) {
+/* ... in so many frames (so do all with Fade), ... */
+s32 soundAllVolumeFade(s32 frames, s32 volume) {
     arguments[0] = frames;
     arguments[1] = volume & 0x7F;
     return func_8005134C(SND_ALL_VOLUME_FADE);
 }
 
-s32 func_8004A5E4(s32 tag, s32 voices, s32 volume) {
+/* ... those with these voices or this tag, ... */
+s32 soundVolume(s32 tag, s32 voices, s32 volume) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
     arguments[2] = volume & 0x7F;
     return func_8005134C(SND_VOLUME);
 }
 
-s32 func_8004A628(s32 tag, s32 voices, s32 frames, s32 volume) {
+s32 soundVolumeFade(s32 tag, s32 voices, s32 frames, s32 volume) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
     arguments[2] = frames;
@@ -279,25 +286,25 @@ s32 func_8004A628(s32 tag, s32 voices, s32 frames, s32 volume) {
 }
 
 /* ... where they come from (0x80: the middle), ... */
-s32 func_8004A670(s32 pan) {
+s32 soundAllPan(s32 pan) {
     arguments[0] = pan & 0xFF;
     return func_8005134C(SND_ALL_PAN);
 }
 
-s32 func_8004A69C(s32 frames, s32 pan) {
+s32 soundAllPanFade(s32 frames, s32 pan) {
     arguments[0] = frames;
     arguments[1] = pan & 0xFF;
     return func_8005134C(SND_ALL_PAN_FADE);
 }
 
-s32 func_8004A6D0(s32 tag, s32 voices, s32 pan) {
+s32 soundPan(s32 tag, s32 voices, s32 pan) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
     arguments[2] = pan & 0xFF;
     return func_8005134C(SND_PAN);
 }
 
-s32 func_8004A714(s32 tag, s32 voices, s32 frames, s32 pan) {
+s32 soundPanFade(s32 tag, s32 voices, s32 frames, s32 pan) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
     arguments[2] = frames;
@@ -306,25 +313,25 @@ s32 func_8004A714(s32 tag, s32 voices, s32 frames, s32 pan) {
 }
 
 /* ... and how high they are. */
-s32 func_8004A75C(s32 pitch) {
+s32 soundAllPitch(s32 pitch) {
     arguments[0] = pitch & 0xFF;
     return func_8005134C(SND_ALL_PITCH);
 }
 
-s32 func_8004A788(s32 frames, s32 pitch) {
+s32 soundAllPitchFade(s32 frames, s32 pitch) {
     arguments[0] = frames;
     arguments[1] = pitch & 0xFF;
     return func_8005134C(SND_ALL_PITCH_FADE);
 }
 
-s32 func_8004A7BC(s32 tag, s32 voices, s32 pitch) {
+s32 soundPitch(s32 tag, s32 voices, s32 pitch) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
     arguments[2] = pitch & 0xFF;
     return func_8005134C(SND_PITCH);
 }
 
-s32 func_8004A800(s32 tag, s32 voices, s32 frames, s32 pitch) {
+s32 soundPitchFade(s32 tag, s32 voices, s32 frames, s32 pitch) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
     arguments[2] = frames;
@@ -333,20 +340,20 @@ s32 func_8004A800(s32 tag, s32 voices, s32 frames, s32 pitch) {
 }
 
 /* Volume of a song, then where it comes from (0x40: the middle). */
-s32 func_8004A848(s32 song, s32 volume) {
+s32 songVolume(s32 song, s32 volume) {
     arguments[0] = song;
     arguments[1] = volume & 0x7F;
     return func_8005134C(SND_SONG_SET_VOLUME);
 }
 
-s32 func_8004A87C(s32 song, s32 frames, s32 volume) {
+s32 songFade(s32 song, s32 frames, s32 volume) {
     arguments[0] = song;
     arguments[1] = frames;
     arguments[2] = volume & 0x7F;
     return func_8005134C(SND_SONG_FADE);
 }
 
-s32 func_8004A8B4(s32 song, s32 frames, s32 from, s32 to) {
+s32 songFadeFrom(s32 song, s32 frames, s32 from, s32 to) {
     arguments[0] = song;
     arguments[1] = frames;
     arguments[2] = from & 0x7F;
@@ -354,13 +361,13 @@ s32 func_8004A8B4(s32 song, s32 frames, s32 from, s32 to) {
     return func_8005134C(SND_SONG_FADE_FROM);
 }
 
-s32 func_8004A8F4(s32 song, s32 pan) {
+s32 songPan(s32 song, s32 pan) {
     arguments[0] = song;
     arguments[1] = pan & 0x7F;
     return func_8005134C(SND_SONG_PAN);
 }
 
-s32 func_8004A928(s32 song, s32 frames, s32 pan) {
+s32 songPanFade(s32 song, s32 frames, s32 pan) {
     arguments[0] = song;
     arguments[1] = frames;
     arguments[2] = pan & 0x7F;
@@ -368,18 +375,18 @@ s32 func_8004A928(s32 song, s32 frames, s32 pan) {
 }
 
 /* Volume of everything, up to 0x7FFF. */
-s32 func_8004A960(s32 volume) {
+s32 masterVolume(s32 volume) {
     arguments[0] = volume;
     return func_8005134C(SND_MASTER);
 }
 
-s32 func_8004A988(s32 frames, s32 volume) {
+s32 masterFade(s32 frames, s32 volume) {
     arguments[0] = frames;
     arguments[1] = volume;
     return func_8005134C(SND_MASTER_FADE);
 }
 
-s32 func_8004A9B8(s32 frames, s32 from, s32 to) {
+s32 masterFadeFrom(s32 frames, s32 from, s32 to) {
     arguments[0] = frames;
     arguments[1] = from;
     arguments[2] = to;
@@ -387,18 +394,18 @@ s32 func_8004A9B8(s32 frames, s32 from, s32 to) {
 }
 
 /* Change the speed of the song (a signed byte, 0: normal), ... */
-s32 func_8004A9EC(s32 tempo) {
+s32 songTempo(s32 tempo) {
     arguments[0] = tempo & 0xFF;
     return func_8005134C(SND_TEMPO);
 }
 
-s32 func_8004AA18(s32 frames, s32 tempo) {
+s32 songTempoFade(s32 frames, s32 tempo) {
     arguments[0] = frames;
     arguments[1] = tempo & 0xFF;
     return func_8005134C(SND_TEMPO_FADE);
 }
 
-s32 func_8004AA4C(s32 frames, s32 from, s32 to) {
+s32 songTempoFadeFrom(s32 frames, s32 from, s32 to) {
     arguments[0] = frames;
     arguments[1] = from & 0xFF;
     arguments[2] = to & 0xFF;
@@ -406,18 +413,18 @@ s32 func_8004AA4C(s32 frames, s32 from, s32 to) {
 }
 
 /* ... how high it is, ... */
-s32 func_8004AA88(s32 halftones) {
+s32 songTranspose(s32 halftones) {
     arguments[0] = halftones & 0xFF;
     return func_8005134C(SND_TRANSPOSE);
 }
 
-s32 func_8004AAB4(s32 frames, s32 halftones) {
+s32 songTransposeFade(s32 frames, s32 halftones) {
     arguments[0] = frames;
     arguments[1] = halftones & 0xFF;
     return func_8005134C(SND_TRANSPOSE_FADE);
 }
 
-s32 func_8004AAE8(s32 frames, s32 from, s32 to) {
+s32 songTransposeFadeFrom(s32 frames, s32 from, s32 to) {
     arguments[0] = frames;
     arguments[1] = from & 0xFF;
     arguments[2] = to & 0xFF;
@@ -425,18 +432,18 @@ s32 func_8004AAE8(s32 frames, s32 from, s32 to) {
 }
 
 /* ... and both. */
-s32 func_8004AB24(s32 speed) {
+s32 songSpeed(s32 speed) {
     arguments[0] = speed & 0xFF;
     return func_8005134C(SND_SPEED);
 }
 
-s32 func_8004AB50(s32 frames, s32 speed) {
+s32 songSpeedFade(s32 frames, s32 speed) {
     arguments[0] = frames;
     arguments[1] = speed & 0xFF;
     return func_8005134C(SND_SPEED_FADE);
 }
 
-s32 func_8004AB84(s32 frames, s32 from, s32 to) {
+s32 songSpeedFadeFrom(s32 frames, s32 from, s32 to) {
     arguments[0] = frames;
     arguments[1] = from & 0xFF;
     arguments[2] = to & 0xFF;
@@ -444,29 +451,29 @@ s32 func_8004AB84(s32 frames, s32 from, s32 to) {
 }
 
 /* Stop all songs; all sounds. */
-s32 func_8004ABC0(void) {
+s32 songStopAll(void) {
     return func_8005134C(SND_ALL_STOP_SONGS);
 }
 
-s32 func_8004ABE0(void) {
+s32 soundStopAll(void) {
     return func_8005134C(SND_ALL_STOP_SOUNDS);
 }
 
 /* Load a file with instruments (func_8004B3A0); it plays sound 0x18 if it is none. */
-s32 func_8004AC00(void *file, s32 wait) {
+s32 instrumentsLoad(void *file, s32 wait) {
     s32 r;
     do {
         r = func_8004B3A0(file, wait);
     } while (r == 1);
     if (r == -1) {
-        func_8004A2A8(0x18);
+        soundPlaySystem(0x18);
     }
     return r;
 }
 
 extern s32 D_8008BE20;
 /* 1: the SPU is getting data. */
-s32 func_8004AC70(void) {
+s32 instrumentsBusy(void) {
     return D_8008BE20;
 }
 
@@ -479,14 +486,14 @@ typedef struct {
 extern InstrumentLoad D_8008E468;
 extern s32 D_8008E46C;           /* D_8008E468.spuAddr */
 extern InstrumentFile D_8008BE70;    /* its start */
-s32 func_8004AC80(void) {
+s32 instrumentsPartsBegin(void) {
     D_8008E46C = 0;
     D_8008E398.flags |= 1;
     return 0;
 }
 
 /* Take the next piece; returns how much is missing. */
-s32 func_8004ACA0(s32 *src, u32 size, s32 wait) {
+s32 instrumentsPartsNext(s32 *src, u32 size, s32 wait) {
     u32 n;
     u32 m;
     if (D_8008E398.flags & 1) {
@@ -501,7 +508,7 @@ s32 func_8004ACA0(s32 *src, u32 size, s32 wait) {
                 D_8008E468.dst = &D_8008ADD0[D_8008BE70.first];
                 D_8008E468.tableSize = D_8008BE70.count << 4;
             } else {
-                func_8004A2A8(0x18);
+                soundPlaySystem(0x18);
                 size = 0;
                 D_8008E468.size = 0;
                 D_8008E468.tableSize = 0;
@@ -554,13 +561,14 @@ ret:
     return D_8008E468.size;
 }
 
-s32 func_8004AEC0(void *file, s32 unused, s32 wait) {
-    return func_8004AC00(file, wait);
+/* The same as instrumentsLoad. */
+s32 instrumentsLoad2(void *file, s32 unused, s32 wait) {
+    return instrumentsLoad(file, wait);
 }
 
 extern u8 D_8008ABF0[4];         /* CdlATV: left to left, left to right, right to right, right to left */
 /* Volume of the sound of the drive; in mono both sides get both channels, with 0.71 of it. */
-s32 func_8004AEE0(u32 volume) {
+s32 cdSetVolume(u32 volume) {
     if (D_8008E398.mode & 2) {
         u8 *p = D_8008ABF0;
         u8 v = (volume * 0xB570) >> 17;
@@ -580,24 +588,24 @@ s32 func_8004AEE0(u32 volume) {
 }
 
 /* A sound that is played while it is being loaded (movies): stop it, ... */
-s32 func_8004AF74(void) {
+s32 streamStop(void) {
     return func_8005134C(SND_STREAM_STOP);
 }
 
 /* ... its volume, ... */
-s32 func_8004AF94(s32 volume) {
+s32 streamVolume(s32 volume) {
     arguments[0] = (volume & 0x7F) << 8;
     return func_8005134C(SND_STREAM_VOLUME);
 }
 
-s32 func_8004AFC4(s32 frames, s32 volume) {
+s32 streamFade(s32 frames, s32 volume) {
     arguments[0] = frames;
     arguments[1] = (volume & 0x7F) << 8;
     return func_8005134C(SND_STREAM_FADE);
 }
 
 /* Put the silence back to its place in the memory of the SPU. */
-s32 func_8004AFFC(s32 arg0) {
+s32 spuLoadSilence(s32 arg0) {
     SpuSetTransferMode(0);
     SpuSetTransferStartAddr(SPU_SILENCE);
     func_8004B2E8(D_8006B4FC, 0x40);
@@ -606,7 +614,7 @@ s32 func_8004AFFC(s32 arg0) {
 }
 
 /* ... start it with this buffer (parts of 0x1000 bytes, one after the other, again and again), ... */
-s32 func_8004B048(void *buffer, s32 size) {
+s32 streamStart(void *buffer, s32 size) {
     if (size == 0) {
         return -1;
     }
@@ -621,7 +629,7 @@ s32 func_8004B048(void *buffer, s32 size) {
 }
 
 /* ... one more part is there: it is heard from the second one on. Returns the part that is being played. */
-s32 func_8004B0B4(void) {
+s32 streamPartLoaded(void) {
     D_8008E3A8.loaded++;
     D_8008E3A8.part++;
     if (D_8008E3A8.nparts - 1 < D_8008E3A8.part) {
@@ -634,14 +642,14 @@ s32 func_8004B0B4(void) {
 }
 
 /* All sounds: get quiet, ... */
-s32 func_8004B138(s32 frames) {
+s32 soundAllFadeOut(s32 frames) {
     arguments[0] = frames;
     func_8005134C(SND_ALL_FADE_OUT);
     return frames;
 }
 
 /* ... and as loud as before. */
-s32 func_8004B16C(s32 frames) {
+s32 soundAllFadeIn(s32 frames) {
     arguments[0] = frames;
     func_8005134C(SND_ALL_FADE_IN);
     return frames;

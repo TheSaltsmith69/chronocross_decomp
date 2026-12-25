@@ -25,8 +25,8 @@ void controllerSetVibration(s32 on);  /* set D_8006B43D */
 void L8003F63C(void) asm(".L8003F63C");   /* soft reset */
 void func_800404F4(u32 *ot);
 void func_80040780(void);
-void func_8004A4AC(u32);              /* stop the sound ... */
-void func_8004A518(u32);              /* ... and go on */
+void soundPause(u32);                 /* stop the sound ... */
+void soundResume(u32);                /* ... and go on */
 s32 AverageZ3(s32 z0, s32 z1, s32 z2);
 /* Developers' tools, not on the disc. */
 void func_80336E48(void);
@@ -58,7 +58,7 @@ void func_8003FD00(void) {
     rumble = 0;
     if ((u32)func_8003DC64(D_8007EE20[0]) > 0x37FFF) {
         D_8006B394 = 1;
-        func_8004A4AC(0);
+        soundPause(0);
         DrawSync(0);
         D_8007E9E8[0].pressed = D_8007E9E8[0].held = 0xFFFF;
         VSync(0);
@@ -214,7 +214,7 @@ void func_8003FD00(void) {
         LoadImage(&r, image);
         DrawSync(0);
         D_8006B394 = 0;
-        func_8004A518(0);
+        soundResume(0);
         D_8007EC18 = D_8007EE0C;
         D_8007EE10 = VSync(-1);
         VSync(0);

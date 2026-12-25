@@ -262,14 +262,14 @@ void func_80043F90(DiscSetup *);
 char *func_80044A88(s32 file);   /* its name on the PC */
 s32 func_80045E78(s32 sector, void *dst, s32 size, s32 how);
 void *func_80048C00(char *name, s32 *size);  /* read a file of the PC */
-s32 func_80049F90(void);         /* start the sound driver */
-s32 func_80049FD0(void *sounds);        /* the file with the sounds */
-u32 func_8004A030(void *song);          /* start a song */
-void func_8004A058(s32 song);           /* stop it */
-void func_8004A8B4(s32 song, s32 frames, s32 from, s32 to);   /* change the volume */
-s32 func_8004AC70(void);         /* the sound processor is still getting data */
-s32 func_8004AC80(void);         /* the next file with instruments comes in pieces: */
-s32 func_8004ACA0(void *src, u32 size, s32 wait);   /* give it some */
+s32 soundInit(void);             /* start the sound driver */
+s32 soundSetFile(void *sounds);         /* the file with the sounds */
+u32 songPlay(void *song);               /* start a song */
+void songStop(s32 song);                /* stop it */
+void songFadeFrom(s32 song, s32 frames, s32 from, s32 to);    /* change the volume */
+s32 instrumentsBusy(void);       /* the sound processor is still getting data */
+s32 instrumentsPartsBegin(void); /* the next file with instruments comes in pieces: */
+s32 instrumentsPartsNext(void *src, u32 size, s32 wait); /* give it some */
 u8 *func_800479AC(void);         /* the next piece of the file that is loading */
 u16 func_80047E18(u8 *piece);    /* done with it */
 void initActors(void);
@@ -284,9 +284,9 @@ void dbgSetNarrow(u8 narrow);    /* letters for dbgPrintf: 6 pixels instead of 8
 void cameraFreePaths(void);
 void timLoad(s32 *tim);          /* load a TIM picture */
 u32 unpackedSize(void *file);    /* its size when it is unpacked */
-void func_8004A26C(s32 tag, s32 voices);    /* stop sounds */
-void func_8004A5E4(s32 tag, s32 voices, s32 volume);
-void func_8004A6D0(s32 tag, s32 voices, s32 pan);
+void soundStop(s32 tag, s32 voices);        /* stop sounds */
+void soundVolume(s32 tag, s32 voices, s32 volume);
+void soundPan(s32 tag, s32 voices, s32 pan);
 void modelSetFlags(Model *, s32);
 void modelSetBlend(Model *, s32);
 void actorDrawWeapons(Actor *, u32 *ot);  /* draw its weapons */

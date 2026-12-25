@@ -688,7 +688,7 @@ void taskMemoryMake(s32, s32);
 void taskMemoryFree(void);
 void genStop(Resource *);
 void func_8003D370(void *, s32 size);
-void func_8004A428(s32 mono);
+void soundSetMono(s32 mono);
 void modelCountFaces(Model *, s32 *);
 void modelMoveTexture(Model *, s32 x, s32 y);
 void modelSetClut(Model *, s32 x, s32 y);
@@ -703,7 +703,7 @@ extern u16 D_8007E9EE;           /* buttons just pressed, repeating */
 void func_8001AA04(s32);         /* what comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+ */
 void func_800221E0(void);        /* back to a new game's settings */
 void controllerSetVibration(s32 on); /* set D_8006B43D */
-s32 func_8004A33C(u32 voices);    /* 1: such a sound plays */
+s32 soundIsPlaying(u32 voices);   /* 1: such a sound plays */
 void func_800458F4(void);
 s32 func_80018D44(s32 port);     /* _card_info */
 s32 func_80018D54(s32 port);     /* _card_load */
@@ -712,7 +712,7 @@ void func_80022964(void);        /* EnterCriticalSection */
 void func_80022974(void);        /* ExitCriticalSection */
 s32 func_80029684(char *dst, const char *fmt, ...);   /* sprintf */
 void dbgTextReset(void);
-void func_8004A18C(s32 sound, s32 volume, s32, s32);
+void soundPlay(s32 sound, s32 volume, s32, s32);
 void modelSetFlags(Model *, s32);
 void modelSetColor(Model *, CVECTOR *color);
 void modelSetBlend(Model *, s32);
@@ -798,15 +798,15 @@ void func_8003F63C(void);
 void func_8003FA64(void);
 void func_80044B0C(s32 mode);    /* CdlSetmode */
 s32 func_80045E78(s32 sector, void *dst, s32 size, s32 how);
-u32 func_8004A030(void *);
-void func_8004A058(s32 song);    /* stop it */
-s32 func_8004A0D0(void);         /* forget it */
-void func_8004A1DC(void *, s32 voices, s32 pan, s32 volume);
-void func_8004A26C(s32 tag, s32 voices);     /* stop sounds */
-void func_8004A3A8(s32);         /* speed of the sounds: 2: four times, 0: normal, -1: half */
-void func_8004A5E4(s32 tag, s32 voices, s32 volume);
-void func_8004A6D0(s32 tag, s32 voices, s32 pan);
-void func_8004A848(s32 song, s32 volume);
+u32 songPlay(void *);
+void songStop(s32 song);         /* stop it */
+s32 songForget(void);            /* forget it */
+void soundPlayData(void *, s32 voices, s32 pan, s32 volume);
+void soundStop(s32 tag, s32 voices);         /* stop sounds */
+void soundSetSpeed(s32);         /* speed of the sounds: 2: four times, 0: normal, -1: half */
+void soundVolume(s32 tag, s32 voices, s32 volume);
+void soundPan(s32 tag, s32 voices, s32 pan);
+void songVolume(s32 song, s32 volume);
 void actorFileToOffsets(void *);
 void initActors(void);
 
@@ -1634,8 +1634,8 @@ s32 func_8001BF6C(s32 song, s32, s32);
 void func_80029C10(DVECTOR);
 void func_80029C3C(RECT *);
 void genSetMatrix(Resource *, MATRIX *);
-void func_8004A0B0();            /* remember where the song is, */
-void func_8004A628(s32 tag, s32 voices, s32 frames, s32 volume);
+void songKeep();                 /* remember where the song is, */
+void soundVolumeFade(s32 tag, s32 voices, s32 frames, s32 volume);
 void actorSetMoreMotions(Actor *, void *motions);
 void *actorCreateAt(void *file, Actor *, void *);   /* make a character in this memory; returns what is behind it */
 void func_80095A08(Actor *, s16 *size);
@@ -1643,12 +1643,12 @@ void actorFileMoveUvDown(void *model, s32, u16);
 void actorFileMoveUvUp(void *model, s32, u16);
 void func_800CED44(s32);
 void actorMakeWhiteClut(Actor *, s32, s32, s32);
-void func_8004A714(s32 tag, s32 voices, s32 frames, s32 pan);
-void func_8004A800(s32 tag, s32 voices, s32 frames, s32 pitch);
-void func_8004A87C(s32 song, s32 frames, s32 volume);
-void func_8004A928(s32 song, s32 frames, s32 pan);
-void func_8004AA18(s32 frames, s32 tempo);      /* of the song */
-void func_8004AAB4(s32 frames, s32 halftones);  /* transpose it */
+void soundPanFade(s32 tag, s32 voices, s32 frames, s32 pan);
+void soundPitchFade(s32 tag, s32 voices, s32 frames, s32 pitch);
+void songFade(s32 song, s32 frames, s32 volume);
+void songPanFade(s32 song, s32 frames, s32 pan);
+void songTempoFade(s32 frames, s32 tempo);      /* of the song */
+void songTransposeFade(s32 frames, s32 halftones); /* transpose it */
 void func_800CABBC(void);
 void func_800CADD8(void);
 void func_800CB0B4(void);
@@ -1753,10 +1753,10 @@ s32 func_800D5D3C(s32 letter);        /* as a capital */
 s32 func_800D5DA8(s32 group, s32 n, s32 window, s32 speaker);   /* width of a name or word */
 void func_8002A200(void *program, u32 name);
 void func_8002A300(void *task);
-s32 func_8004A2D4(void);         /* the voices of the sounds that play */
-void func_8004AFC4(s32 frames, s32 volume);  /* of a movie */
-void func_8004B138(s32 frames);   /* all sounds get quiet */
-void func_8004B16C(s32 frames);   /* and as loud as before */
+s32 soundGetVoices(void);        /* the voices of the sounds that play */
+void streamFade(s32 frames, s32 volume);     /* of a movie */
+void soundAllFadeOut(s32 frames); /* all sounds get quiet */
+void soundAllFadeIn(s32 frames);  /* and as loud as before */
 s32 func_800A77C4(void);
 void func_800D67B0(void);
 void func_800D67DC(void);
@@ -1777,12 +1777,12 @@ s32 func_800448C8(s32 file);      /* its first sector */
 char *func_80044A88(s32 file);    /* its name on the PC */
 s32 func_80044D9C(void);          /* 1: files come from the disc */
 s32 func_800458BC(void);          /* the directory */
-void func_8004A4AC(u32 what);     /* pause: 1: song, 2: sounds, 3: stream */
-void func_8004A518(u32 what);     /* go on */
-void func_8004AF74(void);         /* the sound of a movie: stop, */
-void func_8004AF94(s32 volume);
-s32 func_8004B048(void *data, s32 size);
-s32 func_8004B0B4(void);
+void soundPause(u32 what);        /* pause: 1: song, 2: sounds, 3: stream */
+void soundResume(u32 what);       /* go on */
+void streamStop(void);            /* the sound of a movie: stop, */
+void streamVolume(s32 volume);
+s32 streamStart(void *data, s32 size);
+s32 streamPartLoaded(void);
 s32 *tasksPutAway(s32);
 void tasksBringBack(s32 *);
 void func_800DA198(void);

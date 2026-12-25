@@ -17,7 +17,7 @@ case does:
 - `BG_FAR/NEAR/RING/ROOF_ON` and `_OFF` call matching pairs of functions
   (`bgFarOn`/`bgFarOff`, `bgNearOn`/`bgNearOff`, `bgRingOn`/`bgRingOff`,
   `bgRoofOn`/`bgRoofOff`), and `BG_ON`/`BG_OFF` call all four;
-- `MUSIC_VOL` calls `func_8004A87C` and `SYS_SE` calls `func_8004A18C` (sound), `JOUTYU_RELOAD`
+- `MUSIC_VOL` calls `songFade` and `SYS_SE` calls `soundPlay` (sound), `JOUTYU_RELOAD`
   loads files, `SCH_END` / `scheduler` / `SEP` work on the scheduler lists.
 
 Codes 2..0x21, `WAIT`, `CDWAIT`, `NEXT_TARGET`, `LOOP_TARGET`, `WAIT_CASTER_SEQ`, `FRAME_BLOCK`

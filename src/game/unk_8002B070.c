@@ -611,7 +611,7 @@ void effectStart(void) {
     s32 i;
     BattleChar *c;
 
-    func_8004A628(0, 0x100, 0x3C, 0);
+    soundVolumeFade(0, 0x100, 0x3C, 0);
     fogSetColor(0x80, 0x80, 0x80);
     fogSetNearFar(0x4000, 0x5000, D_8006B230);
     cameraScriptEndByName(0);
@@ -1238,7 +1238,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         }
         break;
     case EFC_MUSIC_VOL:
-        func_8004A87C(0, c->h[2], c->h[4]);
+        songFade(0, c->h[2], c->h[4]);
         break;
     case EFC_BG_ON:
         bgNearOn();
@@ -1381,11 +1381,11 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
     case EFC_SEP:
         c->w[2] = (s32)func_80041F0C(RES_SOUNDS, c->w[3]);
         if (c->w[2] != 0) {
-            func_8004A1DC(func_80041F6C((Resource *)c->w[2]), c->w[5], c->h[9], c->h[8]);
+            soundPlayData(func_80041F6C((Resource *)c->w[2]), c->w[5], c->h[9], c->h[8]);
         }
         break;
     case EFC_SYS_SE:
-        /* its prototype has u16 */ ((void (*)(s32, s32, s32, s32))func_8004A18C)(c->h[4], c->w[3], c->b[11], c->b[10]);
+        /* its prototype has u16 */ ((void (*)(s32, s32, s32, s32))soundPlay)(c->h[4], c->w[3], c->b[11], c->b[10]);
         break;
     case EFC_ACTOR_OFF: {
             BattleChar *a;

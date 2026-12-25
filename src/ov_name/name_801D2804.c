@@ -1388,10 +1388,10 @@ void nameLoadPortrait(s32 arg0) {
 
 /* Play a sound. */
 void nameSound(s32 arg0) {
-    func_8004A18C(arg0, 0x40, 0x80, 0x7F);
+    soundPlay(arg0, 0x40, 0x80, 0x7F);
 }
 
 /* Play a sound with this volume. */
 void nameSoundVolume(s32 arg0, s32 arg1) {
-    func_8004A18C(arg0, arg1, 0x80, 0x7F);
+    soundPlay(arg0, arg1, 0x80, 0x7F);
 }

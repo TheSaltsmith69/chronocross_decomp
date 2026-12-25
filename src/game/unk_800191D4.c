@@ -162,12 +162,12 @@ void func_80019550(void) {
     while (func_80044DD4() != 0) {
     }
     D_80072680 = *D_8007240C;
-    func_8004AC00(D_80072398, 1);
+    instrumentsLoad(D_80072398, 1);
     VSync(2);
-    D_80076684 = func_8004A030(&D_80072680);
+    D_80076684 = songPlay(&D_80072680);
     func_8003D504(D_80072398);
     func_800192E8();
-    func_8004A058(D_80076684);
+    songStop(D_80076684);
     D_8006CE2C.now = PROGRAM_TITLE;
     D_8006CE2C.last = 11;
 }
@@ -445,7 +445,7 @@ void func_8001A14C(void) {
     p = func_8003D8F4(func_80044924(FILE_SOUND), 0, 1);
     func_80045F14(FILE_SOUND, p, 0);
     func_80044EE0(0);
-    func_8004AC00(p, 1);
+    instrumentsLoad(p, 1);
     func_8003D504(p);
     func_8004582C(8);
     n = func_80044924(FILE_EFFECTS);
@@ -453,7 +453,7 @@ void func_8001A14C(void) {
     p = func_8003D8F4(n, 1, 1);
     func_80045F14(FILE_EFFECTS, p, 0);
     func_80044EE0(0);
-    func_80049FD0(p);
+    soundSetFile(p);
     SpuSetReverb(1);
 next:   /* FAKE: with a real loop the compiler takes constants out of it */
     {
@@ -508,7 +508,7 @@ void func_8001A350(void) {
     if (D_80042AE4 == 0) {
         SsUtReverbOff();
     }
-    func_80049F90();
+    soundInit();
     InitGeom();
     func_8001C12C();
     controllersInit();

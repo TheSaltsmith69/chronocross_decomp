@@ -3016,7 +3016,7 @@ void menuSound(s32 sound) {
         ok = D_8006EBBE != 0x1D8;
     }
     if (ok) {
-        func_8004A18C(sound, 0x800000, 0x80, 0x7F);
+        soundPlay(sound, 0x800000, 0x80, 0x7F);
     }
 }
 
@@ -7188,7 +7188,7 @@ void actionOver(void) {
         D_800DA980.b2B = 0;
     }
     if (D_800DA9B8.b83 != 0 && D_800DA9B8.b94 != 0) {
-        func_8004A18C(D_800D8A74[D_800DDB30->vars[0x29]], 0x400000, 0x80, 0x7F);
+        soundPlay(D_800D8A74[D_800DDB30->vars[0x29]], 0x400000, 0x80, 0x7F);
         D_800DA9B8.b94 = 0;
         for (i = 0; i < 7; i++) {
             D_800DA9B8.b8D[i] = D_800DA9B8.b84[i];
